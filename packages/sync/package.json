@@ -1,0 +1,14 @@
+{
+  "name": "@cantional/sync",
+  "version": "0.1.0",
+  "description": "Sync protocol and three-way merge used by Cantional devices and rooms",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cantional/cantio": "0.1.0"
+  }
+}

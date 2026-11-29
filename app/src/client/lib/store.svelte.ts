@@ -1,0 +1,729 @@
+import { parse, searchText, songInfo } from '@cantional/cantio';
+import {
+  canWrite,
+  type Author,
+  type ChangeSummary,
+  type ClientMessage,
+  type Entity,
+  type EntityKind,
+  type Role,
+  type RoomInfo,
+  type ServerMessage,
+  type SongData,
+} from '@cantional/sync';
+import { api } from './api.ts';
+import * as idb from './idb.ts';
+import { uid } from './util.ts';
+
+export const LOCAL_ROOM = 'local';
+const META_VERSION = 1;
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  locale: string;
+  admin?: boolean;
+}
+
+export interface SongMeta {
+  v: number;
+  title: string;
+  key?: string;
+  artist: string;
+  firstLine: string;
+  search: string;
+  ccli?: string;
+  tempo?: number;
+  time?: string;
+}
+
+export interface LocalEntity<T = any> {
+  room: string;
+  kind: EntityKind;
+  id: string;
+  data: T | null;
+  deleted: boolean;
+  rev: number;
+  by: Author | null;
+  at: number;
+  /** Last state confirmed by the server (base for merges). */
+  serverData: T | null;
+  serverRev: number;
+  /** Local change not yet confirmed by the server. */
+  pending: null | 'put' | 'delete' | 'restore';
+  meta?: SongMeta;
+}
+
+export type RoomStatus = 'local' | 'offline' | 'connecting' | 'syncing' | 'synced';
+
+export interface RoomState extends RoomInfo {
+  seq: number;
+  status: RoomStatus;
+}
+
+export interface ChangeEvent {
+  type: 'change' | 'merged' | 'error' | 'synced';
+  room: string;
+  kind?: EntityKind;
+  id?: string;
+  summary?: ChangeSummary;
+  by?: Author | null;
+  code?: string;
+  count?: number;
+}
+
+const key = (room: string, kind: string, id: string) => `${room}|${kind}|${id}`;
+
+export function computeMeta(text: string): SongMeta {
+  const song = parse(text);
+  const info = songInfo(song);
+  return {
+    v: META_VERSION,
+    title: info.title,
+    key: info.key,
+    artist: [...info.artists, ...info.authors].join(', '),
+    firstLine: info.firstLine,
+    search: searchText(song),
+    ccli: info.ccli,
+    tempo: info.tempo,
+    time: info.time,
+  };
+}
+
+class Connection {
+  ws: WebSocket | null = null;
+  synced = false;
+  full = false;
+  received = new Set<string>();
+  changedWhileAway = 0;
+  opByKey = new Map<string, string>();
+  keyByOp = new Map<string, string>();
+  dirty = new Set<string>();
+  requests = new Map<string, (msg: ServerMessage) => void>();
+  private retry = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private ping: ReturnType<typeof setInterval> | undefined;
+  private lastPong = 0;
+  private closedByUs = false;
+
+  constructor(
+    private store: Store,
+    public roomId: string,
+  ) {}
+
+  connect() {
+    if (this.ws || this.closedByUs) return;
+    this.store.setStatus(this.roomId, 'connecting');
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(location.origin.replace(/^http/, 'ws') + `/api/rooms/${this.roomId}/socket`);
+    } catch {
+      this.schedule();
+      return;
+    }
+    this.ws = ws;
+    ws.onopen = () => {
+      this.retry = 0;
+      this.store.setStatus(this.roomId, 'syncing');
+      this.send({ t: 'hello', since: this.store.roomSeq(this.roomId) });
+      this.lastPong = Date.now();
+      clearInterval(this.ping);
+      this.ping = setInterval(() => {
+        if (!this.ws || this.ws.readyState !== 1) return;
+        if (Date.now() - this.lastPong > 50_000) {
+          this.ws.close();
+          return;
+        }
+        this.ws.send('ping');
+      }, 20_000);
+    };
+    ws.onmessage = (ev) => {
+      if (ev.data === 'pong') {
+        this.lastPong = Date.now();
+        return;
+      }
+      this.lastPong = Date.now();
+      let msg: ServerMessage;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch {
+        return;
+      }
+      this.store.handle(this, msg);
+    };
+    ws.onclose = (ev) => {
+      if (this.ws !== ws) return;
+      this.reset();
+      if (ev.code === 4003 || ev.code === 4004) {
+        void this.store.refreshSession();
+        return;
+      }
+      if (!this.closedByUs) {
+        this.store.setStatus(this.roomId, 'offline');
+        this.schedule();
+      }
+    };
+  }
+
+  private reset() {
+    this.ws = null;
+    this.synced = false;
+    this.opByKey.clear();
+    this.keyByOp.clear();
+    this.dirty.clear();
+    clearInterval(this.ping);
+  }
+
+  private schedule() {
+    const delays = [1000, 2000, 4000, 8000, 15000];
+    // A little jitter so many devices do not reconnect at the same moment.
+    const d = delays[Math.min(this.retry, delays.length - 1)] * (0.8 + Math.random() * 0.4);
+    this.retry++;
+    if (this.retry === 3) void this.store.refreshSession();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.connect(), navigator.onLine === false ? Math.max(d, 10000) : d);
+  }
+
+  /** Try again now (network came back, app became visible). */
+  wake() {
+    if (this.ws || this.closedByUs) return;
+    this.retry = 0;
+    clearTimeout(this.timer);
+    this.connect();
+  }
+
+  close() {
+    this.closedByUs = true;
+    clearTimeout(this.timer);
+    const ws = this.ws;
+    this.reset();
+    ws?.close(1000);
+  }
+
+  send(msg: ClientMessage): boolean {
+    if (this.ws?.readyState === 1) {
+      this.ws.send(JSON.stringify(msg));
+      return true;
+    }
+    return false;
+  }
+}
+
+class Store {
+  /** Bumped on every data change; views read it to recompute. */
+  version = $state(0);
+  ready = $state(false);
+  user = $state<User | null>(null);
+  rooms = $state<RoomState[]>([]);
+  activeRoom = $state<string>(LOCAL_ROOM);
+  online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
+
+  private entities = new Map<string, LocalEntity>();
+  private conns = new Map<string, Connection>();
+  private listeners = new Set<(e: ChangeEvent) => void>();
+  private saveQueue = new Map<string, LocalEntity>();
+  private removeQueue = new Set<string>();
+  private seqQueue = new Set<string>();
+  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private seqs = new Map<string, number>();
+
+  // ---------- Startup and session ----------
+
+  async init() {
+    try {
+      const [records, rooms, session] = await Promise.all([
+        idb.getAll<LocalEntity>('entities'),
+        idb.getAll<{ id: string; seq: number }>('rooms'),
+        idb.get<{ k: string; user: User | null; rooms: RoomInfo[] }>('kv', 'session'),
+      ]);
+      for (const r of records) {
+        if (r.kind === 'song' && r.data && (!r.meta || r.meta.v !== META_VERSION)) r.meta = computeMeta((r.data as SongData).text);
+        this.entities.set(key(r.room, r.kind, r.id), r);
+      }
+      for (const r of rooms) this.seqs.set(r.id, r.seq);
+      if (session) this.applySession(session.user, session.rooms, false);
+      else this.applySession(null, [], false);
+    } catch (e) {
+      console.warn('Local storage unavailable', e);
+      this.applySession(null, [], false);
+    }
+    this.ready = true;
+    this.version++;
+    addEventListener('online', () => {
+      this.online = true;
+      for (const c of this.conns.values()) c.wake();
+    });
+    addEventListener('offline', () => (this.online = false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') for (const c of this.conns.values()) c.wake();
+      // iOS may end a hidden web app without warning: write pending changes now.
+      else void this.persist();
+    });
+    addEventListener('pagehide', () => void this.persist());
+    await this.refreshSession();
+  }
+
+  async refreshSession() {
+    try {
+      const me = await api<{ user: User | null; rooms: RoomInfo[] }>('auth/me');
+      this.applySession(me.user, me.rooms);
+    } catch {
+      // Offline: keep the cached session.
+    }
+  }
+
+  applySession(user: User | null, rooms: RoomInfo[], persist = true) {
+    const prevUser = this.user;
+    this.user = user;
+    const list: RoomState[] = [];
+    const hasLocal = [...this.entities.values()].some((e) => e.room === LOCAL_ROOM && !e.deleted && (e.kind === 'song' || e.kind === 'set'));
+    if (!user || hasLocal) list.push({ id: LOCAL_ROOM, name: '', personal: true, role: 'owner', seq: 0, status: 'local' });
+    for (const r of user ? rooms : []) {
+      const old = this.rooms.find((x) => x.id === r.id);
+      list.push({ ...r, seq: this.seqs.get(r.id) ?? 0, status: old?.status ?? 'offline' });
+    }
+    this.rooms = list;
+    if (persist) void idb.putMany('kv', [{ k: 'session', user, rooms: user ? rooms : [] }]);
+
+    // Rooms we no longer belong to: close and forget their data.
+    for (const [id, c] of this.conns) {
+      if (!list.some((r) => r.id === id)) {
+        c.close();
+        this.conns.delete(id);
+        if (prevUser) void this.forgetRoom(id);
+      }
+    }
+    for (const r of list) {
+      if (r.id === LOCAL_ROOM || this.conns.has(r.id)) continue;
+      const c = new Connection(this, r.id);
+      this.conns.set(r.id, c);
+      c.connect();
+    }
+    if (!list.some((r) => r.id === this.activeRoom)) this.activeRoom = list.find((r) => r.personal && r.id !== LOCAL_ROOM)?.id ?? list[0]?.id ?? LOCAL_ROOM;
+    this.version++;
+  }
+
+  private async forgetRoom(id: string) {
+    for (const k of [...this.entities.keys()]) if (k.startsWith(id + '|')) this.entities.delete(k);
+    this.seqs.delete(id);
+    await idb.deleteRoom(id);
+    this.version++;
+  }
+
+  async login(email: string, password: string) {
+    const r = await api<{ user: User; rooms: RoomInfo[] }>('auth/login', { body: { email, password } });
+    this.applySession(r.user, r.rooms);
+  }
+
+  async register(name: string, email: string, password: string, locale: string) {
+    const r = await api<{ user: User; rooms: RoomInfo[] }>('auth/register', { body: { name, email, password, locale } });
+    this.applySession(r.user, r.rooms);
+  }
+
+  async logout() {
+    try {
+      await api('auth/logout', { method: 'POST' });
+    } catch {
+      // Offline: forget locally anyway.
+    }
+    for (const r of this.rooms) if (r.id !== LOCAL_ROOM) await this.forgetRoom(r.id);
+    for (const c of this.conns.values()) c.close();
+    this.conns.clear();
+    this.applySession(null, []);
+  }
+
+  setRooms(rooms: RoomInfo[]) {
+    this.applySession(this.user, rooms);
+  }
+
+  // ---------- Rooms ----------
+
+  room(id: string): RoomState | undefined {
+    return this.rooms.find((r) => r.id === id);
+  }
+
+  /** Where personal data (capo, notation, profiles) is stored. */
+  get prefRoom(): string {
+    return this.user ? `u_${this.user.id}` : LOCAL_ROOM;
+  }
+
+  roomSeq(id: string): number {
+    return this.seqs.get(id) ?? 0;
+  }
+
+  setStatus(id: string, status: RoomStatus) {
+    const r = this.rooms.find((x) => x.id === id);
+    if (r && r.status !== status) r.status = status;
+  }
+
+  canWrite(roomId: string, kind: EntityKind): boolean {
+    if (roomId === LOCAL_ROOM) return true;
+    const r = this.room(roomId);
+    return !!r && canWrite(r.role, kind, r.personal);
+  }
+
+  pendingCount(roomId?: string): number {
+    let n = 0;
+    for (const e of this.entities.values()) if (e.pending && (!roomId || e.room === roomId)) n++;
+    return n;
+  }
+
+  // ---------- Reading ----------
+
+  get<T = any>(room: string, kind: EntityKind, id: string): LocalEntity<T> | undefined {
+    return this.entities.get(key(room, kind, id)) as LocalEntity<T> | undefined;
+  }
+
+  list<T = any>(room: string, kind: EntityKind, opts: { deleted?: boolean } = {}): LocalEntity<T>[] {
+    const out: LocalEntity<T>[] = [];
+    for (const e of this.entities.values()) {
+      if (e.room === room && e.kind === kind && !!e.deleted === !!opts.deleted && e.data) out.push(e as LocalEntity<T>);
+    }
+    return out;
+  }
+
+  /** Find a song in any room (set items may point to another library). */
+  findSong(id: string, room?: string): LocalEntity<SongData> | undefined {
+    if (room) {
+      const e = this.get<SongData>(room, 'song', id);
+      if (e) return e;
+    }
+    for (const r of this.rooms) {
+      const e = this.get<SongData>(r.id, 'song', id);
+      if (e) return e;
+    }
+    return undefined;
+  }
+
+  on(fn: (e: ChangeEvent) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(e: ChangeEvent) {
+    for (const fn of this.listeners) fn(e);
+  }
+
+  // ---------- Writing ----------
+
+  put<T>(room: string, kind: EntityKind, id: string, data: T) {
+    const k = key(room, kind, id);
+    let e = this.entities.get(k) as LocalEntity<T> | undefined;
+    const me = this.user ? { id: this.user.id, name: this.user.name } : null;
+    if (!e) {
+      e = { room, kind, id, data, deleted: false, rev: 0, by: me, at: Date.now(), serverData: null, serverRev: 0, pending: null };
+      this.entities.set(k, e);
+    }
+    e.data = data;
+    e.deleted = false;
+    e.at = Date.now();
+    e.by = me;
+    if (kind === 'song') e.meta = computeMeta((data as unknown as SongData).text);
+    if (room === LOCAL_ROOM) {
+      e.rev++;
+      e.serverData = data;
+      e.serverRev = e.rev;
+    } else {
+      e.pending = 'put';
+    }
+    this.queueSave(e);
+    this.version++;
+    this.flushOne(e);
+  }
+
+  remove(room: string, kind: EntityKind, id: string) {
+    const e = this.get(room, kind, id);
+    if (!e) return;
+    if (room === LOCAL_ROOM || (e.serverRev === 0 && e.pending)) {
+      // Never reached the server: drop it.
+      e.deleted = true;
+      e.pending = null;
+      if (room !== LOCAL_ROOM) {
+        this.entities.delete(key(room, kind, id));
+        this.removeQueue.add(key(room, kind, id));
+        this.scheduleSave();
+        this.version++;
+        return;
+      }
+    } else {
+      e.deleted = true;
+      e.pending = 'delete';
+    }
+    e.at = Date.now();
+    this.queueSave(e);
+    this.version++;
+    this.flushOne(e);
+  }
+
+  restore(room: string, kind: EntityKind, id: string) {
+    const e = this.get(room, kind, id);
+    if (!e) return;
+    e.deleted = false;
+    if (room !== LOCAL_ROOM) e.pending = 'restore';
+    this.queueSave(e);
+    this.version++;
+    this.flushOne(e);
+  }
+
+  /** Permanently remove local-only items (trash of the device library). */
+  purgeLocal(kind: EntityKind, id: string) {
+    const k = key(LOCAL_ROOM, kind, id);
+    this.entities.delete(k);
+    this.removeQueue.add(k);
+    this.scheduleSave();
+    this.version++;
+  }
+
+  private flushOne(e: LocalEntity) {
+    if (!e.pending || e.room === LOCAL_ROOM) return;
+    const c = this.conns.get(e.room);
+    if (!c || !c.synced) return;
+    const k = key(e.room, e.kind, e.id);
+    if (c.opByKey.has(k)) {
+      c.dirty.add(k);
+      return;
+    }
+    const op = uid(12);
+    let msg: ClientMessage;
+    if (e.pending === 'put') {
+      msg = { t: 'put', op, kind: e.kind, id: e.id, base: e.serverRev, baseData: e.serverData ?? undefined, data: e.data };
+    } else {
+      msg = { t: e.pending, op, kind: e.kind, id: e.id };
+    }
+    if (c.send(msg)) {
+      c.opByKey.set(k, op);
+      c.keyByOp.set(op, k);
+    }
+  }
+
+  private flushRoom(room: string) {
+    for (const e of this.entities.values()) if (e.room === room && e.pending) this.flushOne(e);
+  }
+
+  /** Ask the room for something (history, old revision). */
+  request(room: string, msg: Extract<ClientMessage, { t: 'history' | 'revision' }>): Promise<ServerMessage> {
+    const c = this.conns.get(room);
+    return new Promise((resolve, reject) => {
+      if (!c || !c.synced) return reject(new Error('offline'));
+      c.requests.set(msg.op, resolve);
+      if (!c.send(msg)) reject(new Error('offline'));
+      setTimeout(() => {
+        if (c.requests.delete(msg.op)) reject(new Error('timeout'));
+      }, 15000);
+    });
+  }
+
+  // ---------- Server messages ----------
+
+  handle(c: Connection, msg: ServerMessage) {
+    const room = c.roomId;
+    switch (msg.t) {
+      case 'welcome': {
+        const r = this.room(room);
+        if (r && r.role !== msg.me.role) r.role = msg.me.role as Role;
+        c.full = msg.full;
+        c.received = new Set();
+        c.changedWhileAway = 0;
+        break;
+      }
+      case 'batch':
+        for (const e of msg.entities) {
+          const local = this.get(room, e.kind, e.id);
+          if (!c.full && local && JSON.stringify(local.serverData) !== JSON.stringify(e.data)) c.changedWhileAway++;
+          this.applyServer(room, e);
+          if (c.full) c.received.add(key(room, e.kind, e.id));
+        }
+        this.version++;
+        break;
+      case 'synced': {
+        if (c.full) {
+          for (const [k, e] of this.entities) {
+            if (e.room !== room || c.received.has(k)) continue;
+            if (e.pending && e.serverRev === 0) continue;
+            this.entities.delete(k);
+            this.removeQueue.add(k);
+          }
+          this.scheduleSave();
+        }
+        this.setSeq(room, msg.seq);
+        c.synced = true;
+        this.setStatus(room, 'synced');
+        this.flushRoom(room);
+        this.version++;
+        if (c.changedWhileAway) this.emit({ type: 'synced', room, count: c.changedWhileAway });
+        break;
+      }
+      case 'ack': {
+        const k = c.keyByOp.get(msg.op);
+        if (!k) break;
+        c.keyByOp.delete(msg.op);
+        c.opByKey.delete(k);
+        const e = this.entities.get(k);
+        if (!e) break;
+        e.serverData = msg.entity.data;
+        e.serverRev = msg.entity.rev;
+        if (c.dirty.has(k)) {
+          c.dirty.delete(k);
+          this.flushOne(e);
+        } else {
+          e.pending = null;
+          e.data = msg.entity.data;
+          e.deleted = msg.entity.deleted;
+          e.rev = msg.entity.rev;
+          e.by = msg.entity.by;
+          e.at = msg.entity.at;
+          if (e.kind === 'song' && e.data) e.meta = computeMeta((e.data as SongData).text);
+        }
+        this.setSeq(room, Math.max(this.roomSeq(room), msg.entity.seq));
+        this.queueSave(e);
+        this.version++;
+        if (msg.merged) this.emit({ type: 'merged', room, kind: e.kind, id: e.id });
+        break;
+      }
+      case 'change':
+        this.applyServer(room, msg.entity);
+        this.setSeq(room, Math.max(this.roomSeq(room), msg.entity.seq));
+        this.version++;
+        this.emit({ type: 'change', room, kind: msg.entity.kind, id: msg.entity.id, summary: msg.summary, by: msg.entity.by });
+        break;
+      case 'error': {
+        if (msg.op) {
+          const k = c.keyByOp.get(msg.op);
+          if (k) {
+            c.keyByOp.delete(msg.op);
+            c.opByKey.delete(k);
+            c.dirty.delete(k);
+            const e = this.entities.get(k);
+            if (e) {
+              // The server refused the change: go back to what it has.
+              if (e.serverRev === 0) {
+                this.entities.delete(k);
+                this.removeQueue.add(k);
+                this.scheduleSave();
+              } else {
+                e.pending = null;
+                e.data = e.serverData;
+                e.deleted = false;
+                if (e.kind === 'song' && e.data) e.meta = computeMeta((e.data as SongData).text);
+                this.queueSave(e);
+              }
+              this.version++;
+              this.emit({ type: 'error', room, kind: e.kind, id: e.id, code: msg.code });
+              break;
+            }
+          }
+          const req = c.requests.get(msg.op);
+          if (req) {
+            c.requests.delete(msg.op);
+            req(msg);
+            break;
+          }
+        }
+        this.emit({ type: 'error', room, code: msg.code });
+        break;
+      }
+      case 'history':
+      case 'revision': {
+        const req = c.requests.get(msg.op);
+        if (req) {
+          c.requests.delete(msg.op);
+          req(msg);
+        }
+        break;
+      }
+    }
+  }
+
+  private applyServer(room: string, e: Entity) {
+    const k = key(room, e.kind, e.id);
+    let local = this.entities.get(k);
+    if (!local) {
+      local = { room, kind: e.kind, id: e.id, data: e.data, deleted: e.deleted, rev: e.rev, by: e.by, at: e.at, serverData: e.data, serverRev: e.rev, pending: null };
+      this.entities.set(k, local);
+    } else {
+      local.serverData = e.data;
+      local.serverRev = e.rev;
+      if (!local.pending) {
+        local.data = e.data;
+        local.deleted = e.deleted;
+        local.rev = e.rev;
+        local.by = e.by;
+        local.at = e.at;
+      }
+    }
+    if (local.kind === 'song' && local.data && !local.pending) local.meta = computeMeta((local.data as SongData).text);
+    this.queueSave(local);
+  }
+
+  private setSeq(room: string, seq: number) {
+    this.seqs.set(room, seq);
+    const r = this.room(room);
+    if (r) r.seq = seq;
+    // Stored together with the entities (see persist), never ahead of them.
+    this.seqQueue.add(room);
+    this.scheduleSave();
+  }
+
+  // ---------- Persistence ----------
+
+  /**
+   * Store a changed entity as a new object. Views compare by identity, so an entity that
+   * was changed in place would not be re-rendered.
+   */
+  private queueSave(e: LocalEntity) {
+    const k = key(e.room, e.kind, e.id);
+    if (this.entities.has(k)) {
+      const copy = { ...e };
+      this.entities.set(k, copy);
+      e = copy;
+    }
+    this.saveQueue.set(k, e);
+    this.removeQueue.delete(k);
+    this.scheduleSave();
+  }
+
+  private scheduleSave() {
+    if (this.saveTimer) return;
+    this.saveTimer = setTimeout(() => void this.persist(), 300);
+  }
+
+  async persist() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = undefined;
+    const values = [...this.saveQueue.values()].map((e) => ({ ...e }));
+    const removed = [...this.removeQueue].map((k) => {
+      const [room, kind, ...rest] = k.split('|');
+      return [room, kind, rest.join('|')] as IDBValidKey;
+    });
+    const rooms = [...this.seqQueue].map((id) => ({ id, seq: this.seqs.get(id) ?? 0 }));
+    this.saveQueue.clear();
+    this.removeQueue.clear();
+    this.seqQueue.clear();
+    try {
+      await idb.commit(values, removed, rooms);
+    } catch (err) {
+      console.warn('Could not save locally', err);
+    }
+  }
+
+  /** Move everything stored only on this device into the personal library. */
+  async moveLocalToAccount(): Promise<number> {
+    if (!this.user) return 0;
+    const target = this.prefRoom;
+    let n = 0;
+    for (const e of [...this.entities.values()]) {
+      if (e.room !== LOCAL_ROOM || e.deleted || !e.data) continue;
+      this.put(target, e.kind, e.id, e.data);
+      this.entities.delete(key(LOCAL_ROOM, e.kind, e.id));
+      this.removeQueue.add(key(LOCAL_ROOM, e.kind, e.id));
+      n++;
+    }
+    this.scheduleSave();
+    this.applySession(this.user, this.rooms.filter((r) => r.id !== LOCAL_ROOM));
+    return n;
+  }
+}
+
+export const store = new Store();

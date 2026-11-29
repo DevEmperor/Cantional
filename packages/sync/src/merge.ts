@@ -1,0 +1,148 @@
+/**
+ * Three-way merge for song texts and set records.
+ * The server merges an edit made on an older base with everything that happened since,
+ * so nobody has to accept or reject anything.
+ */
+
+interface Hunk {
+  /** Range in the base text [s, e). */
+  s: number;
+  e: number;
+  /** Replacement lines from the other text. */
+  lines: string[];
+}
+
+/** Line diff via LCS after trimming the common prefix and suffix. */
+export function diffLines(a: string[], b: string[]): Hunk[] {
+  let pre = 0;
+  while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+  let suf = 0;
+  while (suf < a.length - pre && suf < b.length - pre && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+  const A = a.slice(pre, a.length - suf);
+  const B = b.slice(pre, b.length - suf);
+  const n = A.length;
+  const m = B.length;
+  if (n === 0 && m === 0) return [];
+  if (n === 0 || m === 0) return [{ s: pre, e: pre + n, lines: B }];
+  // LCS table (songs are short; a few hundred lines at most).
+  const w = m + 1;
+  const dp = new Uint16Array((n + 1) * w);
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i * w + j] = A[i] === B[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+    }
+  }
+  const hunks: Hunk[] = [];
+  let i = 0;
+  let j = 0;
+  let cur: Hunk | null = null;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i] === B[j]) {
+      if (cur) hunks.push(cur);
+      cur = null;
+      i++;
+      j++;
+    } else if (j < m && (i === n || dp[i * w + j + 1] >= dp[(i + 1) * w + j])) {
+      cur ??= { s: pre + i, e: pre + i, lines: [] };
+      cur.lines.push(B[j]);
+      j++;
+    } else {
+      cur ??= { s: pre + i, e: pre + i, lines: [] };
+      i++;
+      cur.e = pre + i;
+    }
+  }
+  if (cur) hunks.push(cur);
+  return hunks;
+}
+
+interface SideHunk extends Hunk {
+  side: 0 | 1;
+}
+
+function splitText(t: string): { lines: string[]; nl: boolean } {
+  const nl = t.endsWith('\n');
+  const body = nl ? t.slice(0, -1) : t;
+  return { lines: body === '' && nl ? [''] : body.split('\n'), nl };
+}
+
+/**
+ * Merge `ours` (current server text) and `theirs` (incoming edit), both derived from `base`.
+ * Changes to different lines are combined. When both changed the same lines, `theirs`
+ * (the later edit) wins. Lines inserted by both at the same place are all kept.
+ */
+export function merge3(base: string, ours: string, theirs: string): string {
+  if (ours === theirs) return ours;
+  if (base === ours) return theirs;
+  if (base === theirs) return ours;
+  const B = splitText(base).lines;
+  const O = splitText(ours);
+  const T = splitText(theirs);
+  const events: SideHunk[] = [
+    ...diffLines(B, O.lines).map((h) => ({ ...h, side: 0 as const })),
+    ...diffLines(B, T.lines).map((h) => ({ ...h, side: 1 as const })),
+  ].sort((x, y) => x.s - y.s || x.e - y.e || x.side - y.side);
+
+  const groups: { s: number; e: number; hunks: SideHunk[] }[] = [];
+  for (const h of events) {
+    const g = groups[groups.length - 1];
+    const overlaps = g && (h.s < g.e || (h.s === g.e && g.s === g.e && h.s === h.e) || (h.s === g.s && h.s === h.e && g.s === g.e));
+    if (g && overlaps) {
+      g.e = Math.max(g.e, h.e);
+      g.hunks.push(h);
+    } else {
+      groups.push({ s: h.s, e: h.e, hunks: [h] });
+    }
+  }
+
+  const apply = (g: { s: number; e: number }, hunks: SideHunk[]): string[] => {
+    const out: string[] = [];
+    let pos = g.s;
+    for (const h of hunks) {
+      out.push(...B.slice(pos, h.s), ...h.lines);
+      pos = h.e;
+    }
+    out.push(...B.slice(pos, g.e));
+    return out;
+  };
+
+  const result: string[] = [];
+  let pos = 0;
+  for (const g of groups) {
+    result.push(...B.slice(pos, g.s));
+    const mine = g.hunks.filter((h) => h.side === 0);
+    const yours = g.hunks.filter((h) => h.side === 1);
+    if (!yours.length) result.push(...apply(g, mine));
+    else if (!mine.length) result.push(...apply(g, yours));
+    else {
+      const a = apply(g, mine);
+      const b = apply(g, yours);
+      if (a.join('\n') === b.join('\n')) result.push(...a);
+      else if (g.s === g.e) result.push(...a, ...b);
+      else result.push(...b);
+    }
+    pos = g.e;
+  }
+  result.push(...B.slice(pos));
+  return result.join('\n') + (T.nl || O.nl ? '\n' : '');
+}
+
+function equal(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/**
+ * Field-wise merge of records (sets, profiles): a field changed in `theirs` relative to
+ * `base` takes `theirs`, otherwise the current value in `ours` is kept.
+ */
+export function mergeRecord<T extends Record<string, unknown>>(base: T | null | undefined, ours: T, theirs: T): T {
+  if (!base) return theirs;
+  const out: Record<string, unknown> = { ...ours };
+  for (const k of new Set([...Object.keys(theirs), ...Object.keys(base)])) {
+    if (!equal(theirs[k], base[k])) {
+      if (theirs[k] === undefined) delete out[k];
+      else out[k] = theirs[k];
+    }
+  }
+  return out as T;
+}

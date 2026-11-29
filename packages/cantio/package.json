@@ -1,0 +1,11 @@
+{
+  "name": "@cantional/cantio",
+  "version": "0.1.0",
+  "description": "Parser, serializer and transposer for the Cantio chart format, a superset of ChordPro",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

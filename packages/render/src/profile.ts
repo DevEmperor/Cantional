@@ -1,0 +1,334 @@
+/**
+ * Style profiles: how each element of a chart looks. A profile is plain JSON, becomes CSS
+ * custom properties, and changing it never re-renders the song.
+ */
+
+export type FontId = 'system' | 'humanist' | 'serif' | 'rounded' | 'condensed' | 'mono';
+
+export const FONTS: Record<FontId, { stack: string; stretch?: string }> = {
+  system: { stack: 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif' },
+  humanist: { stack: '"Avenir Next", Avenir, "Segoe UI", "Source Sans 3", "Source Sans Pro", "Noto Sans", "Open Sans", sans-serif' },
+  serif: { stack: '"Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", "Source Serif 4", Georgia, "Times New Roman", serif' },
+  rounded: { stack: 'ui-rounded, "SF Pro Rounded", Nunito, "Varela Round", "Arial Rounded MT Bold", system-ui, sans-serif' },
+  condensed: { stack: '"Roboto Condensed", "Arial Narrow", "Helvetica Neue", "Liberation Sans Narrow", "Noto Sans", sans-serif', stretch: 'condensed' },
+  mono: { stack: 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace' },
+};
+
+export interface ElementStyle {
+  visible: boolean;
+  font: FontId;
+  /** Relative to the page font size (1 = same). */
+  size: number;
+  color: string;
+  background: string;
+  weight: number;
+  italic: boolean;
+  uppercase: boolean;
+}
+
+export type StyledSection = 'intro' | 'verse' | 'prechorus' | 'chorus' | 'bridge' | 'interlude' | 'instrumental' | 'outro' | 'tag' | 'other';
+
+export const STYLED_SECTIONS: StyledSection[] = ['intro', 'verse', 'prechorus', 'chorus', 'bridge', 'interlude', 'instrumental', 'outro', 'tag', 'other'];
+
+export interface SectionStyle {
+  background: string;
+  /** Colour of a bar on the left edge ('' = none). */
+  accent: string;
+  /** Indent in em. */
+  indent: number;
+}
+
+export interface StyleProfile {
+  id: string;
+  name: string;
+  builtin?: boolean;
+  page: {
+    background: string;
+    color: string;
+    font: FontId;
+    /** Base font size in px. */
+    size: number;
+    lineHeight: number;
+    /** 0 = automatic (as many columns of `columnWidth` as fit), otherwise a fixed count. */
+    columns: number;
+    /** Minimum column width in em for automatic columns. */
+    columnWidth: number;
+    padding: number;
+    /** Space between sections in em. */
+    sectionGap: number;
+  };
+  title: ElementStyle;
+  meta: ElementStyle;
+  label: ElementStyle & { mode: 'full' | 'short' };
+  lyrics: ElementStyle;
+  chord: ElementStyle & { position: 'above' | 'inline' };
+  comment: ElementStyle;
+  cue: ElementStyle;
+  translation: ElementStyle;
+  map: { visible: boolean };
+  sections: Record<StyledSection, SectionStyle>;
+}
+
+const el = (o: Partial<ElementStyle> = {}): ElementStyle => ({
+  visible: true,
+  font: 'system',
+  size: 1,
+  color: '',
+  background: '',
+  weight: 400,
+  italic: false,
+  uppercase: false,
+  ...o,
+});
+
+const plainSections = (): Record<StyledSection, SectionStyle> =>
+  Object.fromEntries(STYLED_SECTIONS.map((s) => [s, { background: '', accent: '', indent: 0 }])) as Record<StyledSection, SectionStyle>;
+
+export function lightProfile(): StyleProfile {
+  const sections = plainSections();
+  sections.chorus = { background: '', accent: '#d64545', indent: 0.6 };
+  sections.bridge = { background: '', accent: '#7a5af5', indent: 0.6 };
+  sections.prechorus = { background: '', accent: '#e08a1e', indent: 0.6 };
+  return {
+    id: 'light',
+    name: 'Hell',
+    builtin: true,
+    page: { background: '#ffffff', color: '#1d1a1f', font: 'system', size: 19, lineHeight: 1.3, columns: 0, columnWidth: 22, padding: 16, sectionGap: 0.9 },
+    title: el({ size: 1.45, weight: 700 }),
+    meta: el({ size: 0.8, color: '#6b6570' }),
+    label: { ...el({ size: 0.72, weight: 700, color: '#b3261e', uppercase: true }), mode: 'full' },
+    lyrics: el(),
+    chord: { ...el({ size: 0.92, weight: 700, color: '#c62828' }), position: 'above' },
+    comment: el({ size: 0.85, italic: true, color: '#6b6570' }),
+    cue: el({ size: 0.8, color: '#1565c0' }),
+    translation: el({ size: 0.92, italic: true, color: '#5f5a63' }),
+    map: { visible: true },
+    sections,
+  };
+}
+
+export function darkProfile(): StyleProfile {
+  const p = lightProfile();
+  p.id = 'dark';
+  p.name = 'Dunkel';
+  p.page.background = '#121014';
+  p.page.color = '#ece8ee';
+  p.meta.color = '#a49ca8';
+  p.label.color = '#ff6b6b';
+  p.chord.color = '#ff7a7a';
+  p.comment.color = '#a49ca8';
+  p.cue.color = '#82b1ff';
+  p.translation.color = '#b9b1bd';
+  p.sections.chorus.accent = '#ff6b6b';
+  p.sections.bridge.accent = '#a58bff';
+  p.sections.prechorus.accent = '#ffb257';
+  return p;
+}
+
+export function stageProfile(): StyleProfile {
+  const p = darkProfile();
+  p.id = 'stage';
+  p.name = 'Bühne';
+  p.page.background = '#000000';
+  p.page.color = '#ffffff';
+  p.page.size = 24;
+  p.page.columnWidth = 20;
+  p.page.font = 'humanist';
+  p.lyrics.font = 'humanist';
+  p.chord.color = '#ffd400';
+  p.chord.size = 1;
+  p.label.color = '#ffd400';
+  p.label.mode = 'short';
+  p.meta.visible = true;
+  p.sections.chorus = { background: '#161616', accent: '#ffd400', indent: 0.6 };
+  return p;
+}
+
+export function printProfile(): StyleProfile {
+  const p = lightProfile();
+  p.id = 'print';
+  p.name = 'Druck';
+  p.page.size = 12;
+  p.page.padding = 0;
+  p.page.columns = 2;
+  p.page.font = 'serif';
+  p.lyrics.font = 'serif';
+  p.chord.color = '#000000';
+  p.label.color = '#000000';
+  p.map.visible = false;
+  for (const s of STYLED_SECTIONS) p.sections[s].accent = s === 'chorus' ? '#000000' : '';
+  return p;
+}
+
+export const BUILTIN_PROFILES: StyleProfile[] = [lightProfile(), darkProfile(), stageProfile(), printProfile()];
+
+const COLOR_RE = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(?:,\s*[\d.]+%?\s*)?\)|transparent|currentcolor|[a-z]{3,20})$/i;
+
+function color(v: unknown, fallback: string): string {
+  return typeof v === 'string' && COLOR_RE.test(v.trim()) ? v.trim() : fallback;
+}
+
+function num(v: unknown, min: number, max: number, fallback: number): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
+function font(v: unknown, fallback: FontId): FontId {
+  return typeof v === 'string' && v in FONTS ? (v as FontId) : fallback;
+}
+
+function bool(v: unknown, fallback: boolean): boolean {
+  return typeof v === 'boolean' ? v : fallback;
+}
+
+function cleanElement<T extends ElementStyle>(v: unknown, base: T): T {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  return {
+    ...base,
+    visible: bool(o.visible, base.visible),
+    font: font(o.font, base.font),
+    size: num(o.size, 0.4, 3, base.size),
+    color: o.color === '' ? '' : color(o.color, base.color),
+    background: o.background === '' ? '' : color(o.background, base.background),
+    weight: num(o.weight, 100, 900, base.weight),
+    italic: bool(o.italic, base.italic),
+    uppercase: bool(o.uppercase, base.uppercase),
+  };
+}
+
+/** Validate a profile from storage or another device; unknown or unsafe values fall back. */
+export function sanitizeProfile(input: unknown, base: StyleProfile = lightProfile()): StyleProfile {
+  const o = (input && typeof input === 'object' ? input : {}) as Record<string, any>;
+  const page = (o.page ?? {}) as Record<string, unknown>;
+  const sections = { ...base.sections };
+  for (const s of STYLED_SECTIONS) {
+    const v = (o.sections?.[s] ?? {}) as Record<string, unknown>;
+    sections[s] = {
+      background: v.background === '' ? '' : color(v.background, base.sections[s].background),
+      accent: v.accent === '' ? '' : color(v.accent, base.sections[s].accent),
+      indent: num(v.indent, 0, 4, base.sections[s].indent),
+    };
+  }
+  return {
+    id: typeof o.id === 'string' && /^[\w-]{1,64}$/.test(o.id) ? o.id : base.id,
+    name: typeof o.name === 'string' ? o.name.slice(0, 60) : base.name,
+    builtin: false,
+    page: {
+      background: color(page.background, base.page.background),
+      color: color(page.color, base.page.color),
+      font: font(page.font, base.page.font),
+      size: num(page.size, 8, 72, base.page.size),
+      lineHeight: num(page.lineHeight, 1, 2.5, base.page.lineHeight),
+      columns: Math.round(num(page.columns, 0, 4, base.page.columns)),
+      columnWidth: num(page.columnWidth, 10, 60, base.page.columnWidth),
+      padding: num(page.padding, 0, 80, base.page.padding),
+      sectionGap: num(page.sectionGap, 0, 4, base.page.sectionGap),
+    },
+    title: cleanElement(o.title, base.title),
+    meta: cleanElement(o.meta, base.meta),
+    label: { ...cleanElement(o.label, base.label), mode: o.label?.mode === 'short' ? 'short' : o.label?.mode === 'full' ? 'full' : base.label.mode },
+    lyrics: cleanElement(o.lyrics, base.lyrics),
+    chord: { ...cleanElement(o.chord, base.chord), position: o.chord?.position === 'inline' ? 'inline' : o.chord?.position === 'above' ? 'above' : base.chord.position },
+    comment: cleanElement(o.comment, base.comment),
+    cue: cleanElement(o.cue, base.cue),
+    translation: cleanElement(o.translation, base.translation),
+    map: { visible: bool(o.map?.visible, base.map.visible) },
+    sections,
+  };
+}
+
+function elementVars(prefix: string, e: ElementStyle, inheritColor = 'inherit'): string[] {
+  const f = FONTS[e.font];
+  return [
+    `--ct-${prefix}-display:${e.visible ? 'block' : 'none'}`,
+    `--ct-${prefix}-font:${f.stack}`,
+    `--ct-${prefix}-stretch:${f.stretch ?? 'normal'}`,
+    `--ct-${prefix}-size:${e.size}em`,
+    `--ct-${prefix}-color:${e.color || inheritColor}`,
+    `--ct-${prefix}-bg:${e.background || 'transparent'}`,
+    `--ct-${prefix}-weight:${e.weight}`,
+    `--ct-${prefix}-style:${e.italic ? 'italic' : 'normal'}`,
+    `--ct-${prefix}-transform:${e.uppercase ? 'uppercase' : 'none'}`,
+  ];
+}
+
+/** CSS custom properties for a profile, scoped to `scope`. */
+export function profileCss(p: StyleProfile, scope = '.ct'): string {
+  const page = p.page;
+  const vars = [
+    `--ct-bg:${page.background}`,
+    `--ct-fg:${page.color}`,
+    `--ct-font:${FONTS[page.font].stack}`,
+    `--ct-size:${page.size}px`,
+    `--ct-lh:${page.lineHeight}`,
+    `--ct-cols:${page.columns || 'auto'}`,
+    `--ct-colw:${page.columns ? 'auto' : page.columnWidth + 'em'}`,
+    `--ct-pad:${page.padding}px`,
+    `--ct-secgap:${page.sectionGap}em`,
+    ...elementVars('title', p.title),
+    ...elementVars('meta', p.meta),
+    ...elementVars('label', p.label),
+    ...elementVars('lyr', p.lyrics),
+    ...elementVars('ch', p.chord),
+    ...elementVars('com', p.comment),
+    ...elementVars('cue', p.cue),
+    ...elementVars('tr', p.translation),
+    `--ct-map-display:${p.map.visible ? 'flex' : 'none'}`,
+  ];
+  const rules = [`${scope}{${vars.join(';')}}`];
+  for (const s of STYLED_SECTIONS) {
+    const st = p.sections[s];
+    const sv = [
+      `--ct-sec-bg:${st.background || 'transparent'}`,
+      `--ct-sec-accent:${st.accent || 'transparent'}`,
+      `--ct-sec-indent:${st.indent}em`,
+      `--ct-sec-padv:${st.background ? '.35em' : '0'}`,
+    ];
+    rules.push(`${scope} .ct-t-${s}{${sv.join(';')}}`);
+  }
+  if (p.label.mode === 'short') rules.push(`${scope} .ct-label-full{display:none}${scope} .ct-label-short{display:inline}`);
+  if (p.chord.position === 'inline') {
+    rules.push(
+      `${scope} .ct-c{display:inline}${scope} .ct-c .ct-ch{display:inline;padding:0 .2em 0 0;line-height:inherit}${scope} .ct-c .ct-ch::before{content:"["}${scope} .ct-c .ct-ch::after{content:"]"}`,
+    );
+  }
+  return rules.join('\n');
+}
+
+/** Static rules shared by every profile. */
+export const BASE_CSS = `
+.ct{background:var(--ct-bg);color:var(--ct-fg);font-family:var(--ct-font);font-size:var(--ct-size);line-height:var(--ct-lh);padding:var(--ct-pad);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ct-head{margin:0 0 .6em}
+.ct-title{display:var(--ct-title-display);font-family:var(--ct-title-font);font-stretch:var(--ct-title-stretch);font-size:var(--ct-title-size);color:var(--ct-title-color);background:var(--ct-title-bg);font-weight:var(--ct-title-weight);font-style:var(--ct-title-style);text-transform:var(--ct-title-transform);margin:0;line-height:1.15}
+.ct-sub,.ct-meta{display:var(--ct-meta-display);font-family:var(--ct-meta-font);font-size:var(--ct-meta-size);color:var(--ct-meta-color);font-weight:var(--ct-meta-weight);margin-top:.15em}
+.ct-meta span+span::before{content:" · "}
+.ct-map{display:var(--ct-map-display);flex-wrap:wrap;gap:.3em;margin:0 0 .8em}
+.ct-map-item{font:inherit;font-size:.7em;font-weight:600;line-height:1.6;border-radius:999px;padding:0 .7em;border:1px solid var(--ct-label-color);background:transparent;color:var(--ct-label-color);cursor:pointer}
+.ct-body{column-width:var(--ct-colw);column-count:var(--ct-cols);column-gap:2em;column-fill:balance}
+.ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .4em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:2px}
+.ct-label{display:var(--ct-label-display);font-family:var(--ct-label-font);font-stretch:var(--ct-label-stretch);font-size:var(--ct-label-size);color:var(--ct-label-color);background:var(--ct-label-bg);font-weight:var(--ct-label-weight);font-style:var(--ct-label-style);text-transform:var(--ct-label-transform);letter-spacing:.03em;line-height:1.3;margin:0 0 .1em}
+.ct-label-short{display:none}
+.ct-repeat{margin-left:.5em}
+.ct-line{font-family:var(--ct-lyr-font);font-stretch:var(--ct-lyr-stretch);font-size:var(--ct-lyr-size);color:var(--ct-lyr-color);font-weight:var(--ct-lyr-weight);font-style:var(--ct-lyr-style);white-space:pre-wrap;overflow-wrap:break-word;min-height:1em}
+.ct-w{white-space:nowrap}
+.ct-c{display:inline-block;vertical-align:baseline;white-space:pre}
+.ct-ch{font-family:var(--ct-ch-font);font-stretch:var(--ct-ch-stretch);font-size:var(--ct-ch-size);color:var(--ct-ch-color);background:var(--ct-ch-bg);font-weight:var(--ct-ch-weight);font-style:var(--ct-ch-style);white-space:pre}
+.ct-c .ct-ch{display:block;line-height:1.15;padding-right:.35em}
+.ct-chordline .ct-ch{display:inline-block;margin-right:.9em}
+.ct-comment{font-family:var(--ct-com-font);font-size:var(--ct-com-size);color:var(--ct-com-color);background:var(--ct-com-bg);font-weight:var(--ct-com-weight);font-style:var(--ct-com-style);display:var(--ct-com-display)}
+.ct-comment-box{display:inline-block;border:1px solid currentColor;padding:0 .35em;margin:.1em 0}
+.ct-comment-highlight{font-weight:700}
+.ct-cue{font-family:var(--ct-cue-font);font-size:var(--ct-cue-size);color:var(--ct-cue-color);background:var(--ct-cue-bg);font-weight:var(--ct-cue-weight);font-style:var(--ct-cue-style);display:var(--ct-cue-display)}
+.ct-cue-inst{font-weight:700}
+.ct-voice{font-size:.75em;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.ct-trans{font-family:var(--ct-tr-font);font-size:var(--ct-tr-size);color:var(--ct-tr-color);font-style:var(--ct-tr-style);font-weight:var(--ct-tr-weight);display:var(--ct-tr-display)}
+.ct-trans:not(:first-child){margin-top:.35em}
+.ct-raw{font-family:${FONTS.mono.stack};font-size:.85em;white-space:pre;overflow-x:auto;margin:0}
+.ct-gap{height:.55em}
+.ct-again{font-size:.85em;opacity:.7;font-style:italic}
+.ct-slide{display:none}
+.ct-foot{margin-top:1.2em;font-size:.65em;opacity:.65}
+.ct-changed{animation:ct-flash 5s ease-out 1}
+@keyframes ct-flash{0%{outline:3px solid #ffb300;outline-offset:2px}70%{outline:3px solid rgba(255,179,0,.5);outline-offset:2px}100%{outline:3px solid transparent;outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){.ct-changed{animation:none;outline:3px solid #ffb300}}
+`;

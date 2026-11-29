@@ -1,0 +1,7 @@
+{
+  "_comment": "Test accounts for the local development server only (wrangler/vite dev, local D1). Never used anywhere else.",
+  "accounts": [
+    { "name": "Anna Test", "email": "anna@example.test", "password": "Lobpreis-Test-2026" },
+    { "name": "Ben Test", "email": "ben@example.test", "password": "Lobpreis-Test-2026" }
+  ]
+}

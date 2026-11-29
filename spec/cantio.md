@@ -1,0 +1,172 @@
+# Cantio – a chart format for worship teams
+
+Version 0.1 (draft) · Licence: CC BY 4.0
+
+Cantio is a plain-text format for songs with chords. It is a **superset of ChordPro 6**: every valid ChordPro file is a valid Cantio file, including the ChordPro export of CCLI SongSelect. Cantio adds what bands need on stage and in planning: a song order (flow) separate from the sections, stable section ids, beats, translations, instrument cues and a fixed metadata vocabulary.
+
+The reference implementation is [`packages/cantio`](../packages/cantio) (TypeScript, MIT). Examples are in [`examples/`](examples).
+
+## 1. Principles
+
+1. **Superset.** Everything ChordPro 6 defines keeps its meaning.
+2. **Way back.** A Cantio file can always be written as plain ChordPro; extensions become `x_` directives or comments.
+3. **Hand-writable.** The text is the source of truth. Programs work on a parsed tree derived from it.
+4. **Stable anchors.** Sections have ids, so annotations, reading positions and change notices survive edits.
+5. **Content, not looks.** A song says what an element is. How it looks is decided by the reader's style profile.
+
+## 2. File
+
+- UTF-8, any line ending. Extension `.cantio`; `.cho`/`.chordpro` are read as well.
+- `{cantio: 1}` marks a Cantio file and its version. It is optional; files without it are read the same way.
+- Lines starting with `#` are source comments and are not shown.
+
+## 3. Directives
+
+A directive is a line `{name}` or `{name: value}`. ChordPro also allows `{name value}`.
+
+**Selectors.** A directive may end in `-selector`: `{comment-guitar: …}`. A selector of two or three lowercase letters (optionally with a region, `pt-br`) that is not an instrument name is a **language**; anything else is an instrument or user, as in ChordPro.
+
+**Attributes.** Section starts may carry `key="value"` attributes: `{start_of_verse id=V1 label="Strophe 1" energy=2}`. Values without spaces need no quotes. `{start_of_verse: Label}` (ChordPro) is the same as `label="Label"`.
+
+## 4. Metadata
+
+| Directive | Meaning |
+|---|---|
+| `title`, `subtitle`, `sorttitle` | as ChordPro |
+| `artist` | performer |
+| `composer`, `lyricist`, `arranger` | as ChordPro |
+| `copyright`, `album`, `year` | as ChordPro |
+| `key`, `time`, `tempo`, `duration`, `capo` | as ChordPro |
+| `ccli` | CCLI song number |
+| `ccli_license` | CCLI licence number shown on the source file |
+
+Further fields use the ChordPro form `{meta: name value}`:
+
+| Name | Meaning |
+|---|---|
+| `author` | writer whose role is unknown (SongSelect lists writers this way) |
+| `translator` | translator of the lyrics |
+| `language` | language of the original lyrics (BCP 47, e.g. `de`) |
+| `notation` | `german` when chord roots are written H (= B) and B (= B♭) |
+| `scripture` | Bible reference, e.g. `Ps 96,1-3` (repeatable) |
+| `theme`, `tag` | comma-separated themes and tags |
+| `range` | melody range, e.g. `D4-E5` |
+| `link` | URL of a recording or sheet source (repeatable) |
+
+## 5. Sections
+
+### 5.1 Types
+
+Sections are written as environments `{start_of_X}` … `{end_of_X}`. Known types:
+
+`intro`, `verse`, `prechorus`, `chorus`, `bridge`, `interlude`, `instrumental`, `outro`, `tag`, `vamp` and the ChordPro verbatim types `tab`, `grid`, `abc`, `ly`, `svg`, `textblock`. Other names are allowed and are treated as generic sections.
+
+ChordPro's `{chorus}` repeats the last chorus.
+
+### 5.2 Ids
+
+Every section has an id. It is either given (`id=V1`) or derived:
+
+| Type | Prefix | Numbered |
+|---|---|---|
+| verse | `V` | always (`V1`, `V2`) |
+| chorus | `C` | only if there are several |
+| prechorus | `PC` | only if there are several |
+| bridge | `B` | only if there are several |
+| intro / outro | `I` / `O` | only if there are several |
+| interlude / instrumental | `IL` / `INS` | only if there are several |
+| tag / vamp | `T` / `VA` | only if there are several |
+| other, unlabelled paragraph | `S` | always |
+
+A number in the label is used for the id (`Verse 3` → `V3`); otherwise sections are counted by type.
+
+### 5.3 Labels
+
+A label is shown as written. A label that only names type and number (`Verse 2`, `Strophe 2`, `Chorus`) may be shown in the reader's language.
+
+### 5.4 Reading other dialects
+
+- **SongSelect:** sections are written as `{comment: Verse 1}` followed by lines. A comment whose whole text is a section name starts a section; the section ends at the next blank line. The footer (`CCLI Song # …`, writers, `©`, terms, `CCLI License # …`) becomes `ccli`, `author`, `copyright` and `ccli_license`.
+- **Plain label lines:** a line such as `Verse 1`, `Chorus:` or `[Bridge]` at the start of a paragraph is a section label.
+- **Chords over lyrics:** a line that consists only of chords is merged into the lyric line below by column. A converter is part of the reference implementation.
+
+## 6. Lyrics and chords
+
+- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio).
+- `[*Coda]` is an annotation: shown in the chord row, never transposed.
+- `[N.C.]`, `[x]`, `[|]`, `[%]` are markers and are not transposed.
+- Chord names follow ChordPro: root (`C`–`B` with `#`/`b`), quality (`m7`, `sus4`, `maj7`, `6/9` …), optional bass (`/F#`). Parentheses mark an optional chord: `[(G)]`.
+- With `{meta: notation german}` roots are read in German notation (`H`, `B`, `Fis`, `Es`).
+- `\[`, `\]`, `\{`, `\}` and `\\` write the characters literally.
+
+## 7. Song order (flow)
+
+```
+{flow: I V1 C V2 C B*2 C}
+{flow-short: V1 C B C}
+```
+
+- `{flow}` is the default order; `{flow-NAME}` defines a named alternative (the selector is the name).
+- Items are section ids, separated by spaces or commas. `*2`, `×2`, `(2x)` or a following `x2` repeat an item.
+- An item may also name a section by label (`Chorus`, `Verse 2`) or by an unambiguous prefix.
+- A set (see 10) may define its own order for one occasion.
+
+## 8. Translations
+
+A section with a language selector is a translation of the section with the same id:
+
+```
+{start_of_verse id=V1}
+Großer Gott, wir loben dich
+{end_of_verse}
+
+{start_of_verse-en id=V1}
+Holy God, we praise Thy name
+{end_of_verse-en}
+```
+
+ChordPro readers ignore sections whose selector does not apply, so translations do not disturb them.
+
+## 9. Stage information
+
+| Directive | Meaning |
+|---|---|
+| `{cue-drums: only hi-hat}` | cue for one instrument (`drums`, `bass`, `guitar`, `keys`, `vocals`, `tech` …); without selector for everybody |
+| `{voice: women}` | who sings the following lines; `{voice}` ends it |
+| `{slide_break}` | slide change for projection |
+| `energy=1…5` (section attribute) | dynamic level of a section |
+| `at=0:14` (section attribute) | position in a reference recording |
+
+## 10. Related files
+
+Cantio keeps the song the same for everybody. Everything else lives beside it as JSON:
+
+| File | Content |
+|---|---|
+| Set | title, date, items (song id, key, flow, notes), headings and notes |
+| Personal layer | per song and person: capo, transposition, notation, simplified chords, text size |
+| Style profile | how each element looks: fonts, sizes, colours, backgrounds, columns |
+
+Their schemas are defined by `packages/sync/src/protocol.ts` and `packages/render/src/profile.ts`.
+
+## 11. Writing plain ChordPro
+
+| Cantio | ChordPro |
+|---|---|
+| `{cantio: 1}` | dropped |
+| `[G:4]` | `[G]` |
+| section attributes | dropped, label kept |
+| non-ChordPro section types | `{start_of_verse: Label}` |
+| `{flow…}` | `{x_flow…}` |
+| `{cue-X: …}` | `{comment_italic-X: …}` |
+| `{voice: …}`, `{slide_break}` | `{x_voice: …}`, `{x_slide_break}` |
+| translations | kept (selectors are ChordPro) |
+
+## 12. Conformance levels
+
+- **A – Read:** ChordPro 6 and the SongSelect dialect.
+- **B – Structure:** section ids, flows, metadata vocabulary, translations, voices, cues.
+- **C – Time:** beats, rhythm marks, timestamps.
+- **D – Stage:** slide breaks, energy, MIDI (not yet specified).
+
+The reference implementation covers A and B and parses the syntax of C and D.

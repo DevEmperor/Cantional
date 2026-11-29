@@ -1,0 +1,303 @@
+<script lang="ts">
+  import {
+    LETTERS,
+    LETTER_PC,
+    chordToString,
+    keyToString,
+    letterIndex,
+    mod12,
+    noteToString,
+    parse,
+    parseChord,
+    parseKey,
+    pitchClass,
+    transposeChord,
+    transposeKey,
+    type Key,
+  } from '@cantional/cantio';
+  import { BASE_CSS, profileCss, renderSong } from '@cantional/render';
+  import type { SongData } from '@cantional/sync';
+  import { onMount } from 'svelte';
+  import { createEditor, insertAtCursor, replaceDoc, type EditorView } from '../lib/cm.ts';
+  import { t } from '../lib/i18n.svelte.ts';
+  import { IconBack, IconCheck, IconMinus, IconPlus } from '../lib/icons.ts';
+  import { currentProfile } from '../lib/profiles.ts';
+  import { back } from '../lib/router.svelte.ts';
+  import { settings } from '../lib/settings.svelte.ts';
+  import { renderTexts } from '../lib/songs.ts';
+  import { store } from '../lib/store.svelte.ts';
+  import { debounce } from '../lib/util.ts';
+
+  let { room, id }: { room: string; id: string } = $props();
+
+  const entity = $derived.by(() => {
+    store.version;
+    return store.get<SongData>(room, 'song', id);
+  });
+
+  let host: HTMLElement | undefined = $state();
+  let view: EditorView | undefined;
+  let text = $state('');
+  let dirty = $state(false);
+  let tab = $state<'text' | 'preview'>('text');
+
+  const save = debounce((value: string) => {
+    const e = store.get<SongData>(room, 'song', id);
+    if (!e?.data) return;
+    store.put<SongData>(room, 'song', id, { ...e.data, text: value });
+    dirty = false;
+  }, 700);
+
+  onMount(() => {
+    text = entity?.data?.text ?? '';
+    if (host)
+      view = createEditor(host, text, (value) => {
+        text = value;
+        dirty = true;
+        save(value);
+      });
+    return () => {
+      save.flush();
+      view?.destroy();
+    };
+  });
+
+  // Changes from others (or merged results) flow into the editor when we are not typing.
+  $effect(() => {
+    const e = entity;
+    if (!view || !e?.data || dirty || e.pending) return;
+    if (e.data.text !== view.state.doc.toString()) {
+      replaceDoc(view, e.data.text);
+      text = e.data.text;
+      dirty = false;
+      save.cancel();
+    }
+  });
+
+  const song = $derived(parse(text));
+  const diagnostics = $derived(song.diagnostics.filter((d) => d.severity !== 'info'));
+  const profile = $derived.by(() => {
+    store.version;
+    settings.profileId;
+    return currentProfile();
+  });
+  const preview = $derived(renderSong(song, { texts: renderTexts(), notation: settings.notation, unicode: settings.unicode, map: false }).html);
+  const css = $derived(BASE_CSS + profileCss(profile, '.ct-prev'));
+
+  const songKey = $derived(parseKey(song.meta.find((m) => m.name === 'key')?.value) as Key | null);
+  // Diatonic chords of the key, spelled by scale degree (E major: E F#m G#m A B C#m).
+  const palette = $derived.by(() => {
+    if (!songKey) return ['C', 'Dm', 'Em', 'F', 'G', 'Am'];
+    const qualities = songKey.minor ? ['m', 'dim', '', 'm', 'm', '', ''] : ['', 'm', 'm', '', '', 'm', 'dim'];
+    const steps = songKey.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+    const tonicPc = pitchClass(songKey.tonic);
+    return steps.map((s, i) => {
+      const letter = LETTERS[(letterIndex(songKey.tonic.letter) + i) % 7];
+      let acc = mod12(tonicPc + s - LETTER_PC[letter]);
+      if (acc > 6) acc -= 12;
+      return noteToString({ letter, acc }) + qualities[i];
+    });
+  });
+
+  const SECTIONS = [
+    ['intro', 'Intro'],
+    ['verse', 'Verse'],
+    ['prechorus', 'Pre-Chorus'],
+    ['chorus', 'Chorus'],
+    ['bridge', 'Bridge'],
+    ['interlude', 'Interlude'],
+    ['outro', 'Outro'],
+    ['tag', 'Tag'],
+  ] as const;
+
+  function insertSection(type: string) {
+    if (!view) return;
+    const label = t('type.' + type);
+    insertAtCursor(view, `\n{start_of_${type}: ${label}}\n\n{end_of_${type}}\n`);
+  }
+
+  /** Rewrite all chords of the source in another key. */
+  function transposeSource(semis: number) {
+    if (!view) return;
+    const key = songKey;
+    const target = key ? transposeKey(key, semis) : null;
+    const out = view.state.doc
+      .toString()
+      .split('\n')
+      .map((line) => {
+        if (/^\s*\{\s*key\s*:/i.test(line)) return target ? line.replace(/(\{\s*key\s*:\s*)([^}]*)(\})/i, `$1${keyToString(target)}$3`) : line;
+        if (/^\s*[{#]/.test(line)) return line;
+        return line.replace(/\[([^\]*][^\]]*)\]/g, (m, inner: string) => {
+          const [name, beats] = inner.split(':');
+          const c = parseChord(name);
+          if (!c) return m;
+          return `[${chordToString(transposeChord(c, key, target, semis))}${beats ? ':' + beats : ''}]`;
+        });
+      })
+      .join('\n');
+    replaceDoc(view, out);
+  }
+</script>
+
+{@html `<style>${css}</style>`}
+
+<div class="editor">
+  <header class="bar">
+    <button class="icon-btn" onclick={() => { save.flush(); back(`/song/${room}/${id}`); }} aria-label={t('common.back')}><IconBack size={22} /></button>
+    <strong class="grow name">{song.meta.find((m) => m.name === 'title')?.value || t('song.untitled')}</strong>
+    <span class="muted small status">{dirty || entity?.pending ? t('editor.saving') : t('editor.saved')}</span>
+    <button class="btn small primary" onclick={() => { save.flush(); back(`/song/${room}/${id}`); }}><IconCheck size={16} />{t('editor.done')}</button>
+  </header>
+
+  <div class="tools">
+    <select class="input tool" onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; if (v) insertSection(v); (e.currentTarget as HTMLSelectElement).value = ''; }} aria-label={t('editor.insertSection')}>
+      <option value="">{t('editor.insertSection')}</option>
+      {#each SECTIONS as [type]}<option value={type}>{t('type.' + type)}</option>{/each}
+    </select>
+    <div class="chords" aria-label={t('editor.chords')}>
+      {#each palette as c}<button class="chip" onclick={() => view && insertAtCursor(view, `[${c}]`)}>{c}</button>{/each}
+    </div>
+    <div class="row transpose">
+      <span class="muted small">{t('editor.transpose')}</span>
+      <button class="icon-btn" onclick={() => transposeSource(-1)} aria-label={t('song.down')}><IconMinus size={18} /></button>
+      <button class="icon-btn" onclick={() => transposeSource(1)} aria-label={t('song.up')}><IconPlus size={18} /></button>
+    </div>
+    <div class="tabs-sm chips">
+      <button class="chip" aria-pressed={tab === 'text'} onclick={() => (tab = 'text')}>{t('editor.text')}</button>
+      <button class="chip" aria-pressed={tab === 'preview'} onclick={() => (tab = 'preview')}>{t('editor.preview')}</button>
+    </div>
+  </div>
+
+  {#if diagnostics.length}
+    <ul class="diags">
+      {#each diagnostics.slice(0, 5) as d}
+        <li class={d.severity}>{t('diag.' + d.code, d.params)}{d.line ? ` · ${t('diag.line', { n: d.line })}` : ''}</li>
+      {/each}
+    </ul>
+  {/if}
+
+  <div class="split" data-tab={tab}>
+    <div class="code" bind:this={host}></div>
+    <div class="prev ct ct-prev">{@html preview}</div>
+  </div>
+  <details class="help">
+    <summary>{t('editor.helpTitle')}</summary>
+    <pre>{`{title: …}  {key: G}  {tempo: 72}  {time: 4/4}  {ccli: …}
+{start_of_verse: Strophe 1} … {end_of_verse}
+{start_of_chorus} … {end_of_chorus}   {chorus}
+[G]Text mit [C]Akkorden   [G:4] = 4 Schläge   [*Coda] = Hinweis
+{flow: I V1 C V2 C B*2 C}   {flow-kurz: V1 C}
+{cue-drums: nur Hi-Hat}   {comment: …}   {voice: Frauen}
+{start_of_verse-en id=V1} … {end_of_verse-en}   (Übersetzung)`}</pre>
+  </details>
+</div>
+
+<style>
+  .editor {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: calc(0.3rem + env(safe-area-inset-top)) 0.6rem 0.3rem 0.3rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .status {
+    white-space: nowrap;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .tool {
+    width: auto;
+    min-height: 36px;
+    padding: 0.2rem 0.6rem;
+  }
+  .chords {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .chords .chip {
+    min-height: 32px;
+    padding: 0 0.6rem;
+    color: var(--accent);
+  }
+  .transpose {
+    gap: 0;
+  }
+  .diags {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+    background: var(--surface-2);
+  }
+  .diags .warning {
+    color: var(--warn);
+  }
+  .diags .error {
+    color: var(--danger);
+  }
+  .split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .code {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .prev {
+    overflow: auto;
+    border-left: 1px solid var(--border);
+  }
+  .split[data-tab='text'] .prev,
+  .split[data-tab='preview'] .code {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: 1fr 1fr;
+    }
+    .split[data-tab] .prev,
+    .split[data-tab] .code {
+      display: block;
+    }
+    .tabs-sm {
+      display: none;
+    }
+  }
+  .help {
+    padding: 0.4rem 0.9rem calc(0.4rem + env(safe-area-inset-bottom));
+    font-size: 0.8rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .help summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .help pre {
+    white-space: pre-wrap;
+    margin: 0.4rem 0 0;
+  }
+</style>

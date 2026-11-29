@@ -1,0 +1,146 @@
+/**
+ * Messages between a device and a room (a shared library) over one WebSocket.
+ * Every entity has a revision; every change in a room gets the next sequence number,
+ * so a device that reconnects asks for everything after the last number it saw.
+ */
+
+export type EntityKind = 'song' | 'set' | 'pref' | 'profile';
+
+export type Role = 'owner' | 'admin' | 'planner' | 'editor' | 'musician' | 'viewer';
+
+export const ROLES: readonly Role[] = ['owner', 'admin', 'planner', 'editor', 'musician', 'viewer'];
+
+export interface SongData {
+  /** Cantio source text. */
+  text: string;
+  /** The file as it was imported, so the original version can be restored. */
+  origin?: { text: string; source: string; file?: string; at: number };
+  /** Links to recordings or sheet sources. */
+  links?: string[];
+}
+
+export interface SetItem {
+  id: string;
+  type: 'song' | 'note' | 'heading';
+  songId?: string;
+  /** Library (room) the song lives in. */
+  roomId?: string;
+  key?: string;
+  flow?: string;
+  notes?: string;
+  title?: string;
+  minutes?: number;
+}
+
+export interface SetData {
+  title: string;
+  date?: string;
+  time?: string;
+  place?: string;
+  notes?: string;
+  items: SetItem[];
+}
+
+/** Personal layer for one song (lives in the personal room). */
+export interface PrefData {
+  semitones?: number;
+  key?: string;
+  capo?: number;
+  notation?: string;
+  simplify?: boolean;
+  flow?: string;
+  /** "" = original, "en" = translation only, ",en" = original plus translation. */
+  language?: string;
+  fontScale?: number;
+  /** Chart content: full (default), lyrics only, chords only. */
+  mode?: 'lyrics' | 'chords';
+}
+
+export interface Author {
+  id: string;
+  name: string;
+}
+
+export interface Entity<T = unknown> {
+  kind: EntityKind;
+  id: string;
+  rev: number;
+  data: T | null;
+  deleted: boolean;
+  by: Author | null;
+  at: number;
+  seq: number;
+}
+
+/** What changed, so devices can say "Anna changed the chorus". */
+export interface ChangeSummary {
+  created?: boolean;
+  deleted?: boolean;
+  restored?: boolean;
+  /** Song: ids of changed sections. */
+  sections?: string[];
+  flow?: boolean;
+  key?: { from?: string; to?: string };
+  meta?: boolean;
+  /** Set: changed fields / items. */
+  fields?: string[];
+  title?: string;
+  merged?: boolean;
+}
+
+export type ClientMessage =
+  | { t: 'hello'; since: number }
+  | { t: 'put'; op: string; kind: EntityKind; id: string; base: number; baseData?: unknown; data: unknown }
+  | { t: 'delete'; op: string; kind: EntityKind; id: string }
+  | { t: 'restore'; op: string; kind: EntityKind; id: string }
+  | { t: 'history'; op: string; kind: EntityKind; id: string }
+  | { t: 'revision'; op: string; kind: EntityKind; id: string; rev: number };
+
+export interface RoomInfo {
+  id: string;
+  name: string;
+  personal: boolean;
+  role: Role;
+}
+
+export type ServerMessage =
+  | { t: 'welcome'; seq: number; full: boolean; me: Author & { role: Role } }
+  | { t: 'batch'; entities: Entity[] }
+  | { t: 'synced'; seq: number }
+  | { t: 'ack'; op: string; entity: Entity; merged: boolean }
+  | { t: 'change'; entity: Entity; summary: ChangeSummary }
+  | { t: 'history'; op: string; revisions: Array<{ rev: number; by: Author | null; at: number }> }
+  | { t: 'revision'; op: string; rev: number; data: unknown }
+  | { t: 'error'; op?: string; code: string; message: string };
+
+/** Who may change what. */
+export function canWrite(role: Role, kind: EntityKind, personal: boolean): boolean {
+  if (personal) return role === 'owner';
+  if (kind === 'song') return role === 'owner' || role === 'admin' || role === 'planner' || role === 'editor';
+  if (kind === 'set') return role === 'owner' || role === 'admin' || role === 'planner';
+  // Personal layer and style profiles are only stored in personal rooms.
+  return false;
+}
+
+export function canManageMembers(role: Role): boolean {
+  return role === 'owner' || role === 'admin';
+}
+
+/** Hard limits that keep a free service free (see KONZEPT 9.4). */
+export const LIMITS = {
+  songsPerRoom: 5000,
+  setsPerRoom: 2000,
+  songBytes: 64 * 1024,
+  setBytes: 64 * 1024,
+  prefBytes: 4 * 1024,
+  profileBytes: 16 * 1024,
+  profilesPerRoom: 50,
+  prefsPerRoom: 10000,
+  membersPerOrg: 100,
+  orgsPerUser: 20,
+  historyPerEntity: 50,
+  /** Edits by the same person within this time count as one history entry. */
+  historyCoalesceMs: 10 * 60 * 1000,
+  emailsPerMonth: 2500,
+  batchBytes: 256 * 1024,
+} as const;

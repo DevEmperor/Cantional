@@ -1,0 +1,105 @@
+import { isMarker, parseChord } from './chord.ts';
+import { parseSectionLabel } from './sections.ts';
+
+/** True when the text uses ChordPro syntax (directives or inline chords). */
+export function looksLikeChordPro(text: string): boolean {
+  return /^\s*\{[A-Za-z_][\w-]*\s*[:}\s]/m.test(text) || /\[[A-H][^\]\n]{0,12}\]/.test(text);
+}
+
+const REPEAT_TOKEN = /^(?:\(?\d+x\)?|x\d+|\(x\d+\)|\|+:?|:?\|+|\/)$/i;
+
+function chordTokens(line: string): Array<{ text: string; col: number }> {
+  const out: Array<{ text: string; col: number }> = [];
+  const re = /\S+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(line))) out.push({ text: m[0], col: m.index });
+  return out;
+}
+
+/** A line that consists only of chords (and bar lines, repeat marks, N.C.). */
+export function isChordLine(line: string, german = false): boolean {
+  const toks = chordTokens(line);
+  if (!toks.length) return false;
+  let chords = 0;
+  for (const t of toks) {
+    if (parseChord(t.text, german)) chords++;
+    else if (!isMarker(t.text) && !REPEAT_TOKEN.test(t.text)) return false;
+  }
+  return chords > 0;
+}
+
+function chordToken(t: string, german: boolean): string {
+  return parseChord(t, german) || isMarker(t) ? `[${t}]` : t;
+}
+
+/** Put the chords of a chord line into the lyric line below at their columns. */
+export function mergeChordLine(chords: string, lyrics: string, german = false): string {
+  const toks = chordTokens(chords);
+  let text = lyrics;
+  const maxCol = toks.length ? toks[toks.length - 1].col : 0;
+  if (text.length < maxCol) text = text.padEnd(maxCol, ' ');
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i];
+    if (REPEAT_TOKEN.test(t.text) && !parseChord(t.text, german)) continue;
+    text = text.slice(0, t.col) + chordToken(t.text, german) + text.slice(t.col);
+  }
+  return text.replace(/\s+$/, '');
+}
+
+function chordsOnly(line: string, german: boolean): string {
+  return chordTokens(line)
+    .map((t) => chordToken(t.text, german))
+    .join(' ');
+}
+
+/**
+ * Convert "chords over lyrics" text (copied from a PDF or website) into ChordPro.
+ * Section headings ("Verse 1", "[Chorus]") become comment labels; the first line becomes
+ * the title when it is followed by an empty line or a short second line.
+ */
+export function plainToChordPro(text: string): string {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const german = lines.some((l) => isChordLine(l, true) && /(^|\s)H/.test(l)) && !lines.some((l) => isChordLine(l) && /(^|\s)Bb/.test(l));
+  const out: string[] = [];
+  let i = 0;
+  while (i < lines.length && lines[i].trim() === '') i++;
+  const first = lines[i]?.trim() ?? '';
+  if (first && !isChordLine(first, german) && !parseSectionLabel(first)) {
+    const next = lines[i + 1]?.trim() ?? '';
+    const after = lines[i + 2]?.trim() ?? '';
+    if (next === '') {
+      out.push(`{title: ${first}}`);
+      i += 1;
+    } else if (next.length < 60 && !isChordLine(next, german) && after === '' && !parseSectionLabel(next)) {
+      out.push(`{title: ${first}}`, `{artist: ${next}}`);
+      i += 2;
+    }
+  }
+  if (german) out.push('{meta: notation german}');
+  for (; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (trimmed === '') {
+      out.push('');
+      continue;
+    }
+    if (isChordLine(line, german)) {
+      const next = lines[i + 1];
+      if (next !== undefined && next.trim() !== '' && !isChordLine(next, german) && !parseSectionLabel(next.trim())) {
+        out.push(mergeChordLine(line, next, german));
+        i++;
+      } else {
+        out.push(chordsOnly(line, german));
+      }
+      continue;
+    }
+    const lab = parseSectionLabel(trimmed);
+    if (lab) {
+      if (out.length && out[out.length - 1] !== '') out.push('');
+      out.push(`{comment: ${trimmed.replace(/^\[|\]$|:$/g, '').trim()}}`);
+      continue;
+    }
+    out.push(line.replace(/[\[\]]/g, (c) => '\\' + c));
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
