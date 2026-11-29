@@ -25,6 +25,8 @@ export interface User {
   emailVerified: boolean;
   locale: string;
   admin?: boolean;
+  /** New address waiting for confirmation. */
+  pendingEmail?: string | null;
 }
 
 export interface SongMeta {
@@ -219,6 +221,8 @@ class Store {
   rooms = $state<RoomState[]>([]);
   activeRoom = $state<string>(LOCAL_ROOM);
   online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
+  /** Whether the browser promised not to evict our data (null = unknown/unsupported). */
+  persisted = $state<boolean | null>(null);
 
   private entities = new Map<string, LocalEntity>();
   private conns = new Map<string, Connection>();
@@ -262,7 +266,37 @@ class Store {
       else void this.persist();
     });
     addEventListener('pagehide', () => void this.persist());
+    void this.ensurePersistentStorage();
     await this.refreshSession();
+  }
+
+  /**
+   * Ask the browser to keep our data (all songs are stored on the device). Chrome and Edge
+   * decide silently, Firefox shows a prompt, Safari keeps data of home-screen apps.
+   */
+  async ensurePersistentStorage(ask = true): Promise<boolean | null> {
+    const s = navigator.storage;
+    if (!s?.persisted) return (this.persisted = null);
+    try {
+      let ok = await s.persisted();
+      if (!ok && ask && s.persist) ok = await s.persist();
+      this.persisted = ok;
+    } catch {
+      this.persisted = null;
+    }
+    return this.persisted;
+  }
+
+  /** Songs and sets that are stored on this device, over all libraries. */
+  offlineCounts(): { songs: number; sets: number } {
+    let songs = 0;
+    let sets = 0;
+    for (const e of this.entities.values()) {
+      if (e.deleted || !e.data) continue;
+      if (e.kind === 'song') songs++;
+      else if (e.kind === 'set') sets++;
+    }
+    return { songs, sets };
   }
 
   async refreshSession() {
@@ -297,6 +331,8 @@ class Store {
     }
     for (const r of list) {
       if (r.id === LOCAL_ROOM || this.conns.has(r.id)) continue;
+      // Accounts sync only after the e-mail address is confirmed.
+      if (user && !user.emailVerified) continue;
       const c = new Connection(this, r.id);
       this.conns.set(r.id, c);
       c.connect();

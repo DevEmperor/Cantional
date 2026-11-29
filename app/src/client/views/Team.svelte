@@ -154,7 +154,7 @@
 <div class="page">
   {#if !store.user}
     <h1>{t('nav.team')}</h1>
-    <div class="card">
+    <div class="panel">
       <p>{t('team.needAccount')}</p>
       <div class="row">
         <a class="btn primary" href="/register">{t('auth.register')}</a>
@@ -192,7 +192,7 @@
     {#if !store.online}<p class="notice">{t('team.offline')}</p>{/if}
 
     {#if manage}
-      <section class="card">
+      <section class="panel">
         <h2>{t('team.invite')}</h2>
         <p class="muted small">{t('team.inviteHint')}</p>
         <div class="row">
@@ -249,7 +249,7 @@
     </section>
 
     {#if manage}
-      <section class="card">
+      <section class="panel">
         <h2>{t('team.settings')}</h2>
         <label class="field"><span>{t('team.name')}</span><input class="input" bind:value={teamName} maxlength="80" /></label>
         <label class="field"><span>{t('team.ccli')}</span><input class="input" bind:value={ccli} inputmode="numeric" maxlength="12" /><span class="muted small">{t('team.ccliHint')}</span></label>

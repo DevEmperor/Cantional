@@ -44,23 +44,25 @@
     pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.65rem 0.6rem 0.65rem 1rem;
-    border-radius: 14px;
-    background: #231f24;
-    color: #f4f1f5;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-    font-size: 0.92rem;
+    gap: var(--s3);
+    padding: 12px 10px 12px 16px;
+    border-radius: var(--r);
+    background: #1c2622;
+    color: #eef3f0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    font-size: 0.95rem;
+    line-height: 1.35;
+    border-left: 4px solid #6f8a7d;
     animation: in var(--mid) ease-out;
   }
   .toast.change {
-    border-left: 4px solid #ffb300;
+    border-left-color: #e8b04a;
   }
   .toast.error {
-    border-left: 4px solid #ff5a5a;
+    border-left-color: #f07467;
   }
   .toast.success {
-    border-left: 4px solid #3ecf8e;
+    border-left-color: #4cb48b;
   }
   .text {
     flex: 1;
@@ -68,9 +70,11 @@
   .act {
     border: 0;
     background: transparent;
-    color: #ffb4b4;
+    color: #8fe0bd;
     font-weight: 700;
     cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
   }
   .x {
     border: 0;

@@ -26,7 +26,7 @@ const browserLocale = typeof navigator !== 'undefined' && navigator.language?.to
 
 export const DEFAULT_SETTINGS: DeviceSettings = {
   theme: 'system',
-  accent: '#d93a3a',
+  accent: 'green',
   profileId: 'auto',
   notation: 'english',
   unicode: true,
@@ -51,6 +51,9 @@ $effect.root(() => {
     storageSet(KEY, $state.snapshot(settings));
   });
 });
+
+// Older versions stored the accent as a colour value.
+if (settings.accent.startsWith('#')) settings.accent = 'green';
 
 /** Light or dark, after resolving "system". */
 export function effectiveTheme(): 'light' | 'dark' {

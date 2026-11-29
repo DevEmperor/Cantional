@@ -41,31 +41,36 @@ The app runs at http://localhost:5180 with the Worker, Durable Objects and D1 si
 npm test               # format, rendering and merge tests
 npm run check          # type checks (app and worker)
 npm run build          # production build incl. size budget for old iPads
+node app/scripts/screenshots.mjs out / /library /settings   # screenshots at five device sizes
 ```
+
+Accounts must confirm their e-mail address before their libraries sync; locally the confirmation link is printed to the terminal.
 
 ## Deploying to Cloudflare
 
 Cantional uses Workers (static assets + API), Durable Objects with SQLite (one per library), D1 (accounts) and optionally Email Service. Everything except text uploads is free of user-generated cost: no files, no audio, no AI services.
 
-1. Create the account database in the EU and put its id into `app/wrangler.jsonc`:
+1. **Domain:** register `cantional.app` (Cloudflare Registrar sells `.app`) or add the zone to the account. `.app` requires HTTPS, which Cloudflare provides.
+2. **E-mail:** in the dashboard open Email Service → Sending and onboard `cantional.app` as sending domain. Cloudflare adds the SPF/DKIM records itself when the zone is on Cloudflare. The Worker sends from `EMAIL_FROM` (`noreply@cantional.app`) through the `send_email` binding `EMAIL`; nothing is received.
+3. **Database** in the EU; put the printed id into `app/wrangler.jsonc` (`database_id`):
    ```bash
    npx wrangler d1 create cantional --jurisdiction=eu
    ```
-2. Apply the schema:
+4. **Schema:**
    ```bash
    npm run db:migrate:remote -w app
    ```
-3. Set the operator account(s) for the admin area:
+5. **Operator account(s)** for the admin area (comma-separated e-mail addresses):
    ```bash
    npx wrangler secret put ADMIN_EMAILS
    ```
-4. Optional – account e-mails: onboard a sending domain in Email Service, add a `send_email` binding named `EMAIL` and set `EMAIL_FROM` in `wrangler.jsonc`. Without it, links are only logged.
-5. Deploy:
+6. **Deploy** (creates the Worker, the Durable Object class and the custom domain route):
    ```bash
    npm run deploy
    ```
+7. **Safety net:** set a spending limit for Workers and Durable Objects in the dashboard.
 
-Durable Objects are created in the EU (`DO_JURISDICTION=eu`). Set a spending limit in the Cloudflare dashboard as an extra safety net.
+Durable Objects are created in the EU (`DO_JURISDICTION=eu`). Account e-mails are capped at 2,500 per month in code.
 
 ## Admin area
 
@@ -81,6 +86,7 @@ Hard limits keep the service free: 5,000 songs and 2,000 sets per library, 64 kB
 - Libraries (`packages/*`): MIT.
 - Format description (`spec/`): CC BY 4.0.
 - Icons: [Lucide](https://lucide.dev) (ISC).
+- Fonts: Atkinson Hyperlegible Next and Literata (SIL Open Font License), self-hosted.
 
 Song lyrics are protected by copyright. Cantional keeps imported songs private to the team that imported them; churches need their own licence (for example a CCLI Church Copyright Licence).
 

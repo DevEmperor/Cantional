@@ -177,7 +177,7 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     }
     if (info.tempo) meta.push(`<span class="ct-m-tempo">${info.tempo} ${esc(texts.tempo)}</span>`);
     if (info.time) meta.push(`<span class="ct-m-time">${esc(info.time)}</span>`);
-    const sub = [info.subtitle, ...info.artists].filter(Boolean).join(' · ');
+    const sub = [info.subtitle, info.artists.join(', ')].filter(Boolean).join(', ');
     parts.push(
       `<header class="ct-head"><h1 class="ct-title">${esc(info.title)}</h1>` +
         (sub ? `<div class="ct-sub">${esc(sub)}</div>` : '') +
@@ -235,8 +235,8 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     const pd = copyright && /public domain|gemeinfrei/i.test(copyright);
     const foot = [info.authors.join(', '), copyright ? (pd ? copyright : `© ${copyright.replace(/^©\s*/, '')}`) : '', ccli ? `CCLI ${ccli}` : '']
       .filter(Boolean)
-      .map(esc)
-      .join(' · ');
+      .map((s) => `<span>${esc(s)}</span>`)
+      .join('');
     parts.push(`<footer class="ct-foot">${foot}</footer>`);
   }
 

@@ -136,7 +136,8 @@
       {#if data.notes}<p>{data.notes}</p>{/if}
     {/if}
 
-    <h2>{tn('sets.songs', songCount)}</h2>
+    <h2 class="songs-h">{tn('sets.songs', songCount)}</h2>
+    {#if canEdit && songCount}<p class="hint">{t('sets.keyHint')}</p>{/if}
     <ol class="items">
       {#each data.items as it, i (it.id)}
         {@const s = songOf(it)}
@@ -148,7 +149,7 @@
             </div>
             {#if canEdit}
               <div class="opts">
-                <label class="opt"><span>{t('song.key')}</span>
+                <label class="opt"><span>{t('sets.keyForAll')}</span>
                   <select class="input" value={it.key ?? ''} onchange={(e) => updateItem(i, { key: (e.currentTarget as HTMLSelectElement).value || undefined })}>
                     <option value="">{s?.meta?.key ?? '–'}</option>
                     {#each keysFor(it) as k}<option value={k}>{k}</option>{/each}
@@ -222,50 +223,49 @@
   .head {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
-    margin: -0.4rem 0 0.6rem -0.5rem;
+    gap: var(--s1);
+    margin: calc(-1 * var(--s2)) 0 var(--s4) calc(-1 * var(--s2));
   }
   .title-input {
     width: 100%;
-    font-size: 1.6rem;
-    font-weight: 800;
+    font-family: var(--font-title);
+    font-size: 1.75rem;
+    font-weight: 600;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: 2px solid var(--border);
     background: transparent;
-    padding: 0.2rem 0;
-    margin-bottom: 0.6rem;
+    padding: 4px 0 6px;
+    margin-bottom: var(--s5);
     outline: none;
+    border-radius: 0;
   }
   .title-input:focus {
     border-bottom-color: var(--accent);
   }
   .meta {
-    display: flex;
-    gap: 0.6rem;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0 var(--s4);
   }
-  .meta .field {
-    min-width: 9rem;
-  }
-  h2 {
-    margin-top: 1.4rem;
+  .songs-h {
+    margin: var(--s6) 0 var(--s2);
   }
   .items {
     list-style: none;
-    margin: 0;
+    margin: var(--s4) 0 0;
     padding: 0;
     counter-reset: n;
     display: grid;
-    gap: 0.5rem;
+    gap: var(--s2);
   }
   .item {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.8rem;
-    padding: 0.7rem 0.8rem;
+    gap: var(--s2) var(--s3);
+    padding: var(--s3) var(--s4);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--r-lg);
     background: var(--surface);
   }
   .item.song {
@@ -273,9 +273,16 @@
   }
   .item.song::before {
     content: counter(n);
-    font-weight: 800;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    font-weight: 700;
+    font-size: 0.9rem;
     color: var(--accent);
-    width: 1.4rem;
+    flex: none;
   }
   .item.heading {
     background: var(--surface-2);
@@ -285,7 +292,9 @@
     display: grid;
   }
   .song-title {
-    font-weight: 700;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.08rem;
     text-decoration: none;
   }
   .opts {

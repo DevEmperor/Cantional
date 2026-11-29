@@ -5,7 +5,7 @@ export interface RateLimit {
 }
 
 export interface EmailBinding {
-  send(message: { to: string; from: string; subject: string; text: string; html?: string }): Promise<unknown>;
+  send(message: { to: string; from: string | { email: string; name: string }; subject: string; text: string; html?: string }): Promise<unknown>;
 }
 
 export interface Env {

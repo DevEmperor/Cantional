@@ -70,7 +70,8 @@
 </script>
 
 <div class="page narrow">
-  <div class="card">
+  <div class="panel">
+    <a href="/" class="brand"><img src="/icon.svg" alt="" width="36" height="36" /><span>Cantional</span></a>
     <h1>{t(titles[mode])}</h1>
 
     {#if mode === 'verify'}
@@ -122,17 +123,39 @@
 
 <style>
   .narrow {
-    max-width: 440px;
-    padding-top: 3rem;
+    max-width: 460px;
+    padding-top: var(--s7);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    margin-bottom: var(--s5);
+    text-decoration: none;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+  h1 {
+    margin-bottom: var(--s3);
+  }
+  form {
+    margin-top: var(--s4);
   }
   .wide {
     width: 100%;
+    margin-top: var(--s2);
   }
   .links {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1rem;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s4);
+  }
+  .links a {
+    color: var(--accent);
+    font-weight: 700;
   }
   .error {
     color: var(--danger);

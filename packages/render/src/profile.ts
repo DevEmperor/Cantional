@@ -3,9 +3,12 @@
  * custom properties, and changing it never re-renders the song.
  */
 
-export type FontId = 'system' | 'humanist' | 'serif' | 'rounded' | 'condensed' | 'mono';
+export type FontId = 'hyperlegible' | 'literata' | 'system' | 'humanist' | 'serif' | 'rounded' | 'condensed' | 'mono';
 
 export const FONTS: Record<FontId, { stack: string; stretch?: string }> = {
+  // Shipped with the Cantional app; other programs fall back to the next font.
+  hyperlegible: { stack: '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
+  literata: { stack: 'Literata, "Iowan Old Style", "Palatino Linotype", Georgia, serif' },
   system: { stack: 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif' },
   humanist: { stack: '"Avenir Next", Avenir, "Segoe UI", "Source Sans 3", "Source Sans Pro", "Noto Sans", "Open Sans", sans-serif' },
   serif: { stack: '"Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", "Source Serif 4", Georgia, "Times New Roman", serif' },
@@ -71,7 +74,7 @@ export interface StyleProfile {
 
 const el = (o: Partial<ElementStyle> = {}): ElementStyle => ({
   visible: true,
-  font: 'system',
+  font: 'hyperlegible',
   size: 1,
   color: '',
   background: '',
@@ -86,22 +89,23 @@ const plainSections = (): Record<StyledSection, SectionStyle> =>
 
 export function lightProfile(): StyleProfile {
   const sections = plainSections();
-  sections.chorus = { background: '', accent: '#d64545', indent: 0.6 };
-  sections.bridge = { background: '', accent: '#7a5af5', indent: 0.6 };
-  sections.prechorus = { background: '', accent: '#e08a1e', indent: 0.6 };
+  // A quiet bar marks the sections the congregation returns to.
+  sections.chorus = { background: '', accent: '#1d6b50', indent: 0.7 };
+  sections.prechorus = { background: '', accent: '#8fb8a6', indent: 0.7 };
+  sections.bridge = { background: '', accent: '#6b5aa6', indent: 0.7 };
   return {
     id: 'light',
     name: 'Hell',
     builtin: true,
-    page: { background: '#ffffff', color: '#1d1a1f', font: 'system', size: 19, lineHeight: 1.3, columns: 0, columnWidth: 22, padding: 16, sectionGap: 0.9 },
-    title: el({ size: 1.45, weight: 700 }),
-    meta: el({ size: 0.8, color: '#6b6570' }),
-    label: { ...el({ size: 0.72, weight: 700, color: '#b3261e', uppercase: true }), mode: 'full' },
+    page: { background: '#ffffff', color: '#18211d', font: 'hyperlegible', size: 19, lineHeight: 1.32, columns: 0, columnWidth: 22, padding: 20, sectionGap: 1 },
+    title: el({ font: 'literata', size: 1.5, weight: 600 }),
+    meta: el({ size: 0.8, color: '#5b6761' }),
+    label: { ...el({ size: 0.78, weight: 700, color: '#5b6761' }), mode: 'full' },
     lyrics: el(),
-    chord: { ...el({ size: 0.92, weight: 700, color: '#c62828' }), position: 'above' },
-    comment: el({ size: 0.85, italic: true, color: '#6b6570' }),
-    cue: el({ size: 0.8, color: '#1565c0' }),
-    translation: el({ size: 0.92, italic: true, color: '#5f5a63' }),
+    chord: { ...el({ size: 0.92, weight: 700, color: '#1d6b50' }), position: 'above' },
+    comment: el({ size: 0.86, italic: true, color: '#5b6761' }),
+    cue: el({ size: 0.82, color: '#1f5fae' }),
+    translation: el({ size: 0.92, italic: true, color: '#5b6761' }),
     map: { visible: true },
     sections,
   };
@@ -111,17 +115,17 @@ export function darkProfile(): StyleProfile {
   const p = lightProfile();
   p.id = 'dark';
   p.name = 'Dunkel';
-  p.page.background = '#121014';
-  p.page.color = '#ece8ee';
-  p.meta.color = '#a49ca8';
-  p.label.color = '#ff6b6b';
-  p.chord.color = '#ff7a7a';
-  p.comment.color = '#a49ca8';
-  p.cue.color = '#82b1ff';
-  p.translation.color = '#b9b1bd';
-  p.sections.chorus.accent = '#ff6b6b';
-  p.sections.bridge.accent = '#a58bff';
-  p.sections.prechorus.accent = '#ffb257';
+  p.page.background = '#0e1412';
+  p.page.color = '#e4eae6';
+  p.meta.color = '#a0aca5';
+  p.label.color = '#a0aca5';
+  p.chord.color = '#7fd1ad';
+  p.comment.color = '#a0aca5';
+  p.cue.color = '#8fb8f2';
+  p.translation.color = '#a0aca5';
+  p.sections.chorus.accent = '#4cb48b';
+  p.sections.prechorus.accent = '#2f6b55';
+  p.sections.bridge.accent = '#9a88d6';
   return p;
 }
 
@@ -133,14 +137,14 @@ export function stageProfile(): StyleProfile {
   p.page.color = '#ffffff';
   p.page.size = 24;
   p.page.columnWidth = 20;
-  p.page.font = 'humanist';
-  p.lyrics.font = 'humanist';
-  p.chord.color = '#ffd400';
+  p.chord.color = '#ffd24a';
   p.chord.size = 1;
-  p.label.color = '#ffd400';
+  p.label.color = '#ffd24a';
   p.label.mode = 'short';
   p.meta.visible = true;
-  p.sections.chorus = { background: '#161616', accent: '#ffd400', indent: 0.6 };
+  p.sections.chorus = { background: '#141414', accent: '#ffd24a', indent: 0.7 };
+  p.sections.prechorus = { background: '', accent: '#7a6420', indent: 0.7 };
+  p.sections.bridge = { background: '', accent: '#ffffff', indent: 0.7 };
   return p;
 }
 
@@ -151,10 +155,9 @@ export function printProfile(): StyleProfile {
   p.page.size = 12;
   p.page.padding = 0;
   p.page.columns = 2;
-  p.page.font = 'serif';
-  p.lyrics.font = 'serif';
   p.chord.color = '#000000';
   p.label.color = '#000000';
+  p.cue.color = '#000000';
   p.map.visible = false;
   for (const s of STYLED_SECTIONS) p.sections[s].accent = s === 'chorus' ? '#000000' : '';
   return p;
@@ -301,9 +304,10 @@ export const BASE_CSS = `
 .ct-head{margin:0 0 .6em}
 .ct-title{display:var(--ct-title-display);font-family:var(--ct-title-font);font-stretch:var(--ct-title-stretch);font-size:var(--ct-title-size);color:var(--ct-title-color);background:var(--ct-title-bg);font-weight:var(--ct-title-weight);font-style:var(--ct-title-style);text-transform:var(--ct-title-transform);margin:0;line-height:1.15}
 .ct-sub,.ct-meta{display:var(--ct-meta-display);font-family:var(--ct-meta-font);font-size:var(--ct-meta-size);color:var(--ct-meta-color);font-weight:var(--ct-meta-weight);margin-top:.15em}
-.ct-meta span+span::before{content:" · "}
+.ct-meta{display:flex;flex-wrap:wrap;gap:.15em 1.1em}
 .ct-map{display:var(--ct-map-display);flex-wrap:wrap;gap:.3em;margin:0 0 .8em}
-.ct-map-item{font:inherit;font-size:.7em;font-weight:600;line-height:1.6;border-radius:999px;padding:0 .7em;border:1px solid var(--ct-label-color);background:transparent;color:var(--ct-label-color);cursor:pointer}
+.ct-map-item{font:inherit;font-size:.72em;font-weight:700;line-height:1.7;border-radius:5px;padding:0 .55em;min-width:2.2em;border:1px solid currentColor;background:transparent;color:var(--ct-label-color);cursor:pointer;opacity:.85}
+.ct-map-item:hover{opacity:1}
 .ct-body{column-width:var(--ct-colw);column-count:var(--ct-cols);column-gap:2em;column-fill:balance}
 .ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .4em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:2px}
 .ct-label{display:var(--ct-label-display);font-family:var(--ct-label-font);font-stretch:var(--ct-label-stretch);font-size:var(--ct-label-size);color:var(--ct-label-color);background:var(--ct-label-bg);font-weight:var(--ct-label-weight);font-style:var(--ct-label-style);text-transform:var(--ct-label-transform);letter-spacing:.03em;line-height:1.3;margin:0 0 .1em}
@@ -327,7 +331,7 @@ export const BASE_CSS = `
 .ct-gap{height:.55em}
 .ct-again{font-size:.85em;opacity:.7;font-style:italic}
 .ct-slide{display:none}
-.ct-foot{margin-top:1.2em;font-size:.65em;opacity:.65}
+.ct-foot{margin-top:1.4em;font-size:.65em;opacity:.7;display:flex;flex-wrap:wrap;gap:.2em 1.2em}
 .ct-changed{animation:ct-flash 5s ease-out 1}
 @keyframes ct-flash{0%{outline:3px solid #ffb300;outline-offset:2px}70%{outline:3px solid rgba(255,179,0,.5);outline-offset:2px}100%{outline:3px solid transparent;outline-offset:2px}}
 @media (prefers-reduced-motion:reduce){.ct-changed{animation:none;outline:3px solid #ffb300}}

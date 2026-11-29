@@ -399,17 +399,23 @@
         <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
         {#if set}<span class="muted small">{index + 1} / {setSongs.length} · {set.data?.title}</span>{/if}
       </div>
-      <button class="key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')}>
-        {sounding || t('song.key')}{#if pref.capo}<span class="capo">{t('song.capoShort', { n: pref.capo })}</span>{/if}
+      <button class="tool key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')}>
+        <span class="tool-label">{t('song.key')}</span>
+        <strong>{sounding || '–'}</strong>
+        {#if pref.capo}<span class="capo">{t('song.capoShort', { n: pref.capo })}</span>{/if}
       </button>
-      <button class="icon-btn" onclick={() => (displayOpen = true)} aria-label={t('song.display')}><IconDisplay size={20} /></button>
+      <button class="tool" onclick={() => (displayOpen = true)} aria-label={t('song.display')}>
+        <IconDisplay size={20} /><span class="tool-label">{t('song.display')}</span>
+      </button>
       {#if canEdit}
-        <a class="icon-btn" href={`/song/${entity?.room}/${songId}/edit`} aria-label={t('common.edit')}><IconEdit size={20} /></a>
+        <a class="tool" href={`/song/${entity?.room}/${songId}/edit`} aria-label={t('common.edit')}>
+          <IconEdit size={20} /><span class="tool-label">{t('common.edit')}</span>
+        </a>
       {/if}
-      <button class="icon-btn hide-sm" onclick={toggleFullscreen} aria-label={t('song.fullscreen')}>
+      <button class="tool hide-sm" onclick={toggleFullscreen} aria-label={t('song.fullscreen')}>
         {#if fullscreen}<IconExitFullscreen size={20} />{:else}<IconFullscreen size={20} />{/if}
       </button>
-      <button class="icon-btn" onclick={() => (moreOpen = true)} aria-label={t('common.more')}><IconMore size={20} /></button>
+      <button class="tool" onclick={() => (moreOpen = true)} aria-label={t('common.more')}><IconMore size={20} /></button>
     </header>
   {/if}
 
@@ -484,8 +490,11 @@
       {#each ['english', 'german', 'nashville', 'roman', 'solfege'] as n}<option value={n}>{t('notation.' + n)}</option>{/each}
     </select>
   </div>
-  <label class="check"><input type="checkbox" checked={!!pref.simplify} onchange={(e) => setPref({ simplify: (e.currentTarget as HTMLInputElement).checked || undefined })} />{t('song.simplify')}</label>
-  <p class="muted small">{t('song.personalHint')}</p>
+  <label class="switch">
+    <span class="text">{t('song.simplify')}<small>{t('song.simplifyHint')}</small></span>
+    <input type="checkbox" checked={!!pref.simplify} onchange={(e) => setPref({ simplify: (e.currentTarget as HTMLInputElement).checked || undefined })} />
+  </label>
+  <p class="hint personal">{t('song.personalHint')}</p>
 </Sheet>
 
 <Sheet bind:open={displayOpen} title={t('song.display')}>
@@ -509,16 +518,16 @@
   </div>
   <div class="field">
     <span>{t('display.layout')}</span>
-    <div class="chips">
-      <button class="chip" aria-pressed={settings.pageMode === 'pages'} onclick={() => (settings.pageMode = 'pages')}>{t('display.pages')}</button>
-      <button class="chip" aria-pressed={settings.pageMode === 'scroll'} onclick={() => (settings.pageMode = 'scroll')}>{t('display.scroll')}</button>
+    <div class="segmented">
+      <button aria-pressed={settings.pageMode === 'pages'} onclick={() => (settings.pageMode = 'pages')}>{t('display.pages')}</button>
+      <button aria-pressed={settings.pageMode === 'scroll'} onclick={() => (settings.pageMode = 'scroll')}>{t('display.scroll')}</button>
     </div>
   </div>
   <div class="field">
     <span>{t('display.content')}</span>
-    <div class="chips">
+    <div class="segmented">
       {#each ['full', 'lyrics', 'chords'] as m}
-        <button class="chip" aria-pressed={mode === m} onclick={() => setPref({ ...({ mode: m === 'full' ? undefined : m } as any) })}>{t('display.mode.' + m)}</button>
+        <button aria-pressed={mode === m} onclick={() => setPref({ ...({ mode: m === 'full' ? undefined : m } as any) })}>{t('display.mode.' + m)}</button>
       {/each}
     </div>
   </div>
@@ -633,8 +642,8 @@
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: 0.15rem;
-    padding: calc(0.3rem + env(safe-area-inset-top)) 0.4rem 0.3rem;
+    gap: 4px;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
@@ -642,30 +651,61 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 0 0.4rem;
-    line-height: 1.2;
+    padding: 0 6px;
+    line-height: 1.25;
   }
   .title strong {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.05rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .key-btn {
+  .title .small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tool {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    min-height: 36px;
-    padding: 0 0.8rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    font-weight: 800;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r);
+    background: transparent;
+    color: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
     cursor: pointer;
+    flex: none;
+  }
+  .tool:hover {
+    background: var(--surface-2);
+  }
+  .key-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 0 12px;
+    height: 40px;
+  }
+  .key-btn strong {
+    font-size: 1.05rem;
   }
   .capo {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    color: var(--muted);
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .tool-label {
+      display: none;
+    }
   }
   .viewer {
     flex: 1;

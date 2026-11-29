@@ -168,6 +168,7 @@ export async function handleInvites(req: Request, env: Env, rest: string[]): Pro
 
   if (action === 'accept' && req.method === 'POST') {
     const user = await requireUser(req, env);
+    if (!user.email_verified) throw new HttpError(403, 'verify-email', 'Please confirm your e-mail address first');
     if (!inv || !valid) throw new HttpError(410, 'invite-invalid', 'This invitation is no longer valid');
     const existing = await membership(env, inv.org_id, user.id);
     if (!existing) {

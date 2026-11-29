@@ -21,6 +21,7 @@ export async function roleIn(env: Env, user: User, roomId: string): Promise<{ ro
 export async function handleRooms(req: Request, env: Env, rest: string[]): Promise<Response> {
   const [roomId, action] = rest;
   const user = await requireUser(req, env);
+  if (!user.email_verified) throw new HttpError(403, 'verify-email', 'Please confirm your e-mail address first');
   const { role, personal } = await roleIn(env, user, roomId);
 
   if (action === 'socket' && req.method === 'GET') {

@@ -250,7 +250,7 @@
 </script>
 
 <div class="page wide">
-  <h1>{t('nav.admin')}</h1>
+  <header class="page-head"><h1>{t('nav.admin')}</h1></header>
   {#if !store.user?.admin}
     <p class="empty">{t('error.forbidden')}</p>
   {:else}

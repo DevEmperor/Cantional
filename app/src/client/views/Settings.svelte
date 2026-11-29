@@ -2,25 +2,31 @@
   import { onMount } from 'svelte';
   import Sheet from '../components/Sheet.svelte';
   import { api, ApiError } from '../lib/api.ts';
-  import { t } from '../lib/i18n.svelte.ts';
+  import { t, tn } from '../lib/i18n.svelte.ts';
   import { IconDownload, IconLogout, IconPalette } from '../lib/icons.ts';
   import { allProfiles } from '../lib/profiles.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
+  import { ACCENTS, accentName } from '../lib/theme.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { downloadFile } from '../lib/util.ts';
-
-  const ACCENTS = ['#d93a3a', '#e0691f', '#c79a00', '#2e8b57', '#1f7ae0', '#6f4bd8', '#c2378a', '#4a4a4a'];
 
   let name = $state(store.user?.name ?? '');
   let pwOpen = $state(false);
   let current = $state('');
   let next = $state('');
+  let mailOpen = $state(false);
+  let newEmail = $state('');
+  let mailPw = $state('');
   let delOpen = $state(false);
   let delPw = $state('');
-  let persisted = $state<boolean | null>(null);
   let usage = $state('');
+
+  const counts = $derived.by(() => {
+    store.version;
+    return store.offlineCounts();
+  });
 
   function err(e: unknown) {
     if (e instanceof ApiError) {
@@ -51,6 +57,29 @@
     }
   }
 
+  async function resetByMail() {
+    try {
+      await api('auth/request-reset', { body: { email: store.user!.email } });
+      pwOpen = false;
+      toast(t('settings.resetMailSent', { email: store.user!.email }), 'success', { ms: 7000 });
+    } catch (e) {
+      err(e);
+    }
+  }
+
+  async function changeEmail(ev: SubmitEvent) {
+    ev.preventDefault();
+    try {
+      await api('auth/email', { body: { email: newEmail, password: mailPw } });
+      mailOpen = false;
+      mailPw = '';
+      await store.refreshSession();
+      toast(t('settings.emailSent', { email: newEmail }), 'success', { ms: 7000 });
+    } catch (e) {
+      err(e);
+    }
+  }
+
   async function deleteAccount(ev: SubmitEvent) {
     ev.preventDefault();
     try {
@@ -68,29 +97,20 @@
     try {
       let data: unknown;
       if (id === LOCAL_ROOM) {
-        data = { format: 'cantional-export', version: 1, room: 'device', exportedAt: new Date().toISOString(), entities: [...store.list(LOCAL_ROOM, 'song'), ...store.list(LOCAL_ROOM, 'set'), ...store.list(LOCAL_ROOM, 'pref'), ...store.list(LOCAL_ROOM, 'profile')].map((e) => ({ kind: e.kind, id: e.id, data: e.data })) };
+        const all = [...store.list(LOCAL_ROOM, 'song'), ...store.list(LOCAL_ROOM, 'set'), ...store.list(LOCAL_ROOM, 'pref'), ...store.list(LOCAL_ROOM, 'profile')];
+        data = { format: 'cantional-export', version: 1, room: 'device', exportedAt: new Date().toISOString(), entities: all.map((e) => ({ kind: e.kind, id: e.id, data: e.data })) };
       } else {
         data = await api(`rooms/${id}/export`);
       }
-      const r = store.room(id);
-      const label = id === LOCAL_ROOM ? 'device' : r?.personal ? 'personal' : (r?.name ?? id);
-      downloadFile(`cantional-${label.replace(/[^\w-]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
+      downloadFile(`cantional-${roomLabel(id).replace(/[^\w-]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
     } catch (e) {
       err(e);
     }
   }
 
-  async function askPersist() {
-    try {
-      persisted = (await navigator.storage?.persist?.()) ?? false;
-    } catch {
-      persisted = false;
-    }
-  }
-
   onMount(async () => {
+    void store.ensurePersistentStorage(false);
     try {
-      persisted = (await navigator.storage?.persisted?.()) ?? null;
       const est = await navigator.storage?.estimate?.();
       if (est?.usage !== undefined) usage = `${(est.usage / 1024 / 1024).toFixed(1)} MB`;
     } catch {
@@ -106,107 +126,155 @@
 </script>
 
 <div class="page">
-  <h1>{t('nav.settings')}</h1>
+  <header class="page-head"><h1>{t('nav.settings')}</h1></header>
 
-  <section class="card">
-    <h2>{t('settings.account')}</h2>
-    {#if store.user}
-      <label class="field"><span>{t('auth.name')}</span>
-        <div class="row"><input class="input grow" bind:value={name} maxlength="80" /><button class="btn" onclick={saveName} disabled={name === store.user.name}>{t('common.save')}</button></div>
+  <div class="layout">
+    <section class="panel" aria-labelledby="s-account">
+      <h2 id="s-account">{t('settings.account')}</h2>
+      {#if store.user}
+        <label class="field">
+          <span>{t('auth.name')}</span>
+          <div class="row"><input class="input grow" bind:value={name} maxlength="80" /><button class="btn" onclick={saveName} disabled={name.trim() === store.user.name || !name.trim()}>{t('common.save')}</button></div>
+        </label>
+        <div class="field">
+          <span>{t('auth.email')}</span>
+          <div class="row">
+            <span class="grow">{store.user.email}</span>
+            <button class="btn small" onclick={() => { newEmail = ''; mailOpen = true; }}>{t('settings.changeEmail')}</button>
+          </div>
+          {#if store.user.pendingEmail}<span class="hint">{t('settings.pendingEmail', { email: store.user.pendingEmail })}</span>{/if}
+        </div>
+        <div class="row gap">
+          <button class="btn" onclick={() => (pwOpen = true)}>{t('settings.changePassword')}</button>
+          <button class="btn" onclick={() => store.logout()}><IconLogout size={18} />{t('auth.logout')}</button>
+          {#if store.user.admin}<a class="btn" href="/admin">{t('nav.admin')}</a>{/if}
+        </div>
+      {:else}
+        <p class="hint">{t('settings.noAccount')}</p>
+        <div class="row gap"><a class="btn primary" href="/register">{t('auth.register')}</a><a class="btn" href="/login">{t('auth.login')}</a></div>
+      {/if}
+    </section>
+
+    <section class="panel" aria-labelledby="s-display">
+      <h2 id="s-display">{t('settings.display')}</h2>
+      <p class="hint">{t('settings.displayHint')}</p>
+      <label class="field">
+        <span>{t('display.profile')}</span>
+        <div class="row">
+          <select class="input grow" bind:value={settings.profileId}>
+            <option value="auto">{t('display.auto')}</option>
+            {#each allProfiles() as p (p.id)}<option value={p.id}>{p.builtin ? t('profile.' + p.id) : p.name}</option>{/each}
+          </select>
+          <a class="btn" href="/settings/style"><IconPalette size={18} />{t('settings.editStyles')}</a>
+        </div>
       </label>
-      <p class="small">{store.user.email} · {store.user.emailVerified ? t('settings.verified') : t('settings.notVerified')}</p>
-      <div class="row">
-        {#if store.user.admin}<a class="btn" href="/admin">{t('nav.admin')}</a>{/if}
-        <button class="btn" onclick={() => (pwOpen = true)}>{t('settings.changePassword')}</button>
-        <button class="btn" onclick={() => store.logout()}><IconLogout size={18} />{t('auth.logout')}</button>
-        <button class="btn danger" onclick={() => (delOpen = true)}>{t('settings.deleteAccount')}</button>
+      <div class="field">
+        <span>{t('settings.layout')}</span>
+        <div class="segmented">
+          <button aria-pressed={settings.pageMode === 'pages'} onclick={() => (settings.pageMode = 'pages')}>{t('display.pages')}</button>
+          <button aria-pressed={settings.pageMode === 'scroll'} onclick={() => (settings.pageMode = 'scroll')}>{t('display.scroll')}</button>
+        </div>
+        <span class="hint">{settings.pageMode === 'pages' ? t('settings.pagesHint') : t('settings.scrollHint')}</span>
       </div>
-    {:else}
-      <p>{t('settings.noAccount')}</p>
-      <div class="row"><a class="btn primary" href="/register">{t('auth.register')}</a><a class="btn" href="/login">{t('auth.login')}</a></div>
-    {/if}
-  </section>
+      <label class="switch"><span class="text">{t('settings.tapZones')}<small>{t('settings.tapZonesHint')}</small></span><input type="checkbox" bind:checked={settings.tapZones} /></label>
+      <label class="switch"><span class="text">{t('settings.leftHanded')}<small>{t('settings.leftHandedHint')}</small></span><input type="checkbox" bind:checked={settings.leftHanded} /></label>
+      <label class="switch"><span class="text">{t('settings.keepAwake')}<small>{t('settings.pedalHint')}</small></span><input type="checkbox" bind:checked={settings.keepAwake} /></label>
+    </section>
 
-  <section class="card">
-    <h2>{t('settings.display')}</h2>
-    <label class="field"><span>{t('display.profile')}</span>
-      <div class="row">
-        <select class="input grow" bind:value={settings.profileId}>
-          <option value="auto">{t('display.auto')}</option>
-          {#each allProfiles() as p (p.id)}<option value={p.id}>{p.builtin ? t('profile.' + p.id) : p.name}</option>{/each}
+    <section class="panel" aria-labelledby="s-music">
+      <h2 id="s-music">{t('settings.music')}</h2>
+      <label class="field">
+        <span>{t('song.notation')}</span>
+        <select class="input" bind:value={settings.notation}>
+          {#each ['english', 'german', 'nashville', 'roman', 'solfege'] as n}<option value={n}>{t('notation.' + n)}</option>{/each}
         </select>
-        <a class="btn" href="/settings/style"><IconPalette size={18} />{t('settings.editStyles')}</a>
+        <span class="hint">{t('settings.notationHint')}</span>
+      </label>
+      <label class="switch"><span class="text">{t('settings.unicode')}<small>{t('settings.unicodeHint')}</small></span><input type="checkbox" bind:checked={settings.unicode} /></label>
+    </section>
+
+    <section class="panel" aria-labelledby="s-ui">
+      <h2 id="s-ui">{t('settings.interface')}</h2>
+      <div class="form-grid">
+        <label class="field">
+          <span>{t('settings.language')}</span>
+          <select class="input" bind:value={settings.locale}><option value="de">Deutsch</option><option value="en">English</option></select>
+        </label>
+        <label class="field">
+          <span>{t('settings.uiScale')}</span>
+          <select class="input" bind:value={settings.uiScale}>
+            <option value={0.9}>{t('settings.sizeSmall')}</option><option value={1}>{t('settings.sizeNormal')}</option><option value={1.15}>{t('settings.sizeLarge')}</option><option value={1.3}>{t('settings.sizeXLarge')}</option>
+          </select>
+        </label>
       </div>
-    </label>
-    <label class="field"><span>{t('settings.layout')}</span>
-      <select class="input" bind:value={settings.pageMode}><option value="pages">{t('display.pages')}</option><option value="scroll">{t('display.scroll')}</option></select>
-    </label>
-    <label class="check"><input type="checkbox" bind:checked={settings.tapZones} />{t('settings.tapZones')}</label>
-    <label class="check"><input type="checkbox" bind:checked={settings.leftHanded} />{t('settings.leftHanded')}</label>
-    <label class="check"><input type="checkbox" bind:checked={settings.keepAwake} />{t('settings.keepAwake')}</label>
-    <p class="muted small">{t('settings.pedalHint')}</p>
-  </section>
-
-  <section class="card">
-    <h2>{t('settings.music')}</h2>
-    <label class="field"><span>{t('song.notation')}</span>
-      <select class="input" bind:value={settings.notation}>
-        {#each ['english', 'german', 'nashville', 'roman', 'solfege'] as n}<option value={n}>{t('notation.' + n)}</option>{/each}
-      </select>
-    </label>
-    <label class="check"><input type="checkbox" bind:checked={settings.unicode} />{t('settings.unicode')}</label>
-  </section>
-
-  <section class="card">
-    <h2>{t('settings.interface')}</h2>
-    <label class="field"><span>{t('settings.language')}</span>
-      <select class="input" bind:value={settings.locale}><option value="de">Deutsch</option><option value="en">English</option></select>
-    </label>
-    <label class="field"><span>{t('settings.theme')}</span>
-      <select class="input" bind:value={settings.theme}>
-        <option value="system">{t('settings.themeSystem')}</option><option value="light">{t('settings.themeLight')}</option><option value="dark">{t('settings.themeDark')}</option>
-      </select>
-    </label>
-    <div class="field"><span>{t('settings.accent')}</span>
-      <div class="swatches">
-        {#each ACCENTS as c}<button class="swatch" style:background={c} aria-label={c} aria-pressed={settings.accent === c} onclick={() => (settings.accent = c)}></button>{/each}
+      <div class="field">
+        <span>{t('settings.theme')}</span>
+        <div class="segmented">
+          <button aria-pressed={settings.theme === 'system'} onclick={() => (settings.theme = 'system')}>{t('settings.themeSystem')}</button>
+          <button aria-pressed={settings.theme === 'light'} onclick={() => (settings.theme = 'light')}>{t('settings.themeLight')}</button>
+          <button aria-pressed={settings.theme === 'dark'} onclick={() => (settings.theme = 'dark')}>{t('settings.themeDark')}</button>
+        </div>
       </div>
-    </div>
-    <label class="field"><span>{t('settings.uiScale')}</span>
-      <select class="input" bind:value={settings.uiScale}>
-        <option value={0.9}>90 %</option><option value={1}>100 %</option><option value={1.15}>115 %</option><option value={1.3}>130 %</option>
-      </select>
-    </label>
-    <label class="check"><input type="checkbox" bind:checked={settings.reduceMotion} />{t('settings.reduceMotion')}</label>
-  </section>
+      <div class="field">
+        <span>{t('settings.accent')}</span>
+        <div class="swatches" role="radiogroup" aria-label={t('settings.accent')}>
+          {#each Object.entries(ACCENTS) as [id, colors]}
+            <button class="swatch" role="radio" aria-checked={accentName() === id} aria-label={t('accent.' + id)} title={t('accent.' + id)} style:--c={colors[0]} onclick={() => (settings.accent = id)}></button>
+          {/each}
+        </div>
+      </div>
+      <label class="switch"><span class="text">{t('settings.reduceMotion')}<small>{t('settings.reduceMotionHint')}</small></span><input type="checkbox" bind:checked={settings.reduceMotion} /></label>
+    </section>
 
-  <section class="card">
-    <h2>{t('settings.data')}</h2>
-    <p class="muted small">{t('settings.exportHint')}</p>
-    <div class="row">
-      {#each store.rooms as r (r.id)}
-        <button class="btn small" onclick={() => exportRoom(r.id)}><IconDownload size={16} />{roomLabel(r.id)}</button>
-      {/each}
-    </div>
-    <p class="small">
-      {t('settings.storage')}: {usage || '–'} ·
-      {persisted ? t('settings.persisted') : t('settings.notPersisted')}
-      {#if !persisted}<button class="btn small" onclick={askPersist}>{t('settings.persist')}</button>{/if}
-    </p>
-  </section>
+    <section class="panel" aria-labelledby="s-data">
+      <h2 id="s-data">{t('settings.data')}</h2>
+      <div class="offline">
+        <div class="grow">
+          <strong>{t('settings.offlineTitle', { songs: tn('count.songs', counts.songs), sets: tn('count.sets', counts.sets) })}</strong>
+          <p class="hint">
+            {#if store.persisted === true}{t('settings.persisted')}{:else if store.persisted === false}{t('settings.notPersisted')}{:else}{t('settings.persistUnknown')}{/if}
+            {#if usage}{t('settings.usage', { size: usage })}{/if}
+          </p>
+        </div>
+        {#if store.persisted === false}<button class="btn small" onclick={() => store.ensurePersistentStorage()}>{t('settings.persist')}</button>{/if}
+      </div>
+      <p class="hint">{t('settings.exportHint')}</p>
+      <div class="row">
+        {#each store.rooms as r (r.id)}
+          <button class="btn small" onclick={() => exportRoom(r.id)}><IconDownload size={16} />{roomLabel(r.id)}</button>
+        {/each}
+      </div>
+    </section>
 
-  <section class="card">
-    <h2>{t('settings.about')}</h2>
-    <p class="small">Cantional 0.1.0 · {t('settings.license')}</p>
-    <p class="small muted">{t('settings.aboutText')}</p>
-  </section>
+    <section class="panel" aria-labelledby="s-about">
+      <h2 id="s-about">{t('settings.about')}</h2>
+      <p>{t('settings.aboutText')}</p>
+      <p class="hint">{t('settings.version', { v: '0.1' })}<br />{t('settings.license')}</p>
+      {#if store.user}
+        <button class="btn danger small" onclick={() => (delOpen = true)}>{t('settings.deleteAccount')}</button>
+      {/if}
+    </section>
+  </div>
 </div>
 
 <Sheet bind:open={pwOpen} title={t('settings.changePassword')}>
   <form onsubmit={changePassword}>
     <label class="field"><span>{t('settings.currentPassword')}</span><input class="input" type="password" bind:value={current} autocomplete="current-password" required /></label>
-    <label class="field"><span>{t('auth.newPassword')}</span><input class="input" type="password" bind:value={next} autocomplete="new-password" minlength="8" required /></label>
-    <button class="btn primary">{t('common.save')}</button>
+    <label class="field"><span>{t('auth.newPassword')}</span><input class="input" type="password" bind:value={next} autocomplete="new-password" minlength="8" required /><span class="hint">{t('auth.passwordRule')}</span></label>
+    <button class="btn primary">{t('settings.savePassword')}</button>
+  </form>
+  <div class="alt">
+    <p class="hint">{t('settings.forgotCurrent')}</p>
+    <button class="btn small" onclick={resetByMail}>{t('settings.sendResetMail')}</button>
+  </div>
+</Sheet>
+
+<Sheet bind:open={mailOpen} title={t('settings.changeEmail')}>
+  <form onsubmit={changeEmail}>
+    <p class="hint">{t('settings.changeEmailHint')}</p>
+    <label class="field"><span>{t('settings.newEmail')}</span><input class="input" type="email" bind:value={newEmail} autocomplete="email" required /></label>
+    <label class="field"><span>{t('auth.password')}</span><input class="input" type="password" bind:value={mailPw} autocomplete="current-password" required /></label>
+    <button class="btn primary">{t('settings.sendConfirmation')}</button>
   </form>
 </Sheet>
 
@@ -214,30 +282,67 @@
   <form onsubmit={deleteAccount}>
     <p>{t('settings.deleteText')}</p>
     <label class="field"><span>{t('auth.password')}</span><input class="input" type="password" bind:value={delPw} autocomplete="current-password" required /></label>
-    <div class="row"><button type="button" class="btn" autofocus onclick={() => (delOpen = false)}>{t('common.cancel')}</button><button class="btn danger">{t('settings.deleteAccount')}</button></div>
+    <div class="row gap">
+      <button class="btn danger solid">{t('settings.deleteAccount')}</button>
+      <button type="button" class="btn" onclick={() => (delOpen = false)}>{t('common.cancel')}</button>
+    </div>
   </form>
 </Sheet>
 
 <style>
-  section {
-    margin-bottom: 1rem;
+  .layout {
+    display: grid;
+    gap: var(--s4);
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .panel h2 {
+    margin-bottom: var(--s4);
+  }
+  .panel .hint:first-of-type {
+    margin-top: calc(-1 * var(--s2));
   }
   .swatches {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--s2);
     flex-wrap: wrap;
   }
   .swatch {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    border: 3px solid transparent;
+    border: 2px solid var(--surface);
+    background: var(--c);
+    box-shadow: 0 0 0 1px var(--border-strong);
     cursor: pointer;
   }
-  .swatch[aria-pressed='true'] {
-    border-color: var(--text);
+  .swatch[aria-checked='true'] {
+    box-shadow: 0 0 0 3px var(--text);
   }
-  .danger {
-    color: var(--danger);
+  .offline {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    flex-wrap: wrap;
+    padding: var(--s3) var(--s4);
+    margin-bottom: var(--s4);
+    border-radius: var(--r);
+    background: var(--accent-soft);
+  }
+  .offline p {
+    margin: 2px 0 0;
+  }
+  .alt {
+    margin-top: var(--s5);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
+  }
+  .alt p {
+    margin-bottom: var(--s2);
   }
 </style>

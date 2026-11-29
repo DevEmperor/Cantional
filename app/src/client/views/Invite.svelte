@@ -37,7 +37,7 @@
 </script>
 
 <div class="page narrow">
-  <div class="card">
+  <div class="panel">
     <h1>{t('invite.title')}</h1>
     {#if error}
       <p class="error">{error}</p>

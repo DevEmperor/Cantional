@@ -19,7 +19,7 @@
   const room = $derived(store.activeRoom);
   const canWrite = $derived(store.canWrite(room, 'song'));
 
-  /** Matches the query in title, first line, full text, or the initials ("ggwld" → "Großer Gott, wir loben dich"). */
+  /** Title, first line, full text, or initials ("ggwld" finds "Großer Gott, wir loben dich"). */
   function matches(e: LocalEntity<SongData>, q: string): boolean {
     const m = e.meta;
     if (!m) return false;
@@ -46,18 +46,53 @@
     return list;
   });
 
-  // Windowed list: only rows near the viewport are in the DOM.
-  const ROW = 60;
+  // Rows of the index: letter headings (like the register of a hymnal) between songs.
+  type Row = { kind: 'head'; label: string } | { kind: 'song'; e: LocalEntity<SongData> };
+  const HEAD = 44;
+  const SONG = 64;
+  const rows = $derived.by((): Row[] => {
+    if (showTrash || query || sort === 'recent') return songs.map((e) => ({ kind: 'song', e }));
+    const out: Row[] = [];
+    let last = '';
+    for (const e of songs) {
+      const label = sort === 'key' ? (e.meta?.key ?? '–') : (foldText(e.meta?.title ?? '')[0] ?? '#').toUpperCase().replace(/[^A-Z]/, '#');
+      if (label !== last) out.push({ kind: 'head', label });
+      last = label;
+      out.push({ kind: 'song', e });
+    }
+    return out;
+  });
+  const offsets = $derived.by(() => {
+    const o: number[] = [];
+    let y = 0;
+    for (const r of rows) {
+      o.push(y);
+      y += r.kind === 'head' ? HEAD : SONG;
+    }
+    o.push(y);
+    return o;
+  });
+
+  // Only rows near the viewport are in the DOM.
   let listEl: HTMLElement | undefined = $state();
   let scrollY = $state(0);
   let viewH = $state(typeof innerHeight === 'number' ? innerHeight : 800);
-  const offsetTop = $derived(listEl ? listEl.getBoundingClientRect().top + scrollY : 0);
-  const first = $derived(Math.max(0, Math.floor((scrollY - offsetTop) / ROW) - 10));
-  const last = $derived(Math.min(songs.length, Math.ceil((scrollY - offsetTop + viewH) / ROW) + 10));
+  const top = $derived(listEl ? listEl.getBoundingClientRect().top + scrollY : 0);
+  function indexAt(y: number): number {
+    let lo = 0;
+    let hi = rows.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (offsets[mid + 1] <= y) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+  const first = $derived(Math.max(0, indexAt(scrollY - top - 600)));
+  const last = $derived(Math.min(rows.length, indexAt(scrollY - top + viewH + 600) + 1));
 
   function newSong() {
-    const id = createSong(room, newSongText());
-    navigate(`/song/${room}/${id}/edit`);
+    navigate(`/song/${room}/${createSong(room, newSongText())}/edit`);
   }
 </script>
 
@@ -82,14 +117,14 @@
     importOpen = true;
   }}
 >
-  <header class="head">
+  <header class="page-head">
     <h1>{showTrash ? t('library.trash') : t('nav.songs')}</h1>
-    <div class="row">
-      {#if canWrite && !showTrash}
-        <button class="btn" onclick={() => (importOpen = true)}><IconUpload size={18} /><span class="hide-sm">{t('library.import')}</span></button>
-        <button class="btn primary" onclick={newSong}><IconPlus size={18} /><span class="hide-sm">{t('library.newSong')}</span></button>
-      {/if}
-    </div>
+    {#if canWrite && !showTrash}
+      <div class="actions">
+        <button class="btn" onclick={() => (importOpen = true)}><IconUpload size={18} />{t('library.import')}</button>
+        <button class="btn primary" onclick={newSong}><IconPlus size={18} />{t('library.newSong')}</button>
+      </div>
+    {/if}
   </header>
 
   <RoomChips bind:value={store.activeRoom} />
@@ -104,30 +139,34 @@
       <option value="recent">{t('library.sortRecent')}</option>
       <option value="key">{t('library.sortKey')}</option>
     </select>
-    <button class="icon-btn" class:active={showTrash} onclick={() => (showTrash = !showTrash)} title={t('library.trash')} aria-label={t('library.trash')} aria-pressed={showTrash}>
-      <IconTrash size={18} />
+    <button class="btn trash" class:on={showTrash} onclick={() => (showTrash = !showTrash)} aria-pressed={showTrash}>
+      <IconTrash size={18} /><span>{showTrash ? t('library.backToSongs') : t('library.trash')}</span>
     </button>
   </div>
 
-  <p class="muted small count">{tn('library.count', songs.length)}{room === LOCAL_ROOM ? ' · ' + t('library.deviceHint') : ''}</p>
+  <p class="count muted small">
+    {tn('library.count', songs.length)}{#if room === LOCAL_ROOM}<span class="tag">{t('library.deviceHint')}</span>{/if}
+  </p>
 
-  {#if songs.length}
-    <ul class="list" bind:this={listEl} style:height="{songs.length * ROW}px" style:position="relative">
-      {#each songs.slice(first, last) as s, i (s.id)}
-        <li style:position="absolute" style:top="{(first + i) * ROW}px" style:left="0" style:right="0">
-          {#if showTrash}
+  {#if rows.length}
+    <ul class="index" bind:this={listEl} style:height="{offsets[rows.length]}px">
+      {#each rows.slice(first, last) as r, i (r.kind === 'head' ? 'h' + r.label : r.e.id)}
+        <li style:top="{offsets[first + i]}px" class={r.kind}>
+          {#if r.kind === 'head'}
+            <span class="letter">{r.label}</span>
+          {:else if showTrash}
             <div class="list-row">
-              <span class="grow"><span class="title">{s.meta?.title || t('song.untitled')}</span></span>
-              <button class="btn small" onclick={() => store.restore(room, 'song', s.id)}><IconRestore size={16} />{t('library.restore')}</button>
+              <span class="grow"><span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span></span>
+              <button class="btn small" onclick={() => store.restore(room, 'song', r.e.id)}><IconRestore size={16} />{t('library.restore')}</button>
             </div>
           {:else}
-            <a class="list-row" href={`/song/${room}/${s.id}`} style:height="{ROW}px">
+            <a class="list-row" href={`/song/${room}/${r.e.id}`}>
               <span class="grow">
-                <span class="title">{s.meta?.title || t('song.untitled')}</span><br />
-                <span class="sub">{s.meta?.artist || s.meta?.firstLine || ''}</span>
+                <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
+                <span class="sub">{r.e.meta?.artist || r.e.meta?.firstLine || ''}</span>
               </span>
-              {#if s.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}
-              {#if s.meta?.key}<span class="badge">{s.meta.key}</span>{/if}
+              {#if r.e.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}
+              {#if r.e.meta?.key}<span class="key">{r.e.meta.key}</span>{/if}
             </a>
           {/if}
         </li>
@@ -136,12 +175,20 @@
   {:else}
     <div class="empty">
       {#if query}
-        <p>{t('library.noMatch')}</p>
+        <h2>{t('library.noMatch')}</h2>
+        <p>{t('library.noMatchHint')}</p>
       {:else if showTrash}
+        <h2>{t('library.trashEmptyTitle')}</h2>
         <p>{t('library.trashEmpty')}</p>
       {:else}
+        <h2>{t('library.emptyTitle')}</h2>
         <p>{t('library.empty')}</p>
-        {#if canWrite}<button class="btn primary" onclick={() => (importOpen = true)}><IconUpload size={18} />{t('library.import')}</button>{/if}
+        {#if canWrite}
+          <div class="row">
+            <button class="btn primary" onclick={() => (importOpen = true)}><IconUpload size={18} />{t('library.import')}</button>
+            <button class="btn" onclick={newSong}><IconPlus size={18} />{t('library.newSong')}</button>
+          </div>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -152,48 +199,84 @@
 <ImportSheet bind:open={importOpen} {room} bind:files={dropped} />
 
 <style>
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.8rem;
-  }
-  .head h1 {
-    margin: 0;
-  }
   .tools {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--s2);
     align-items: center;
-    margin: 0.8rem 0 0.3rem;
+    margin: var(--s4) 0 var(--s2);
   }
   .search {
     position: relative;
     flex: 1;
     display: flex;
     align-items: center;
+    min-width: 0;
   }
   .search :global(svg) {
     position: absolute;
-    left: 0.75rem;
+    left: 12px;
     color: var(--muted);
     pointer-events: none;
   }
   .search .input {
-    padding-left: 2.4rem;
+    padding-left: 40px;
   }
   .sort {
     width: auto;
+    flex: none;
+  }
+  .trash.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .count {
-    margin: 0.4rem 0 0.4rem 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    margin: var(--s3) 0 var(--s2);
+  }
+  .index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+  .index > li {
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+  .index > li.song {
+    height: 64px;
+  }
+  .index > li.head {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 var(--s3) 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .letter {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+  .index .list-row {
+    height: 64px;
+  }
+  .song-title {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.05rem;
   }
   .dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--warn);
+    flex: none;
   }
   .dropmask {
     position: fixed;
@@ -201,16 +284,13 @@
     z-index: 40;
     display: grid;
     place-items: center;
-    background: rgba(217, 58, 58, 0.14);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
     border: 3px dashed var(--accent);
     font-size: 1.3rem;
     font-weight: 700;
     pointer-events: none;
   }
-  @media (max-width: 520px) {
-    .hide-sm {
-      display: none;
-    }
+  @media (max-width: 600px) {
     .tools {
       flex-wrap: wrap;
     }
@@ -219,6 +299,9 @@
     }
     .sort {
       flex: 1;
+    }
+    .trash span {
+      display: none;
     }
   }
 </style>

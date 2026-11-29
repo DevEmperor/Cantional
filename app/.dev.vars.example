@@ -2,6 +2,10 @@
 # The local runtime (workerd) does not implement Durable Object jurisdictions,
 # so the EU restriction from wrangler.jsonc is switched off locally.
 DO_JURISDICTION=""
+# No real mail locally: confirmation and password links are printed to the terminal.
+EMAIL_FROM=""
+# Links point to the local server instead of https://cantional.app.
+APP_URL=""
 # Accounts (comma-separated e-mails, confirmed) that may open /admin.
 # In production set this as a secret: npx wrangler secret put ADMIN_EMAILS
 ADMIN_EMAILS="anna@example.test"

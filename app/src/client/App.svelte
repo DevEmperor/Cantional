@@ -4,7 +4,8 @@
   import Toasts from './components/Toasts.svelte';
   import { t, tn } from './lib/i18n.svelte.ts';
   import { match, navigate, route } from './lib/router.svelte.ts';
-  import { effectiveTheme, settings } from './lib/settings.svelte.ts';
+  import { settings } from './lib/settings.svelte.ts';
+  import { applyTheme } from './lib/theme.svelte.ts';
   import { LOCAL_ROOM, store } from './lib/store.svelte.ts';
   import { toast } from './lib/toasts.svelte.ts';
   import Home from './views/Home.svelte';
@@ -22,6 +23,7 @@
     auth: () => import('./views/Auth.svelte'),
     invite: () => import('./views/Invite.svelte'),
     admin: () => import('./views/Admin.svelte'),
+    gate: () => import('./views/VerifyGate.svelte'),
   };
 
   type View =
@@ -58,18 +60,11 @@
 
   const fullscreen = $derived(view.name === 'song' || view.name === 'play' || view.name === 'editor' || view.name === 'style');
 
-  // Theme, accent and interface size.
-  $effect(() => {
-    const root = document.documentElement;
-    if (settings.theme === 'system') delete root.dataset.theme;
-    else root.dataset.theme = settings.theme;
-    root.style.setProperty('--accent', settings.accent);
-    root.style.setProperty('--ui', String(settings.uiScale));
-    root.classList.toggle('reduce-motion', settings.reduceMotion);
-    root.lang = settings.locale;
-    const meta = document.querySelector('meta[name="theme-color"]:not([media])');
-    meta?.setAttribute('content', effectiveTheme() === 'dark' ? '#0e0c0f' : '#f7f5f6');
-  });
+  // Theme, accent and interface size (follows the system theme live).
+  $effect(() => applyTheme());
+
+  // Accounts must confirm their e-mail address before they can use sync and teams.
+  const gated = $derived(!!store.user && !store.user.emailVerified && view.name !== 'auth');
 
   onMount(() => {
     void store.init();
@@ -122,6 +117,8 @@
 
 {#if !store.ready}
   <div class="loading" aria-busy="true"></div>
+{:else if gated}
+  {@render lazyView(lazy.gate, {})}
 {:else if fullscreen}
   {#if view.name === 'song'}
     {#key view.room + view.id}<SongView room={view.room} id={view.id} />{/key}

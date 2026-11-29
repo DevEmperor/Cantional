@@ -52,7 +52,7 @@ describe('profiles', () => {
     const p = sanitizeProfile({ page: { background: 'red;} body{display:none', size: 9999 }, chord: { color: 'url(x)' } }, stageProfile());
     expect(p.page.background).toBe('#000000');
     expect(p.page.size).toBe(72);
-    expect(p.chord.color).toBe('#ffd400');
+    expect(p.chord.color).toBe(stageProfile().chord.color);
     expect(profileCss(p)).not.toContain('url(');
   });
 });

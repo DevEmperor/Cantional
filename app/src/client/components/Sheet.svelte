@@ -78,25 +78,37 @@
   .head {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.7rem 0.7rem 0.4rem 1.2rem;
+    gap: var(--s2);
+    padding: var(--s3) var(--s3) var(--s2) var(--s5);
   }
   h1 {
     flex: 1;
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     margin: 0;
   }
   .body {
-    padding: 0.2rem 1.2rem 1.2rem;
+    padding: var(--s2) var(--s5) var(--s5);
     overflow: auto;
     -webkit-overflow-scrolling: touch;
   }
   .foot {
     display: flex;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--s2);
     flex-wrap: wrap;
-    padding: 0.8rem 1.2rem;
+    padding: var(--s3) var(--s5);
     border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  @media (max-width: 520px) {
+    .head {
+      padding-left: var(--s4);
+    }
+    .body {
+      padding: var(--s2) var(--s4) var(--s4);
+    }
+    .foot {
+      padding: var(--s3) var(--s4);
+    }
   }
 </style>

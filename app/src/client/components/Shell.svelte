@@ -11,28 +11,27 @@
   const items = $derived([
     { href: '/', label: t('nav.home'), icon: IconHome, match: (p: string) => p === '/' },
     { href: '/library', label: t('nav.songs'), icon: IconSongs, match: (p: string) => p.startsWith('/library') || p.startsWith('/song') },
-    { href: '/sets', label: t('nav.sets'), icon: IconSets, match: (p: string) => p.startsWith('/set') },
+    { href: '/sets', label: t('nav.sets'), icon: IconSets, match: (p: string) => p === '/sets' || p.startsWith('/set/') },
     { href: '/team', label: t('nav.team'), icon: IconTeam, match: (p: string) => p.startsWith('/team') },
     { href: '/settings', label: t('nav.settings'), icon: IconSettings, match: (p: string) => p.startsWith('/settings') },
+    ...(store.user?.admin ? [{ href: '/admin', label: t('nav.admin'), icon: IconShield, match: (p: string) => p.startsWith('/admin') }] : []),
   ]);
-  const isAdmin = $derived(!!store.user?.admin);
 </script>
 
 <div class="shell">
   <nav class="side" aria-label={t('nav.main')}>
-    <a href="/" class="brand"><img src="/icon.svg" alt="" width="28" height="28" /><span>Cantional</span></a>
-    {#each items as item (item.href)}
-      <a href={item.href} class="nav-item" aria-current={item.match(route.path) ? 'page' : undefined}>
-        <item.icon size={20} strokeWidth={1.8} />
-        <span>{item.label}</span>
-      </a>
-    {/each}
-    {#if isAdmin}
-      <a href="/admin" class="nav-item" aria-current={route.path.startsWith('/admin') ? 'page' : undefined}>
-        <IconShield size={20} strokeWidth={1.8} />
-        <span>{t('nav.admin')}</span>
-      </a>
-    {/if}
+    <a href="/" class="brand" aria-label="Cantional">
+      <img src="/icon.svg" alt="" width="30" height="30" />
+      <span class="word">Cantional</span>
+    </a>
+    <div class="items">
+      {#each items as item (item.href)}
+        <a href={item.href} class="nav-item" aria-current={item.match(route.path) ? 'page' : undefined}>
+          <item.icon size={21} strokeWidth={1.75} />
+          <span>{item.label}</span>
+        </a>
+      {/each}
+    </div>
     <div class="side-foot"><SyncBadge /></div>
   </nav>
 
@@ -41,9 +40,9 @@
   </main>
 
   <nav class="tabs" aria-label={t('nav.main')}>
-    {#each items as item (item.href)}
+    {#each items.filter((i) => i.href !== '/admin') as item (item.href)}
       <a href={item.href} class="tab" aria-current={item.match(route.path) ? 'page' : undefined}>
-        <item.icon size={22} strokeWidth={1.8} />
+        <item.icon size={22} strokeWidth={1.75} />
         <span>{item.label}</span>
       </a>
     {/each}
@@ -54,12 +53,14 @@
   .shell {
     min-height: 100vh;
   }
-  .side {
-    display: none;
-  }
   .content {
     min-width: 0;
   }
+  .side {
+    display: none;
+  }
+
+  /* Phones: tab bar at the bottom. */
   .tabs {
     position: fixed;
     z-index: 20;
@@ -67,32 +68,45 @@
     right: 0;
     bottom: 0;
     display: flex;
-    justify-content: space-around;
     background: var(--surface);
     border-top: 1px solid var(--border);
-    padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
   }
   .tab {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.1rem;
-    padding: 0.35rem 0;
-    font-size: 0.7rem;
-    font-weight: 600;
+    gap: 2px;
+    padding: 6px 0 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
     color: var(--muted);
     text-decoration: none;
-    border-radius: 10px;
+    border-radius: var(--r);
+  }
+  @media (max-width: 400px) {
+    .tab {
+      font-size: 0.66rem;
+      letter-spacing: -0.01em;
+    }
+  }
+  .tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .tab[aria-current='page'] {
     color: var(--accent);
   }
 
-  @media (min-width: 900px) {
+  /* Tablets: narrow rail with icons and short labels. */
+  @media (min-width: 720px) {
     .shell {
       display: grid;
-      grid-template-columns: 232px 1fr;
+      grid-template-columns: 88px 1fr;
     }
     .tabs {
       display: none;
@@ -103,46 +117,90 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 0.15rem;
-      padding: 1rem 0.75rem;
+      align-items: stretch;
+      padding: 16px 8px;
       border-right: 1px solid var(--border);
       background: var(--surface);
     }
     .brand {
       display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.3rem 0.6rem 1.1rem;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
-      text-decoration: none;
+      justify-content: center;
+      padding: 4px 0 20px;
+    }
+    .brand .word {
+      display: none;
+    }
+    .items {
+      display: grid;
+      gap: 4px;
     }
     .nav-item {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.75rem;
-      min-height: 42px;
-      padding: 0 0.75rem;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: var(--r);
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--muted);
-      transition:
-        background var(--fast),
-        color var(--fast);
+      text-decoration: none;
+      text-align: center;
     }
     .nav-item:hover {
       background: var(--surface-2);
       color: var(--text);
     }
     .nav-item[aria-current='page'] {
-      background: var(--surface-2);
+      background: var(--accent-soft);
       color: var(--accent);
     }
     .side-foot {
       margin-top: auto;
-      padding: 0.6rem;
+      display: flex;
+      justify-content: center;
+    }
+    .side-foot :global(.label) {
+      display: none;
+    }
+  }
+
+  /* Desktop and large tablets in landscape: full sidebar. */
+  @media (min-width: 1100px) {
+    .shell {
+      grid-template-columns: 240px 1fr;
+    }
+    .side {
+      padding: 20px 14px;
+    }
+    .brand {
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 24px;
+      text-decoration: none;
+    }
+    .brand .word {
+      display: inline;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+    .nav-item {
+      flex-direction: row;
+      gap: 12px;
+      padding: 0 12px;
+      min-height: 44px;
+      font-size: 0.98rem;
+      text-align: left;
+    }
+    .side-foot {
+      justify-content: flex-start;
+      padding: 8px 12px;
+    }
+    .side-foot :global(.label) {
+      display: inline;
     }
   }
 </style>

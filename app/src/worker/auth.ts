@@ -15,7 +15,10 @@ export interface User {
   email_verified: number;
   locale: string;
   created_at: number;
+  pending_email?: string | null;
 }
+
+type TokenKind = 'verify' | 'reset' | 'email';
 
 export function personalRoomId(userId: string): string {
   return `u_${userId}`;
@@ -54,7 +57,7 @@ export async function getUser(req: Request, env: Env): Promise<User | null> {
   if (!token) return null;
   const hash = await sha256(token);
   const row = await env.DB.prepare(
-    'SELECT u.id, u.email, u.name, u.email_verified, u.locale, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?',
+    'SELECT u.id, u.email, u.name, u.email_verified, u.locale, u.created_at, u.pending_email, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?',
   )
     .bind(hash)
     .first<User & { expires_at: number }>();
@@ -76,7 +79,7 @@ function appUrl(env: Env, req: Request): string {
   return env.APP_URL || new URL(req.url).origin;
 }
 
-export async function issueToken(env: Env, userId: string, kind: 'verify' | 'reset', ttlMs: number): Promise<string> {
+export async function issueToken(env: Env, userId: string, kind: TokenKind, ttlMs: number): Promise<string> {
   const token = randomToken();
   await env.DB.prepare('DELETE FROM tokens WHERE user_id = ? AND kind = ?').bind(userId, kind).run();
   await env.DB.prepare('INSERT INTO tokens (token_hash, user_id, kind, expires_at) VALUES (?, ?, ?, ?)')
@@ -85,19 +88,25 @@ export async function issueToken(env: Env, userId: string, kind: 'verify' | 'res
   return token;
 }
 
-async function consumeToken(env: Env, token: string, kind: 'verify' | 'reset'): Promise<string> {
+async function consumeToken(env: Env, token: string, kinds: TokenKind[]): Promise<{ userId: string; kind: TokenKind }> {
   const hash = await sha256(token);
-  const row = await env.DB.prepare('DELETE FROM tokens WHERE token_hash = ? AND kind = ? RETURNING user_id, expires_at')
-    .bind(hash, kind)
-    .first<{ user_id: string; expires_at: number }>();
-  if (!row || row.expires_at < now()) throw new HttpError(400, 'invalid-token', 'The link is invalid or has expired');
-  return row.user_id;
+  const row = await env.DB.prepare('DELETE FROM tokens WHERE token_hash = ? RETURNING user_id, kind, expires_at')
+    .bind(hash)
+    .first<{ user_id: string; kind: TokenKind; expires_at: number }>();
+  if (!row || row.expires_at < now() || !kinds.includes(row.kind)) throw new HttpError(400, 'invalid-token', 'The link is invalid or has expired');
+  return { userId: row.user_id, kind: row.kind };
 }
 
 async function sendVerification(env: Env, req: Request, user: Pick<User, 'id' | 'email' | 'name' | 'locale'>) {
   const token = await issueToken(env, user.id, 'verify', 48 * 3600 * 1000);
   const mail = accountMail('verify', user.locale, user.name, `${appUrl(env, req)}/verify#${token}`, env.APP_NAME ?? 'Cantional');
-  await sendMail(env, user.email, mail.subject, mail.text);
+  await sendMail(env, user.email, mail);
+}
+
+async function sendEmailChange(env: Env, req: Request, user: Pick<User, 'id' | 'name' | 'locale'>, newEmail: string) {
+  const token = await issueToken(env, user.id, 'email', 48 * 3600 * 1000);
+  const mail = accountMail('email', user.locale, user.name, `${appUrl(env, req)}/verify#${token}`, env.APP_NAME ?? 'Cantional');
+  await sendMail(env, newEmail, mail);
 }
 
 /** Operators are listed in ADMIN_EMAILS and need a confirmed address. */
@@ -115,6 +124,7 @@ function publicUser(env: Env, u: User) {
     email: u.email,
     name: u.name,
     emailVerified: !!u.email_verified,
+    pendingEmail: u.pending_email ?? null,
     locale: u.locale,
     admin: isAdmin(env, u),
   };
@@ -194,7 +204,16 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
 
   if (path === 'verify' && method === 'POST') {
     const body = await readJson(req);
-    const userId = await consumeToken(env, str(body.token, 'token', 10, 200), 'verify');
+    const { userId, kind } = await consumeToken(env, str(body.token, 'token', 10, 200), ['verify', 'email']);
+    if (kind === 'email') {
+      // Confirmation of a new address: swap it in, unless someone registered it meanwhile.
+      const row = await env.DB.prepare('SELECT pending_email FROM users WHERE id = ?').bind(userId).first<{ pending_email: string | null }>();
+      if (!row?.pending_email) throw new HttpError(400, 'invalid-token', 'The link is invalid or has expired');
+      const taken = await env.DB.prepare('SELECT 1 FROM users WHERE email = ? AND id != ?').bind(row.pending_email, userId).first();
+      if (taken) throw new HttpError(409, 'email-taken');
+      await env.DB.prepare('UPDATE users SET email = pending_email, pending_email = NULL, email_verified = 1 WHERE id = ?').bind(userId).run();
+      return json({ ok: true, changed: true });
+    }
     await env.DB.prepare('UPDATE users SET email_verified = 1 WHERE id = ?').bind(userId).run();
     return json({ ok: true });
   }
@@ -203,6 +222,30 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
     const user = await requireUser(req, env);
     await rateLimit(env.AUTH_LIMIT, `mail:${user.id}`);
     if (!user.email_verified) await sendVerification(env, req, user);
+    else if (user.pending_email) await sendEmailChange(env, req, user, user.pending_email);
+    return json({ ok: true });
+  }
+
+  if (path === 'email' && method === 'POST') {
+    // Change the address: needs the password; the old address stays until the new one is confirmed.
+    const user = await requireUser(req, env);
+    const body = await readJson(req);
+    await rateLimit(env.AUTH_LIMIT, `mail:${user.id}`);
+    const row = await env.DB.prepare('SELECT pw_hash FROM users WHERE id = ?').bind(user.id).first<{ pw_hash: string }>();
+    if (!row || !(await verifyPassword(String(body.password ?? ''), row.pw_hash))) throw new HttpError(401, 'invalid-credentials');
+    const email = str(body.email, 'email', 3, 254).toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new HttpError(400, 'invalid-email');
+    if (email === user.email) throw new HttpError(400, 'same-email', 'This is already your address');
+    const taken = await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first();
+    if (taken) throw new HttpError(409, 'email-taken');
+    if (!user.email_verified) {
+      // Not confirmed yet (typo at sign-up): replace directly and confirm the new one.
+      await env.DB.prepare('UPDATE users SET email = ?, pending_email = NULL WHERE id = ?').bind(email, user.id).run();
+      await sendVerification(env, req, { ...user, email });
+    } else {
+      await env.DB.prepare('UPDATE users SET pending_email = ? WHERE id = ?').bind(email, user.id).run();
+      await sendEmailChange(env, req, user, email);
+    }
     return json({ ok: true });
   }
 
@@ -215,7 +258,7 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
     if (user) {
       const token = await issueToken(env, user.id, 'reset', 3600 * 1000);
       const mail = accountMail('reset', user.locale, user.name, `${appUrl(env, req)}/reset#${token}`, env.APP_NAME ?? 'Cantional');
-      await sendMail(env, user.email, mail.subject, mail.text);
+      await sendMail(env, user.email, mail);
     }
     // Same answer either way, so the form does not reveal which addresses exist.
     return json({ ok: true });
@@ -224,7 +267,7 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
   if (path === 'reset' && method === 'POST') {
     const body = await readJson(req);
     const password = checkPassword(body.password);
-    const userId = await consumeToken(env, str(body.token, 'token', 10, 200), 'reset');
+    const { userId } = await consumeToken(env, str(body.token, 'token', 10, 200), ['reset']);
     await env.DB.batch([
       env.DB.prepare('UPDATE users SET pw_hash = ?, email_verified = 1 WHERE id = ?').bind(await hashPassword(password), userId),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId),

@@ -218,9 +218,15 @@
     grid-template-columns: 1fr;
     min-height: 100vh;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 720px) {
     .wrap {
-      grid-template-columns: minmax(320px, 420px) 1fr;
+      grid-template-columns: minmax(300px, 400px) 1fr;
+    }
+    .controls {
+      height: 100vh;
+      overflow-y: auto;
+      position: sticky;
+      top: 0;
     }
     .preview {
       position: sticky;
