@@ -1,10 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
+  ANNOTATION_COLORS,
   LIMITS,
   NOTE_COLORS,
   canWrite,
   merge3,
+  mergeItems,
   mergeRecord,
+  type Annotation,
   summarizeSet,
   summarizeSong,
   type Author,
@@ -265,6 +268,16 @@ export class Room extends DurableObject<Env> {
       } else if (kind === 'set') {
         final = mergeRecord(baseData as Record<string, unknown> | undefined, curData, incoming);
         merged = JSON.stringify(final) !== encoded;
+      } else if (kind === 'note' && Array.isArray(incoming.items) && Array.isArray(curData.items)) {
+        // Annotation layer: strokes and texts of two people drawing at once both stay.
+        const baseItems = (baseData as { items?: unknown } | undefined)?.items;
+        const items = mergeItems(
+          Array.isArray(baseItems) ? (baseItems as Annotation[]) : null,
+          curData.items as Annotation[],
+          incoming.items as Annotation[],
+        );
+        final = { ...curData, ...incoming, items };
+        merged = JSON.stringify(final) !== encoded;
       }
     }
 
@@ -481,7 +494,7 @@ function toEntity(r: Row): Entity {
 function titleOf(kind: EntityKind, data: Record<string, unknown> | null): string | undefined {
   if (!data) return undefined;
   if (kind === 'set') return typeof data.title === 'string' ? data.title : undefined;
-  if (kind === 'note') return typeof data.text === 'string' ? data.text.slice(0, 80) : undefined;
+  if (kind === 'note') return typeof data.text === 'string' ? data.text.slice(0, 80) : Array.isArray(data.items) ? `${data.items.length} × ${data.songId}` : undefined;
   if (kind === 'song' && typeof data.text === 'string') return /\{\s*(?:title|t)\s*:\s*([^}]*)\}/i.exec(data.text)?.[1]?.trim();
   return undefined;
 }
@@ -492,9 +505,37 @@ function validateData(kind: EntityKind, data: unknown) {
   if (kind === 'song' && typeof d.text !== 'string') throw new ProtocolError('invalid', 'Song needs text');
   if (kind === 'set' && (typeof d.title !== 'string' || !Array.isArray(d.items))) throw new ProtocolError('invalid', 'Set needs title and items');
   if (kind === 'note') {
-    if (typeof d.songId !== 'string' || typeof d.text !== 'string') throw new ProtocolError('invalid', 'Note needs songId and text');
+    if (typeof d.songId !== 'string') throw new ProtocolError('invalid', 'Note needs songId');
+    if (d.items !== undefined) validateAnnotations(d.items);
+    else if (typeof d.text !== 'string') throw new ProtocolError('invalid', 'Note needs text or items');
     if (d.section !== undefined && typeof d.section !== 'string') throw new ProtocolError('invalid', 'Invalid section');
     if (d.line !== undefined && (!Number.isInteger(d.line) || (d.line as number) < 0)) throw new ProtocolError('invalid', 'Invalid line');
     if (d.color !== undefined && !(NOTE_COLORS as readonly unknown[]).includes(d.color)) throw new ProtocolError('invalid', 'Invalid colour');
+  }
+}
+
+const finite = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+
+function validateAnnotations(items: unknown) {
+  if (!Array.isArray(items) || items.length > LIMITS.annotationsPerLayer) throw new ProtocolError('invalid', 'Invalid annotations');
+  for (const raw of items) {
+    const a = raw as Record<string, unknown>;
+    const ok =
+      a &&
+      typeof a === 'object' &&
+      typeof a.id === 'string' &&
+      a.id.length <= 40 &&
+      typeof a.anchor === 'string' &&
+      a.anchor.length <= 160 &&
+      (ANNOTATION_COLORS as readonly unknown[]).includes(a.color) &&
+      ((a.type === 'ink' &&
+        (a.tool === 'pen' || a.tool === 'marker') &&
+        finite(a.width) &&
+        Array.isArray(a.points) &&
+        a.points.length % 2 === 0 &&
+        a.points.length <= 8000 &&
+        a.points.every(finite)) ||
+        (a.type === 'text' && typeof a.text === 'string' && a.text.length <= 2000 && finite(a.x) && finite(a.y) && (a.size === undefined || finite(a.size))));
+    if (!ok) throw new ProtocolError('invalid', 'Invalid annotation');
   }
 }

@@ -146,3 +146,25 @@ export function mergeRecord<T extends Record<string, unknown>>(base: T | null | 
   }
   return out as T;
 }
+
+/**
+ * Three-way merge of lists of items with ids (annotation layers): items added on either
+ * side are kept, items removed on either side stay removed, and an item changed by
+ * `theirs` takes that version. Without a base, `theirs` wins.
+ */
+export function mergeItems<T extends { id: string }>(base: readonly T[] | null | undefined, ours: readonly T[], theirs: readonly T[]): T[] {
+  if (!base) return [...theirs];
+  const inBase = new Map(base.map((x) => [x.id, x]));
+  const inOurs = new Set(ours.map((x) => x.id));
+  const inTheirs = new Set(theirs.map((x) => x.id));
+  const out: T[] = [];
+  for (const x of theirs) {
+    const before = inBase.get(x.id);
+    // Removed by the other side and left untouched here: stays removed.
+    if (before && !inOurs.has(x.id) && equal(before, x)) continue;
+    out.push(x);
+  }
+  // Added by the other side meanwhile.
+  for (const x of ours) if (!inTheirs.has(x.id) && !inBase.has(x.id)) out.push(x);
+  return out;
+}

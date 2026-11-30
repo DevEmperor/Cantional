@@ -88,3 +88,26 @@ describe('notes', () => {
     expect(html).toContain('&lt;b&gt;Intro&lt;/b&gt;<br>zweite Zeile');
   });
 });
+
+describe('anchors', () => {
+  const html = (src: string, mode?: 'lyrics' | 'chords') => renderSong(parse(src), { anchors: true, mode }).html;
+
+  it('marks the title, labels, words and chords', () => {
+    const h = html('{title: T}\n{start_of_verse}\nA[G]mazing [C]grace, how sweet\n{end_of_verse}');
+    expect(h).toContain('data-a="T"');
+    expect(h).toContain('data-a="V1~1~L"');
+    expect(h).toContain('<span class="ct-w" data-a="V1~1~0~0">A<span class="ct-c">');
+    expect(h).toContain('<span data-a="V1~1~0~3">sweet</span>');
+  });
+
+  it('keeps the same word numbers without chords and counts repeated sections', () => {
+    const lyrics = html('{start_of_verse}\nA[G]mazing [C]grace, how sweet\n{end_of_verse}', 'lyrics');
+    expect(lyrics).toContain('<span data-a="V1~1~0~3">sweet</span>');
+    const repeated = renderSong(parse('{flow: V1 V1}\n{start_of_verse}\n[G]Hallo\n{end_of_verse}'), { anchors: true, flow: '' }).html;
+    expect(repeated).toContain('data-a="V1~2~0~0"');
+  });
+
+  it('adds nothing without the option', () => {
+    expect(renderSong(parse('{title: T}\n[G]Hallo')).html).not.toContain('data-a=');
+  });
+});

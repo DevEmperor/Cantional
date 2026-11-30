@@ -73,7 +73,7 @@ Accounts listed in `ADMIN_EMAILS` (with a confirmed address) see **Admin** in th
 
 ## Limits
 
-Hard limits keep the service free: 5,000 songs, 2,000 sets and 20,000 notes per library, 64 kB per song, 100 members per team, 50 history entries per song, at most 2,500 e-mails per month. See `packages/sync/src/protocol.ts`.
+Hard limits keep the service free: 5,000 songs, 2,000 sets and 20,000 annotation layers per library, 64 kB per song, 128 kB and 3,000 marks per annotation layer, 100 members per team, 50 history entries per song, at most 2,500 e-mails per month. See `packages/sync/src/protocol.ts`.
 
 ## Versions and releases
 

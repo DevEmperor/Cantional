@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 – 2026-11-30
+
+- Annotations instead of pinned notes: tap **Notes** and draw on the chart with the pen (three widths) or the highlighter, write text anywhere, erase, select and move, undo and redo, clear the layer. Seven colours; "black/white" follows the style.
+- Every mark is anchored to the nearest word or chord and stored in em, so it stays at that word with any style, size, column layout or screen.
+- Personal layer and team layer (for those who may edit songs); two people annotating at the same time keep both their marks.
+- Apple Pencil: fingers do not draw once a pencil was used; in scroll mode two fingers scroll while drawing; pages turn with the arrows next to the page number.
+- Text notes from 0.3 are still shown and can still be edited.
+
 ## 0.4.1 – 2026-11-30
 
 - Tempo values such as `{tempo: 84 BPM}`, `72,5` or `♩ = 120` are understood, so the metronome and the song header use them.

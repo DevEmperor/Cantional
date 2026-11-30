@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/song-ipad.webp" width="820" alt="A song on an iPad: chords above the lyrics, a personal note at the top, a team note after a line, the song order and the button for the next song of the set">
+  <img src="docs/screenshots/song-ipad.webp" width="820" alt="A song on an iPad in two columns: chords above the lyrics, a word circled with the pen, a highlighted word, handwritten-style text notes and the button for the next song of the set">
 </p>
 
 Everyone in the band reads the same song on their own device – in their own capo, size and colours. When the worship leader changes the key or the song order, it is on every stand a moment later. Cantional runs in the browser on phones, tablets and laptops, needs no installation and costs nothing.
@@ -35,7 +35,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 - Read chords above the lyrics, already in the key of the set – with your own capo and your own notation (letters, German H/B, Nashville numbers, Roman numerals, solfège).
 - Swipe through the set like a stack of cards; long songs turn page by page.
-- Pin **notes** to a line, a section or the whole song – just for you, or for the whole team.
+- **Annotate** the chart like paper: pen, highlighter and text in seven colours, eraser, move, undo and redo. Every mark sticks to the word or chord it belongs to, so it stays in place when you change the size, the style or turn the tablet. Annotate just for you, or for the whole team.
 - Use the **metronome**: tap the tempo, choose any time signature from 2/4 to 12/8 (7/8 as 2+2+3 or 3+2+2), count in one bar, or switch the click off and let the beat flash silently.
 - Make it yours: fonts, sizes and colours for every part of the chart, light and dark mode.
 - The screen stays on, and everything works offline – also on old iPads (iPadOS 15).
@@ -59,7 +59,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/phone-song-dark.webp" alt="A song on a phone in dark mode, with the buttons for the previous and next song"><br><sub>Dark mode on a phone</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/phone-metronome.webp" alt="The metronome: 84 beats per minute, time signature 7/8 with the accents 2+2+3"><br><sub>Metronome in 7/8</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/phone-note.webp" alt="Editing a note: text, position after a line of verse 1, colour and visibility for the team"><br><sub>A note for the team</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/phone-annotations.webp" alt="Annotating on a phone: tools for select, pen, highlighter, text and eraser, undo, redo, colours and the choice between own and team annotations; the same marks as on the iPad sit at the same words"><br><sub>Annotating on a phone</sub></td>
   </tr>
 </table>
 
@@ -94,7 +94,9 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
 
-**Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs, musicians read and keep their own settings, viewers only read. Personal choices such as capo or notes "only for me" never change anything for others.
+**Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs and team annotations, musicians read and keep their own settings and annotations, viewers only read. Personal choices such as capo or annotations "only me" never change anything for others.
+
+**How do annotations work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase or move marks with the eraser and the select tool, and undo anything. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes.
 
 </details>
 

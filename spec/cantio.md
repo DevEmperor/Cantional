@@ -145,7 +145,7 @@ Cantio keeps the song the same for everybody. Everything else lives beside it as
 |---|---|
 | Set | title, date, items (song id, key, flow, notes), headings and notes |
 | Personal layer | per song and person: capo, transposition, notation, simplified chords, text size, metronome tempo and time signature |
-| Note | per song: text, colour and where it belongs (whole song, a section id, or a line of that section); personal or for the team |
+| Annotation layer | per song and library (personal or team): pen and highlighter strokes and text, each anchored to a word or chord (`section~occurrence~line~word`) with offsets in em, so they follow the text through any layout |
 | Style profile | how each element looks: fonts, sizes, colours, backgrounds, columns |
 
 Their schemas are defined by `packages/sync/src/protocol.ts` and `packages/render/src/profile.ts`.

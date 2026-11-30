@@ -1,0 +1,178 @@
+<script lang="ts">
+  import { ANNOTATION_COLORS } from '@cantional/sync';
+  import { t } from '../lib/i18n.svelte.ts';
+  import { IconCheck, IconEraser, IconHighlighter, IconPen, IconRedo, IconSelect, IconText, IconTrash, IconUndo } from '../lib/icons.ts';
+  import { ANNOTATION_HEX, PEN_WIDTHS, type AnnotationEditor, type Tool } from '../lib/annotations.svelte.ts';
+  import { toast } from '../lib/toasts.svelte.ts';
+
+  let { editor, teamName, ondone }: { editor: AnnotationEditor; teamName?: string; ondone: () => void } = $props();
+
+  const tools: Array<{ id: Tool; label: string }> = [
+    { id: 'select', label: 'ann.select' },
+    { id: 'pen', label: 'ann.pen' },
+    { id: 'marker', label: 'ann.marker' },
+    { id: 'text', label: 'ann.text' },
+    { id: 'eraser', label: 'ann.eraser' },
+  ];
+  const widthIndex = $derived(Math.max(0, PEN_WIDTHS.indexOf(editor.penWidth as (typeof PEN_WIDTHS)[number])));
+
+  function clear() {
+    if (editor.clear()) toast(t('ann.cleared'), 'info', { action: { label: t('common.undo'), run: () => editor.undo() } });
+  }
+</script>
+
+<div class="annbar" role="toolbar" aria-label={t('ann.title')}>
+  <div class="group">
+    {#each tools as tl (tl.id)}
+      <button class="tb" aria-pressed={editor.tool === tl.id} onclick={() => (editor.tool = tl.id)} aria-label={t(tl.label)} title={t(tl.label)}>
+        {#if tl.id === 'select'}<IconSelect size={20} />{:else if tl.id === 'pen'}<IconPen size={20} />{:else if tl.id === 'marker'}<IconHighlighter size={20} />{:else if tl.id === 'text'}<IconText size={20} />{:else}<IconEraser size={20} />{/if}
+      </button>
+    {/each}
+  </div>
+
+  <div class="group">
+    <button class="tb" onclick={() => editor.undo()} disabled={!editor.canUndo} aria-label={t('ann.undo')} title={t('ann.undo')}><IconUndo size={20} /></button>
+    <button class="tb" onclick={() => editor.redo()} disabled={!editor.canRedo} aria-label={t('ann.redo')} title={t('ann.redo')}><IconRedo size={20} /></button>
+    {#if editor.selected}
+      <button class="tb danger" onclick={() => editor.deleteSelected()} aria-label={t('ann.deleteSelected')} title={t('ann.deleteSelected')}><IconTrash size={20} /></button>
+    {:else}
+      <button class="tb" onclick={clear} aria-label={t('ann.clear')} title={t('ann.clear')}><IconTrash size={20} /></button>
+    {/if}
+  </div>
+
+  <button class="btn small primary done" onclick={ondone} aria-label={t('notes.done')}><IconCheck size={18} /><span class="hide-sm">{t('notes.done')}</span></button>
+
+  <span class="break" aria-hidden="true"></span>
+
+  {#if editor.tool !== 'eraser'}
+    <div class="group colors" role="radiogroup" aria-label={t('ann.color')}>
+      {#each ANNOTATION_COLORS as c}
+        <button class="sw" class:ink={c === 'ink'} role="radio" aria-checked={editor.color === c} style:--c={ANNOTATION_HEX[c]} onclick={() => editor.recolor(c)} aria-label={t('ann.c.' + c)}></button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if editor.tool === 'pen'}
+    <!-- One button cycles through thin, medium and thick. -->
+    <button
+      class="tb"
+      onclick={() => (editor.penWidth = PEN_WIDTHS[(widthIndex + 1) % PEN_WIDTHS.length])}
+      aria-label={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
+      title={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
+    >
+      <span class="dot" style:width="{5 + widthIndex * 4}px" style:height="{5 + widthIndex * 4}px"></span>
+    </button>
+  {/if}
+
+  {#if teamName}
+    <div class="segmented layer">
+      <button aria-pressed={editor.layer === 'me'} onclick={() => ((editor.layer = 'me'), (editor.selected = null))}>{t('ann.me')}</button>
+      <button aria-pressed={editor.layer === 'team'} onclick={() => ((editor.layer = 'team'), (editor.selected = null))}>
+        <span class="hide-sm">{t('ann.team', { team: teamName })}</span><span class="show-sm">{t('ann.teamShort')}</span>
+      </button>
+    </div>
+  {/if}
+</div>
+
+<style>
+  .annbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s3);
+    padding: var(--s2) var(--s3);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  /* Two rows: tools and actions, then colours and layer. */
+  .break {
+    flex-basis: 100%;
+    height: 0;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .layer {
+    margin-left: auto;
+  }
+  .layer button {
+    min-height: calc(34px * var(--ui));
+  }
+  .tb {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .tb:hover {
+    background: var(--surface-2);
+  }
+  .tb[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .tb:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .tb.danger {
+    color: var(--danger);
+  }
+  .dot {
+    display: block;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .colors {
+    gap: 5px;
+  }
+  .sw {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border-strong);
+    background: var(--c);
+    cursor: pointer;
+    padding: 0;
+  }
+  .sw.ink {
+    background: var(--text);
+  }
+  .sw[aria-checked='true'] {
+    box-shadow: 0 0 0 2px var(--text);
+  }
+  .done {
+    margin-left: auto;
+  }
+  @media (max-width: 520px) {
+    .annbar {
+      gap: var(--s2);
+      padding: 6px var(--s2);
+    }
+    .tb {
+      width: 36px;
+      height: 36px;
+    }
+    .done {
+      padding: 0 var(--s2);
+    }
+    .colors {
+      gap: 4px;
+    }
+    .sw {
+      width: 22px;
+      height: 22px;
+    }
+    .layer button {
+      padding: 0 var(--s2);
+    }
+  }
+</style>

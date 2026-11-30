@@ -42,6 +42,8 @@ const profile = join(outDir, '.profile');
 const chrome = spawn('chromium', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--lang=de-DE', '--no-first-run', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', 'about:blank'], {
   stdio: 'ignore',
 });
+// Never leave a headless browser behind, also when the run fails or is stopped.
+for (const sig of ['exit', 'SIGINT', 'SIGTERM']) process.on(sig, () => (chrome.kill(), sig !== 'exit' && process.exit(1)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let target;
 for (let i = 0; i < 50 && !target; i++) {

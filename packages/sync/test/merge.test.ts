@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffLines, merge3, mergeRecord, summarizeSong } from '../src/index.ts';
+import { diffLines, merge3, mergeItems, mergeRecord, summarizeSong } from '../src/index.ts';
 
 const base = ['{title: T}', '', '{start_of_verse}', 'line one', 'line two', '{end_of_verse}', '', '{start_of_chorus}', 'chorus', '{end_of_chorus}', ''].join('\n');
 
@@ -65,5 +65,29 @@ describe('summaries', () => {
     const before = { text: '{title: T}\n{key: G}\n{start_of_verse}\na\n{end_of_verse}\n{start_of_chorus}\nb\n{end_of_chorus}\n' };
     const after = { text: '{title: T}\n{key: A}\n{start_of_verse}\na\n{end_of_verse}\n{start_of_chorus}\n[D]b\n{end_of_chorus}\n' };
     expect(summarizeSong(before, after)).toEqual({ title: 'T', sections: ['C'], key: { from: 'G', to: 'A' } });
+  });
+});
+
+describe('mergeItems (annotation layers)', () => {
+  const a = { id: 'a', v: 1 };
+  const b = { id: 'b', v: 1 };
+  const c = { id: 'c', v: 1 };
+
+  it('keeps what both sides added', () => {
+    expect(mergeItems([a], [a, b], [a, c]).map((x) => x.id)).toEqual(['a', 'c', 'b']);
+  });
+
+  it('keeps removals from both sides', () => {
+    expect(mergeItems([a, b, c], [a, c], [a, b])).toEqual([a]);
+  });
+
+  it('takes changes from the incoming side, even for an item removed meanwhile', () => {
+    const moved = { id: 'b', v: 2 };
+    expect(mergeItems([a, b], [a, b], [a, moved])).toEqual([a, moved]);
+    expect(mergeItems([a, b], [a], [a, moved])).toEqual([a, moved]);
+  });
+
+  it('lets the incoming side win without a base', () => {
+    expect(mergeItems(null, [a, b], [c])).toEqual([c]);
   });
 });

@@ -40,6 +40,8 @@ export interface RenderOptions extends Omit<DisplayOptions, 'songKey'> {
   changed?: ReadonlySet<string>;
   /** Notes to show in the chart (personal and team notes). */
   notes?: RenderNote[];
+  /** Mark every word and chord with `data-a` so annotations can stick to it. */
+  anchors?: boolean;
 }
 
 export interface RenderNote {
@@ -91,17 +93,32 @@ function isBlank(t: string): boolean {
   return t.trim() === '';
 }
 
+/**
+ * Anchors: every word and chord gets `data-a="<section>~<occurrence>~<line>~<word>"`, so
+ * annotations stick to it whatever the style, size or column layout.
+ */
+const anchorAttr = (a: string | undefined, i: number | string) => (a === undefined ? '' : ` data-a="${esc(`${a}~${i}`)}"`);
+
+function wrapWords(text: string, a: string | undefined): string {
+  if (a === undefined) return esc(text);
+  let i = 0;
+  return text
+    .split(/(\s+)/)
+    .map((p) => (p === '' || isBlank(p) ? esc(p) : `<span${anchorAttr(a, i++)}>${esc(p)}</span>`))
+    .join('');
+}
+
 /** Render one lyrics line with chords above the words. */
-function renderLyrics(segments: Segment[], d: Display, mode: RenderMode): string {
+function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: string): string {
   const hasChords = segments.some((s) => s.chord !== undefined);
   if (mode === 'lyrics' || !hasChords) {
     const text = segments.map((s) => s.text).join('');
     if (isBlank(text)) return '';
-    return `<div class="ct-line">${esc(text)}</div>`;
+    return `<div class="ct-line">${wrapWords(text, a)}</div>`;
   }
   const chordOnly = segments.every((s) => isBlank(s.text));
   if (mode === 'chords' || chordOnly) {
-    const chords = segments.filter((s) => s.chord !== undefined).map((s) => `<span class="ct-ch">${esc(d.chord(s))}</span>`);
+    const chords = segments.filter((s) => s.chord !== undefined).map((s, i) => `<span class="ct-ch"${anchorAttr(a, i)}>${esc(d.chord(s))}</span>`);
     return `<div class="ct-line ct-chordline">${chords.join('')}</div>`;
   }
   // Split segment texts into pieces at whitespace; only the first piece carries the chord.
@@ -118,6 +135,7 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode): string
   // Group pieces that belong to one word, so a word with a chord inside never breaks.
   let html = '';
   let word: Piece[] = [];
+  let wi = 0;
   const flush = () => {
     if (!word.length) return;
     const inner = word
@@ -127,7 +145,8 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode): string
           : esc(p.text),
       )
       .join('');
-    html += word.length > 1 && word.some((p) => p.chord !== undefined) ? `<span class="ct-w">${inner}</span>` : inner;
+    const grouped = word.length > 1 && word.some((p) => p.chord !== undefined);
+    html += a === undefined ? (grouped ? `<span class="ct-w">${inner}</span>` : inner) : `<span${grouped ? ' class="ct-w"' : ''}${anchorAttr(a, wi++)}>${inner}</span>`;
     word = [];
   };
   for (const p of pieces) {
@@ -143,21 +162,21 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode): string
   return `<div class="ct-line ct-has-chords">${html}</div>`;
 }
 
-function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts): string {
+function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts, a?: string): string {
   const mode = opts.mode ?? 'full';
   switch (l.kind) {
     case 'lyrics':
-      return renderLyrics(l.segments, d, mode);
+      return renderLyrics(l.segments, d, mode, a);
     case 'comment': {
       if (l.selector && opts.instrument && opts.instrument !== l.selector) return '';
-      return `<div class="ct-comment ct-comment-${l.style}">${esc(l.text)}</div>`;
+      return `<div class="ct-comment ct-comment-${l.style}"${anchorAttr(a, 0)}>${esc(l.text)}</div>`;
     }
     case 'cue': {
       const inst = opts.instrument;
       if (inst === 'none') return '';
       if (inst && l.selector && l.selector !== inst) return '';
       const name = l.selector ? texts.instruments[l.selector] ?? l.selector : '';
-      return `<div class="ct-cue"${l.selector ? ` data-inst="${esc(l.selector)}"` : ''}>${name ? `<span class="ct-cue-inst">${esc(name)}</span> ` : ''}${esc(l.text)}</div>`;
+      return `<div class="ct-cue"${l.selector ? ` data-inst="${esc(l.selector)}"` : ''}${anchorAttr(a, 0)}>${name ? `<span class="ct-cue-inst">${esc(name)}</span> ` : ''}${esc(l.text)}</div>`;
     }
     case 'voice':
       return l.voice ? `<div class="ct-voice">${esc(l.voice)}</div>` : '';
@@ -176,15 +195,15 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
  * Lines of a section. With `lineNotes` (original language only) every line gets its index
  * (`data-l`, for attaching notes) and the notes follow their line.
  */
-function renderLines(s: Section, d: Display, opts: RenderOptions, texts: RenderTexts, lineNotes?: Map<number, RenderNote[]>): string {
+function renderLines(s: Section, d: Display, opts: RenderOptions, texts: RenderTexts, lineNotes?: Map<number, RenderNote[]>, base?: string): string {
   if (s.type === 'tab' || s.type === 'grid' || s.type === 'abc' || s.type === 'ly' || s.type === 'svg' || s.type === 'textblock') {
     const raw = s.lines.map((l) => (l.kind === 'raw' ? l.text : '')).join('\n');
     const notes = lineNotes ? [...lineNotes.values()].flat().map((n) => noteHtml(n)).join('') : '';
-    return `<pre class="ct-raw">${esc(raw)}</pre>${notes}`;
+    return `<pre class="ct-raw"${anchorAttr(base, 'raw')}>${esc(raw)}</pre>${notes}`;
   }
   let html = '';
   s.lines.forEach((l, i) => {
-    const line = renderLine(l, d, opts, texts);
+    const line = renderLine(l, d, opts, texts, base === undefined ? undefined : `${base}~${i}`);
     html += lineNotes ? line.replace(/^<(div|hr)/, `<$1 data-l="${i}"`) : line;
     const after = lineNotes?.get(i);
     if (after) html += after.map((n) => noteHtml(n)).join('');
@@ -222,7 +241,7 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     if (info.time) meta.push(`<span class="ct-m-time">${esc(info.time)}</span>`);
     const sub = [info.subtitle, info.artists.join(', ')].filter(Boolean).join(', ');
     parts.push(
-      `<header class="ct-head"><h1 class="ct-title">${esc(info.title)}</h1>` +
+      `<header class="ct-head"><h1 class="ct-title"${opts.anchors ? ' data-a="T"' : ''}>${esc(info.title)}</h1>` +
         (sub ? `<div class="ct-sub">${esc(sub)}</div>` : '') +
         (meta.length ? `<div class="ct-meta">${meta.join('')}</div>` : '') +
         `</header>`,
@@ -265,9 +284,10 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     const repeat = st.repeat > 1 ? `<span class="ct-repeat">${esc(texts.repeat)}${st.repeat}</span>` : '';
     const changed = opts.changed?.has(s.id) ? ' ct-changed' : '';
     const energy = s.attrs.energy ? ` data-energy="${esc(s.attrs.energy)}"` : '';
+    const base = opts.anchors ? `${s.id}~${st.occurrence}` : undefined;
     const label =
       full || repeat
-        ? `<div class="ct-label"><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(s.id)}</span>${repeat}</div>`
+        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(s.id)}</span>${repeat}</div>`
         : '';
     const compact = !expand && st.occurrence > 1;
     const lineNotes = atLine.get(s.id) ?? new Map<number, RenderNote[]>();
@@ -281,13 +301,13 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
       let original = false;
       for (const lang of wanted) {
         if (lang === '') {
-          variants.push(renderLines(s, d, opts, texts, lineNotes));
+          variants.push(renderLines(s, d, opts, texts, lineNotes, base));
           original = true;
         } else {
           const t = trans.find((x) => x.lang === lang);
-          if (t) variants.push(`<div class="ct-trans" lang="${esc(lang)}">${renderLines(t, d, opts, texts)}</div>`);
+          if (t) variants.push(`<div class="ct-trans" lang="${esc(lang)}">${renderLines(t, d, opts, texts, undefined, opts.anchors ? `${s.id}-${lang}~${st.occurrence}` : undefined)}</div>`);
           else if (!wanted.includes('')) {
-            variants.push(renderLines(s, d, opts, texts, lineNotes));
+            variants.push(renderLines(s, d, opts, texts, lineNotes, base));
             original = true;
           }
         }

@@ -1,7 +1,10 @@
 <script lang="ts">
   import { importText, keyChoices, parse, parseKey, setMetaInText, songInfo, suggestCapo, languages as songLanguages, type Notation } from '@cantional/cantio';
   import { BASE_CSS, profileCss, renderSong, sectionLabel, type RenderMode, type RenderNote } from '@cantional/render';
-  import { NOTE_COLORS, type NoteColor, type NoteData, type PrefData, type SetData, type SongData } from '@cantional/sync';
+  import { NOTE_COLORS, layerId, type Annotation, type NoteColor, type NoteData, type PrefData, type SetData, type SongData } from '@cantional/sync';
+  import AnnotationBar from '../components/AnnotationBar.svelte';
+  import AnnotationLayer from '../components/AnnotationLayer.svelte';
+  import { AnnotationEditor, isDarkColor, type Layer } from '../lib/annotations.svelte.ts';
   import { onMount, untrack } from 'svelte';
   import Sheet from '../components/Sheet.svelte';
   import { formatTime, t } from '../lib/i18n.svelte.ts';
@@ -83,19 +86,39 @@
     const out: NoteEntry[] = [];
     const add = (room: string, scope: 'me' | 'team') => {
       for (const e of store.list<NoteData>(room, 'note')) {
-        if (e.data && e.data.songId === songId) out.push({ room, id: e.id, data: e.data, scope, by: e.by?.name ?? null, at: e.at });
+        // Single text notes of 0.3; annotation layers (items) are drawn separately.
+        if (e.data && e.data.songId === songId && !e.data.items) out.push({ room, id: e.id, data: e.data, scope, by: e.by?.name ?? null, at: e.at });
       }
     };
     add(store.prefRoom, 'me');
     if (teamRoom) add(teamRoom.id, 'team');
     return out.sort((a, b) => a.at - b.at);
   });
+  /** Drawing mode: the toolbar is open and the finger or pencil draws instead of swiping. */
   let noteMode = $state(false);
   const renderNotes = $derived<RenderNote[]>(
     settings.showNotes || noteMode
-      ? notes.map((n) => ({ id: `${n.room}|${n.id}`, section: n.data.section, line: n.data.line, text: n.data.text, color: n.data.color, scope: n.scope, by: n.scope === 'team' ? (n.by ?? undefined) : undefined }))
+      ? notes.map((n) => ({ id: `${n.room}|${n.id}`, section: n.data.section, line: n.data.line, text: n.data.text ?? '', color: n.data.color, scope: n.scope, by: n.scope === 'team' ? (n.by ?? undefined) : undefined }))
       : [],
   );
+
+  // Annotation layers: one per library (personal and the song's team), anchored to words.
+  const annLayers = $derived.by((): Record<Layer, Annotation[]> => {
+    store.version;
+    const read = (room: string) => {
+      const e = store.get<NoteData>(room, 'note', layerId(songId));
+      return e && !e.deleted ? (e.data?.items ?? []) : [];
+    };
+    return { me: read(store.prefRoom), team: teamRoom ? read(teamRoom.id) : [] };
+  });
+  const editor = new AnnotationEditor(
+    (layer) => annLayers[layer],
+    (layer, items) => {
+      const room = layer === 'team' && teamRoom ? teamRoom.id : store.prefRoom;
+      store.put<NoteData>(room, 'note', layerId(songId), { songId, items });
+    },
+  );
+  const noteCount = $derived(notes.length + annLayers.me.length + annLayers.team.length);
 
   // ---------- Rendering ----------
   const SOURCE = '__source';
@@ -122,6 +145,7 @@
       mode,
       changed,
       notes: renderNotes,
+      anchors: true,
     }),
   );
   const css = $derived(BASE_CSS + profileCss(profile, '.ct-view'));
@@ -205,6 +229,7 @@
     untrack(() => {
       page = 0;
       window.scrollTo(0, 0);
+      editor.reset();
     });
   });
 
@@ -282,7 +307,8 @@
     return 'song';
   }
   function onPointerDown(e: PointerEvent) {
-    if (e.pointerType === 'mouse' || busy || anyOpen) return;
+    // While drawing, the finger belongs to the pen, not to page turning.
+    if (e.pointerType === 'mouse' || busy || anyOpen || noteMode) return;
     if ((e.target as HTMLElement).closest('a, button, input, select, textarea')) return;
     measure();
     swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, axis: null };
@@ -377,15 +403,8 @@
       if (n) openNote({}, n);
       return;
     }
-    // Note mode: the tapped line or section is where the new note goes.
-    if (noteMode) {
-      const sec = target.closest<HTMLElement>('.ct-sec');
-      if (sec) {
-        const lineEl = target.closest<HTMLElement>('[data-l]');
-        openNote({ section: sec.dataset.sid, line: lineEl ? Number(lineEl.dataset.l) : undefined });
-      } else if (target.closest('.ct-head, .ct-notes')) openNote({});
-      return;
-    }
+    // Drawing mode: the annotation layer handles every touch.
+    if (noteMode) return;
     // Tapping never hides anything; it only brings hidden bars back.
     if (!chrome) {
       chrome = true;
@@ -606,7 +625,8 @@
   function toggleNoteMode() {
     moreOpen = false;
     noteMode = !noteMode;
-    if (noteMode && !notes.length) toast(t('notes.firstHint'), 'info', { ms: 6000 });
+    if (noteMode && !canTeamNote) editor.layer = 'me';
+    if (!noteMode) editor.selected = null;
   }
 
   function openNote(anchor: { section?: string; line?: number }, existing?: NoteEntry) {
@@ -684,7 +704,7 @@
         </a>
       {/if}
       <button class="tool hide-sm" class:on={noteMode} aria-pressed={noteMode} onclick={toggleNoteMode} aria-label={t('notes.title')}>
-        <IconNote size={20} />{#if notes.length}<span class="count">{notes.length}</span>{/if}<span class="tool-label">{t('notes.title')}</span>
+        <IconNote size={20} />{#if noteCount}<span class="count">{noteCount}</span>{/if}<span class="tool-label">{t('notes.title')}</span>
       </button>
       <Metronome
         bind:this={metro}
@@ -702,12 +722,7 @@
       <button class="tool" onclick={() => (moreOpen = true)} aria-label={t('common.more')}><IconMore size={20} /></button>
   </header>
   {#if noteMode && entity}
-    <div class="notebar" role="status">
-      <IconNote size={18} />
-      <span class="grow">{t('notes.modeHint')}</span>
-      <button class="btn small" onclick={() => openNote({})}>{t('notes.songNote')}</button>
-      <button class="btn small primary" onclick={() => (noteMode = false)}>{t('notes.done')}</button>
-    </div>
+    <AnnotationBar {editor} teamName={canTeamNote && teamRoom ? roomLabel(teamRoom.id) : undefined} ondone={toggleNoteMode} />
   {/if}
 
   {#if !entity}
@@ -737,6 +752,11 @@
         style:height={paged ? `${vh}px` : undefined}
         style:transform={songX ? `translateX(${songX}px)` : undefined}
         style:opacity={songOpacity < 1 ? songOpacity : undefined}
+        onscroll={(e) => {
+          // Pages move by transform; a scroll (focus, find in page) would shift them.
+          const el = e.currentTarget as HTMLElement;
+          if (el.scrollLeft) el.scrollLeft = 0;
+        }}
       >
         <div
           bind:this={flow}
@@ -748,10 +768,30 @@
           style:transform={paged && (page || dragX) ? `translateX(${-page * step + dragX}px)` : undefined}
         >
           {@html result.html}
+          {#if settings.showNotes || noteMode}
+            <AnnotationLayer
+              {flow}
+              layers={annLayers}
+              editable={{ me: true, team: canTeamNote }}
+              {editor}
+              editing={noteMode}
+              em={fontPx}
+              layoutKey={[result.html, vw, vh, cols, colW, paged]}
+              scrollMode={!paged}
+              dark={isDarkColor(profile.page.background)}
+            />
+          {/if}
         </div>
       </div>
     </div>
-    {#if paged && pages > 1}
+    {#if paged && pages > 1 && noteMode}
+      <!-- While drawing there is no swiping: turn the pages here. -->
+      <div class="pager nav" class:above={!!set && chrome}>
+        <button onclick={() => goPage(page - 1)} disabled={page === 0} aria-label={t('song.prevPage')}><IconBack size={18} /></button>
+        <span>{page + 1} / {pages}</span>
+        <button onclick={() => goPage(page + 1)} disabled={page >= pages - 1} aria-label={t('song.nextPage')}><IconNext size={18} /></button>
+      </div>
+    {:else if paged && pages > 1}
       <div class="pager" class:above={!!set && chrome} aria-hidden="true">{page + 1} / {pages}</div>
     {/if}
   {/if}
@@ -933,7 +973,7 @@
 <Sheet bind:open={moreOpen} title={t('common.more')}>
   <ul class="list menu">
     <li><button class="list-row" onclick={() => { moreOpen = false; addOpen = true; }}><IconPlus size={18} />{t('song.addToSet')}</button></li>
-    <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}{#if notes.length}<span class="count">{notes.length}</span>{/if}</button></li>
+    <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}{#if noteCount}<span class="count">{noteCount}</span>{/if}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; metro?.openSheet(); }}><IconMetronome size={18} />{t('metro.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; toggleFullscreen(); }}><IconFullscreen size={18} />{t('song.fullscreen')}</button></li>
     {#if entity?.data}
@@ -1079,35 +1119,18 @@
   .menu .count {
     margin-left: auto;
   }
-  .notebar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--s2) var(--s3);
-    padding: var(--s2) var(--s3) var(--s2) var(--s4);
-    background: var(--accent-soft);
-    color: var(--text);
-    font-size: 0.9rem;
-    border-bottom: 1px solid var(--border);
+  /* The annotation layer is placed inside the flow, so it moves with the pages. */
+  .ct-flow {
+    position: relative;
   }
-  .notebar :global(svg) {
-    color: var(--accent);
-    flex: none;
+  /* Drawing mode: no text selection while the pen moves. */
+  .notemode {
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .notebar .grow {
-    min-width: min(100%, 14rem);
-  }
-  /* Note mode: lines and sections show where a tap puts the note. */
-  .notemode :global(.ct-sec) {
-    cursor: copy;
-    outline: 1px dashed rgba(127, 127, 127, 0.45);
-    outline-offset: 3px;
-  }
-  .notemode :global([data-l]) {
-    border-radius: 3px;
-  }
-  .notemode :global([data-l]:hover) {
-    background: rgba(127, 127, 127, 0.16);
+  .notemode :global(.ct-view) {
+    user-select: none;
+    -webkit-user-select: none;
   }
   .note-read {
     white-space: pre-wrap;
@@ -1222,6 +1245,28 @@
   }
   .pager.above {
     bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  }
+  .pager.nav {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 2px;
+    font-size: 0.85rem;
+    pointer-events: auto;
+  }
+  .pager.nav button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .pager.nav button:disabled {
+    opacity: 0.35;
   }
   .setnav {
     position: sticky;

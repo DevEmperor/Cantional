@@ -62,9 +62,47 @@ export interface PrefData {
 export const NOTE_COLORS = ['yellow', 'red', 'blue', 'green'] as const;
 export type NoteColor = (typeof NOTE_COLORS)[number];
 
+export const ANNOTATION_COLORS = ['ink', 'red', 'blue', 'green', 'yellow', 'orange', 'purple'] as const;
+export type AnnotationColor = (typeof ANNOTATION_COLORS)[number];
+
 /**
- * A note on a song. In the personal library only its owner sees it; in a team library
+ * Drawings and text on a chart are anchored to a word or chord: `anchor` is its key
+ * ("<section>~<occurrence>~<line>~<word>", "T" for the title) and all positions are
+ * offsets from its top-left corner in em, so they follow the text through any style,
+ * size or column layout.
+ */
+export interface InkAnnotation {
+  id: string;
+  type: 'ink';
+  tool: 'pen' | 'marker';
+  color: AnnotationColor;
+  /** Line width in em. */
+  width: number;
+  anchor: string;
+  /** x, y, x, y … in em. */
+  points: number[];
+}
+
+export interface TextAnnotation {
+  id: string;
+  type: 'text';
+  color: AnnotationColor;
+  anchor: string;
+  x: number;
+  y: number;
+  text: string;
+  /** Font size in em (default 0.8). */
+  size?: number;
+}
+
+export type Annotation = InkAnnotation | TextAnnotation;
+
+/**
+ * Notes on a song. In the personal library only its owner sees them; in a team library
  * the whole team does. The song itself may live in another library (same id).
+ *
+ * Since 0.5 a song has one annotation layer per library (`items`, entity id "a_<songId>").
+ * Single text notes pinned to a section or line (0.3) are still shown.
  */
 export interface NoteData {
   songId: string;
@@ -72,9 +110,13 @@ export interface NoteData {
   section?: string;
   /** Line of that section (0-based, as written) the note follows; missing = above the section. */
   line?: number;
-  text: string;
+  text?: string;
   color?: NoteColor;
+  items?: Annotation[];
 }
+
+/** Entity id of the annotation layer of a song. */
+export const layerId = (songId: string) => `a_${songId}`;
 
 export interface Author {
   id: string;
@@ -157,7 +199,8 @@ export const LIMITS = {
   profileBytes: 16 * 1024,
   profilesPerRoom: 50,
   prefsPerRoom: 10000,
-  noteBytes: 4 * 1024,
+  noteBytes: 128 * 1024,
+  annotationsPerLayer: 3000,
   notesPerRoom: 20000,
   membersPerOrg: 100,
   orgsPerUser: 20,
