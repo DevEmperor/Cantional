@@ -90,22 +90,22 @@ const plainSections = (): Record<StyledSection, SectionStyle> =>
 export function lightProfile(): StyleProfile {
   const sections = plainSections();
   // A quiet bar marks the sections the congregation returns to.
-  sections.chorus = { background: '', accent: '#1d6b50', indent: 0.7 };
-  sections.prechorus = { background: '', accent: '#8fb8a6', indent: 0.7 };
-  sections.bridge = { background: '', accent: '#6b5aa6', indent: 0.7 };
+  sections.chorus = { background: '', accent: '#c62828', indent: 0.7 };
+  sections.prechorus = { background: '', accent: '#d4d4d8', indent: 0.7 };
+  sections.bridge = { background: '', accent: '#a1a1aa', indent: 0.7 };
   return {
     id: 'light',
     name: 'Hell',
     builtin: true,
-    page: { background: '#ffffff', color: '#18211d', font: 'hyperlegible', size: 19, lineHeight: 1.32, columns: 0, columnWidth: 22, padding: 20, sectionGap: 1 },
+    page: { background: '#ffffff', color: '#18181b', font: 'hyperlegible', size: 19, lineHeight: 1.32, columns: 0, columnWidth: 22, padding: 20, sectionGap: 1 },
     title: el({ font: 'literata', size: 1.5, weight: 600 }),
-    meta: el({ size: 0.8, color: '#5b6761' }),
-    label: { ...el({ size: 0.78, weight: 700, color: '#5b6761' }), mode: 'full' },
+    meta: el({ size: 0.8, color: '#5f5f68' }),
+    label: { ...el({ size: 0.78, weight: 700, color: '#5f5f68' }), mode: 'full' },
     lyrics: el(),
-    chord: { ...el({ size: 0.92, weight: 700, color: '#1d6b50' }), position: 'above' },
-    comment: el({ size: 0.86, italic: true, color: '#5b6761' }),
-    cue: el({ size: 0.82, color: '#1f5fae' }),
-    translation: el({ size: 0.92, italic: true, color: '#5b6761' }),
+    chord: { ...el({ size: 0.92, weight: 700, color: '#c62828' }), position: 'above' },
+    comment: el({ size: 0.86, italic: true, color: '#5f5f68' }),
+    cue: el({ size: 0.82, color: '#1f5fbf' }),
+    translation: el({ size: 0.92, italic: true, color: '#5f5f68' }),
     map: { visible: true },
     sections,
   };
@@ -115,17 +115,17 @@ export function darkProfile(): StyleProfile {
   const p = lightProfile();
   p.id = 'dark';
   p.name = 'Dunkel';
-  p.page.background = '#0e1412';
-  p.page.color = '#e4eae6';
-  p.meta.color = '#a0aca5';
-  p.label.color = '#a0aca5';
-  p.chord.color = '#7fd1ad';
-  p.comment.color = '#a0aca5';
-  p.cue.color = '#8fb8f2';
-  p.translation.color = '#a0aca5';
-  p.sections.chorus.accent = '#4cb48b';
-  p.sections.prechorus.accent = '#2f6b55';
-  p.sections.bridge.accent = '#9a88d6';
+  p.page.background = '#111113';
+  p.page.color = '#ececef';
+  p.meta.color = '#a1a1aa';
+  p.label.color = '#a1a1aa';
+  p.chord.color = '#ff7b72';
+  p.comment.color = '#a1a1aa';
+  p.cue.color = '#7cb0ff';
+  p.translation.color = '#a1a1aa';
+  p.sections.chorus.accent = '#ff7b72';
+  p.sections.prechorus.accent = '#3f3f46';
+  p.sections.bridge.accent = '#71717a';
   return p;
 }
 

@@ -34,7 +34,15 @@ export async function sendMail(env: Env, to: string, mail: Mail): Promise<boolea
     return true;
   }
   try {
-    await env.EMAIL.send({ to, from: parseFrom(env.EMAIL_FROM), subject: mail.subject, text: mail.text, html: mail.html });
+    await env.EMAIL.send({
+      to,
+      from: parseFrom(env.EMAIL_FROM),
+      // Replies to the no-reply sender reach a real inbox.
+      ...(env.EMAIL_REPLY_TO ? { replyTo: env.EMAIL_REPLY_TO } : {}),
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+    });
     return true;
   } catch (e) {
     console.error('E-mail failed', e);
@@ -98,13 +106,13 @@ export function accountMail(kind: MailKind, locale: string, name: string, link: 
   const greeting = l === 'de' ? `Hallo ${name},` : `Hi ${name},`;
   const intro = c.intro.replace('{app}', app);
   const text = `${greeting}\n\n${intro}\n\n${link}\n\n${c.outro}\n\n– ${app}`;
-  const html = `<!doctype html><html lang="${l}"><body style="margin:0;padding:24px;background:#f4f1ec;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f1b17">
+  const html = `<!doctype html><html lang="${l}"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border:1px solid #e4ddd3;border-radius:12px" cellpadding="0" cellspacing="0">
-<tr><td style="padding:28px 32px 8px;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#9f1d20">${esc(app)}</td></tr>
+<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border:1px solid #e3e3e7;border-radius:12px" cellpadding="0" cellspacing="0">
+<tr><td style="padding:28px 32px 8px;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#c62828">${esc(app)}</td></tr>
 <tr><td style="padding:8px 32px;font-size:16px;line-height:1.55">${esc(greeting)}<br><br>${esc(intro)}</td></tr>
-<tr><td style="padding:16px 32px 8px"><a href="${esc(link)}" style="display:inline-block;background:#9f1d20;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${esc(c.button)}</a></td></tr>
-<tr><td style="padding:8px 32px 28px;font-size:13px;line-height:1.5;color:#6b6259">${esc(c.outro)}<br><br><span style="word-break:break-all">${esc(link)}</span></td></tr>
+<tr><td style="padding:16px 32px 8px"><a href="${esc(link)}" style="display:inline-block;background:#c62828;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${esc(c.button)}</a></td></tr>
+<tr><td style="padding:8px 32px 28px;font-size:13px;line-height:1.5;color:#5f5f68">${esc(c.outro)}<br><br><span style="word-break:break-all">${esc(link)}</span></td></tr>
 </table></td></tr></table></body></html>`;
   return { subject: `${app}: ${c.subject}`, text, html };
 }

@@ -84,7 +84,7 @@ await send('Runtime.evaluate', {
 });
 
 for (const [name, [width, height, mobile]] of sizes) {
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: Number(process.env.DPR ?? 1), mobile });
   for (const spec of routes) {
     const [route, js] = spec.split('|');
     await send('Page.navigate', { url: BASE + route });

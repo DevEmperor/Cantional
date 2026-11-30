@@ -47,12 +47,12 @@
     gap: var(--s3);
     padding: 12px 10px 12px 16px;
     border-radius: var(--r);
-    background: #1c2622;
-    color: #eef3f0;
+    background: #232327;
+    color: #f1f1f3;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     font-size: 0.95rem;
     line-height: 1.35;
-    border-left: 4px solid #6f8a7d;
+    border-left: 4px solid #76767f;
     animation: in var(--mid) ease-out;
   }
   .toast.change {
@@ -70,7 +70,9 @@
   .act {
     border: 0;
     background: transparent;
-    color: #8fe0bd;
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     font-weight: 700;
     cursor: pointer;
     padding: 6px 8px;

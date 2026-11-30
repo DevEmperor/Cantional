@@ -35,6 +35,7 @@
     "DO_JURISDICTION": "eu",
     // Sender for account e-mails. Empty = links are only written to the log.
     "EMAIL_FROM": "Cantional <noreply@cantional.app>",
+    "EMAIL_REPLY_TO": "contact@devemperor.net",
     "APP_URL": "https://cantional.app",
     "APP_NAME": "Cantional"
   },

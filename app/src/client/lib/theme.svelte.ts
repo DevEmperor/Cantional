@@ -1,14 +1,16 @@
 import { settings } from './settings.svelte.ts';
 
-/** Accent colours as [light, dark, soft light, soft dark]. */
+/** Accent colours as [light, dark, soft light, soft dark]. Surfaces stay neutral grey. */
 export const ACCENTS: Record<string, [string, string, string, string]> = {
-  green: ['#1d6b50', '#4cb48b', '#e2efe8', '#163128'],
-  carmine: ['#a3202a', '#ef7a7e', '#f8e3e3', '#3a1b1d'],
-  blue: ['#1f5fae', '#72a9ee', '#e2ebf7', '#182a40'],
-  violet: ['#5b3f9a', '#ad95ea', '#ece6f6', '#2a2140'],
-  ochre: ['#8a5a00', '#e2ae4c', '#f6ecd9', '#33270f'],
-  slate: ['#3a4851', '#a7b6c0', '#e6eaed', '#232c31'],
+  red: ['#c62828', '#ff6b6b', '#fbe9e9', '#3b1e20'],
+  blue: ['#1f5fbf', '#6ea8fe', '#e8f0fc', '#1c2a42'],
+  emerald: ['#1f7a4d', '#5ccf95', '#e6f4ec', '#183228'],
+  violet: ['#6741b8', '#b197fc', '#efe9fb', '#2c2442'],
+  orange: ['#b35400', '#ffa04d', '#fcf0e3', '#3b2816'],
+  graphite: ['#3f3f46', '#d4d4d8', '#ececee', '#2e2e33'],
 };
+
+export const DEFAULT_ACCENT = 'red';
 
 const darkQuery = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -21,7 +23,13 @@ export function isDark(): boolean {
 }
 
 export function accentName(): string {
-  return settings.accent in ACCENTS ? settings.accent : 'green';
+  return settings.accent in ACCENTS ? settings.accent : DEFAULT_ACCENT;
+}
+
+/** Current accent colour for the active light/dark mode. */
+export function accentColor(): string {
+  const [light, dark] = ACCENTS[accentName()];
+  return isDark() ? dark : light;
 }
 
 export function applyTheme() {
@@ -31,10 +39,10 @@ export function applyTheme() {
   const [light, dark, softLight, softDark] = ACCENTS[accentName()];
   const d = isDark();
   root.style.setProperty('--accent', d ? dark : light);
-  root.style.setProperty('--accent-ink', d ? '#0b1210' : '#ffffff');
+  root.style.setProperty('--accent-ink', d ? '#111113' : '#ffffff');
   root.style.setProperty('--accent-soft', d ? softDark : softLight);
   root.style.setProperty('--ui', String(settings.uiScale));
   root.classList.toggle('reduce-motion', settings.reduceMotion);
   root.lang = settings.locale;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', d ? '#0e1412' : '#f3f5f3');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', d ? '#18181b' : '#ffffff');
 }

@@ -5,7 +5,14 @@ export interface RateLimit {
 }
 
 export interface EmailBinding {
-  send(message: { to: string; from: string | { email: string; name: string }; subject: string; text: string; html?: string }): Promise<unknown>;
+  send(message: {
+    to: string;
+    from: string | { email: string; name: string };
+    replyTo?: string;
+    subject: string;
+    text: string;
+    html?: string;
+  }): Promise<unknown>;
 }
 
 export interface Env {
@@ -17,6 +24,7 @@ export interface Env {
   EMAIL?: EmailBinding;
   DO_JURISDICTION?: string;
   EMAIL_FROM?: string;
+  EMAIL_REPLY_TO?: string;
   APP_NAME?: string;
   APP_URL?: string;
   /** Comma-separated e-mail addresses of operators who may use /admin (set as a secret). */

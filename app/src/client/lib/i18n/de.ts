@@ -560,12 +560,12 @@ const de: Record<string, string> = {
   'settings.sendConfirmation': 'Bestätigung senden',
   'settings.emailSent': 'Bestätigungslink an {email} gesendet.',
 
-  'accent.green': 'Grün',
-  'accent.carmine': 'Karmin',
+  'accent.red': 'Rot',
   'accent.blue': 'Blau',
+  'accent.emerald': 'Grün',
   'accent.violet': 'Violett',
-  'accent.ochre': 'Ocker',
-  'accent.slate': 'Schiefer',
+  'accent.orange': 'Orange',
+  'accent.graphite': 'Graphit',
   'font.hyperlegible': 'Atkinson Hyperlegible (gut lesbar)',
   'font.literata': 'Literata (Serif)',
 };

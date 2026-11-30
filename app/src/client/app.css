@@ -1,28 +1,29 @@
 /*
  * Cantional interface.
- * Ink on cool paper, with liturgical green (the colour of the ordinary Sundays) as accent.
- * Atkinson Hyperlegible for everything that is read and operated, Literata for song titles.
+ * Classic light and dark mode in neutral greys; the chosen accent colour marks actions,
+ * the current place and chords. Atkinson Hyperlegible for everything that is read and
+ * operated, Literata for song titles.
  */
 :root {
-  --accent: #1d6b50;
+  --accent: #c62828;
   --accent-ink: #ffffff;
-  --accent-soft: #e2efe8;
-  --bg: #f3f5f3;
+  --accent-soft: #fbe9e9;
+  --bg: #f4f4f5;
   --surface: #ffffff;
-  --surface-2: #eaeeeb;
-  --surface-3: #dfe5e1;
-  --text: #18211d;
-  --muted: #5b6761;
-  --faint: #8a958f;
-  --border: #d9e0dc;
-  --border-strong: #bcc6c0;
+  --surface-2: #f0f0f2;
+  --surface-3: #e4e4e7;
+  --text: #18181b;
+  --muted: #5f5f68;
+  --faint: #8b8b94;
+  --border: #e3e3e7;
+  --border-strong: #c8c8ce;
   --focus: #2563eb;
-  --ok: #1d7a4f;
+  --ok: #1f7a4d;
   --warn: #a15c07;
-  --warn-soft: #fbf0dc;
+  --warn-soft: #fdf3e2;
   --danger: #b42318;
   --danger-soft: #fbe7e4;
-  --overlay: rgba(12, 20, 16, 0.42);
+  --overlay: rgba(9, 9, 11, 0.45);
 
   --font: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-title: Literata, 'Iowan Old Style', Georgia, serif;
@@ -49,16 +50,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --accent-soft: #163128;
-    --bg: #0e1412;
-    --surface: #151c19;
-    --surface-2: #1c2521;
-    --surface-3: #25302b;
-    --text: #e4eae6;
-    --muted: #a0aca5;
-    --faint: #75827b;
-    --border: #27312c;
-    --border-strong: #3a4640;
+    --accent-soft: #3b1e20;
+    --bg: #111113;
+    --surface: #1a1a1d;
+    --surface-2: #232327;
+    --surface-3: #2d2d32;
+    --text: #ececef;
+    --muted: #a1a1aa;
+    --faint: #76767f;
+    --border: #2b2b30;
+    --border-strong: #404047;
     --warn: #e0a14a;
     --warn-soft: #2e2414;
     --danger: #f07467;
@@ -68,16 +69,16 @@
   }
 }
 :root[data-theme='dark'] {
-  --accent-soft: #163128;
-  --bg: #0e1412;
-  --surface: #151c19;
-  --surface-2: #1c2521;
-  --surface-3: #25302b;
-  --text: #e4eae6;
-  --muted: #a0aca5;
-  --faint: #75827b;
-  --border: #27312c;
-  --border-strong: #3a4640;
+  --accent-soft: #3b1e20;
+  --bg: #111113;
+  --surface: #1a1a1d;
+  --surface-2: #232327;
+  --surface-3: #2d2d32;
+  --text: #ececef;
+  --muted: #a1a1aa;
+  --faint: #76767f;
+  --border: #2b2b30;
+  --border-strong: #404047;
   --warn: #e0a14a;
   --warn-soft: #2e2414;
   --danger: #f07467;
@@ -339,7 +340,7 @@ select.input {
   -webkit-appearance: none;
   appearance: none;
   padding-right: 38px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6761' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23808088' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 16px;

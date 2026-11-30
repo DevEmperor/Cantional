@@ -560,12 +560,12 @@ const en: Record<string, string> = {
   'settings.sendConfirmation': 'Send confirmation',
   'settings.emailSent': 'Confirmation link sent to {email}.',
 
-  'accent.green': 'Green',
-  'accent.carmine': 'Carmine',
+  'accent.red': 'Red',
   'accent.blue': 'Blue',
+  'accent.emerald': 'Green',
   'accent.violet': 'Violet',
-  'accent.ochre': 'Ochre',
-  'accent.slate': 'Slate',
+  'accent.orange': 'Orange',
+  'accent.graphite': 'Graphite',
   'font.hyperlegible': 'Atkinson Hyperlegible (very legible)',
   'font.literata': 'Literata (serif)',
 };
