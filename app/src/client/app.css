@@ -746,6 +746,32 @@ dialog.sheet::backdrop {
 #print-root {
   display: none;
 }
+/* Annotations drawn into a printed chart (see paintAnnotations). */
+.ct-ann-at {
+  position: relative;
+}
+.ct-ann,
+.ct-ann-text {
+  position: absolute;
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.ct-ann {
+  overflow: visible;
+}
+.ct-ann-text {
+  width: max-content;
+  max-width: 18em;
+  white-space: pre-wrap;
+  line-height: 1.25;
+  font-family: var(--ct-font);
+  font-weight: 600;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+}
 @media print {
   body > *:not(#print-root) {
     display: none !important;

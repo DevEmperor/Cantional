@@ -1,6 +1,7 @@
 import { importText, parse, toChordPro, type ImportResult } from '@cantional/cantio';
 import { BASE_CSS, TEXTS_DE, TEXTS_EN, printProfile, profileCss, renderSong, type RenderOptions } from '@cantional/render';
-import type { SetData, SongData } from '@cantional/sync';
+import type { Annotation, SetData, SongData } from '@cantional/sync';
+import { paintAnnotations } from './annotations.svelte.ts';
 import { i18n } from './i18n.svelte.ts';
 import { store, type LocalEntity, type SongMeta } from './store.svelte.ts';
 import { downloadFile, fileSafe, uid } from './util.ts';
@@ -119,7 +120,7 @@ export function exportSong(meta: SongMeta | undefined, text: string, format: 'ca
   else downloadFile(`${name}.cantio`, text);
 }
 
-export function printSongs(items: Array<{ text: string; opts?: RenderOptions }>) {
+export function printSongs(items: Array<{ text: string; opts?: RenderOptions; annotations?: Annotation[] }>) {
   let root = document.getElementById('print-root');
   if (!root) {
     root = document.createElement('div');
@@ -130,8 +131,16 @@ export function printSongs(items: Array<{ text: string; opts?: RenderOptions }>)
   root.innerHTML =
     `<style>${css}</style>` +
     items
-      .map((it) => `<div class="print-song ct ct-print">${renderSong(parse(it.text), { texts: renderTexts(), map: false, ...it.opts }).html}</div>`)
+      .map((it) => {
+        const opts: RenderOptions = { texts: renderTexts(), map: false, ...it.opts, anchors: !!it.annotations?.length };
+        return `<div class="print-song ct ct-print">${renderSong(parse(it.text), opts).html}</div>`;
+      })
       .join('');
+  // Annotations hang on their words, so they land in the right place on paper as well.
+  const songs = root.querySelectorAll<HTMLElement>('.print-song');
+  items.forEach((it, i) => {
+    if (it.annotations?.length && songs[i]) paintAnnotations(songs[i], it.annotations);
+  });
   setTimeout(() => {
     window.print();
     setTimeout(() => {

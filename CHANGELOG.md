@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 – 2026-11-30
+
+- Select several annotations at once: draw a loop around them with the select tool, or Shift+click on a computer. Move, recolour or delete them together; one undo brings everything back. Keyboard: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+A, Delete, Escape.
+- Annotations are printed with the song and with whole sets, anchored to their words on the printed page as well. "Print annotations" under Display turns this off.
+- The annotation toolbar no longer jumps when switching tools, fits on phones down to 360 px in two rows and always shows who sees the annotations ("Only for you" or the choice between you and the team).
+
 ## 0.5.0 – 2026-11-30
 
 - Annotations instead of pinned notes: tap **Notes** and draw on the chart with the pen (three widths) or the highlighter, write text anywhere, erase, select and move, undo and redo, clear the layer. Seven colours; "black/white" follows the style.

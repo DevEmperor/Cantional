@@ -6,6 +6,7 @@
     MARKER_WIDTH,
     distToPolyline,
     findAnchor,
+    inLasso,
     nearestAnchor,
     simplify,
     smoothPath,
@@ -122,8 +123,14 @@
   // ---------- Input ----------
   let live = $state<Point[] | null>(null);
   let erasing = $state<Set<string>>(new Set());
+  /** Moving the selection; `key` is the item that was grabbed. */
   let drag = $state<{ key: string; from: Point; dx: number; dy: number } | null>(null);
-  let edit = $state<{ key: string | null; x: number; y: number; text: string } | null>(null);
+  /** Line drawn around items to select them. */
+  let lasso = $state<Point[] | null>(null);
+  const chosen = $derived(new Set(editor.selected));
+  let edit = $state<{ key: string | null; x: number; y: number } | null>(null);
+  /** Kept apart from `edit`, so the field never reads from a closed edit. */
+  let editText = $state('');
   let input: HTMLTextAreaElement | undefined = $state();
   let penSeen = false;
   const touches = new Map<number, Point>();
@@ -190,8 +197,15 @@
       eraseAt(p);
     } else if (tool === 'select') {
       const h = hit(p);
-      editor.selected = h?.key ?? null;
-      if (h) drag = { key: h.key, from: p, dx: 0, dy: 0 };
+      if (h) {
+        // Shift adds or removes an item; grabbing a selected item moves the whole selection.
+        if (e.shiftKey) editor.selected = editor.selected.includes(h.key) ? editor.selected.filter((k) => k !== h.key) : [...editor.selected, h.key];
+        else if (!editor.selected.includes(h.key)) editor.selected = [h.key];
+        if (editor.selected.includes(h.key)) drag = { key: h.key, from: p, dx: 0, dy: 0 };
+      } else {
+        if (!e.shiftKey) editor.selected = [];
+        lasso = [p];
+      }
     }
   }
 
@@ -216,7 +230,8 @@
       const next = [...live];
       for (const ev of evs.length ? evs : [e]) next.push(local(ev));
       live = next;
-    } else if (editor.tool === 'eraser' && downAt) eraseAt(local(e));
+    } else if (lasso) lasso = [...lasso, local(e)];
+    else if (editor.tool === 'eraser' && downAt) eraseAt(local(e));
     else if (drag) {
       const p = local(e);
       drag = { ...drag, dx: p.x - drag.from.x, dy: p.y - drag.from.y };
@@ -235,20 +250,24 @@
     else if (tool === 'eraser' && erasing.size && active) {
       const gone = erasing;
       editor.commit(active, items(active).filter((it) => !gone.has(`${active}|${it.id}`)));
+    } else if (tool === 'select' && lasso) {
+      const caught = placed.filter((pl) => pl.layer === active && inLasso(lasso!, pl.box, pl.pts)).map((pl) => pl.key);
+      editor.selected = e.shiftKey ? [...new Set([...editor.selected, ...caught])] : caught;
     } else if (tool === 'select' && drag) {
-      if (Math.hypot(drag.dx, drag.dy) > 3) moveItem(drag.key, drag.dx, drag.dy);
+      if (Math.hypot(drag.dx, drag.dy) > 3) moveItems(editor.selected, drag.dx, drag.dy);
       else {
         const pl = placed.find((x) => x.key === drag!.key);
         // A second tap on a selected text opens it for editing.
-        if (pl?.item.type === 'text' && wasSelected === pl.key) openText(pl);
+        if (pl?.item.type === 'text' && editor.selected.length === 1 && wasSelected === pl.key) openText(pl);
       }
     } else if (tool === 'text' && downAt && Math.hypot(p.x - downAt.x, p.y - downAt.y) < 8 && active) {
       const h = hit(p);
       if (h?.item.type === 'text') openText(h);
       else void startText(p);
     }
-    wasSelected = editor.selected;
+    wasSelected = editor.selected.length === 1 ? editor.selected[0] : null;
     live = null;
+    lasso = null;
     drag = null;
     erasing = new Set();
     downAt = null;
@@ -259,6 +278,7 @@
     touches.delete(e.pointerId);
     pan = null;
     live = null;
+    lasso = null;
     drag = null;
     erasing = new Set();
     downAt = null;
@@ -295,36 +315,40 @@
     editor.commit(active, [...items(active), item]);
   }
 
-  /** Moved with the select tool: anchored anew where it now sits. */
-  function moveItem(key: string, dx: number, dy: number) {
+  /** Moved with the select tool: each item is anchored anew where it now sits (one undo step). */
+  function moveItems(keys: string[], dx: number, dy: number) {
     if (!flow || !active) return;
-    const pl = placed.find((x) => x.key === key);
-    if (!pl || pl.layer !== active) return;
-    const center = { x: pl.box.x + pl.box.w / 2 + dx, y: pl.box.y + pl.box.h / 2 + dy };
-    const a = nearestAnchor(flow, center);
-    if (!a) return;
     const r = (n: number) => Math.round(n * 100) / 100;
-    let next: Annotation;
-    if (pl.item.type === 'ink') {
-      const points = pl.pts!.flatMap((p) => [r((p.x + dx - a.x) / em), r((p.y + dy - a.y) / em)]);
-      next = { ...pl.item, anchor: a.key, points };
-    } else {
-      next = { ...pl.item, anchor: a.key, x: r((pl.box.x + dx - a.x) / em), y: r((pl.box.y + dy - a.y) / em) };
+    const moved = new Map<string, Annotation>();
+    for (const key of keys) {
+      const pl = placed.find((x) => x.key === key);
+      if (!pl || pl.layer !== active) continue;
+      const center = { x: pl.box.x + pl.box.w / 2 + dx, y: pl.box.y + pl.box.h / 2 + dy };
+      const a = nearestAnchor(flow, center);
+      if (!a) continue;
+      if (pl.item.type === 'ink') {
+        const points = pl.pts!.flatMap((p) => [r((p.x + dx - a.x) / em), r((p.y + dy - a.y) / em)]);
+        moved.set(pl.item.id, { ...pl.item, anchor: a.key, points });
+      } else {
+        moved.set(pl.item.id, { ...pl.item, anchor: a.key, x: r((pl.box.x + dx - a.x) / em), y: r((pl.box.y + dy - a.y) / em) });
+      }
     }
-    editor.commit(active, items(active).map((it) => (it.id === pl.item.id ? next : it)));
+    if (moved.size) editor.commit(active, items(active).map((it) => moved.get(it.id) ?? it));
   }
 
   // The chart moves by transform: the browser must not scroll it to the input field.
   async function startText(p: Point) {
-    edit = { key: null, x: p.x, y: p.y - em * 0.5, text: '' };
+    edit = { key: null, x: p.x, y: p.y - em * 0.5 };
+    editText = '';
     await tick();
     input?.focus({ preventScroll: true });
   }
 
   async function openText(pl: Placed) {
     const t = pl.item as TextAnnotation;
-    edit = { key: pl.key, x: pl.box.x, y: pl.box.y, text: t.text };
-    editor.selected = pl.key;
+    edit = { key: pl.key, x: pl.box.x, y: pl.box.y };
+    editText = t.text;
+    editor.selected = [pl.key];
     await tick();
     input?.focus({ preventScroll: true });
   }
@@ -333,7 +357,7 @@
     const e = edit;
     edit = null;
     if (!e || !flow || !active) return;
-    const text = e.text.trim();
+    const text = editText.trim();
     const existing = e.key ? placed.find((x) => x.key === e.key) : undefined;
     if (existing) {
       const list = items(active);
@@ -360,7 +384,7 @@
   }
 
   const colorOf = (c: string) => ANNOTATION_HEX[c as keyof typeof ANNOTATION_HEX] ?? ANNOTATION_HEX.red;
-  const selBox = $derived(placed.find((p) => p.key === editor.selected)?.box);
+  const moving = (key: string) => !!drag && chosen.has(key);
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -385,7 +409,7 @@
           style:stroke={colorOf(p.item.color)}
           stroke-width={p.item.width * em}
           opacity={erasing.has(p.key) ? 0.15 : p.item.tool === 'marker' ? markerOpacity : 1}
-          transform={drag?.key === p.key ? `translate(${drag.dx} ${drag.dy})` : undefined}
+          transform={moving(p.key) ? `translate(${drag!.dx} ${drag!.dy})` : undefined}
         />
       {/if}
     {/each}
@@ -400,16 +424,23 @@
         opacity={editor.tool === 'marker' ? markerOpacity : 1}
       />
     {/if}
-    {#if editing && selBox}
-      <rect
-        x={selBox.x - 4 + (drag?.dx ?? 0)}
-        y={selBox.y - 4 + (drag?.dy ?? 0)}
-        width={selBox.w + 8}
-        height={selBox.h + 8}
-        rx="4"
-        fill="none"
-        class="sel"
-      />
+    {#if editing}
+      {#each placed as p (p.key)}
+        {#if chosen.has(p.key)}
+          <rect
+            x={p.box.x - 4 + (drag?.dx ?? 0)}
+            y={p.box.y - 4 + (drag?.dy ?? 0)}
+            width={p.box.w + 8}
+            height={p.box.h + 8}
+            rx="4"
+            fill="none"
+            class="sel"
+          />
+        {/if}
+      {/each}
+    {/if}
+    {#if lasso && lasso.length > 1}
+      <path d={'M' + lasso.map((q) => `${Math.round(q.x)} ${Math.round(q.y)}`).join('L') + 'Z'} class="lasso" />
     {/if}
   </svg>
   {#each placed as p (p.key)}
@@ -422,7 +453,7 @@
         style:color={colorOf(p.item.color)}
         style:font-size="{(p.item.size ?? 0.8) * em}px"
         style:opacity={erasing.has(p.key) ? 0.15 : undefined}
-        style:transform={drag?.key === p.key ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined}
+        style:transform={moving(p.key) ? `translate(${drag!.dx}px, ${drag!.dy}px)` : undefined}
       >
         {p.item.text}
       </div>
@@ -431,7 +462,7 @@
   {#if edit}
     <textarea
       bind:this={input}
-      bind:value={edit.text}
+      bind:value={editText}
       class="ann-input"
       style:left="{edit.x}px"
       style:top="{edit.y}px"
@@ -468,6 +499,14 @@
     stroke: var(--accent);
     stroke-width: 1.5;
     stroke-dasharray: 5 4;
+  }
+  .lasso {
+    fill: var(--accent);
+    fill-opacity: 0.08;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+    stroke-linejoin: round;
   }
   .ann-text {
     position: absolute;

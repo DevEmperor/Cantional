@@ -8,6 +8,7 @@
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { printSongs } from '../lib/songs.ts';
+  import { annotationLayers, renderNotesOf, teamRoomOf, textNotes } from '../lib/notes.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { uid } from '../lib/util.ts';
@@ -161,11 +162,26 @@
 
   function print() {
     if (!data) return;
+    const withNotes = settings.printNotes;
     const items = data.items
       .filter((i) => i.type === 'song')
       .map((i) => ({ i, s: songOf(i) }))
       .filter((x) => x.s?.data)
-      .map(({ i, s }) => ({ text: s!.data!.text, opts: { targetKey: i.key, flow: i.flow ?? null, notation: settings.notation, unicode: settings.unicode } }));
+      .map(({ i, s }) => {
+        const team = teamRoomOf(s!.room)?.id;
+        const layers = withNotes ? annotationLayers(s!.id, team) : undefined;
+        return {
+          text: s!.data!.text,
+          opts: {
+            targetKey: i.key,
+            flow: i.flow ?? null,
+            notation: settings.notation,
+            unicode: settings.unicode,
+            notes: withNotes ? renderNotesOf(textNotes(s!.id, team)) : [],
+          },
+          annotations: layers ? [...layers.team, ...layers.me] : undefined,
+        };
+      });
     if (items.length) printSongs(items);
   }
 

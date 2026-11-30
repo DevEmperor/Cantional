@@ -37,6 +37,7 @@ export { default as IconEraser } from '@lucide/svelte/icons/eraser';
 export { default as IconSelect } from '@lucide/svelte/icons/mouse-pointer-2';
 export { default as IconUndo } from '@lucide/svelte/icons/undo-2';
 export { default as IconRedo } from '@lucide/svelte/icons/redo-2';
+export { default as IconLock } from '@lucide/svelte/icons/lock';
 export { default as IconCopy } from '@lucide/svelte/icons/copy';
 export { default as IconLogout } from '@lucide/svelte/icons/log-out';
 export { default as IconLink } from '@lucide/svelte/icons/link';

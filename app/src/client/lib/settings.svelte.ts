@@ -22,6 +22,8 @@ export interface DeviceSettings {
   toolbar: 'top' | 'bottom';
   /** Show personal and team notes in the chart. */
   showNotes: boolean;
+  /** Print notes and annotations with the songs. */
+  printNotes: boolean;
   /** Metronome: audible click and flashing beat. */
   metroSound: boolean;
   metroFlash: boolean;
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   reduceMotion: false,
   toolbar: 'top',
   showNotes: true,
+  printNotes: true,
   metroSound: true,
   metroFlash: true,
   v: 0,

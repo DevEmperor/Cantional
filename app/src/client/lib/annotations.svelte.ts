@@ -1,3 +1,4 @@
+import { esc } from '@cantional/render';
 import type { Annotation, AnnotationColor } from '@cantional/sync';
 
 export type Tool = 'select' | 'pen' | 'marker' | 'text' | 'eraser';
@@ -36,8 +37,8 @@ export class AnnotationEditor {
   colors = $state<Record<'pen' | 'marker' | 'text', AnnotationColor>>({ pen: 'red', marker: 'yellow', text: 'blue' });
   penWidth = $state<number>(PEN_WIDTHS[1]);
   layer = $state<Layer>('me');
-  /** Selected item: "<layer>|<id>". */
-  selected = $state<string | null>(null);
+  /** Selected items: "<layer>|<id>". */
+  selected = $state<string[]>([]);
   canUndo = $state(false);
   canRedo = $state(false);
 
@@ -60,6 +61,23 @@ export class AnnotationEditor {
     this.colors[t] = c;
   }
 
+  /** Another tool: a selection only stays with the select tool. */
+  setTool(t: Tool) {
+    this.tool = t;
+    if (t !== 'select') this.selected = [];
+  }
+
+  /** The selected ids, grouped by layer. */
+  private selection(): Map<Layer, Set<string>> {
+    const out = new Map<Layer, Set<string>>();
+    for (const key of this.selected) {
+      const [layer, id] = key.split('|') as [Layer, string];
+      if (!out.has(layer)) out.set(layer, new Set());
+      out.get(layer)!.add(id);
+    }
+    return out;
+  }
+
   /** Replace the items of a layer, remembering the previous state for undo. */
   commit(layer: Layer, items: Annotation[]) {
     this.undoStack.push({ layer, items: this.read(layer) });
@@ -74,7 +92,7 @@ export class AnnotationEditor {
     if (!s) return;
     this.redoStack.push({ layer: s.layer, items: this.read(s.layer) });
     this.write(s.layer, s.items);
-    this.selected = null;
+    this.selected = [];
     this.update();
   }
 
@@ -83,33 +101,35 @@ export class AnnotationEditor {
     if (!s) return;
     this.undoStack.push({ layer: s.layer, items: this.read(s.layer) });
     this.write(s.layer, s.items);
-    this.selected = null;
+    this.selected = [];
     this.update();
   }
 
   deleteSelected() {
-    const s = this.selected;
-    if (!s) return;
-    const [layer, id] = s.split('|') as [Layer, string];
-    this.commit(layer, this.read(layer).filter((i) => i.id !== id));
-    this.selected = null;
+    for (const [layer, ids] of this.selection()) this.commit(layer, this.read(layer).filter((i) => !ids.has(i.id)));
+    this.selected = [];
   }
 
-  /** Pick a colour; a selected item takes it at once. */
+  /** Select everything on the active layer. */
+  selectAll() {
+    this.tool = 'select';
+    this.selected = this.read(this.layer).map((i) => `${this.layer}|${i.id}`);
+  }
+
+  /** Pick a colour; selected items take it at once. */
   recolor(c: AnnotationColor) {
     this.color = c;
-    const s = this.selected;
-    if (!s) return;
-    const [layer, id] = s.split('|') as [Layer, string];
-    const list = this.read(layer);
-    if (list.some((i) => i.id === id && i.color !== c)) this.commit(layer, list.map((i) => (i.id === id ? { ...i, color: c } : i)));
+    for (const [layer, ids] of this.selection()) {
+      const list = this.read(layer);
+      if (list.some((i) => ids.has(i.id) && i.color !== c)) this.commit(layer, list.map((i) => (ids.has(i.id) ? { ...i, color: c } : i)));
+    }
   }
 
   /** Remove everything on the active layer (undoable). */
   clear(): boolean {
     if (!this.read(this.layer).length) return false;
     this.commit(this.layer, []);
-    this.selected = null;
+    this.selected = [];
     return true;
   }
 
@@ -117,7 +137,7 @@ export class AnnotationEditor {
   reset() {
     this.undoStack = [];
     this.redoStack = [];
-    this.selected = null;
+    this.selected = [];
     this.update();
   }
 
@@ -172,6 +192,25 @@ export function distToPolyline(p: Point, pts: Point[]): number {
   let best = Infinity;
   for (let i = 1; i < pts.length; i++) best = Math.min(best, distToSegment(p, pts[i - 1], pts[i]));
   return best;
+}
+
+/** True if the point lies inside the (closed) polygon. */
+export function pointInPolygon(p: Point, poly: Point[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i];
+    const b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** Caught by a lasso: the centre of the item, or at least half of a stroke, lies inside. */
+export function inLasso(lasso: Point[], box: { x: number; y: number; w: number; h: number }, pts?: Point[]): boolean {
+  if (lasso.length < 3) return false;
+  if (pointInPolygon({ x: box.x + box.w / 2, y: box.y + box.h / 2 }, lasso)) return true;
+  if (!pts?.length) return false;
+  return pts.filter((p) => pointInPolygon(p, lasso)).length * 2 >= pts.length;
 }
 
 /** Smooth SVG path through the points (quadratic curves between midpoints). */
@@ -234,4 +273,58 @@ export function nearestAnchor(flow: HTMLElement, p: Point): { key: string; x: nu
     }
   }
   return best;
+}
+
+// ---------- Without measuring (print) ----------
+
+/** Path units per em: keeps the rounding of smoothPath fine enough. */
+const UNITS = 100;
+const num = (n: number) => Math.round(n * 1000) / 1000;
+const em = (n: number) => `calc(var(--ct-size) * ${num(n)})`;
+
+/**
+ * One annotation as HTML that goes inside its anchor (which gets `position: relative`).
+ * Offsets are in units of the chart's font size (--ct-size), so it follows any layout,
+ * including the printed page, without measuring anything.
+ */
+export function annotationHtml(item: Annotation, markerOpacity = 0.36): string {
+  const color = ANNOTATION_HEX[item.color as AnnotationColor] ?? ANNOTATION_HEX.red;
+  if (item.type === 'ink') {
+    const pts: Point[] = [];
+    for (let i = 0; i + 1 < item.points.length; i += 2) {
+      const x = Number(item.points[i]);
+      const y = Number(item.points[i + 1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+    }
+    const w = Number(item.width);
+    if (!pts.length || !(w > 0)) return '';
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    const x0 = Math.min(...xs) - w / 2;
+    const y0 = Math.min(...ys) - w / 2;
+    const bw = Math.max(...xs) - Math.min(...xs) + w;
+    const bh = Math.max(...ys) - Math.min(...ys) + w;
+    const d = smoothPath(pts.map((p) => ({ x: p.x * UNITS, y: p.y * UNITS })));
+    return (
+      `<svg class="ct-ann" viewBox="${num(x0 * UNITS)} ${num(y0 * UNITS)} ${num(bw * UNITS)} ${num(bh * UNITS)}" ` +
+      `style="left:${em(x0)};top:${em(y0)};width:${em(bw)};height:${em(bh)}" aria-hidden="true">` +
+      `<path d="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${num(w * UNITS)}" style="stroke:${color}"` +
+      `${item.tool === 'marker' ? ` opacity="${markerOpacity}"` : ''}/></svg>`
+    );
+  }
+  const x = Number(item.x);
+  const y = Number(item.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !item.text) return '';
+  const size = Number(item.size) > 0 ? Number(item.size) : 0.8;
+  return `<span class="ct-ann-text" style="left:${em(x)};top:${em(y)};font-size:${em(size)};color:${color}">${esc(item.text)}</span>`;
+}
+
+/** Put annotations into a rendered chart (rendered with anchors). */
+export function paintAnnotations(root: HTMLElement, items: Annotation[], markerOpacity = 0.36) {
+  for (const item of items) {
+    const el = findAnchor(root, item.anchor);
+    if (!el) continue;
+    el.classList.add('ct-ann-at');
+    el.insertAdjacentHTML('beforeend', annotationHtml(item, markerOpacity));
+  }
 }

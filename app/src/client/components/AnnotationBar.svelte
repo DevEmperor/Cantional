@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ANNOTATION_COLORS } from '@cantional/sync';
   import { t } from '../lib/i18n.svelte.ts';
-  import { IconCheck, IconEraser, IconHighlighter, IconPen, IconRedo, IconSelect, IconText, IconTrash, IconUndo } from '../lib/icons.ts';
+  import { IconCheck, IconEraser, IconHighlighter, IconLock, IconPen, IconRedo, IconSelect, IconText, IconTrash, IconUndo } from '../lib/icons.ts';
   import { ANNOTATION_HEX, PEN_WIDTHS, type AnnotationEditor, type Tool } from '../lib/annotations.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
 
@@ -24,7 +24,7 @@
 <div class="annbar" role="toolbar" aria-label={t('ann.title')}>
   <div class="group">
     {#each tools as tl (tl.id)}
-      <button class="tb" aria-pressed={editor.tool === tl.id} onclick={() => (editor.tool = tl.id)} aria-label={t(tl.label)} title={t(tl.label)}>
+      <button class="tb" aria-pressed={editor.tool === tl.id} onclick={() => editor.setTool(tl.id)} aria-label={t(tl.label)} title={t(tl.label)}>
         {#if tl.id === 'select'}<IconSelect size={20} />{:else if tl.id === 'pen'}<IconPen size={20} />{:else if tl.id === 'marker'}<IconHighlighter size={20} />{:else if tl.id === 'text'}<IconText size={20} />{:else}<IconEraser size={20} />{/if}
       </button>
     {/each}
@@ -33,7 +33,7 @@
   <div class="group">
     <button class="tb" onclick={() => editor.undo()} disabled={!editor.canUndo} aria-label={t('ann.undo')} title={t('ann.undo')}><IconUndo size={20} /></button>
     <button class="tb" onclick={() => editor.redo()} disabled={!editor.canRedo} aria-label={t('ann.redo')} title={t('ann.redo')}><IconRedo size={20} /></button>
-    {#if editor.selected}
+    {#if editor.selected.length}
       <button class="tb danger" onclick={() => editor.deleteSelected()} aria-label={t('ann.deleteSelected')} title={t('ann.deleteSelected')}><IconTrash size={20} /></button>
     {:else}
       <button class="tb" onclick={clear} aria-label={t('ann.clear')} title={t('ann.clear')}><IconTrash size={20} /></button>
@@ -44,33 +44,42 @@
 
   <span class="break" aria-hidden="true"></span>
 
-  {#if editor.tool !== 'eraser'}
-    <div class="group colors" role="radiogroup" aria-label={t('ann.color')}>
-      {#each ANNOTATION_COLORS as c}
-        <button class="sw" class:ink={c === 'ink'} role="radio" aria-checked={editor.color === c} style:--c={ANNOTATION_HEX[c]} onclick={() => editor.recolor(c)} aria-label={t('ann.c.' + c)}></button>
-      {/each}
-    </div>
-  {/if}
+  <!-- The second row keeps its place for every tool: nothing jumps when switching. -->
+  <div class="group colors" class:off={editor.tool === 'eraser'} role="radiogroup" aria-label={t('ann.color')}>
+    {#each ANNOTATION_COLORS as c}
+      <button
+        class="sw"
+        class:ink={c === 'ink'}
+        role="radio"
+        aria-checked={editor.color === c}
+        disabled={editor.tool === 'eraser'}
+        style:--c={ANNOTATION_HEX[c]}
+        onclick={() => editor.recolor(c)}
+        aria-label={t('ann.c.' + c)}
+      ></button>
+    {/each}
+  </div>
 
-  {#if editor.tool === 'pen'}
-    <!-- One button cycles through thin, medium and thick. -->
-    <button
-      class="tb"
-      onclick={() => (editor.penWidth = PEN_WIDTHS[(widthIndex + 1) % PEN_WIDTHS.length])}
-      aria-label={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
-      title={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
-    >
-      <span class="dot" style:width="{5 + widthIndex * 4}px" style:height="{5 + widthIndex * 4}px"></span>
-    </button>
-  {/if}
+  <!-- One button cycles through thin, medium and thick (pen only). -->
+  <button
+    class="tb"
+    class:hidden={editor.tool !== 'pen'}
+    onclick={() => (editor.penWidth = PEN_WIDTHS[(widthIndex + 1) % PEN_WIDTHS.length])}
+    aria-label={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
+    title={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
+  >
+    <span class="dot" style:width="{5 + widthIndex * 4}px" style:height="{5 + widthIndex * 4}px"></span>
+  </button>
 
   {#if teamName}
-    <div class="segmented layer">
-      <button aria-pressed={editor.layer === 'me'} onclick={() => ((editor.layer = 'me'), (editor.selected = null))}>{t('ann.me')}</button>
-      <button aria-pressed={editor.layer === 'team'} onclick={() => ((editor.layer = 'team'), (editor.selected = null))}>
+    <div class="segmented layer" role="group" aria-label={t('ann.visibleFor')}>
+      <button aria-pressed={editor.layer === 'me'} title={t('ann.meHint')} onclick={() => ((editor.layer = 'me'), (editor.selected = []))}>{t('ann.me')}</button>
+      <button aria-pressed={editor.layer === 'team'} title={t('ann.teamHint', { team: teamName })} onclick={() => ((editor.layer = 'team'), (editor.selected = []))}>
         <span class="hide-sm">{t('ann.team', { team: teamName })}</span><span class="show-sm">{t('ann.teamShort')}</span>
       </button>
     </div>
+  {:else}
+    <span class="layer only-me" title={t('ann.meHint')}><IconLock size={15} />{t('ann.onlyYou')}</span>
   {/if}
 </div>
 
@@ -99,6 +108,17 @@
   }
   .layer button {
     min-height: calc(34px * var(--ui));
+  }
+  .only-me {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+  .hidden {
+    visibility: hidden;
   }
   .tb {
     display: inline-grid;
@@ -133,6 +153,12 @@
   .colors {
     gap: 5px;
   }
+  .colors.off {
+    opacity: 0.3;
+  }
+  .sw:disabled {
+    cursor: default;
+  }
   .sw {
     width: 24px;
     height: 24px;
@@ -152,20 +178,21 @@
   .done {
     margin-left: auto;
   }
+  /* Phones down to 360 px: two rows of at most 352 px. */
   @media (max-width: 520px) {
     .annbar {
-      gap: var(--s2);
-      padding: 6px var(--s2);
+      gap: var(--s2) 6px;
+      padding: 6px;
     }
     .tb {
-      width: 36px;
+      width: 34px;
       height: 36px;
     }
     .done {
       padding: 0 var(--s2);
     }
     .colors {
-      gap: 4px;
+      gap: 3px;
     }
     .sw {
       width: 22px;

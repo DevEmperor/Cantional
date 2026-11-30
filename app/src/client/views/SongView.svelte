@@ -31,7 +31,8 @@
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { exportSong, printSongs, renderTexts } from '../lib/songs.ts';
-  import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
+  import { store } from '../lib/store.svelte.ts';
+  import { annotationLayers, renderNotesOf, teamRoomOf, textNotes, type NoteEntry } from '../lib/notes.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import Metronome from '../components/Metronome.svelte';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -76,40 +77,19 @@
 
   // ---------- Notes ----------
   /** Team library of this song (team notes live there); none for personal songs. */
-  const teamRoom = $derived.by(() => {
-    const r = entity ? store.room(entity.room) : undefined;
-    return r && !r.personal && r.id !== LOCAL_ROOM ? r : undefined;
-  });
-  type NoteEntry = { room: string; id: string; data: NoteData; scope: 'me' | 'team'; by: string | null; at: number };
+  const teamRoom = $derived(teamRoomOf(entity?.room));
   const notes = $derived.by((): NoteEntry[] => {
     store.version;
-    const out: NoteEntry[] = [];
-    const add = (room: string, scope: 'me' | 'team') => {
-      for (const e of store.list<NoteData>(room, 'note')) {
-        // Single text notes of 0.3; annotation layers (items) are drawn separately.
-        if (e.data && e.data.songId === songId && !e.data.items) out.push({ room, id: e.id, data: e.data, scope, by: e.by?.name ?? null, at: e.at });
-      }
-    };
-    add(store.prefRoom, 'me');
-    if (teamRoom) add(teamRoom.id, 'team');
-    return out.sort((a, b) => a.at - b.at);
+    return textNotes(songId, teamRoom?.id);
   });
   /** Drawing mode: the toolbar is open and the finger or pencil draws instead of swiping. */
   let noteMode = $state(false);
-  const renderNotes = $derived<RenderNote[]>(
-    settings.showNotes || noteMode
-      ? notes.map((n) => ({ id: `${n.room}|${n.id}`, section: n.data.section, line: n.data.line, text: n.data.text ?? '', color: n.data.color, scope: n.scope, by: n.scope === 'team' ? (n.by ?? undefined) : undefined }))
-      : [],
-  );
+  const renderNotes = $derived<RenderNote[]>(settings.showNotes || noteMode ? renderNotesOf(notes) : []);
 
   // Annotation layers: one per library (personal and the song's team), anchored to words.
   const annLayers = $derived.by((): Record<Layer, Annotation[]> => {
     store.version;
-    const read = (room: string) => {
-      const e = store.get<NoteData>(room, 'note', layerId(songId));
-      return e && !e.deleted ? (e.data?.items ?? []) : [];
-    };
-    return { me: read(store.prefRoom), team: teamRoom ? read(teamRoom.id) : [] };
+    return annotationLayers(songId, teamRoom?.id);
   });
   const editor = new AnnotationEditor(
     (layer) => annLayers[layer],
@@ -369,6 +349,7 @@
 
   function onKey(e: KeyboardEvent) {
     if (anyOpen || (e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
+    if (noteMode && noteKey(e)) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
       e.preventDefault();
       next();
@@ -376,6 +357,20 @@
       e.preventDefault();
       prev();
     } else if (e.key === 'Escape' && !chrome) chrome = true;
+  }
+
+  /** Keyboard while drawing: undo, redo, select all, delete the selection. True if handled. */
+  function noteKey(e: KeyboardEvent): boolean {
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && k === 'z') editor[e.shiftKey ? 'redo' : 'undo']();
+    else if (mod && k === 'y') editor.redo();
+    else if (mod && k === 'a') editor.selectAll();
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && editor.selected.length) editor.deleteSelected();
+    else if (e.key === 'Escape' && editor.selected.length) editor.selected = [];
+    else return false;
+    e.preventDefault();
+    return true;
   }
 
   function onTap(e: MouseEvent) {
@@ -581,7 +576,23 @@
 
   function print() {
     moreOpen = false;
-    printSongs([{ text, opts: { targetKey, semitones: targetKey ? 0 : pref.semitones, capo: pref.capo, notation: (pref.notation as Notation) || settings.notation, unicode: settings.unicode, flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? ''), notes: renderNotes } }]);
+    const withNotes = settings.printNotes;
+    printSongs([
+      {
+        text,
+        opts: {
+          targetKey,
+          semitones: targetKey ? 0 : pref.semitones,
+          capo: pref.capo,
+          notation: (pref.notation as Notation) || settings.notation,
+          unicode: settings.unicode,
+          flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? ''),
+          notes: withNotes ? renderNotesOf(notes) : [],
+        },
+        // The team's marks first, your own on top.
+        annotations: withNotes ? [...annLayers.team, ...annLayers.me] : undefined,
+      },
+    ]);
   }
 
   // ---------- Metronome ----------
@@ -626,7 +637,7 @@
     moreOpen = false;
     noteMode = !noteMode;
     if (noteMode && !canTeamNote) editor.layer = 'me';
-    if (!noteMode) editor.selected = null;
+    if (!noteMode) editor.selected = [];
   }
 
   function openNote(anchor: { section?: string; line?: number }, existing?: NoteEntry) {
@@ -915,6 +926,7 @@
     </select>
   </div>
   <label class="switch"><span class="text">{t('notes.show')}<small>{t('notes.showHint')}</small></span><input type="checkbox" bind:checked={settings.showNotes} /></label>
+  <label class="switch"><span class="text">{t('notes.print')}<small>{t('notes.printHint')}</small></span><input type="checkbox" bind:checked={settings.printNotes} /></label>
 </Sheet>
 
 <Sheet bind:open={noteOpen} title={noteReadonly ? t('notes.teamNote') : noteEdit ? t('notes.edit') : t('notes.new')}>
