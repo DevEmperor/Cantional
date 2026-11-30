@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 – 2026-11-30
+
+- One song, many libraries: a song in your personal library and in teams is the same song. A change in one library – yours or a team member's – reaches every other library where you may edit songs, and with it every set. Only **Duplicate** makes a version that stays apart.
+- Adding a personal song to a team's set now gives the team the song itself, so everyone in the team can open it. Team sets that still point to a personal song are repaired automatically by whoever added it.
+- The editor shows where else the song lives, and says so when you may not change it in one of these libraries.
+
 ## 0.6.1 – 2026-11-30
 
 - The browser tab shows where you are ("Songs", "Sets", the set or song name, "Settings" …) instead of keeping the last opened song.

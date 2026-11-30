@@ -541,10 +541,19 @@
   });
   function addToSet(sRoom: string, sId: string) {
     const s = store.get<SetData>(sRoom, 'set', sId);
-    if (!s?.data) return;
+    if (!s?.data || !entity?.data) return;
+    // A team set gets the song itself (same id, so it stays the same song): otherwise the
+    // team could not open a song from the personal library.
+    let roomId = entity.room;
+    const r = store.room(sRoom);
+    if (sRoom !== entity.room && r && !r.personal && store.canWrite(sRoom, 'song')) {
+      const there = store.get<SongData>(sRoom, 'song', songId);
+      if (!there?.data || there.deleted) store.put<SongData>(sRoom, 'song', songId, $state.snapshot(entity.data) as SongData);
+      roomId = sRoom;
+    }
     store.put<SetData>(sRoom, 'set', sId, {
       ...s.data,
-      items: [...s.data.items, { id: uid(10), type: 'song', songId, roomId: entity?.room }],
+      items: [...s.data.items, { id: uid(10), type: 'song', songId, roomId }],
     });
     addOpen = false;
     toast(t('song.addedToSet', { set: s.data.title }), 'success');

@@ -9,10 +9,12 @@ import {
   type Role,
   type RoomInfo,
   type ServerMessage,
+  type SetData,
   type SongData,
 } from '@cantional/sync';
 import { api } from './api.ts';
 import * as idb from './idb.ts';
+import { newestCopy, relinkSet } from './linked.ts';
 import { uid } from './util.ts';
 
 export const LOCAL_ROOM = 'local';
@@ -232,6 +234,7 @@ class Store {
   private removeQueue = new Set<string>();
   private seqQueue = new Set<string>();
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private linkTimer: ReturnType<typeof setTimeout> | undefined;
   private seqs = new Map<string, number>();
 
   // ---------- Startup and session ----------
@@ -468,6 +471,60 @@ class Store {
     this.queueSave(e);
     this.version++;
     this.flushOne(e);
+    if (kind === 'song' || kind === 'set') this.scheduleLink();
+  }
+
+  // ---------- One song in many libraries ----------
+
+  private scheduleLink() {
+    if (this.linkTimer) return;
+    this.linkTimer = setTimeout(() => this.linkSongs(), 250);
+  }
+
+  /**
+   * Copies of a song with the same id (personal library, teams) are one song: the newest
+   * version goes to every other copy this person may change. Copies in the trash and
+   * duplicates (new id) stay apart. Runs after every change; once all copies are equal,
+   * nothing more is written.
+   */
+  private linkSongs() {
+    this.linkTimer = undefined;
+    // Team sets must not point to songs the team cannot open: they get a linked copy.
+    for (const s of [...this.entities.values()]) {
+      if (s.kind !== 'set' || s.deleted || !s.data || s.room === LOCAL_ROOM) continue;
+      const r = this.room(s.room);
+      if (!r || r.personal || !this.canWrite(s.room, 'set') || !this.canWrite(s.room, 'song')) continue;
+      const fix = relinkSet(s.data as SetData, s.room, (roomId, songId) => {
+        const src = this.get<SongData>(roomId, 'song', songId);
+        return !!src?.data && !src.deleted;
+      });
+      if (!fix) continue;
+      for (const c of fix.copy) {
+        const there = this.get<SongData>(s.room, 'song', c.songId);
+        if (!there?.data || there.deleted) this.put(s.room, 'song', c.songId, { ...this.get<SongData>(c.from, 'song', c.songId)!.data! });
+      }
+      this.put(s.room, 'set', s.id, fix.set);
+    }
+    const groups = new Map<string, LocalEntity<SongData>[]>();
+    for (const e of this.entities.values()) {
+      if (e.kind !== 'song' || e.deleted || !e.data) continue;
+      const g = groups.get(e.id);
+      if (g) g.push(e as LocalEntity<SongData>);
+      else groups.set(e.id, [e as LocalEntity<SongData>]);
+    }
+    for (const copies of groups.values()) {
+      if (copies.length < 2) continue;
+      const newest = newestCopy(copies);
+      for (const c of copies) {
+        if (c === newest || c.data!.text === newest.data!.text || !this.canWrite(c.room, 'song')) continue;
+        this.put(c.room, 'song', c.id, { ...c.data!, text: newest.data!.text });
+      }
+    }
+  }
+
+  /** Libraries other than `room` that hold the same song (same id, not in the trash). */
+  linkedRooms(songId: string, room: string): string[] {
+    return this.rooms.filter((r) => r.id !== room && !!this.get<SongData>(r.id, 'song', songId)?.data && !this.get(r.id, 'song', songId)!.deleted).map((r) => r.id);
   }
 
   remove(room: string, kind: EntityKind, id: string) {
@@ -573,6 +630,7 @@ class Store {
           if (c.full) c.received.add(key(room, e.kind, e.id));
         }
         this.version++;
+        if (msg.entities.some((e) => e.kind === 'song' || e.kind === 'set')) this.scheduleLink();
         break;
       case 'synced': {
         if (c.full) {
@@ -590,6 +648,8 @@ class Store {
         this.flushRoom(room);
         this.version++;
         if (c.changedWhileAway) this.emit({ type: 'synced', room, count: c.changedWhileAway });
+        // Copies that drifted apart while away (or before 0.7) become one song again.
+        this.scheduleLink();
         break;
       }
       case 'ack': {
@@ -617,6 +677,8 @@ class Store {
         this.queueSave(e);
         this.version++;
         if (msg.merged) this.emit({ type: 'merged', room, kind: e.kind, id: e.id });
+        // A merged result is a new version that the other copies take as well.
+        if (msg.merged && e.kind === 'song') this.scheduleLink();
         break;
       }
       case 'change':
@@ -624,6 +686,7 @@ class Store {
         this.setSeq(room, Math.max(this.roomSeq(room), msg.entity.seq));
         this.version++;
         this.emit({ type: 'change', room, kind: msg.entity.kind, id: msg.entity.id, summary: msg.summary, by: msg.entity.by });
+        if (msg.entity.kind === 'song' || msg.entity.kind === 'set') this.scheduleLink();
         break;
       case 'error': {
         if (msg.op) {

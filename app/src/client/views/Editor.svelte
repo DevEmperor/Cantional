@@ -20,7 +20,8 @@
   import { onMount } from 'svelte';
   import { createEditor, insertAtCursor, replaceDoc, type EditorView } from '../lib/cm.ts';
   import { t } from '../lib/i18n.svelte.ts';
-  import { IconBack, IconCheck, IconMinus, IconPlus } from '../lib/icons.ts';
+  import { IconBack, IconCheck, IconLink, IconMinus, IconPlus } from '../lib/icons.ts';
+  import { roomLabel } from '../lib/rooms.ts';
   import { currentProfile } from '../lib/profiles.ts';
   import { back } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -76,6 +77,13 @@
 
   const song = $derived(parse(text));
   const diagnostics = $derived(song.diagnostics.filter((d) => d.severity !== 'info'));
+
+  // The same song in other libraries: changes go there too (where this person may edit).
+  const linked = $derived.by(() => {
+    store.version;
+    return store.linkedRooms(id, room);
+  });
+  const linkedReadonly = $derived(linked.filter((r) => !store.canWrite(r, 'song')));
   const profile = $derived.by(() => {
     store.version;
     settings.profileId;
@@ -168,6 +176,16 @@
     </div>
   </div>
 
+  {#if linked.length}
+    <p class="linked">
+      <IconLink size={15} />
+      <span>
+        {t('editor.linked', { rooms: linked.map(roomLabel).join(', ') })}
+        {#if linkedReadonly.length}{t('editor.linkedReadonly', { rooms: linkedReadonly.map(roomLabel).join(', ') })}{/if}
+      </span>
+    </p>
+  {/if}
+
   {#if diagnostics.length}
     <ul class="diags">
       {#each diagnostics.slice(0, 5) as d}
@@ -242,6 +260,21 @@
   }
   .transpose {
     gap: 0;
+  }
+  .linked {
+    display: flex;
+    gap: 0.45rem;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .linked :global(svg) {
+    flex: none;
+    margin-top: 0.15em;
   }
   .diags {
     list-style: none;

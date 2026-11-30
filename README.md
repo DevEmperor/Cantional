@@ -44,7 +44,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 - Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
 - Build sets for services: order, headings, notes, the key for everyone and the song order (`V1 C V2 C B C`) per song.
-- Duplicate a song to keep your own version for another occasion; move a set to another team at any time.
+- One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Duplicate a song to keep a version of your own; move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus"), and each song keeps its history.
 
 **As a team**
@@ -95,6 +95,8 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 **Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
 
 **Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs and team annotations, musicians read and keep their own settings and annotations, viewers only read. Personal choices such as capo or annotations "only me" never change anything for others.
+
+**I use a song in my personal library and in two teams. Do I have to change it three times?** No. When you add a song to a team's set, the team gets the same song, not a copy that goes its own way. A change in any of these libraries reaches all the others where you may edit songs, and so every set that uses it. The editor shows where else the song lives. If you want a version that stays apart (another arrangement, another occasion), use **Duplicate**.
 
 **How do annotations work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase marks with the eraser, and undo anything. With the select tool, tap a mark or draw a loop around several to move, recolour or delete them together. The right end of the toolbar shows who sees what you draw: "Only for you", or a switch between you and the team if you may edit the team's songs. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes, on paper too. Under **Display** you can choose whether annotations are printed.
 
