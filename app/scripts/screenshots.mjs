@@ -38,7 +38,8 @@ if (!cookie) throw new Error('login failed: ' + login.status);
 
 const port = 9300 + Math.floor(Math.random() * 500);
 const profile = join(outDir, '.profile');
-const chrome = spawn('chromium', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--lang=de-DE', '--no-first-run', '--hide-scrollbars', 'about:blank'], {
+// Autoplay allowed so the metronome can click without a real tap.
+const chrome = spawn('chromium', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--lang=de-DE', '--no-first-run', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', 'about:blank'], {
   stdio: 'ignore',
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -97,6 +98,12 @@ for (const [name, [width, height, mobile]] of sizes) {
     if (js) {
       await send('Runtime.evaluate', { expression: js, awaitPromise: true });
       await sleep(700);
+    }
+    // HOVER="x,y" puts the mouse there before the shot (to see hover states).
+    if (process.env.HOVER) {
+      const [x, y] = process.env.HOVER.split(',').map(Number);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await sleep(300);
     }
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     const file = join(outDir, `${name}-${route.replace(/[^\w]+/g, '_').replace(/^_|_$/g, '') || 'home'}${js ? '-x' : ''}.png`);

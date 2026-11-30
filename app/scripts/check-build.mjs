@@ -8,7 +8,9 @@ const html = readFileSync(join(dist, 'index.html'), 'utf8');
 
 // Everything the first page load needs: the entry script and its preloaded chunks.
 const initial = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]);
-const BUDGET_KB = 90;
+// Generous on purpose (decided 30.11.2026): old iPads load 1 MB without trouble, and the
+// app should not have to split code just to stay small. Mostly a guard against accidents.
+const BUDGET_KB = 1024;
 let total = 0;
 for (const f of initial) total += gzipSync(readFileSync(join(dist, f))).length;
 const kb = total / 1024;

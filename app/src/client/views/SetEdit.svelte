@@ -21,6 +21,19 @@
   const data = $derived(entity?.data);
   const canEdit = $derived(store.canWrite(room, 'set'));
 
+  // A freshly created set (default title, no songs yet) opens with the cursor in the title,
+  // so it is obvious that the title is meant to be typed over.
+  let titleInput: HTMLInputElement | undefined = $state();
+  let focused = false;
+  $effect(() => {
+    if (focused || !titleInput || !data || !canEdit) return;
+    focused = true;
+    if (data.title === t('sets.newTitle') && data.items.length === 0) {
+      titleInput.focus();
+      titleInput.select();
+    }
+  });
+
   function update(patch: Partial<SetData>) {
     if (!data) return;
     store.put<SetData>(room, 'set', id, { ...$state.snapshot(data), ...patch } as SetData);
@@ -175,7 +188,7 @@
     <p class="empty">{t('sets.notFound')}</p>
   {:else}
     {#if canEdit}
-      <input class="title-input" value={data.title} onchange={(e) => update({ title: (e.currentTarget as HTMLInputElement).value || t('sets.newTitle') })} aria-label={t('sets.title')} />
+      <input class="title-input" bind:this={titleInput} value={data.title} onchange={(e) => update({ title: (e.currentTarget as HTMLInputElement).value || t('sets.newTitle') })} aria-label={t('sets.title')} />
       <div class="meta">
         <label class="field"><span>{t('sets.date')}</span><input class="input" type="date" value={data.date ?? ''} onchange={(e) => update({ date: (e.currentTarget as HTMLInputElement).value || undefined })} /></label>
         <label class="field"><span>{t('sets.time')}</span><input class="input" type="time" value={data.time ?? ''} onchange={(e) => update({ time: (e.currentTarget as HTMLInputElement).value || undefined })} /></label>
@@ -434,7 +447,6 @@
   .pick {
     width: 100%;
     border: 0;
-    background: transparent;
     cursor: pointer;
     text-align: left;
   }

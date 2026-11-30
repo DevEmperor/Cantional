@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 – 2026-11-30
+
+- Notes: pin a note to a line, a section or the whole song, in four colours, just for you or for the whole team. Tap a note to edit it; "Notes" mode shows where a tap puts a new one. Notes can be hidden under Display and are printed with the song.
+- Metronome with tap tempo, time signatures from 2/4 to 12/8 (5/8 and 7/8 with selectable accents such as 2+2+3), count-in, and a silent mode that flashes the beat. Tempo and time signature come from the song and can be changed per person.
+- A new set opens with the cursor in its title.
+- Row highlights no longer cut through divider lines; the "More" menu highlights the row under the pointer.
+- README for musicians and leaders with screenshots and a Cantio cheat sheet; running your own copy is described in docs/self-hosting.md.
+
 ## 0.2.0 – 2026-11-30
 
 - Swipe through a set: pages and songs follow the finger and slide in from the side. Tapping no longer hides the bars; tapping the edges to turn pages is optional (Settings).

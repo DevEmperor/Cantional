@@ -28,6 +28,8 @@ export { default as IconDown } from '@lucide/svelte/icons/arrow-down';
 export { default as IconPlay } from '@lucide/svelte/icons/play';
 export { default as IconHistory } from '@lucide/svelte/icons/rotate-ccw-clock';
 export { default as IconRestore } from '@lucide/svelte/icons/rotate-ccw';
+export { default as IconNote } from '@lucide/svelte/icons/sticky-note';
+export { default as IconMetronome } from '@lucide/svelte/icons/metronome';
 export { default as IconCopy } from '@lucide/svelte/icons/copy';
 export { default as IconLogout } from '@lucide/svelte/icons/log-out';
 export { default as IconLink } from '@lucide/svelte/icons/link';

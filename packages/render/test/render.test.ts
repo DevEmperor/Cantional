@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from '@cantional/cantio';
 import { describe, expect, it } from 'vitest';
-import { TEXTS_DE, profileCss, renderSong, sanitizeProfile, stageProfile } from '../src/index.ts';
+import { TEXTS_DE, profileCss, renderSong, sanitizeProfile, stageProfile, type RenderNote } from '../src/index.ts';
 
 const example = (f: string) => readFileSync(join(import.meta.dirname, '../../../spec/examples', f), 'utf8');
 
@@ -54,5 +54,37 @@ describe('profiles', () => {
     expect(p.page.size).toBe(72);
     expect(p.chord.color).toBe(stageProfile().chord.color);
     expect(profileCss(p)).not.toContain('url(');
+  });
+});
+
+describe('notes', () => {
+  const song = parse(example('grosser-gott.cantio'));
+  const render = (notes: RenderNote[], flow: string | null = '') => renderSong(song, { flow, texts: TEXTS_DE, notes }).html;
+
+  it('shows song notes under the title and section notes above the section', () => {
+    const html = render([
+      { id: 'a', text: 'Langsam beginnen', color: 'blue' },
+      { id: 'b', section: 'V2', text: 'Nur Klavier' },
+    ]);
+    expect(html.indexOf('Langsam beginnen')).toBeLessThan(html.indexOf('data-sid="I"'));
+    expect(html).toContain('<aside class="ct-note ct-note-blue" data-note="a">');
+    const v2 = html.indexOf('data-sid="V2"');
+    expect(html.indexOf('Nur Klavier')).toBeGreaterThan(v2);
+    expect(html.indexOf('Nur Klavier')).toBeLessThan(html.indexOf('data-l="0"', v2));
+  });
+
+  it('puts line notes after their line and numbers the lines', () => {
+    const html = render([{ id: 'c', section: 'V1', line: 1, text: 'Hier Break', scope: 'team', by: 'Anna' }]);
+    const note = html.indexOf('Hier Break');
+    expect(html.lastIndexOf('data-l="1"', note)).toBeGreaterThan(html.lastIndexOf('data-l="0"', note));
+    expect(html.indexOf('data-l="2"', html.indexOf('data-sid="V1"'))).toBeGreaterThan(note);
+    expect(html).toContain('ct-note-team');
+    expect(html).toContain('<span class="ct-note-by">Anna</span>');
+  });
+
+  it('keeps notes of sections that the order leaves out, and escapes the text', () => {
+    const html = render([{ id: 'd', section: 'I', text: '<b>Intro</b>\nzweite Zeile' }], 'kurz');
+    expect(html).toContain('<span class="ct-note-where">');
+    expect(html).toContain('&lt;b&gt;Intro&lt;/b&gt;<br>zweite Zeile');
   });
 });

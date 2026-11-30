@@ -332,6 +332,14 @@ export const BASE_CSS = `
 .ct-again{font-size:.85em;opacity:.7;font-style:italic}
 .ct-slide{display:none}
 .ct-foot{margin-top:1.4em;font-size:.65em;opacity:.7;display:flex;flex-wrap:wrap;gap:.2em 1.2em}
+.ct-notes{margin:0 0 .8em}
+.ct-note{display:block;break-inside:avoid;-webkit-column-break-inside:avoid;margin:.3em 0 .45em;padding:.3em .6em .35em;border-left:4px solid var(--ct-note-c);border-radius:4px;background:var(--ct-note-bg);font-family:var(--ct-font);font-size:.78em;line-height:1.35;font-weight:400;font-style:normal;text-transform:none;white-space:normal;color:inherit;cursor:pointer;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ct-note-yellow{--ct-note-c:#d99a00;--ct-note-bg:rgba(240,180,0,.16)}
+.ct-note-red{--ct-note-c:#d9363e;--ct-note-bg:rgba(217,54,62,.13)}
+.ct-note-blue{--ct-note-c:#2f6fdb;--ct-note-bg:rgba(47,111,219,.14)}
+.ct-note-green{--ct-note-c:#1f9257;--ct-note-bg:rgba(31,146,87,.14)}
+.ct-note-where{font-weight:700;margin-right:.45em}
+.ct-note-by{display:block;font-size:.82em;opacity:.7;margin-top:.1em}
 .ct-changed{animation:ct-flash 5s ease-out 1}
 @keyframes ct-flash{0%{outline:3px solid #ffb300;outline-offset:2px}70%{outline:3px solid rgba(255,179,0,.5);outline-offset:2px}100%{outline:3px solid transparent;outline-offset:2px}}
 @media (prefers-reduced-motion:reduce){.ct-changed{animation:none;outline:3px solid #ffb300}}

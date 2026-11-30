@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { importText, keyChoices, parse, parseKey, setMetaInText, suggestCapo, languages as songLanguages, type Notation } from '@cantional/cantio';
-  import { BASE_CSS, profileCss, renderSong, sectionLabel, type RenderMode } from '@cantional/render';
-  import type { PrefData, SetData, SongData } from '@cantional/sync';
+  import { importText, keyChoices, parse, parseKey, setMetaInText, songInfo, suggestCapo, languages as songLanguages, type Notation } from '@cantional/cantio';
+  import { BASE_CSS, profileCss, renderSong, sectionLabel, type RenderMode, type RenderNote } from '@cantional/render';
+  import { NOTE_COLORS, type NoteColor, type NoteData, type PrefData, type SetData, type SongData } from '@cantional/sync';
   import { onMount, untrack } from 'svelte';
   import Sheet from '../components/Sheet.svelte';
   import { formatTime, t } from '../lib/i18n.svelte.ts';
@@ -19,6 +19,8 @@
     IconNext,
     IconPlus,
     IconPrint,
+    IconMetronome,
+    IconNote,
     IconRestore,
     IconTrash,
   } from '../lib/icons.ts';
@@ -26,7 +28,9 @@
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { exportSong, printSongs, renderTexts } from '../lib/songs.ts';
-  import { store } from '../lib/store.svelte.ts';
+  import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
+  import { roomLabel } from '../lib/rooms.ts';
+  import Metronome from '../components/Metronome.svelte';
   import { toast } from '../lib/toasts.svelte.ts';
   import { uid } from '../lib/util.ts';
 
@@ -67,6 +71,32 @@
     return currentProfile();
   });
 
+  // ---------- Notes ----------
+  /** Team library of this song (team notes live there); none for personal songs. */
+  const teamRoom = $derived.by(() => {
+    const r = entity ? store.room(entity.room) : undefined;
+    return r && !r.personal && r.id !== LOCAL_ROOM ? r : undefined;
+  });
+  type NoteEntry = { room: string; id: string; data: NoteData; scope: 'me' | 'team'; by: string | null; at: number };
+  const notes = $derived.by((): NoteEntry[] => {
+    store.version;
+    const out: NoteEntry[] = [];
+    const add = (room: string, scope: 'me' | 'team') => {
+      for (const e of store.list<NoteData>(room, 'note')) {
+        if (e.data && e.data.songId === songId) out.push({ room, id: e.id, data: e.data, scope, by: e.by?.name ?? null, at: e.at });
+      }
+    };
+    add(store.prefRoom, 'me');
+    if (teamRoom) add(teamRoom.id, 'team');
+    return out.sort((a, b) => a.at - b.at);
+  });
+  let noteMode = $state(false);
+  const renderNotes = $derived<RenderNote[]>(
+    settings.showNotes || noteMode
+      ? notes.map((n) => ({ id: `${n.room}|${n.id}`, section: n.data.section, line: n.data.line, text: n.data.text, color: n.data.color, scope: n.scope, by: n.scope === 'team' ? (n.by ?? undefined) : undefined }))
+      : [],
+  );
+
   // ---------- Rendering ----------
   const SOURCE = '__source';
   let changed = $state<Set<string>>(new Set());
@@ -91,6 +121,7 @@
       map: profile.map.visible,
       mode,
       changed,
+      notes: renderNotes,
     }),
   );
   const css = $derived(BASE_CSS + profileCss(profile, '.ct-view'));
@@ -338,6 +369,23 @@
       swiped = false;
       return;
     }
+    // A note opens when tapped, in any mode.
+    const noteEl = target.closest<HTMLElement>('.ct-note');
+    if (noteEl) {
+      const [nRoom, nId] = (noteEl.dataset.note ?? '').split('|');
+      const n = notes.find((x) => x.room === nRoom && x.id === nId);
+      if (n) openNote({}, n);
+      return;
+    }
+    // Note mode: the tapped line or section is where the new note goes.
+    if (noteMode) {
+      const sec = target.closest<HTMLElement>('.ct-sec');
+      if (sec) {
+        const lineEl = target.closest<HTMLElement>('[data-l]');
+        openNote({ section: sec.dataset.sid, line: lineEl ? Number(lineEl.dataset.l) : undefined });
+      } else if (target.closest('.ct-head, .ct-notes')) openNote({});
+      return;
+    }
     // Tapping never hides anything; it only brings hidden bars back.
     if (!chrome) {
       chrome = true;
@@ -382,6 +430,10 @@
     document.addEventListener('fullscreenchange', fs);
     document.addEventListener('webkitfullscreenchange', fs);
     const off = store.on((e) => {
+      if (e.kind === 'note' && e.type === 'change' && e.id && !e.summary?.deleted) {
+        if (store.get<NoteData>(e.room, 'note', e.id)?.data?.songId === songId) toast(t('notes.changedBy', { who: e.by?.name ?? '?' }), 'change');
+        return;
+      }
       if (e.kind !== 'song' || e.id !== songId) return;
       if (e.type === 'change' && e.summary) {
         const who = e.by?.name ?? '?';
@@ -510,7 +562,89 @@
 
   function print() {
     moreOpen = false;
-    printSongs([{ text, opts: { targetKey, semitones: targetKey ? 0 : pref.semitones, capo: pref.capo, notation: (pref.notation as Notation) || settings.notation, unicode: settings.unicode, flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? '') } }]);
+    printSongs([{ text, opts: { targetKey, semitones: targetKey ? 0 : pref.semitones, capo: pref.capo, notation: (pref.notation as Notation) || settings.notation, unicode: settings.unicode, flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? ''), notes: renderNotes } }]);
+  }
+
+  // ---------- Metronome ----------
+  const info = $derived(songInfo(song));
+  let metro: ReturnType<typeof Metronome> | undefined = $state();
+
+  // ---------- Note editor ----------
+  /** Sections as written (no translations, no references), for "where does the note go". */
+  const noteSections = $derived(song.sections.filter((s) => !s.lang && s.ref === undefined));
+  function sectionName(id: string): string {
+    const s = noteSections.find((x) => x.id === id);
+    return s ? sectionLabel(s, renderTexts()) || s.id : id;
+  }
+  function lineChoices(id: string): Array<{ i: number; text: string }> {
+    const s = noteSections.find((x) => x.id === id);
+    if (!s) return [];
+    const out: Array<{ i: number; text: string }> = [];
+    s.lines.forEach((l, i) => {
+      let text = '';
+      if (l.kind === 'lyrics') text = l.segments.map((g) => g.text).join('').trim() || l.segments.map((g) => g.chord ?? '').join(' ').trim();
+      else if (l.kind === 'comment' || l.kind === 'cue') text = l.text;
+      if (text) out.push({ i, text: text.length > 42 ? text.slice(0, 41) + '…' : text });
+    });
+    return out;
+  }
+
+  let noteOpen = $state(false);
+  let noteEdit = $state<NoteEntry | null>(null);
+  let noteText = $state('');
+  let noteSection = $state('');
+  let noteLine = $state(-1);
+  let noteColor = $state<NoteColor>('yellow');
+  let noteScope = $state<'me' | 'team'>('me');
+  // The last choices are kept for the next note.
+  let lastColor: NoteColor = 'yellow';
+  let lastScope: 'me' | 'team' = 'me';
+  const canTeamNote = $derived(!!teamRoom && store.canWrite(teamRoom.id, 'note'));
+  /** Team notes can only be changed by those who may change the songs. */
+  const noteReadonly = $derived(!!noteEdit && noteEdit.scope === 'team' && !canTeamNote);
+
+  function toggleNoteMode() {
+    moreOpen = false;
+    noteMode = !noteMode;
+    if (noteMode && !notes.length) toast(t('notes.firstHint'), 'info', { ms: 6000 });
+  }
+
+  function openNote(anchor: { section?: string; line?: number }, existing?: NoteEntry) {
+    noteEdit = existing ?? null;
+    noteText = existing?.data.text ?? '';
+    noteSection = (existing ? existing.data.section : anchor.section) ?? '';
+    noteLine = (existing ? existing.data.line : anchor.line) ?? -1;
+    noteColor = existing?.data.color ?? lastColor;
+    noteScope = existing?.scope ?? (canTeamNote && lastScope === 'team' ? 'team' : 'me');
+    noteOpen = true;
+  }
+
+  function saveNote(ev?: SubmitEvent) {
+    ev?.preventDefault();
+    const text = noteText.trim();
+    if (!text || noteReadonly) return;
+    const room = noteScope === 'team' && teamRoom && canTeamNote ? teamRoom.id : store.prefRoom;
+    const data: NoteData = { songId, text, color: noteColor };
+    if (noteSection) {
+      data.section = noteSection;
+      if (noteLine >= 0) data.line = noteLine;
+    }
+    const id = noteEdit?.id ?? uid();
+    // Visibility changed: the note moves to the other library.
+    if (noteEdit && noteEdit.room !== room) store.remove(noteEdit.room, 'note', noteEdit.id);
+    store.put<NoteData>(room, 'note', id, data);
+    lastColor = noteColor;
+    lastScope = noteScope;
+    noteOpen = false;
+    if (!settings.showNotes && !noteMode) toast(t('notes.hiddenHint'), 'info');
+  }
+
+  function deleteNote() {
+    const n = noteEdit;
+    if (!n) return;
+    store.remove(n.room, 'note', n.id);
+    noteOpen = false;
+    toast(t('notes.deleted'), 'info', { action: { label: t('common.undo'), run: () => store.restore(n.room, 'note', n.id) } });
   }
 
   const backHref = $derived(set ? `/set/${setRoom}/${setId}` : '/library');
@@ -529,8 +663,8 @@
 {@html `<style>${css}</style>`}
 
 <div class="view" class:paged style:background={profile.page.background}>
-  {#if chrome}
-    <header class="bar">
+  <!-- Hidden instead of removed, so a running metronome keeps going while the bars are away. -->
+  <header class="bar" hidden={!chrome}>
       <button class="icon-btn" onclick={() => back(backHref)} aria-label={t('common.back')}><IconBack size={22} /></button>
       <div class="title grow">
         <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
@@ -549,11 +683,31 @@
           <IconEdit size={20} /><span class="tool-label">{t('common.edit')}</span>
         </a>
       {/if}
+      <button class="tool hide-sm" class:on={noteMode} aria-pressed={noteMode} onclick={toggleNoteMode} aria-label={t('notes.title')}>
+        <IconNote size={20} />{#if notes.length}<span class="count">{notes.length}</span>{/if}<span class="tool-label">{t('notes.title')}</span>
+      </button>
+      <Metronome
+        bind:this={metro}
+        songKey={songId}
+        tempo={info.tempo}
+        time={info.time}
+        bpm={pref.bpm}
+        meter={pref.meter}
+        onchange={(p) => setPref(p)}
+        compact
+      />
       <button class="tool hide-sm" onclick={toggleFullscreen} aria-label={t('song.fullscreen')}>
         {#if fullscreen}<IconExitFullscreen size={20} />{:else}<IconFullscreen size={20} />{/if}
       </button>
       <button class="tool" onclick={() => (moreOpen = true)} aria-label={t('common.more')}><IconMore size={20} /></button>
-    </header>
+  </header>
+  {#if noteMode && entity}
+    <div class="notebar" role="status">
+      <IconNote size={18} />
+      <span class="grow">{t('notes.modeHint')}</span>
+      <button class="btn small" onclick={() => openNote({})}>{t('notes.songNote')}</button>
+      <button class="btn small primary" onclick={() => (noteMode = false)}>{t('notes.done')}</button>
+    </div>
   {/if}
 
   {#if !entity}
@@ -561,6 +715,7 @@
   {:else}
     <div
       class="viewer"
+      class:notemode={noteMode}
       bind:this={viewer}
       bind:clientWidth={vw}
       bind:clientHeight={vh}
@@ -719,14 +874,70 @@
       {#each ['drums', 'bass', 'guitar', 'keys', 'vocals', 'tech'] as i}<option value={i}>{t('instrument.' + i)}</option>{/each}
     </select>
   </div>
+  <label class="switch"><span class="text">{t('notes.show')}<small>{t('notes.showHint')}</small></span><input type="checkbox" bind:checked={settings.showNotes} /></label>
+</Sheet>
+
+<Sheet bind:open={noteOpen} title={noteReadonly ? t('notes.teamNote') : noteEdit ? t('notes.edit') : t('notes.new')}>
+  {#if noteReadonly && noteEdit}
+    <p class="note-read">{noteEdit.data.text}</p>
+    <p class="hint">{t('notes.readonly', { who: noteEdit.by ?? '?', team: teamRoom ? roomLabel(teamRoom.id) : '' })}</p>
+  {:else}
+    <form id="note-form" onsubmit={saveNote}>
+      <label class="field"><span>{t('notes.text')}</span>
+        <!-- svelte-ignore a11y_autofocus -->
+        <textarea class="input" rows="4" bind:value={noteText} placeholder={t('notes.placeholder')} maxlength="2000" autofocus></textarea>
+      </label>
+      <div class="field">
+        <span>{t('notes.where')}</span>
+        <div class="row where">
+          <select class="input grow" bind:value={noteSection} onchange={() => (noteLine = -1)} aria-label={t('notes.section')}>
+            <option value="">{t('notes.wholeSong')}</option>
+            {#each noteSections as s (s.id)}<option value={s.id}>{sectionName(s.id)}</option>{/each}
+          </select>
+          {#if noteSection}
+            <select class="input grow" bind:value={noteLine} aria-label={t('notes.line')}>
+              <option value={-1}>{t('notes.above')}</option>
+              {#each lineChoices(noteSection) as l (l.i)}<option value={l.i}>{t('notes.after', { text: l.text })}</option>{/each}
+            </select>
+          {/if}
+        </div>
+      </div>
+      <div class="field">
+        <span>{t('notes.color')}</span>
+        <div class="note-colors" role="radiogroup" aria-label={t('notes.color')}>
+          {#each NOTE_COLORS as c}
+            <button type="button" class="note-color note-{c}" role="radio" aria-checked={noteColor === c} aria-label={t('notes.c.' + c)} onclick={() => (noteColor = c)}></button>
+          {/each}
+        </div>
+      </div>
+      {#if canTeamNote && teamRoom}
+        <div class="field">
+          <span>{t('notes.visible')}</span>
+          <div class="segmented">
+            <button type="button" aria-pressed={noteScope === 'me'} onclick={() => (noteScope = 'me')}>{t('notes.onlyMe')}</button>
+            <button type="button" aria-pressed={noteScope === 'team'} onclick={() => (noteScope = 'team')}>{t('notes.forTeam', { team: roomLabel(teamRoom.id) })}</button>
+          </div>
+        </div>
+      {:else if teamRoom}
+        <p class="hint">{t('notes.onlyMeHint')}</p>
+      {/if}
+    </form>
+  {/if}
+  {#snippet footer()}
+    {#if noteEdit && !noteReadonly}<button class="btn danger" onclick={deleteNote} aria-label={t('common.delete')}><IconTrash size={16} /><span class="hide-sm">{t('common.delete')}</span></button><span class="grow"></span>{/if}
+    <button class="btn" onclick={() => (noteOpen = false)}>{noteReadonly ? t('common.close') : t('common.cancel')}</button>
+    {#if !noteReadonly}<button class="btn primary" type="submit" form="note-form" disabled={!noteText.trim()}>{t('common.save')}</button>{/if}
+  {/snippet}
 </Sheet>
 
 <Sheet bind:open={moreOpen} title={t('common.more')}>
   <ul class="list menu">
     <li><button class="list-row" onclick={() => { moreOpen = false; addOpen = true; }}><IconPlus size={18} />{t('song.addToSet')}</button></li>
+    <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}{#if notes.length}<span class="count">{notes.length}</span>{/if}</button></li>
+    <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; metro?.openSheet(); }}><IconMetronome size={18} />{t('metro.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; toggleFullscreen(); }}><IconFullscreen size={18} />{t('song.fullscreen')}</button></li>
     {#if entity?.data}
-      <li><button class="list-row" onclick={duplicate}><IconCopy size={18} /><span class="grow">{t('song.duplicate')}<span class="sub">{t('song.duplicateHint')}</span></span></button></li>
+      <li><button class="list-row" onclick={duplicate}><IconCopy size={18} />{t('song.duplicate')}</button></li>
     {/if}
     <li><button class="list-row" onclick={print}><IconPrint size={18} />{t('song.print')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'chordpro')}><IconDownload size={18} />{t('song.exportChordPro')}</button></li>
@@ -803,6 +1014,9 @@
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
+  .bar[hidden] {
+    display: none;
+  }
   .title {
     display: flex;
     flex-direction: column;
@@ -823,7 +1037,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .tool {
+  /* Global inside the bar: the metronome component renders its own tool button. */
+  .bar :global(.tool) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -841,8 +1056,98 @@
     cursor: pointer;
     flex: none;
   }
-  .tool:hover {
+  .bar :global(.tool:hover) {
     background: var(--surface-2);
+  }
+  .bar .tool.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .menu .count {
+    margin-left: auto;
+  }
+  .notebar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s3);
+    padding: var(--s2) var(--s3) var(--s2) var(--s4);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .notebar :global(svg) {
+    color: var(--accent);
+    flex: none;
+  }
+  .notebar .grow {
+    min-width: min(100%, 14rem);
+  }
+  /* Note mode: lines and sections show where a tap puts the note. */
+  .notemode :global(.ct-sec) {
+    cursor: copy;
+    outline: 1px dashed rgba(127, 127, 127, 0.45);
+    outline-offset: 3px;
+  }
+  .notemode :global([data-l]) {
+    border-radius: 3px;
+  }
+  .notemode :global([data-l]:hover) {
+    background: rgba(127, 127, 127, 0.16);
+  }
+  .note-read {
+    white-space: pre-wrap;
+    padding: var(--s3) var(--s4);
+    border-left: 4px solid var(--accent);
+    background: var(--surface-2);
+    border-radius: var(--r-sm);
+  }
+  .where {
+    flex-wrap: wrap;
+  }
+  .where select {
+    flex: 1 1 12rem;
+  }
+  .note-colors {
+    display: flex;
+    gap: var(--s3);
+  }
+  .note-color {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border-strong);
+    cursor: pointer;
+  }
+  .note-color[aria-checked='true'] {
+    box-shadow: 0 0 0 3px var(--text);
+  }
+  .note-yellow {
+    background: #f0b400;
+  }
+  .note-red {
+    background: #d9363e;
+  }
+  .note-blue {
+    background: #2f6fdb;
+  }
+  .note-green {
+    background: #1f9257;
   }
   .key-btn {
     border: 1px solid var(--border-strong);
@@ -859,7 +1164,7 @@
     color: var(--accent);
   }
   @media (max-width: 760px) {
-    .tool-label {
+    .bar :global(.tool-label) {
       display: none;
     }
   }
@@ -933,22 +1238,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* Background stays with the global button.list-row rules, so hovering shows the row. */
   .menu .list-row {
     width: 100%;
     border: 0;
-    background: transparent;
     cursor: pointer;
     font-weight: 600;
     text-align: left;
   }
-  .menu .sub {
-    font-weight: 400;
-    white-space: normal;
-  }
   .list-row {
     width: 100%;
     border: 0;
-    background: transparent;
     cursor: pointer;
     text-align: left;
   }
@@ -967,15 +1267,5 @@
     padding: 0.8rem;
     border-radius: var(--radius-sm);
     white-space: pre-wrap;
-  }
-  @media (max-width: 520px) {
-    .hide-sm {
-      display: none;
-    }
-  }
-  @media (min-width: 521px) {
-    .show-sm {
-      display: none;
-    }
   }
 </style>

@@ -38,6 +38,35 @@ export interface RenderOptions extends Omit<DisplayOptions, 'songKey'> {
   map?: boolean;
   /** Section ids to highlight as just changed. */
   changed?: ReadonlySet<string>;
+  /** Notes to show in the chart (personal and team notes). */
+  notes?: RenderNote[];
+}
+
+export interface RenderNote {
+  id: string;
+  /** Section id; missing = the whole song (shown under the title). */
+  section?: string;
+  /** Line of the section (0-based, as written) the note follows; missing = above the section. */
+  line?: number;
+  text: string;
+  color?: string;
+  /** Small caption, e.g. the author of a team note. */
+  by?: string;
+  scope?: 'me' | 'team';
+}
+
+const NOTE_COLORS = new Set(['yellow', 'red', 'blue', 'green']);
+
+function noteHtml(n: RenderNote, where = ''): string {
+  const color = n.color && NOTE_COLORS.has(n.color) ? n.color : 'yellow';
+  const text = esc(n.text.trim()).replace(/\n/g, '<br>');
+  return (
+    `<aside class="ct-note ct-note-${color}${n.scope === 'team' ? ' ct-note-team' : ''}" data-note="${esc(n.id)}">` +
+    (where ? `<span class="ct-note-where">${esc(where)}</span>` : '') +
+    `<span class="ct-note-text">${text}</span>` +
+    (n.by ? `<span class="ct-note-by">${esc(n.by)}</span>` : '') +
+    `</aside>`
+  );
 }
 
 export interface RenderResult {
@@ -143,12 +172,26 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
   }
 }
 
-function renderLines(s: Section, d: Display, opts: RenderOptions, texts: RenderTexts): string {
+/**
+ * Lines of a section. With `lineNotes` (original language only) every line gets its index
+ * (`data-l`, for attaching notes) and the notes follow their line.
+ */
+function renderLines(s: Section, d: Display, opts: RenderOptions, texts: RenderTexts, lineNotes?: Map<number, RenderNote[]>): string {
   if (s.type === 'tab' || s.type === 'grid' || s.type === 'abc' || s.type === 'ly' || s.type === 'svg' || s.type === 'textblock') {
     const raw = s.lines.map((l) => (l.kind === 'raw' ? l.text : '')).join('\n');
-    return `<pre class="ct-raw">${esc(raw)}</pre>`;
+    const notes = lineNotes ? [...lineNotes.values()].flat().map((n) => noteHtml(n)).join('') : '';
+    return `<pre class="ct-raw">${esc(raw)}</pre>${notes}`;
   }
-  return s.lines.map((l) => renderLine(l, d, opts, texts)).join('');
+  let html = '';
+  s.lines.forEach((l, i) => {
+    const line = renderLine(l, d, opts, texts);
+    html += lineNotes ? line.replace(/^<(div|hr)/, `<$1 data-l="${i}"`) : line;
+    const after = lineNotes?.get(i);
+    if (after) html += after.map((n) => noteHtml(n)).join('');
+  });
+  // Notes after a line that no longer exists go to the end of the section.
+  if (lineNotes) for (const [i, ns] of lineNotes) if (i >= s.lines.length) html += ns.map((n) => noteHtml(n)).join('');
+  return html;
 }
 
 export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
@@ -186,6 +229,27 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     );
   }
 
+  // Notes: per section (above it or after one of its lines), the rest under the title.
+  const shown = new Set(steps.map((st) => st.section.id));
+  const songNotes: string[] = [];
+  const top = new Map<string, RenderNote[]>();
+  const atLine = new Map<string, Map<number, RenderNote[]>>();
+  for (const n of opts.notes ?? []) {
+    if (!n.text.trim()) continue;
+    if (!n.section) songNotes.push(noteHtml(n));
+    else if (!shown.has(n.section)) {
+      // Its section is not part of the current order: keep the note visible anyway.
+      const sec = song.sections.find((s) => s.id === n.section && !s.lang);
+      songNotes.push(noteHtml(n, sec ? sectionLabel(sec, texts, opts.localizeLabels ?? true) || sec.id : n.section));
+    } else if (n.line === undefined) top.set(n.section, [...(top.get(n.section) ?? []), n]);
+    else {
+      const m = atLine.get(n.section) ?? new Map<number, RenderNote[]>();
+      m.set(n.line, [...(m.get(n.line) ?? []), n]);
+      atLine.set(n.section, m);
+    }
+  }
+  if (songNotes.length) parts.push(`<div class="ct-notes">${songNotes.join('')}</div>`);
+
   if (opts.map && steps.length > 1) {
     const items = steps.map(
       (st, i) =>
@@ -206,22 +270,31 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
         ? `<div class="ct-label"><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(s.id)}</span>${repeat}</div>`
         : '';
     const compact = !expand && st.occurrence > 1;
-    let inner = '';
+    const lineNotes = atLine.get(s.id) ?? new Map<number, RenderNote[]>();
+    let inner = (top.get(s.id) ?? []).map((n) => noteHtml(n)).join('');
     if (compact || (st.recall && !expand)) {
-      inner = `<div class="ct-again">${esc(texts.again)}</div>`;
+      inner += `<div class="ct-again">${esc(texts.again)}</div>` + [...lineNotes.values()].flat().map((n) => noteHtml(n)).join('');
     } else {
       const variants: string[] = [];
       const trans = translationsOf(song, s.id);
       const wanted = langs.length ? langs : [''];
+      let original = false;
       for (const lang of wanted) {
-        if (lang === '') variants.push(renderLines(s, d, opts, texts));
-        else {
+        if (lang === '') {
+          variants.push(renderLines(s, d, opts, texts, lineNotes));
+          original = true;
+        } else {
           const t = trans.find((x) => x.lang === lang);
           if (t) variants.push(`<div class="ct-trans" lang="${esc(lang)}">${renderLines(t, d, opts, texts)}</div>`);
-          else if (!wanted.includes('')) variants.push(renderLines(s, d, opts, texts));
+          else if (!wanted.includes('')) {
+            variants.push(renderLines(s, d, opts, texts, lineNotes));
+            original = true;
+          }
         }
       }
-      inner = variants.join('');
+      // Only a translation is shown: its lines differ, so the line notes go above.
+      if (!original) inner += [...lineNotes.values()].flat().map((n) => noteHtml(n)).join('');
+      inner += variants.join('');
     }
     body.push(
       `<section class="ct-sec ct-t-${s.type}${compact ? ' ct-ref' : ''}${changed}" data-sid="${esc(s.id)}" data-step="${i}"${energy}>${label}<div class="ct-lines">${inner}</div></section>`,

@@ -413,7 +413,7 @@
 
 <Sheet bind:open={libOpen} title={libTitle} wide>
   <div class="chips lib-filter">
-    {#each ['song', 'set', 'pref', 'profile'] as k}
+    {#each ['song', 'set', 'note', 'pref', 'profile'] as k}
       <button class="chip" aria-pressed={kindFilter === k} onclick={() => (kindFilter = k)}>{t('admin.kind.' + k)} ({items.filter((i) => i.kind === k).length})</button>
     {/each}
   </div>

@@ -20,6 +20,11 @@ export interface DeviceSettings {
   instrument: string;
   reduceMotion: boolean;
   toolbar: 'top' | 'bottom';
+  /** Show personal and team notes in the chart. */
+  showNotes: boolean;
+  /** Metronome: audible click and flashing beat. */
+  metroSound: boolean;
+  metroFlash: boolean;
   /** Version of the stored settings, for one-time adjustments. */
   v: number;
 }
@@ -43,6 +48,9 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   instrument: '',
   reduceMotion: false,
   toolbar: 'top',
+  showNotes: true,
+  metroSound: true,
+  metroFlash: true,
   v: 0,
 };
 

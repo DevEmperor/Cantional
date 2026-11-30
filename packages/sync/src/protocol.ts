@@ -4,7 +4,7 @@
  * so a device that reconnects asks for everything after the last number it saw.
  */
 
-export type EntityKind = 'song' | 'set' | 'pref' | 'profile';
+export type EntityKind = 'song' | 'set' | 'pref' | 'profile' | 'note';
 
 export type Role = 'owner' | 'admin' | 'planner' | 'editor' | 'musician' | 'viewer';
 
@@ -54,6 +54,26 @@ export interface PrefData {
   fontScale?: number;
   /** Chart content: full (default), lyrics only, chords only. */
   mode?: 'lyrics' | 'chords';
+  /** Own metronome tempo and time signature, e.g. "7/8:2+2+3" (otherwise from the song). */
+  bpm?: number;
+  meter?: string;
+}
+
+export const NOTE_COLORS = ['yellow', 'red', 'blue', 'green'] as const;
+export type NoteColor = (typeof NOTE_COLORS)[number];
+
+/**
+ * A note on a song. In the personal library only its owner sees it; in a team library
+ * the whole team does. The song itself may live in another library (same id).
+ */
+export interface NoteData {
+  songId: string;
+  /** Section id ("v1", "c") the note belongs to; missing = the whole song. */
+  section?: string;
+  /** Line of that section (0-based, as written) the note follows; missing = above the section. */
+  line?: number;
+  text: string;
+  color?: NoteColor;
 }
 
 export interface Author {
@@ -116,7 +136,8 @@ export type ServerMessage =
 /** Who may change what. */
 export function canWrite(role: Role, kind: EntityKind, personal: boolean): boolean {
   if (personal) return role === 'owner';
-  if (kind === 'song') return role === 'owner' || role === 'admin' || role === 'planner' || role === 'editor';
+  // Notes for the whole team: whoever may change the songs.
+  if (kind === 'song' || kind === 'note') return role === 'owner' || role === 'admin' || role === 'planner' || role === 'editor';
   if (kind === 'set') return role === 'owner' || role === 'admin' || role === 'planner';
   // Personal layer and style profiles are only stored in personal rooms.
   return false;
@@ -136,6 +157,8 @@ export const LIMITS = {
   profileBytes: 16 * 1024,
   profilesPerRoom: 50,
   prefsPerRoom: 10000,
+  noteBytes: 4 * 1024,
+  notesPerRoom: 20000,
   membersPerOrg: 100,
   orgsPerUser: 20,
   historyPerEntity: 50,

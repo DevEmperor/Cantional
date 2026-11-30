@@ -616,8 +616,26 @@ button.list-row {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.divided > li + li {
+/* Dividers between rows. They are drawn inset and vanish next to the row under the
+   pointer, so the rounded highlight never collides with a line. */
+.divided > li {
+  position: relative;
+}
+.divided > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--s3);
+  right: var(--s3);
   border-top: 1px solid var(--border);
+  pointer-events: none;
+  transition: opacity var(--fast);
+}
+.divided > li:hover::before,
+.divided > li:hover + li::before,
+.divided > li:focus-within::before,
+.divided > li:focus-within + li::before {
+  opacity: 0;
 }
 .chips {
   display: flex;
@@ -670,6 +688,18 @@ button.list-row {
 /* Explanation under a list or box. */
 .after-hint {
   margin: var(--s4) 0 0;
+}
+
+/* Controls that only fit on wider screens move into a menu on phones. */
+@media (max-width: 520px) {
+  .hide-sm {
+    display: none !important;
+  }
+}
+@media (min-width: 521px) {
+  .show-sm {
+    display: none !important;
+  }
 }
 
 /* ---------- Dialogs (native <dialog>) ---------- */

@@ -247,8 +247,10 @@
     left: 0;
     right: 0;
   }
+  /* A little air above and below, so the highlight of a row never touches the letter line. */
   .index > li.song {
     height: 64px;
+    padding: 3px 0;
   }
   .index > li.head {
     height: 44px;
@@ -264,7 +266,8 @@
     color: var(--accent);
   }
   .index .list-row {
-    height: 64px;
+    height: 100%;
+    min-height: 0;
   }
   .song-title {
     font-family: var(--font-title);

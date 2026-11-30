@@ -1,0 +1,96 @@
+# Running your own Cantional
+
+Most teams simply use **[cantional.app](https://cantional.app)**. This page is for people who want to run their own copy, work on the code or administer an installation.
+
+- [Development](#development)
+- [Deploying to Cloudflare](#deploying-to-cloudflare)
+- [Admin area](#admin-area)
+- [Limits](#limits)
+- [Versions and releases](#versions-and-releases)
+- [Repository layout](#repository-layout)
+
+## Development
+
+Requirements: Node.js 22 or newer.
+
+```bash
+npm install
+cp app/.dev.vars.example app/.dev.vars
+npm run db:migrate:local -w app
+npm run dev
+```
+
+The app runs at http://localhost:5180 with the Worker, Durable Objects and D1 simulated locally. Account e-mails (address confirmation, password reset) are printed to the terminal instead of being sent, including the confirmation link. Test accounts for the local server are listed in `app/scripts/dev-accounts.example.json`.
+
+```bash
+npm test               # format, rendering, merge and metronome tests
+npm run check          # type checks (app and worker)
+npm run build          # production build incl. checks for old iPads
+node app/scripts/screenshots.mjs out / /library /settings   # screenshots at five device sizes
+app/scripts/build-icons.sh                                   # PNG icons and favicon.ico from the SVG
+```
+
+## Deploying to Cloudflare
+
+Cantional uses Workers (static assets + API), Durable Objects with SQLite (one per library), D1 (accounts) and Email Service. Nothing users do causes costs beyond text: no file uploads, no audio, no AI services.
+
+0. **Account:** put your Cloudflare account id into `account_id` in `app/wrangler.jsonc`. With a fixed id Wrangler refuses to work in any other account, even if you are signed in to one. If you use Wrangler for several accounts, give this directory its own sign-in, so that a login for another project never changes it:
+   ```bash
+   npx wrangler auth create <profile>       # sign in to the account for Cantional
+   npx wrangler auth activate <profile> .   # bind it to this directory
+   ```
+1. **Domain:** add your domain to the account (Cloudflare Registrar sells `.app`) and set it in `routes` and `APP_URL` in `app/wrangler.jsonc`.
+2. **E-mail:** in the dashboard open Email Service → Sending and onboard the domain as sending domain. Cloudflare adds the SPF/DKIM records itself when the zone is on Cloudflare. The Worker sends from `EMAIL_FROM` through the `send_email` binding `EMAIL`; nothing is received. `SUPPORT_EMAIL` is mentioned in the mails as the address for questions.
+3. **Database** in the EU; put the printed id into `app/wrangler.jsonc` (`database_id`):
+   ```bash
+   npx wrangler d1 create cantional --jurisdiction=eu
+   ```
+4. **Schema:**
+   ```bash
+   npm run db:migrate:remote -w app
+   ```
+5. **Operator account(s)** for the admin area (comma-separated e-mail addresses):
+   ```bash
+   npx wrangler secret put ADMIN_EMAILS
+   ```
+6. **Deploy** (creates the Worker, the Durable Object class and the custom domain route):
+   ```bash
+   npm run deploy
+   ```
+7. **Safety net:** set a spending limit for Workers and Durable Objects in the dashboard.
+
+Durable Objects are created in the EU (`DO_JURISDICTION=eu`). Account e-mails are capped at 2,500 per month in code. `/api/health` returns the running version.
+
+## Admin area
+
+Accounts listed in `ADMIN_EMAILS` (with a confirmed address) see **Admin** in the navigation:
+
+- **Overview:** users, confirmed addresses, teams, active sign-ins, e-mails this month.
+- **Users:** edit name and address, confirm an address by hand, sign out everywhere, create a set-password link, delete an account.
+- **Teams:** members and roles, licence number, delete a team.
+- **Contents of every library:** songs, sets, notes, personal settings and style profiles – view, edit, delete and restore.
+- **Database:** read-only SQL on the account database. Password and token hashes are never shown.
+
+## Limits
+
+Hard limits keep the service free: 5,000 songs, 2,000 sets and 20,000 notes per library, 64 kB per song, 100 members per team, 50 history entries per song, at most 2,500 e-mails per month. See `packages/sync/src/protocol.ts`.
+
+## Versions and releases
+
+Versions follow [semantic versioning](https://semver.org); all packages share one version number. Every change that goes live raises it (patch for fixes, minor for new features), gets an entry in [CHANGELOG.md](../CHANGELOG.md) and a tag `vX.Y.Z`.
+
+## Repository layout
+
+```
+spec/              Cantio format description and example songs (CC BY 4.0)
+packages/
+  cantio/          parser, serializer, transposer, importers (MIT)
+  render/          HTML rendering, notes and style profiles (MIT)
+  sync/            sync protocol, three-way merge, change summaries (MIT)
+app/               web app and Cloudflare Worker (AGPL-3.0)
+  src/client/      Svelte 5 interface
+  src/worker/      API, sign-in, teams, admin area, Durable Object per library
+  migrations/      D1 schema
+  test/            app tests
+docs/              this page and the screenshots of the README
+```
