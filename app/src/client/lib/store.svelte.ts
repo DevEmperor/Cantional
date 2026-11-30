@@ -16,7 +16,8 @@ import * as idb from './idb.ts';
 import { uid } from './util.ts';
 
 export const LOCAL_ROOM = 'local';
-const META_VERSION = 1;
+// 2: tempo values such as "84 BPM" are understood (recompute stored song details).
+const META_VERSION = 2;
 
 export interface User {
   id: string;

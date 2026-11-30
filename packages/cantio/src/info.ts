@@ -47,8 +47,19 @@ export function firstLyricLine(song: Song): string {
   return '';
 }
 
+/**
+ * Beats per minute from a tempo value as people write it: "84", "84 BPM", "72,5",
+ * "♩ = 120", "60-64" (the first number counts). Undefined when there is no usable number.
+ */
+export function parseTempo(value: string | undefined): number | undefined {
+  const m = /(\d{1,3}(?:[.,]\d+)?)/.exec(value ?? '');
+  if (!m) return undefined;
+  const n = Number(m[1].replace(',', '.'));
+  return n >= 10 && n <= 400 ? n : undefined;
+}
+
 export function songInfo(song: Song): SongInfo {
-  const tempo = Number(metaValue(song, 'tempo'));
+  const tempo = parseTempo(metaValue(song, 'tempo'));
   const capo = Number(metaValue(song, 'capo'));
   return {
     title: metaValue(song, 'title') ?? '',
@@ -60,7 +71,7 @@ export function songInfo(song: Song): SongInfo {
       ...metaValues(song, 'composer'),
     ].filter((v, i, a) => a.indexOf(v) === i),
     key: metaValue(song, 'key'),
-    tempo: Number.isFinite(tempo) && tempo > 0 ? tempo : undefined,
+    tempo,
     time: metaValue(song, 'time'),
     capo: Number.isFinite(capo) && capo > 0 ? capo : undefined,
     duration: metaValue(song, 'duration'),

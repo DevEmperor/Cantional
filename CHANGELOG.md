@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 – 2026-11-30
+
+- Tempo values such as `{tempo: 84 BPM}`, `72,5` or `♩ = 120` are understood, so the metronome and the song header use them.
+- Importing plain text takes song details from the head of the file: "Tempo: 84", "84 BPM", "Takt: 3/4", "Tonart: G" or "Key - G | Tempo - 64 | Time - 3/4".
+
 ## 0.4.0 – 2026-11-30
 
 - Search CCLI SongSelect from the import window: the search opens in a new tab, the window stays open and waits for the downloaded ChordPro file.

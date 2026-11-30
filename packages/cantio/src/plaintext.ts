@@ -1,5 +1,43 @@
-import { isMarker, parseChord } from './chord.ts';
+import { isMarker, parseChord, parseKey } from './chord.ts';
+import { parseTempo } from './info.ts';
 import { parseSectionLabel } from './sections.ts';
+
+const META_PART = /^(tempo|bpm|time(?:\s+signature)?|takt(?:art)?|key|tonart)\s*(?:[:=\-–]\s*|\s+)(.+)$/i;
+
+/**
+ * Song details written as text in the head of a file: "Tempo: 84", "84 BPM",
+ * "Takt: 3/4", "Tonart: G" or several at once ("Key - G | Tempo - 64 | Time - 3/4").
+ * Returns the matching directives, or null when the line is something else.
+ */
+export function metaFromLine(line: string, german = false): string[] | null {
+  const parts = line.trim().split(/\s*[|·•]\s*/).filter(Boolean);
+  if (!parts.length) return null;
+  const out: string[] = [];
+  for (const part of parts) {
+    const bpm = /^(\d{2,3}(?:[.,]\d+)?)\s*bpm$/i.exec(part);
+    if (bpm) {
+      out.push(`{tempo: ${bpm[1].replace(',', '.')}}`);
+      continue;
+    }
+    const m = META_PART.exec(part);
+    if (!m) return null;
+    const name = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (name === 'tempo' || name === 'bpm') {
+      const n = parseTempo(value);
+      if (n === undefined) return null;
+      out.push(`{tempo: ${n}}`);
+    } else if (name === 'key' || name === 'tonart') {
+      if (!parseKey(value, german)) return null;
+      out.push(`{key: ${value}}`);
+    } else {
+      const time = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(value);
+      if (!time) return null;
+      out.push(`{time: ${time[1]}/${time[2]}}`);
+    }
+  }
+  return out;
+}
 
 /** True when the text uses ChordPro syntax (directives or inline chords). */
 export function looksLikeChordPro(text: string): boolean {
@@ -64,10 +102,10 @@ export function plainToChordPro(text: string): string {
   let i = 0;
   while (i < lines.length && lines[i].trim() === '') i++;
   const first = lines[i]?.trim() ?? '';
-  if (first && !isChordLine(first, german) && !parseSectionLabel(first)) {
+  if (first && !isChordLine(first, german) && !parseSectionLabel(first) && !metaFromLine(first, german)) {
     const next = lines[i + 1]?.trim() ?? '';
     const after = lines[i + 2]?.trim() ?? '';
-    if (next === '') {
+    if (next === '' || metaFromLine(next, german)) {
       out.push(`{title: ${first}}`);
       i += 1;
     } else if (next.length < 60 && !isChordLine(next, german) && after === '' && !parseSectionLabel(next)) {
@@ -76,12 +114,22 @@ export function plainToChordPro(text: string): string {
     }
   }
   if (german) out.push('{meta: notation german}');
+  // Details such as "Tempo: 84" count only in the head, before the first chords or section.
+  let head = true;
   for (; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
     if (trimmed === '') {
       out.push('');
       continue;
+    }
+    if (head) {
+      const meta = metaFromLine(trimmed, german);
+      if (meta) {
+        out.push(...meta);
+        continue;
+      }
+      head = false;
     }
     if (isChordLine(line, german)) {
       const next = lines[i + 1];
