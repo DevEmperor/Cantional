@@ -8,7 +8,6 @@ export interface EmailBinding {
   send(message: {
     to: string;
     from: string | { email: string; name: string };
-    replyTo?: string;
     subject: string;
     text: string;
     html?: string;
@@ -24,7 +23,8 @@ export interface Env {
   EMAIL?: EmailBinding;
   DO_JURISDICTION?: string;
   EMAIL_FROM?: string;
-  EMAIL_REPLY_TO?: string;
+  /** Address for questions, mentioned in account e-mails. */
+  SUPPORT_EMAIL?: string;
   APP_NAME?: string;
   APP_URL?: string;
   /** Comma-separated e-mail addresses of operators who may use /admin (set as a secret). */

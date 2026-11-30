@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "cantional",
+  // Cloudflare account "DevEmperor" (owns the cantional.app zone and the e-mail sending domain).
+  "account_id": "32dc0e62bce042c336a6a3b42d35c6ff",
   "main": "./src/worker/index.ts",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": [],
@@ -35,7 +37,8 @@
     "DO_JURISDICTION": "eu",
     // Sender for account e-mails. Empty = links are only written to the log.
     "EMAIL_FROM": "Cantional <noreply@cantional.app>",
-    "EMAIL_REPLY_TO": "contact@devemperor.net",
+    // Shown in account e-mails as the address for questions (the sender itself takes no replies).
+    "SUPPORT_EMAIL": "contact@devemperor.net",
     "APP_URL": "https://cantional.app",
     "APP_NAME": "Cantional"
   },

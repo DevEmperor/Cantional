@@ -99,13 +99,13 @@ async function consumeToken(env: Env, token: string, kinds: TokenKind[]): Promis
 
 async function sendVerification(env: Env, req: Request, user: Pick<User, 'id' | 'email' | 'name' | 'locale'>) {
   const token = await issueToken(env, user.id, 'verify', 48 * 3600 * 1000);
-  const mail = accountMail('verify', user.locale, user.name, `${appUrl(env, req)}/verify#${token}`, env.APP_NAME ?? 'Cantional');
+  const mail = accountMail('verify', user.locale, user.name, `${appUrl(env, req)}/verify#${token}`, env.APP_NAME ?? 'Cantional', env.SUPPORT_EMAIL);
   await sendMail(env, user.email, mail);
 }
 
 async function sendEmailChange(env: Env, req: Request, user: Pick<User, 'id' | 'name' | 'locale'>, newEmail: string) {
   const token = await issueToken(env, user.id, 'email', 48 * 3600 * 1000);
-  const mail = accountMail('email', user.locale, user.name, `${appUrl(env, req)}/verify#${token}`, env.APP_NAME ?? 'Cantional');
+  const mail = accountMail('email', user.locale, user.name, `${appUrl(env, req)}/verify#${token}`, env.APP_NAME ?? 'Cantional', env.SUPPORT_EMAIL);
   await sendMail(env, newEmail, mail);
 }
 
@@ -257,7 +257,7 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
     const user = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<User>();
     if (user) {
       const token = await issueToken(env, user.id, 'reset', 3600 * 1000);
-      const mail = accountMail('reset', user.locale, user.name, `${appUrl(env, req)}/reset#${token}`, env.APP_NAME ?? 'Cantional');
+      const mail = accountMail('reset', user.locale, user.name, `${appUrl(env, req)}/reset#${token}`, env.APP_NAME ?? 'Cantional', env.SUPPORT_EMAIL);
       await sendMail(env, user.email, mail);
     }
     // Same answer either way, so the form does not reveal which addresses exist.
