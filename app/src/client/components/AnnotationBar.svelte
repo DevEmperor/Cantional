@@ -2,10 +2,15 @@
   import { ANNOTATION_COLORS } from '@cantional/sync';
   import { t } from '../lib/i18n.svelte.ts';
   import { IconCheck, IconEraser, IconHighlighter, IconLock, IconPen, IconRedo, IconSelect, IconText, IconTrash, IconUndo } from '../lib/icons.ts';
-  import { ANNOTATION_HEX, PEN_WIDTHS, type AnnotationEditor, type Tool } from '../lib/annotations.svelte.ts';
+  import { ANNOTATION_HEX, PEN_WIDTHS, annotationColor, type AnnotationEditor, type Tool } from '../lib/annotations.svelte.ts';
+  import { HEX_COLOR } from '../lib/color.ts';
   import { toast } from '../lib/toasts.svelte.ts';
+  import ColorPicker from './ColorPicker.svelte';
 
   let { editor, teamName, ondone }: { editor: AnnotationEditor; teamName?: string; ondone: () => void } = $props();
+
+  let pickOpen = $state(false);
+  const own = $derived(HEX_COLOR.test(editor.color));
 
   const tools: Array<{ id: Tool; label: string }> = [
     { id: 'select', label: 'ann.select' },
@@ -58,11 +63,29 @@
         aria-label={t('ann.c.' + c)}
       ></button>
     {/each}
+    <!-- Own colour: a rainbow until one is chosen, then that colour; a tap opens the colour window. -->
+    <button
+      class="sw own"
+      class:set={own}
+      role="radio"
+      aria-checked={own}
+      disabled={editor.tool === 'eraser'}
+      style:--c={own ? editor.color : undefined}
+      onclick={() => (pickOpen = true)}
+      aria-label={t('color.custom')}
+      title={t('color.custom')}
+    ></button>
   </div>
+
+  <ColorPicker
+    bind:open={pickOpen}
+    value={editor.color === 'ink' ? '#1d1a1f' : annotationColor(editor.color)}
+    onpick={(hex) => editor.recolor(hex as `#${string}`)}
+  />
 
   <!-- One button cycles through thin, medium and thick (pen only). -->
   <button
-    class="tb"
+    class="tb width"
     class:hidden={editor.tool !== 'pen'}
     onclick={() => (editor.penWidth = PEN_WIDTHS[(widthIndex + 1) % PEN_WIDTHS.length])}
     aria-label={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
@@ -172,6 +195,9 @@
   .sw.ink {
     background: var(--text);
   }
+  .sw.own:not(.set) {
+    background: conic-gradient(#e53935, #f6c000, #2e9e4f, #1e9fd9, #1e6fd9, #8e44ad, #e53935);
+  }
   .sw[aria-checked='true'] {
     box-shadow: 0 0 0 2px var(--text);
   }
@@ -200,6 +226,22 @@
     }
     .layer button {
       padding: 0 var(--s2);
+    }
+  }
+  /* The narrowest phones: eight colours, line width and layer still share the second row. */
+  @media (max-width: 400px) {
+    .colors {
+      gap: 2px;
+    }
+    .sw {
+      width: 20px;
+      height: 20px;
+    }
+    .tb.width {
+      width: 28px;
+    }
+    .layer button {
+      padding: 0 6px;
     }
   }
 </style>

@@ -27,6 +27,8 @@ export interface DeviceSettings {
   /** Metronome: audible click and flashing beat. */
   metroSound: boolean;
   metroFlash: boolean;
+  /** Own colours picked last ("#rrggbb"), newest first, offered again in the colour window. */
+  recentColors: string[];
   /** Version of the stored settings, for one-time adjustments. */
   v: number;
 }
@@ -54,6 +56,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   printNotes: true,
   metroSound: true,
   metroFlash: true,
+  recentColors: [],
   v: 0,
 };
 
@@ -67,10 +70,10 @@ $effect.root(() => {
   });
 });
 
-// Older versions stored a colour value or the former default green.
-if (settings.accent.startsWith('#') || settings.accent === 'green') settings.accent = 'red';
-// 0.2: swiping replaces tapping; tap zones were on by default before.
+// 0.2: swiping replaces tapping; tap zones were on by default before. Versions before that stored the
+// accent as a colour value or the former default green (own colours "#rrggbb" are back since 0.9).
 if (settings.v < 2) {
+  if (settings.accent.startsWith('#') || settings.accent === 'green') settings.accent = 'red';
   settings.tapZones = false;
   settings.v = 2;
 }

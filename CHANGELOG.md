@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 – 2026-11-30
+
+- Own colours everywhere: a colour window of Cantional's own (no more browser colour picker) with a field for saturation and brightness, a hue bar, the colour code and the colours used last.
+- Annotations: the rainbow dot after the seven colours picks any colour, also for a selection.
+- Settings → Accent colour: any own colour, darkened or lightened just enough to stay readable in light and dark mode.
+- Style editor: every colour field opens the same window.
+
 ## 0.8.1 – 2026-11-30
 
 - A song order may name parts by their label with a number, as the format always promised: `{flow: Intro Verse 1 Chorus Verse 2 (2x)}` or `Strophe 3`. Before, "Verse 2" was read as verse 1 followed by an unknown "2".

@@ -15,6 +15,14 @@ const de: Record<string, string> = {
   'help.gettingStarted': 'Zur Anleitung',
   'help.cantio': 'Ausführlich in der Anleitung',
 
+  'color.title': 'Farbe wählen',
+  'color.custom': 'Eigene Farbe',
+  'color.shade': 'Sättigung und Helligkeit',
+  'color.hue': 'Farbton',
+  'color.hex': 'Farbcode',
+  'color.recent': 'Zuletzt verwendet',
+  'color.apply': 'Übernehmen',
+
   'admin.tab.overview': 'Übersicht',
   'admin.tab.users': 'Nutzer',
   'admin.tab.orgs': 'Teams',

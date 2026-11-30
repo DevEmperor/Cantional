@@ -9,7 +9,8 @@
   import { navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
-  import { ACCENTS, accentName } from '../lib/theme.svelte.ts';
+  import { ACCENTS, accentName, accentPalette } from '../lib/theme.svelte.ts';
+  import ColorPicker from '../components/ColorPicker.svelte';
   import { toast } from '../lib/toasts.svelte.ts';
   import { downloadFile } from '../lib/util.ts';
 
@@ -23,6 +24,7 @@
   let delOpen = $state(false);
   let delPw = $state('');
   let usage = $state('');
+  let accentOpen = $state(false);
 
   const counts = $derived.by(() => {
     store.version;
@@ -222,7 +224,18 @@
           {#each Object.entries(ACCENTS) as [id, colors]}
             <button class="swatch" role="radio" aria-checked={accentName() === id} aria-label={t('accent.' + id)} title={t('accent.' + id)} style:--c={colors[0]} onclick={() => (settings.accent = id)}></button>
           {/each}
+          <button
+            class="swatch own"
+            class:set={accentName() === 'custom'}
+            role="radio"
+            aria-checked={accentName() === 'custom'}
+            aria-label={t('color.custom')}
+            title={t('color.custom')}
+            style:--c={accentName() === 'custom' ? settings.accent : undefined}
+            onclick={() => (accentOpen = true)}
+          ></button>
         </div>
+        <ColorPicker bind:open={accentOpen} value={accentName() === 'custom' ? settings.accent : accentPalette()[0]} title={t('settings.accent')} onpick={(hex) => (settings.accent = hex)} />
       </div>
       <label class="switch"><span class="text">{t('settings.reduceMotion')}<small>{t('settings.reduceMotionHint')}</small></span><input type="checkbox" bind:checked={settings.reduceMotion} /></label>
     </section>
@@ -335,6 +348,9 @@
   }
   .swatch[aria-checked='true'] {
     box-shadow: 0 0 0 3px var(--text);
+  }
+  .swatch.own:not(.set) {
+    background: conic-gradient(#c62828, #b35400, #e0b000, #1f7a4d, #1f5fbf, #6741b8, #c62828);
   }
   .offline {
     display: flex;

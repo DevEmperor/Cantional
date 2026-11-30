@@ -12,6 +12,7 @@
     type StyleProfile,
   } from '@cantional/render';
   import sample from '../../../../spec/examples/grosser-gott.cantio?raw';
+  import ColorPicker from '../components/ColorPicker.svelte';
   import { t } from '../lib/i18n.svelte.ts';
   import { IconBack, IconCopy, IconDownload, IconTrash, IconUpload } from '../lib/icons.ts';
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
@@ -97,6 +98,9 @@
   ];
   const editable = $derived(!p.builtin);
   const hex = (c: string, fallback: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : fallback);
+
+  // The colour field being changed in the colour window.
+  let picking = $state<{ label: string; value: string; set: (v: string) => void } | null>(null);
 </script>
 
 {@html `<style>${css}</style>`}
@@ -107,7 +111,10 @@
       <span class="label">{label}</span>
       <label class="own"><input type="checkbox" checked={!!value} disabled={!editable} onchange={(e) => set((e.currentTarget as HTMLInputElement).checked ? hex(value, fallback) : '')} />{t('style.own')}</label>
     </div>
-    <input type="color" value={hex(value, fallback)} disabled={!editable || !value} oninput={(e) => set((e.currentTarget as HTMLInputElement).value)} aria-label={label} />
+    <button type="button" class="color-btn" disabled={!editable || !value} onclick={() => (picking = { label, value: hex(value, fallback), set })} aria-label={label}>
+      <span class="chip" style:background={hex(value, fallback)}></span>
+      <span class="code">{hex(value, fallback)}</span>
+    </button>
   </div>
 {/snippet}
 
@@ -220,6 +227,13 @@
 
   <div class="preview ct ct-style-prev" aria-label={t('style.preview')}>{@html preview}</div>
 </div>
+
+<ColorPicker
+  bind:open={() => !!picking, (o) => { if (!o) picking = null; }}
+  value={picking?.value}
+  title={picking?.label}
+  onpick={(c) => picking?.set(c)}
+/>
 
 <style>
   .wrap {
@@ -352,18 +366,42 @@
     margin: 0;
     accent-color: var(--accent);
   }
-  .color input[type='color'] {
+  .color-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
     width: 100%;
     height: var(--tap);
     border: 1px solid var(--border-strong);
     border-radius: var(--r);
     background: var(--surface);
-    padding: 4px;
+    color: var(--text);
+    padding: 5px;
+    font: inherit;
+    font-size: 0.88rem;
     cursor: pointer;
   }
-  .color input[type='color']:disabled {
+  .color-btn:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+  .color-btn:disabled {
     opacity: 0.45;
     cursor: default;
+  }
+  .chip {
+    flex: none;
+    align-self: stretch;
+    width: 44px;
+    border-radius: calc(var(--r) - 3px);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  }
+  .code {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
   }
   input[type='range'] {
     width: 100%;

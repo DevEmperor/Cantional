@@ -1,11 +1,11 @@
 import { esc } from '@cantional/render';
-import type { Annotation, AnnotationColor } from '@cantional/sync';
+import type { ANNOTATION_COLORS, Annotation, AnnotationColor } from '@cantional/sync';
 
 export type Tool = 'select' | 'pen' | 'marker' | 'text' | 'eraser';
 export type Layer = 'me' | 'team';
 
 /** Colours on the chart. "ink" follows the text colour of the style (black or white). */
-export const ANNOTATION_HEX: Record<AnnotationColor, string> = {
+export const ANNOTATION_HEX: Record<(typeof ANNOTATION_COLORS)[number], string> = {
   ink: 'var(--ct-fg)',
   red: '#e53935',
   blue: '#1e6fd9',
@@ -14,6 +14,12 @@ export const ANNOTATION_HEX: Record<AnnotationColor, string> = {
   orange: '#f57c00',
   purple: '#8e44ad',
 };
+
+/** CSS colour of a named or own ("#rrggbb") annotation colour; red for anything unknown. */
+export function annotationColor(c: string): string {
+  if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+  return ANNOTATION_HEX[c as keyof typeof ANNOTATION_HEX] ?? ANNOTATION_HEX.red;
+}
 
 /** True for dark colours such as "#111113" (relative luminance below 0.35). */
 export function isDarkColor(hex: string): boolean {
@@ -293,7 +299,7 @@ const em = (n: number) => `calc(var(--ct-size) * ${num(n)})`;
  * including the printed page, without measuring anything.
  */
 export function annotationHtml(item: Annotation, markerOpacity = 0.36): string {
-  const color = ANNOTATION_HEX[item.color as AnnotationColor] ?? ANNOTATION_HEX.red;
+  const color = annotationColor(item.color);
   if (item.type === 'ink') {
     const pts: Point[] = [];
     for (let i = 0; i + 1 < item.points.length; i += 2) {

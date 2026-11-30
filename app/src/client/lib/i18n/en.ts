@@ -15,6 +15,14 @@ const en: Record<string, string> = {
   'help.gettingStarted': 'Read the guide',
   'help.cantio': 'Full description in the guide',
 
+  'color.title': 'Choose a colour',
+  'color.custom': 'Own colour',
+  'color.shade': 'Saturation and brightness',
+  'color.hue': 'Hue',
+  'color.hex': 'Colour code',
+  'color.recent': 'Used recently',
+  'color.apply': 'Apply',
+
   'admin.tab.overview': 'Overview',
   'admin.tab.users': 'Users',
   'admin.tab.orgs': 'Teams',

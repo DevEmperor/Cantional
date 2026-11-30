@@ -49,8 +49,19 @@ These settings apply to this device. Styles themselves sync between your devices
 | **Language** | Deutsch or English |
 | **Size of controls** | Small, Normal, Large or Extra large: buttons and texts of the interface, not the songs |
 | **Appearance** | **Same as system**, **Light** or **Dark** |
-| **Accent colour** | Red, Blue, Green, Violet, Orange or Graphite for buttons and highlights |
+| **Accent colour** | Red, Blue, Green, Violet, Orange or Graphite for buttons and highlights, or any own colour with the rainbow dot (see below) |
 | **Reduce motion** | Turns off transitions and animations, for example the sliding of pages |
+
+### Own colours
+
+Wherever Cantional offers colours – the accent colour, annotations and every colour in the style editor –
+it uses the same colour window: a field for saturation and brightness, a bar for the hue, the colour code
+to type in, and the colours you used last. An own accent colour is darkened or lightened just enough
+that buttons and links stay readable in light and dark mode.
+
+<p align="center">
+  <img src="images/en/color-picker-accent.webp" width="760" alt="The colour window for the accent colour over the settings">
+</p>
 
 ## Data
 

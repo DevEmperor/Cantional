@@ -45,6 +45,8 @@ if (!TEAM) throw new Error('the test account needs a team');
 // route: page to open; run: script run in the page afterwards (helpers in `__w`, see HELPERS below);
 // full: the whole page instead of the screen; theme: 'dark'; settings: device settings for this picture.
 const song = (id) => `/song/${TEAM}/${id}`;
+// Own colours offered under "Used recently" in the colour window.
+const RECENT = ['#0f766e', '#be185d', '#7c3aed', '#ca8a04', '#334155'];
 // The headless browser never gets persistent storage; its notice would crowd most pictures.
 const QUIET = '.notice.warn { display: none !important; }';
 const SHOTS = [
@@ -91,6 +93,8 @@ const SHOTS = [
   { name: 'annotations', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
   { name: 'annotations-phone', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
   { name: 'annotations-select', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes(); await __w.press('ann.select'); __w.key('a', { ctrlKey: true })` },
+  { name: 'color-picker', size: 'phone', route: song('etgnBpaoajT2Piw2'), settings: { recentColors: RECENT }, run: `await __w.notes(); await __w.press('color.custom')` },
+  { name: 'color-picker-accent', size: 'desktop', route: '/settings', settings: { recentColors: RECENT }, run: `await __w.press('color.custom')` },
 
   // Metronome
   { name: 'metronome', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.metronome()` },

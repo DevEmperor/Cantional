@@ -108,6 +108,9 @@ Was du einstellen kannst:
 - **Abschnitte nach Art:** ein **Hintergrund**, ein **Randstrich** und ein **Einzug** für jede Art von
   Abschnitt, zum Beispiel ein roter Strich neben jedem Refrain und ein grauer Hintergrund hinter der Bridge.
 
+Jedes Farbfeld zeigt die Farbe und ihren Code. Setz daneben das Häkchen bei **eigene** und tippe auf das
+Feld: Es öffnet sich das Farbfenster (siehe [Einstellungen und Konto](Einstellungen-und-Konto#eigene-farben)).
+
 Als Schriften gibt es unter anderem Atkinson Hyperlegible (gut lesbar), Literata (Serif) und die
 Systemschriften Humanistisch, Serif, Abgerundet, Schmal und Festbreite.
 

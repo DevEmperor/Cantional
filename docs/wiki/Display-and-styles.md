@@ -103,6 +103,9 @@ What you can set:
 - **Sections by type:** a **Background**, an **Edge bar** and an **Indent** per kind of section, for
   example a red bar beside every chorus and a grey background behind the bridge.
 
+Each colour field shows the colour and its code. Tick **custom** next to it, then tap the field: the
+colour window opens (see [Settings and account](Settings-and-account#own-colours)).
+
 Fonts to choose from include Atkinson Hyperlegible (very legible), Literata (serif), and the system's
 humanist, serif, rounded, condensed and monospace fonts.
 

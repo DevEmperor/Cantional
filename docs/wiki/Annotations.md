@@ -30,6 +30,15 @@ While drawing, pages don't turn by swiping. Use the arrows beside the page numbe
 **Colours:** Black/white, Red, Blue, Green, Yellow, Orange and Purple. *Black/white* follows the style:
 black on a light page, white on a dark one.
 
+**Own colour:** the rainbow dot after the colours opens the colour window. Drag in the large field for
+saturation and brightness and along the bar for the hue, or type a colour code such as `#0f766e`.
+**Apply** takes the colour, also for marks you have selected. The colours you used last are offered
+again under **Used recently**; once chosen, the dot shows your colour.
+
+<p align="center">
+  <img src="images/en/color-picker.webp" width="300" alt="The colour window over the song: a field for saturation and brightness, the hue bar, the colour code, colours used recently, Cancel and Apply">
+</p>
+
 ## Select several marks
 
 <img src="images/en/annotations-select.webp" width="760" alt="Several annotations selected at once, each with a dashed frame">

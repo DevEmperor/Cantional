@@ -31,6 +31,15 @@ Beim Zeichnen blättert Wischen nicht um. Nimm stattdessen die Pfeile neben der 
 **Farben:** Schwarz/Weiß, Rot, Blau, Grün, Gelb, Orange und Lila. *Schwarz/Weiß* richtet sich nach dem
 Stil: schwarz auf einer hellen Seite, weiß auf einer dunklen.
 
+**Eigene Farbe:** Der Regenbogen-Punkt hinter den Farben öffnet das Farbfenster. Zieh im großen Feld die
+Sättigung und Helligkeit und auf dem Balken den Farbton zurecht, oder tippe einen Farbcode wie `#0f766e`
+ein. **Übernehmen** setzt die Farbe, auch für ausgewählte Anmerkungen. Deine zuletzt verwendeten Farben
+stehen unter **Zuletzt verwendet** bereit; danach zeigt der Punkt deine Farbe.
+
+<p align="center">
+  <img src="images/de/color-picker.webp" width="300" alt="Das Farbfenster über dem Lied: ein Feld für Sättigung und Helligkeit, der Farbton-Balken, der Farbcode, zuletzt verwendete Farben, Abbrechen und Übernehmen">
+</p>
+
 ## Mehrere Anmerkungen auswählen
 
 <img src="images/de/annotations-select.webp" width="760" alt="Mehrere Anmerkungen gleichzeitig ausgewählt, jede mit einem gestrichelten Rahmen">

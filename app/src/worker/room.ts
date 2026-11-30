@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
-  ANNOTATION_COLORS,
+  isAnnotationColor,
   LIMITS,
   NOTE_COLORS,
   canWrite,
@@ -527,7 +527,7 @@ function validateAnnotations(items: unknown) {
       a.id.length <= 40 &&
       typeof a.anchor === 'string' &&
       a.anchor.length <= 160 &&
-      (ANNOTATION_COLORS as readonly unknown[]).includes(a.color) &&
+      isAnnotationColor(a.color) &&
       ((a.type === 'ink' &&
         (a.tool === 'pen' || a.tool === 'marker') &&
         finite(a.width) &&

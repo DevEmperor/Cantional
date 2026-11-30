@@ -51,8 +51,19 @@ synchronisiert.
 | **Sprache** | Deutsch oder English |
 | **Größe der Bedienelemente** | Klein, Normal, Groß oder Sehr groß: Knöpfe und Texte der Oberfläche, nicht die Lieder |
 | **Erscheinungsbild** | **Wie das System**, **Hell** oder **Dunkel** |
-| **Akzentfarbe** | Rot, Blau, Grün, Violett, Orange oder Graphit für Knöpfe und Hervorhebungen |
+| **Akzentfarbe** | Rot, Blau, Grün, Violett, Orange oder Graphit für Knöpfe und Hervorhebungen, oder jede eigene Farbe über den Regenbogen-Punkt (siehe unten) |
 | **Bewegungen reduzieren** | Schaltet Übergänge und Animationen aus, zum Beispiel das Gleiten der Seiten |
+
+### Eigene Farben
+
+Überall, wo Cantional Farben anbietet – Akzentfarbe, Anmerkungen und jede Farbe im Stil-Editor –, öffnet
+sich dasselbe Farbfenster: ein Feld für Sättigung und Helligkeit, ein Balken für den Farbton, der
+Farbcode zum Eintippen und deine zuletzt verwendeten Farben. Eine eigene Akzentfarbe wird gerade so weit
+abgedunkelt oder aufgehellt, dass Knöpfe und Links im hellen und im dunklen Modus gut lesbar bleiben.
+
+<p align="center">
+  <img src="images/de/color-picker-accent.webp" width="760" alt="Das Farbfenster für die Akzentfarbe über den Einstellungen">
+</p>
 
 ## Daten
 

@@ -63,7 +63,12 @@ export const NOTE_COLORS = ['yellow', 'red', 'blue', 'green'] as const;
 export type NoteColor = (typeof NOTE_COLORS)[number];
 
 export const ANNOTATION_COLORS = ['ink', 'red', 'blue', 'green', 'yellow', 'orange', 'purple'] as const;
-export type AnnotationColor = (typeof ANNOTATION_COLORS)[number];
+/** One of the named colours, or an own colour "#rrggbb". */
+export type AnnotationColor = (typeof ANNOTATION_COLORS)[number] | `#${string}`;
+
+export function isAnnotationColor(c: unknown): c is AnnotationColor {
+  return (ANNOTATION_COLORS as readonly unknown[]).includes(c) || (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c));
+}
 
 /**
  * Drawings and text on a chart are anchored to a word or chord: `anchor` is its key

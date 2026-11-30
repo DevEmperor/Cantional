@@ -2,7 +2,7 @@
   import type { Annotation, InkAnnotation, TextAnnotation } from '@cantional/sync';
   import { tick } from 'svelte';
   import {
-    ANNOTATION_HEX,
+    annotationColor,
     MARKER_WIDTH,
     distToPolyline,
     findAnchor,
@@ -383,7 +383,7 @@
     }
   }
 
-  const colorOf = (c: string) => ANNOTATION_HEX[c as keyof typeof ANNOTATION_HEX] ?? ANNOTATION_HEX.red;
+  const colorOf = annotationColor;
   const moving = (key: string) => !!drag && chosen.has(key);
 </script>
 
