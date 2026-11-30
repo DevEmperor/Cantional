@@ -98,6 +98,9 @@ function isBlank(t: string): boolean {
  * annotations stick to it whatever the style, size or column layout.
  */
 const anchorAttr = (a: string | undefined, i: number | string) => (a === undefined ? '' : ` data-a="${esc(`${a}~${i}`)}"`);
+// The end of a section name ("Verse 1" or "Strophe 1", depending on the reader's language): marks placed
+// beside the name are anchored here, so they keep their distance to it in every language.
+const labelEnd = (a: string | undefined) => (a === undefined ? '' : `<span class="ct-label-end"${anchorAttr(a, 'Le')}></span>`);
 
 function wrapWords(text: string, a: string | undefined): string {
   if (a === undefined) return esc(text);
@@ -287,7 +290,7 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     const base = opts.anchors ? `${s.id}~${st.occurrence}` : undefined;
     const label =
       full || repeat
-        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(s.id)}</span>${repeat}</div>`
+        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(s.id)}</span>${repeat}${labelEnd(base)}</div>`
         : '';
     const compact = !expand && st.occurrence > 1;
     const lineNotes = atLine.get(s.id) ?? new Map<number, RenderNote[]>();

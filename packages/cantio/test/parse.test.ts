@@ -104,6 +104,25 @@ describe('parser', () => {
     expect(song.sections[2].lines).toHaveLength(4);
   });
 
+  it('reads flow items that name sections by labels with a number', () => {
+    const src =
+      '{title: T}\n{flow: Intro Verse 1 Chorus Verse 2 (2x) Pre-Chorus 2*2 Bridge Strophe 3, V1 x2}\n' +
+      '{start_of_intro}\ni\n{end_of_intro}\n{sov}\na\n{eov}\n{sop}\np1\n{eop}\n{soc}\nb\n{eoc}\n{sov}\nc\n{eov}\n{sop}\np2\n{eop}\n{sob}\nd\n{eob}\n{sov}\ne\n{eov}';
+    const song = parse(src.replace(/\{sop\}/g, '{start_of_prechorus}').replace(/\{eop\}/g, '{end_of_prechorus}'));
+    const flow = song.flows[0];
+    expect(flow.items.map((i) => [i.token, i.id, i.repeat])).toEqual([
+      ['Intro', 'I', 1],
+      ['Verse 1', 'V1', 1],
+      ['Chorus', 'C', 1],
+      ['Verse 2', 'V2', 2],
+      ['Pre-Chorus 2', 'PC2', 2],
+      ['Bridge', 'B', 1],
+      ['Strophe 3', 'V3', 1],
+      ['V1', 'V1', 2],
+    ]);
+    expect(song.diagnostics.filter((d) => d.code === 'unknown-flow-section')).toEqual([]);
+  });
+
   it('expands flows with repeats', () => {
     const song = parse('{title: T}\n{flow: V1 C V2 C*2}\n{sov}\na\n{eov}\n{soc}\nb\n{eoc}\n{sov}\nc\n{eov}');
     const steps = expandFlow(song, song.flows[0]);

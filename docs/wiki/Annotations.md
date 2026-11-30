@@ -59,6 +59,9 @@ Each mark is attached to the nearest word or chord. When you make the text large
 style, turn the tablet or open the song on your phone, the circle is still around the same word and the
 note is still next to the same line. This also holds for printouts.
 
+A text beside a section name hangs at the end of the name. It stays next to "Verse 1" even for someone in
+the team who uses Cantional in German, where the name reads "Strophe 1".
+
 One limit: a text you place in empty space next to a short line keeps its distance to the nearest word.
 On a much wider layout (a computer, or paper) the line may be longer there, so the text can overlap it.
 Move it a little in that case.

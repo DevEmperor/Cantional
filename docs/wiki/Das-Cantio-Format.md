@@ -120,8 +120,7 @@ Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Re
 - `*2` wiederholt einen Teil. `×2`, `(2x)` und `x2` gehen auch.
 - `{flow-kurz: …}` ist eine benannte Alternative („kurz“). Nach dem Bindestrich geht jeder Name, zum
   Beispiel `{flow-abendmahl: …}`. Musiker wählen sie unter **Darstellung → Ablauf**.
-- Teile ohne Leerzeichen in der Beschriftung lassen sich auch so nennen, zum Beispiel `Refrain`. Am
-  sichersten sind die Kennungen (`V2`, `C`).
+- Teile lassen sich auch mit ihrer Beschriftung nennen: `{flow: Intro Strophe 1 Refrain Strophe 2 Refrain}`.
 - Ein [Set](Sets-planen#ablauf) kann für einen Gottesdienst einen eigenen Ablauf festlegen, ohne das Lied
   zu ändern.
 

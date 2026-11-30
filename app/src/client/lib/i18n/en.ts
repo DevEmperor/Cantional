@@ -209,7 +209,6 @@ const en: Record<string, string> = {
   'song.nextPage': 'Next page',
   'notes.hiddenHint': 'Saved. Notes are hidden at the moment (Display).',
   'notes.deleted': 'Note deleted.',
-  'notes.changedBy': '{who} changed a note on this song.',
   'notes.show': 'Show notes and annotations',
   'notes.showHint': 'Your own and the team’s, right in the song.',
   'notes.print': 'Print annotations',

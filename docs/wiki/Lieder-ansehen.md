@@ -21,7 +21,7 @@ In der Leiste oben findest du von links nach rechts:
 | **Tonart** | Die Tonart, in der du spielst, und dein Capo, falls du einen nutzt. Öffnet [Tonart und Capo](Tonart-und-Capo) |
 | **Darstellung** | Schriftgröße, Seiten oder Scrollen, Inhalt, Ablauf, Sprache, Hinweise: [Darstellung und Stile](Darstellung-und-Stile) |
 | **Bearbeiten** | Öffnet den [Editor](Lieder-bearbeiten) (nur wenn du in dieser Bibliothek Lieder ändern darfst) |
-| **Notizen** | Auf dem Liedblatt zeichnen und schreiben: [Anmerkungen](Anmerkungen). Die Zahl zeigt, wie viele es gibt |
+| **Notizen** | Auf dem Liedblatt zeichnen und schreiben: [Anmerkungen](Anmerkungen) |
 | Metronom mit dem Tempo | [Metronom](Metronom) |
 | **⛶** | Vollbild |
 | **⋯ Mehr** | Zu einem Set hinzufügen, duplizieren, drucken, exportieren, Versionsverlauf, löschen |

@@ -96,6 +96,9 @@ describe('anchors', () => {
     const h = html('{title: T}\n{start_of_verse}\nA[G]mazing [C]grace, how sweet\n{end_of_verse}');
     expect(h).toContain('data-a="T"');
     expect(h).toContain('data-a="V1~1~L"');
+    // The end of the section name, after the visible label, for marks placed beside it.
+    expect(h).toMatch(/<span class="ct-label-short">V1<\/span><span class="ct-label-end" data-a="V1~1~Le"><\/span><\/div>/);
+    expect(renderSong(parse('{title: T}\n{start_of_verse}\nx\n{end_of_verse}')).html).not.toContain('ct-label-end');
     expect(h).toContain('<span class="ct-w" data-a="V1~1~0~0">A<span class="ct-c">');
     expect(h).toContain('<span data-a="V1~1~0~3">sweet</span>');
   });

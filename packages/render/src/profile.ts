@@ -312,6 +312,7 @@ export const BASE_CSS = `
 .ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .4em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:2px}
 .ct-label{display:var(--ct-label-display);font-family:var(--ct-label-font);font-stretch:var(--ct-label-stretch);font-size:var(--ct-label-size);color:var(--ct-label-color);background:var(--ct-label-bg);font-weight:var(--ct-label-weight);font-style:var(--ct-label-style);text-transform:var(--ct-label-transform);letter-spacing:.03em;line-height:1.3;margin:0 0 .1em}
 .ct-label-short{display:none}
+.ct-label-end{display:inline-block;width:0;height:1.3em;vertical-align:top}
 .ct-repeat{margin-left:.5em}
 .ct-line{font-family:var(--ct-lyr-font);font-stretch:var(--ct-lyr-stretch);font-size:var(--ct-lyr-size);color:var(--ct-lyr-color);font-weight:var(--ct-lyr-weight);font-style:var(--ct-lyr-style);white-space:pre-wrap;overflow-wrap:break-word;min-height:1em}
 .ct-w{white-space:nowrap}

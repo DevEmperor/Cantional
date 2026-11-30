@@ -215,8 +215,15 @@ export function parseFlowItems(value: string | undefined): FlowItem[] {
       continue;
     }
     const m = /^(.+?)(?:[*×](\d+)|\((\d+)x?\))$/.exec(tok);
-    if (m) items.push({ token: m[1], repeat: Number(m[2] ?? m[3]) });
-    else items.push({ token: tok, repeat: 1 });
+    const item = m ? { token: m[1], repeat: Number(m[2] ?? m[3]) } : { token: tok, repeat: 1 };
+    // A label with a number ("Verse 2", "Pre-Chorus 2") is split at the space: join it again.
+    const prev = items[items.length - 1];
+    if (/^\d+$/.test(item.token) && prev && prev.repeat === 1 && /^\p{L}[\p{L}-]*$/u.test(prev.token)) {
+      prev.token += ' ' + item.token;
+      prev.repeat = item.repeat;
+      continue;
+    }
+    items.push(item);
   }
   return items;
 }

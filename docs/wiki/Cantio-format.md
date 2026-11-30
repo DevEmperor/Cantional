@@ -117,8 +117,7 @@ choruses, they become `C1` and `C2`. A number in the label is used: "Verse 3" be
 - `*2` repeats a part. `×2`, `(2x)` and `x2` work too.
 - `{flow-short: …}` is a named alternative ("short"). Any name works after the dash, for example
   `{flow-communion: …}`. Musicians choose it under **Display → Order**.
-- Parts whose label has no space can also be named by it, for example `Chorus`. The ids (`V2`, `C`) are
-  the safest choice.
+- Parts can also be named by their label: `{flow: Intro Verse 1 Chorus Verse 2 Chorus}`.
 - A [set](Sets#order) can set its own order for one service without changing the song.
 
 ## Translations

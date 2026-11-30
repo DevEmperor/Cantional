@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 – 2026-11-30
+
+- A song order may name parts by their label with a number, as the format always promised: `{flow: Intro Verse 1 Chorus Verse 2 (2x)}` or `Strophe 3`. Before, "Verse 2" was read as verse 1 followed by an unknown "2".
+- A text annotation placed beside a section name now hangs at the end of the name, so it no longer runs into "Strophe 1" for team members who read the song in German (or into "Verse 1" the other way round). Annotations made before keep their place.
+- Calmer song bar: the Notes button no longer shows a count, and there is no more notice about changed notes, which kept popping up while drawing. Annotations of others still appear in the song right away.
+
 ## 0.8.0 – 2026-11-30
 
 - A guide for every function, in English and German, with pictures of every screen: [Cantional guide](https://github.com/DevEmperor/Cantional/wiki) · [Anleitung auf Deutsch](https://github.com/DevEmperor/Cantional/wiki/Anleitung).

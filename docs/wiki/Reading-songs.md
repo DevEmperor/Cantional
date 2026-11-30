@@ -20,7 +20,7 @@ The bar at the top holds, from left to right:
 | **Key** | The key you play in, with the capo if you use one. Opens [Key and capo](Key-and-capo) |
 | **Display** | Text size, pages or scrolling, content, song order, language, cues: [Display and styles](Display-and-styles) |
 | **Edit** | Opens the [editor](Editing-songs) (only if you may change songs in this library) |
-| **Notes** | Draw and write on the chart: [Annotations](Annotations). The number shows how many there are |
+| **Notes** | Draw and write on the chart: [Annotations](Annotations) |
 | Metronome with the tempo | [Metronome](Metronome) |
 | **⛶** | Full screen |
 | **⋯ More** | Add to a set, duplicate, print, export, version history, delete |

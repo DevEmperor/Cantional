@@ -98,7 +98,6 @@
       store.put<NoteData>(room, 'note', layerId(songId), { songId, items });
     },
   );
-  const noteCount = $derived(notes.length + annLayers.me.length + annLayers.team.length);
 
   // ---------- Rendering ----------
   const SOURCE = '__source';
@@ -444,10 +443,7 @@
     document.addEventListener('fullscreenchange', fs);
     document.addEventListener('webkitfullscreenchange', fs);
     const off = store.on((e) => {
-      if (e.kind === 'note' && e.type === 'change' && e.id && !e.summary?.deleted) {
-        if (store.get<NoteData>(e.room, 'note', e.id)?.data?.songId === songId) toast(t('notes.changedBy', { who: e.by?.name ?? '?' }), 'change');
-        return;
-      }
+      // Annotations of others simply appear in the song; no notice, which would also pop up while drawing.
       if (e.kind !== 'song' || e.id !== songId) return;
       if (e.type === 'change' && e.summary) {
         const who = e.by?.name ?? '?';
@@ -721,7 +717,7 @@
         </a>
       {/if}
       <button class="tool hide-sm" class:on={noteMode} aria-pressed={noteMode} onclick={toggleNoteMode} aria-label={t('notes.title')}>
-        <IconNote size={20} />{#if noteCount}<span class="count">{noteCount}</span>{/if}<span class="tool-label">{t('notes.title')}</span>
+        <IconNote size={20} /><span class="tool-label">{t('notes.title')}</span>
       </button>
       <Metronome
         bind:this={metro}
@@ -991,7 +987,7 @@
 <Sheet bind:open={moreOpen} title={t('common.more')}>
   <ul class="list menu">
     <li><button class="list-row" onclick={() => { moreOpen = false; addOpen = true; }}><IconPlus size={18} />{t('song.addToSet')}</button></li>
-    <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}{#if noteCount}<span class="count">{noteCount}</span>{/if}</button></li>
+    <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; metro?.openSheet(); }}><IconMetronome size={18} />{t('metro.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; toggleFullscreen(); }}><IconFullscreen size={18} />{t('song.fullscreen')}</button></li>
     {#if entity?.data}
@@ -1120,22 +1116,6 @@
   .bar .tool.on {
     background: var(--accent-soft);
     color: var(--accent);
-  }
-  .count {
-    display: inline-grid;
-    place-items: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .menu .count {
-    margin-left: auto;
   }
   /* The annotation layer is placed inside the flow, so it moves with the pages. */
   .ct-flow {

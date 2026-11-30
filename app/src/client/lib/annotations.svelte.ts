@@ -272,6 +272,11 @@ export function nearestAnchor(flow: HTMLElement, p: Point): { key: string; x: nu
       best = { key: el.dataset.a!, x, y };
     }
   }
+  // Right of a section name, whose length depends on the reader's language: count from its end.
+  if (best?.key.endsWith('~L')) {
+    const end = flow.querySelector<HTMLElement>(`[data-a="${CSS.escape(best.key + 'e')}"]`)?.getBoundingClientRect();
+    if (end && (end.width || end.height) && p.x >= end.left - f.left) best = { key: best.key + 'e', x: end.left - f.left, y: end.top - f.top };
+  }
   return best;
 }
 

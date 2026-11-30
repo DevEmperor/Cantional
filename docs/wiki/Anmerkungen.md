@@ -62,6 +62,9 @@ Jede Anmerkung hängt am nächstgelegenen Wort oder Akkord. Machst du den Text g
 drehst das Tablet oder öffnest das Lied auf dem Handy, sitzt der Kreis immer noch um dasselbe Wort, und
 die Notiz steht immer noch neben derselben Zeile. Das gilt auch für Ausdrucke.
 
+Ein Text rechts neben einem Abschnittsnamen hängt am Ende des Namens. So bleibt er neben „Strophe 1“,
+auch wenn jemand im Team Cantional auf Englisch nutzt und dort „Verse 1“ steht.
+
 Eine Grenze gibt es: Ein Text, den du in den freien Raum neben eine kurze Zeile setzt, behält seinen
 Abstand zum nächsten Wort. Bei einem viel breiteren Format (am Computer oder auf Papier) kann die Zeile
 dort länger sein, sodass der Text sie überdeckt. Verschieb ihn dann ein kleines Stück.

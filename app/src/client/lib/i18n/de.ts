@@ -209,7 +209,6 @@ const de: Record<string, string> = {
   'song.nextPage': 'Nächste Seite',
   'notes.hiddenHint': 'Gespeichert. Notizen sind gerade ausgeblendet (Darstellung).',
   'notes.deleted': 'Notiz gelöscht.',
-  'notes.changedBy': '{who} hat eine Notiz zu diesem Lied geändert.',
   'notes.show': 'Notizen und Anmerkungen anzeigen',
   'notes.showHint': 'Deine eigenen und die des Teams, direkt im Lied.',
   'notes.print': 'Anmerkungen mitdrucken',

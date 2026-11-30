@@ -212,11 +212,11 @@ const SEED = `(async () => {
   return 'seeded';
 })()`;
 
-// Demo texts in the language of the pictures: team name, the Sunday set, and two annotations. A text
-// placed after a section name keeps its distance in em, so it moves right for the longer "Strophe 1".
+// Demo texts in the language of the pictures: team name, the Sunday set, and two annotations. The note
+// beside "Verse 1" hangs at the end of the section name (anchor "~Le"), as one placed there in the app.
 const DEMO = {
-  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', piano: ['Piano only, band from verse 2', 3.64], softer: 'softer' },
-  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', piano: ['Nur Klavier, Band ab Strophe 2', 4.7], softer: 'leiser' },
+  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', piano: 'Piano only, band from verse 2', softer: 'softer' },
+  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser' },
 };
 const ME = me.rooms.find((r) => r.personal)?.id;
 async function localize(locale) {
@@ -241,7 +241,7 @@ async function localize(locale) {
       const n = store.get(room, 'note', id)?.data;
       if (n?.items) store.put(room, 'note', id, { ...n, items: n.items.map((i) => (i.type === 'text' ? fn(i) : i)) });
     };
-    relabel(team, 'a_etgnBpaoajT2Piw2', (i) => (i.id === '4kCPjTjn7k' ? { ...i, text: d.piano[0], x: d.piano[1] } : i));
+    relabel(team, 'a_etgnBpaoajT2Piw2', (i) => (i.id === '4kCPjTjn7k' ? { ...i, text: d.piano, anchor: 'V1~1~Le', x: 0.6 } : i));
     relabel(me, 'a_etgnBpaoajT2Piw2', (i) => (i.id === 'nMvuE6EBmN' ? { ...i, text: d.softer } : i));
     await __w.sleep(2500);
     return 'demo texts: ' + ${JSON.stringify(locale)};
