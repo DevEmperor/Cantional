@@ -32,9 +32,20 @@ Cantional ist eine Web-App. Sobald sie auf deinem Home-Bildschirm liegt, verhäl
 installierte App: Sie öffnet sich im Vollbild, ohne die Adressleiste des Browsers, und der Browser behält
 ihre Lieder dauerhaft.
 
-- **iPad und iPhone (Safari):** Tippe auf das Teilen-Symbol, dann auf **Zum Home-Bildschirm**.
-- **Android (Chrome):** Menü ⋮ → **App installieren** oder **Zum Startbildschirm hinzufügen**.
-- **Computer (Chrome, Edge):** das Installieren-Symbol am rechten Ende der Adressleiste.
+Die Startseite bietet das von selbst an, mit dem Hinweis **Cantional als App installieren**:
+
+- **Chrome und Edge** (Android, Computer): Tippe auf **Installieren**, und das Installationsfenster des
+  Browsers öffnet sich.
+- **iPad und iPhone:** Safari hat kein Installationsfenster, deshalb erklärt der Hinweis den Weg: Tippe
+  auf **Teilen**, dann auf **Zum Home-Bildschirm**.
+
+**Nicht jetzt** blendet den Hinweis aus; unter **Einstellungen → Daten** steht er weiterhin. Läuft
+Cantional schon als App, erscheint er nicht mehr. Ohne den Hinweis: auf Android Menü ⋮ → **App
+installieren**, am Computer das Installieren-Symbol am rechten Ende der Adressleiste.
+
+<p align="center">
+  <img src="images/de/install-ipad.webp" width="760" alt="Die Startseite auf dem iPad mit dem Hinweis „Cantional als App installieren“: Tippe auf Teilen und dann auf „Zum Home-Bildschirm“">
+</p>
 
 ### Lieder auf dem Gerät behalten
 
@@ -47,7 +58,7 @@ Home-Bildschirm hinzufügst. Wie es gerade steht, siehst du jederzeit unter **Ei
 
 ## 3. Die Startseite
 
-<img src="images/de/home-phone.webp" width="300" align="right" alt="Die Startseite auf dem Handy: Begrüßung, der Hinweis zum dauerhaften Speichern und der nächste Gottesdienst mit seinen Liedern">
+<img src="images/de/home-phone.webp" width="300" align="right" alt="Die Startseite auf dem Handy: Begrüßung, der Hinweis „Cantional als App installieren“ und der nächste Gottesdienst mit seinen Liedern">
 
 **Start** begrüßt dich und zeigt, was als Nächstes wichtig ist:
 

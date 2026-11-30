@@ -41,9 +41,13 @@ du zwischen **Text** und **Vorschau**.
 
 ## Speichern
 
-Einen Knopf zum Speichern gibt es nicht. Cantional speichert, während du tippst; die Leiste zeigt
-**Wird gespeichert …** und dann **Gespeichert**. **Fertig** (oder **‹**) bringt dich zurück zum Lied.
-Bist du offline, bleibt die Änderung auf dem Gerät und wird gesendet, sobald du wieder online bist.
+Einen Knopf zum Speichern gibt es nicht. Cantional speichert auf deinem Gerät, während du tippst, damit
+nichts verloren geht, und die Leiste zeigt **Noch nicht geteilt**. Die anderen bekommen deine Änderung
+erst, wenn du auf **Fertig** tippst (oder den Editor mit **‹** verlässt): alles auf einmal, mit einem
+einzigen Hinweis wie *„Anna hat geändert: Ablauf“* und einem Eintrag im [Versionsverlauf](#versionen),
+statt bei jeder Tipp-Pause. Ein neues oder dupliziertes Lied erscheint bei den anderen ebenfalls erst mit
+**Fertig**, dann gleich mit seinem Titel. Bist du offline, wartet die Änderung auf dem Gerät und wird
+gesendet, sobald du wieder online bist.
 
 Bearbeitet jemand anderes dasselbe Lied zur gleichen Zeit, führt Cantional beide Änderungen Zeile für
 Zeile zusammen und meldet *„Gleichzeitige Änderungen wurden zusammengeführt.“* Nur wenn ihr beide genau

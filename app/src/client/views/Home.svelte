@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { SetData, SongData } from '@cantional/sync';
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
+  import { isHidden } from '../lib/archive.ts';
+  import InstallHint from '../components/InstallHint.svelte';
+  import { canInstall, install } from '../lib/install.svelte.ts';
   import { helpUrl } from '../lib/help.ts';
   import { IconHelp, IconPlay, IconPlus, IconUpload } from '../lib/icons.ts';
   import { navigate } from '../lib/router.svelte.ts';
@@ -18,7 +21,7 @@
     const out: SetRef[] = [];
     for (const r of store.rooms) {
       for (const e of store.list<SetData>(r.id, 'set')) {
-        if (e.data && e.data.date && e.data.date >= today) out.push({ room: r.id, id: e.id, data: e.data, roomName: roomName(r.id) });
+        if (e.data && e.data.date && e.data.date >= today && !isHidden(r.id, e.id)) out.push({ room: r.id, id: e.id, data: e.data, roomName: roomName(r.id) });
       }
     }
     return out.sort((a, b) => (a.data.date ?? '').localeCompare(b.data.date ?? '') || (a.data.time ?? '').localeCompare(b.data.time ?? ''));
@@ -71,7 +74,7 @@
 
   function newSong() {
     const room = writableRoom('song');
-    navigate(`/song/${room}/${createSong(room, newSongText())}/edit`);
+    navigate(`/song/${room}/${createSong(room, newSongText(), undefined, true)}/edit`);
   }
 
   function newSet() {
@@ -113,7 +116,10 @@
       <button class="btn small primary" onclick={moveLocal}>{t('home.moveLocal')}</button>
     </div>
   {/if}
-  {#if store.persisted === false && counts.songs > 0}
+  {#if canInstall() && !install.dismissed}
+    <!-- Installed, the app is kept for good as well: one notice is enough. -->
+    <InstallHint dismissible />
+  {:else if store.persisted === false && counts.songs > 0}
     <div class="notice warn">
       <span class="grow">{t('home.persist')}</span>
       <button class="btn small" onclick={() => store.ensurePersistentStorage()}>{t('home.persistButton')}</button>

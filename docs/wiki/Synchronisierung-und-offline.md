@@ -22,7 +22,9 @@ angekommen.
 ## Änderungen sind sofort bei allen
 
 Ändert jemand ein Lied oder ein Set, sehen alle, die es gerade offen haben, die Änderung einen Moment
-später, ohne neu zu laden. Ein kurzer Hinweis sagt, wer was getan hat:
+später, ohne neu zu laden. Änderungen im Editor zählen ab „Fertig“, ein Lied ändert sich also einmal und
+nicht mit jedem getippten Buchstaben (siehe [Lieder bearbeiten](Lieder-bearbeiten#speichern)). Ein kurzer
+Hinweis sagt, wer was getan hat:
 
 - in einem Lied: *„Anna hat geändert: Ablauf“*, *„Anna hat geändert: Tonart → G“*,
   *„Anna hat geändert: Angaben“*,

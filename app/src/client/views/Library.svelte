@@ -5,7 +5,8 @@
   import { IconPlus, IconRestore, IconSearch, IconTrash, IconUpload } from '../lib/icons.ts';
   import { navigate, route } from '../lib/router.svelte.ts';
   import { createSong, newSongText } from '../lib/songs.ts';
-  import { LOCAL_ROOM, store, type LocalEntity } from '../lib/store.svelte.ts';
+  import { roomLabel } from '../lib/rooms.ts';
+  import { ALL_ROOMS, LOCAL_ROOM, store, type LocalEntity } from '../lib/store.svelte.ts';
   import ImportSheet from '../components/ImportSheet.svelte';
   import RoomChips from '../components/RoomChips.svelte';
 
@@ -17,6 +18,8 @@
   let dragging = $state(false);
 
   const room = $derived(store.activeRoom);
+  // "All": every library at once; new songs and imports then need a chosen library.
+  const all = $derived(room === ALL_ROOMS);
   const canWrite = $derived(store.canWrite(room, 'song'));
 
   /** Title, first line, full text, or initials ("ggwld" finds "Großer Gott, wir loben dich"). */
@@ -34,10 +37,21 @@
     return false;
   }
 
+  /** For "All": the libraries each song is in (one song can live in several, see linked.ts). */
+  const libsOf = $derived.by(() => {
+    store.version;
+    const m = new Map<string, string[]>();
+    if (!all) return m;
+    for (const r of store.rooms) for (const e of store.list<SongData>(r.id, 'song', { deleted: showTrash })) m.set(e.id, [...(m.get(e.id) ?? []), roomLabel(r.id)]);
+    return m;
+  });
+
   const songs = $derived.by(() => {
     store.version;
     const q = foldText(query);
-    let list = store.list<SongData>(room, 'song', { deleted: showTrash });
+    let list = all
+      ? [...new Map(store.rooms.flatMap((r) => store.list<SongData>(r.id, 'song', { deleted: showTrash })).map((e) => [e.id, e] as const).reverse()).values()]
+      : store.list<SongData>(room, 'song', { deleted: showTrash });
     if (q) list = list.filter((e) => matches(e, q));
     const title = (e: LocalEntity) => e.meta?.title || '';
     if (sort === 'recent') list.sort((a, b) => b.at - a.at);
@@ -92,7 +106,7 @@
   const last = $derived(Math.min(rows.length, indexAt(scrollY - top + viewH + 600) + 1));
 
   function newSong() {
-    navigate(`/song/${room}/${createSong(room, newSongText())}/edit`);
+    navigate(`/song/${room}/${createSong(room, newSongText(), undefined, true)}/edit`);
   }
 </script>
 
@@ -127,7 +141,7 @@
     {/if}
   </header>
 
-  <RoomChips bind:value={store.activeRoom} />
+  <RoomChips bind:value={store.activeRoom} all />
 
   <div class="tools">
     <label class="search">
@@ -157,14 +171,16 @@
           {:else if showTrash}
             <div class="list-row">
               <span class="grow"><span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span></span>
-              <button class="btn small" onclick={() => store.restore(room, 'song', r.e.id)}><IconRestore size={16} />{t('library.restore')}</button>
+              {#if all}<span class="lib">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
+              <button class="btn small" onclick={() => store.restore(r.e.room, 'song', r.e.id)}><IconRestore size={16} />{t('library.restore')}</button>
             </div>
           {:else}
-            <a class="list-row" href={`/song/${room}/${r.e.id}`}>
+            <a class="list-row" href={`/song/${r.e.room}/${r.e.id}`}>
               <span class="grow">
                 <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
                 <span class="sub">{r.e.meta?.artist || r.e.meta?.firstLine || ''}</span>
               </span>
+              {#if all}<span class="lib">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
               {#if r.e.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}
               {#if r.e.meta?.key}<span class="key">{r.e.meta.key}</span>{/if}
             </a>
@@ -280,6 +296,17 @@
     border-radius: 50%;
     background: var(--warn);
     flex: none;
+  }
+  /* With "All": which libraries the song is in. */
+  .lib {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 0.8rem;
   }
   .dropmask {
     position: fixed;

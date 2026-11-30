@@ -18,6 +18,8 @@ import { newestCopy, relinkSet } from './linked.ts';
 import { uid } from './util.ts';
 
 export const LOCAL_ROOM = 'local';
+/** Choice "All" in the song and set lists: every library at once (never a real room). */
+export const ALL_ROOMS = '*';
 // 2: tempo values such as "84 BPM" are understood (recompute stored song details).
 const META_VERSION = 2;
 
@@ -341,7 +343,7 @@ class Store {
       this.conns.set(r.id, c);
       c.connect();
     }
-    if (!list.some((r) => r.id === this.activeRoom)) this.activeRoom = list.find((r) => r.personal && r.id !== LOCAL_ROOM)?.id ?? list[0]?.id ?? LOCAL_ROOM;
+    if (this.activeRoom !== ALL_ROOMS && !list.some((r) => r.id === this.activeRoom)) this.activeRoom = list.find((r) => r.personal && r.id !== LOCAL_ROOM)?.id ?? list[0]?.id ?? LOCAL_ROOM;
     this.version++;
   }
 
@@ -448,8 +450,16 @@ class Store {
 
   // ---------- Writing ----------
 
-  put<T>(room: string, kind: EntityKind, id: string, data: T) {
+  /**
+   * Drafts: changes kept on this device (and in its storage) but not sent yet, so others get one
+   * change with one notice when the editor is done instead of one per pause in typing.
+   */
+  private held = new Set<string>();
+
+  /** With `hold`, the change stays on this device until `release` (the editor's "Done"). */
+  put<T>(room: string, kind: EntityKind, id: string, data: T, opts: { hold?: boolean } = {}) {
     const k = key(room, kind, id);
+    if (opts.hold && room !== LOCAL_ROOM) this.held.add(k);
     let e = this.entities.get(k) as LocalEntity<T> | undefined;
     const me = this.user ? { id: this.user.id, name: this.user.name } : null;
     if (!e) {
@@ -470,6 +480,21 @@ class Store {
     }
     this.queueSave(e);
     this.version++;
+    this.flushOne(e);
+    if ((kind === 'song' || kind === 'set') && !this.held.has(k)) this.scheduleLink();
+  }
+
+  isHeld(room: string, kind: EntityKind, id: string): boolean {
+    return this.held.has(key(room, kind, id));
+  }
+
+  /** Send a draft kept with `hold`: now it reaches everyone, with one notice. */
+  release(room: string, kind: EntityKind, id: string) {
+    const k = key(room, kind, id);
+    if (!this.held.delete(k)) return;
+    this.version++;
+    const e = this.entities.get(k);
+    if (!e) return;
     this.flushOne(e);
     if (kind === 'song' || kind === 'set') this.scheduleLink();
   }
@@ -513,7 +538,8 @@ class Store {
       else groups.set(e.id, [e as LocalEntity<SongData>]);
     }
     for (const copies of groups.values()) {
-      if (copies.length < 2) continue;
+      // A draft goes to the other libraries together with its own, when the editor is done.
+      if (copies.length < 2 || copies.some((c) => this.held.has(key(c.room, c.kind, c.id)))) continue;
       const newest = newestCopy(copies);
       for (const c of copies) {
         if (c === newest || c.data!.text === newest.data!.text || !this.canWrite(c.room, 'song')) continue;
@@ -575,6 +601,7 @@ class Store {
     const c = this.conns.get(e.room);
     if (!c || !c.synced) return;
     const k = key(e.room, e.kind, e.id);
+    if (this.held.has(k)) return;
     if (c.opByKey.has(k)) {
       c.dirty.add(k);
       return;

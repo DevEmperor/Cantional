@@ -43,12 +43,22 @@
   let dirty = $state(false);
   let tab = $state<'text' | 'preview'>('text');
 
+  // Typing is saved on this device as a draft; the others get the song once, with one notice, when the
+  // editor is done (Done, back, or leaving it any other way).
   const save = debounce((value: string) => {
     const e = store.get<SongData>(room, 'song', id);
     if (!e?.data) return;
-    store.put<SongData>(room, 'song', id, { ...e.data, text: value });
+    store.put<SongData>(room, 'song', id, { ...e.data, text: value }, { hold: true });
     dirty = false;
   }, 700);
+  function finish() {
+    save.flush();
+    store.release(room, 'song', id);
+  }
+  const held = $derived.by(() => {
+    store.version;
+    return store.isHeld(room, 'song', id);
+  });
 
   onMount(() => {
     text = entity?.data?.text ?? '';
@@ -59,7 +69,7 @@
         save(value);
       });
     return () => {
-      save.flush();
+      finish();
       view?.destroy();
     };
   });
@@ -152,10 +162,10 @@
 
 <div class="editor">
   <header class="bar">
-    <button class="icon-btn" onclick={() => { save.flush(); back(`/song/${room}/${id}`); }} aria-label={t('common.back')}><IconBack size={22} /></button>
+    <button class="icon-btn" onclick={() => { finish(); back(`/song/${room}/${id}`); }} aria-label={t('common.back')}><IconBack size={22} /></button>
     <strong class="grow name">{song.meta.find((m) => m.name === 'title')?.value || t('song.untitled')}</strong>
-    <span class="muted small status">{dirty || entity?.pending ? t('editor.saving') : t('editor.saved')}</span>
-    <button class="btn small primary" onclick={() => { save.flush(); back(`/song/${room}/${id}`); }}><IconCheck size={16} />{t('editor.done')}</button>
+    <span class="muted small status" title={held ? t('editor.draftHint') : undefined}>{dirty ? t('editor.saving') : held ? t('editor.draft') : entity?.pending ? t('editor.saving') : t('editor.saved')}</span>
+    <button class="btn small primary" onclick={() => { finish(); back(`/song/${room}/${id}`); }}><IconCheck size={16} />{t('editor.done')}</button>
   </header>
 
   <div class="tools">

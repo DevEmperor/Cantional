@@ -1,0 +1,213 @@
+<script lang="ts">
+  // The whole set at the left edge while playing: every song (with its key), headings and notes. A tap on a
+  // song goes there; the panel closes again with ✕, Escape or a tap beside it.
+  import type { SetData } from '@cantional/sync';
+  import { formatDate, t } from '../lib/i18n.svelte.ts';
+  import { IconClose } from '../lib/icons.ts';
+  import { navigate } from '../lib/router.svelte.ts';
+  import { store } from '../lib/store.svelte.ts';
+
+  let {
+    open = $bindable(false),
+    set,
+    setRoom,
+    setId,
+    index,
+  }: { open?: boolean; set: SetData; setRoom: string; setId: string; index: number } = $props();
+
+  let dialog: HTMLDialogElement | undefined = $state();
+
+  $effect(() => {
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // The current song in view, also in a long set.
+      dialog.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'center' });
+    } else if (!open && dialog.open) dialog.close();
+  });
+
+  // Every entry with the number of its song in play order.
+  const rows = $derived.by(() => {
+    store.version;
+    let n = 0;
+    return set.items.map((it) => {
+      if (it.type !== 'song' || !it.songId) return { it, n: -1, title: it.title ?? '', key: '' };
+      const song = store.findSong(it.songId, it.roomId);
+      return { it, n: n++, title: song?.meta?.title || t('sets.missingSong'), key: it.key ?? song?.meta?.key ?? '' };
+    });
+  });
+
+  function go(n: number) {
+    open = false;
+    if (n !== index) navigate(`/set/${setRoom}/${setId}/play/${n}`, { replace: true });
+  }
+</script>
+
+<dialog
+  bind:this={dialog}
+  class="drawer"
+  aria-label={t('sets.list')}
+  onclose={() => (open = false)}
+  onclick={(e) => {
+    if (e.target === dialog) open = false;
+  }}
+>
+  <div class="panel">
+    <div class="head">
+      <div class="grow">
+        <strong class="set-title">{set.title}</strong>
+        {#if set.date}<span class="muted small">{formatDate(set.date, { weekday: 'long', day: 'numeric', month: 'long' })}{set.time ? `, ${set.time}` : ''}</span>{/if}
+      </div>
+      <button class="icon-btn" onclick={() => (open = false)} aria-label={t('common.close')}><IconClose size={20} /></button>
+    </div>
+    <ol class="items">
+      {#each rows as r (r.it.id)}
+        {#if r.n >= 0}
+          <li>
+            <button class="song" aria-current={r.n === index} onclick={() => go(r.n)}>
+              <span class="n">{r.n + 1}</span>
+              <span class="title grow">{r.title}</span>
+              {#if r.key}<span class="key">{r.key}</span>{/if}
+            </button>
+          </li>
+        {:else if r.it.type === 'heading'}
+          <li class="heading">{r.title}</li>
+        {:else if r.title}
+          <li class="note">{r.title}</li>
+        {/if}
+      {/each}
+    </ol>
+    <a class="overview" href={`/set/${setRoom}/${setId}`} onclick={() => (open = false)}>{t('sets.overview')}</a>
+  </div>
+</dialog>
+
+<style>
+  .drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(340px, 86vw);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    overflow: visible;
+  }
+  .drawer::backdrop {
+    background: rgba(0, 0, 0, 0.32);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.18);
+    padding-left: env(safe-area-inset-left);
+  }
+  .drawer[open] .panel {
+    animation: slide-in 0.18s ease-out;
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  :global(.reduce-motion) .drawer[open] .panel {
+    animation: none;
+  }
+  .head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    padding: calc(var(--s4) + env(safe-area-inset-top)) var(--s4) var(--s3) var(--s5);
+    border-bottom: 1px solid var(--border);
+  }
+  .head .grow {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .set-title {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+  .items {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: var(--s2) var(--s2) var(--s4);
+  }
+  .song {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    width: 100%;
+    min-height: 48px;
+    padding: var(--s2) var(--s3);
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .song:hover {
+    background: var(--surface-2);
+  }
+  .song[aria-current='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .n {
+    flex: none;
+    width: 1.6em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .song[aria-current='true'] .n {
+    color: inherit;
+  }
+  .title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .key {
+    flex: none;
+    min-width: 2em;
+    padding: 2px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .heading {
+    padding: var(--s4) var(--s3) var(--s1);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .note {
+    padding: var(--s1) var(--s3) var(--s1) calc(var(--s3) + 1.6em + var(--s3));
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .overview {
+    padding: var(--s3) var(--s5) calc(var(--s4) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    font-weight: 600;
+  }
+</style>

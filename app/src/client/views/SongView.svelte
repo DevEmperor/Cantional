@@ -25,8 +25,10 @@
     IconMetronome,
     IconNote,
     IconRestore,
+    IconSets,
     IconTrash,
   } from '../lib/icons.ts';
+  import SetDrawer from '../components/SetDrawer.svelte';
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -484,7 +486,8 @@
   let historyOpen = $state(false);
   let addOpen = $state(false);
   let deleteOpen = $state(false);
-  const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen);
+  let listOpen = $state(false);
+  const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen || listOpen);
 
   const minor = $derived(parseKey(songKey)?.minor ?? false);
   const keys = $derived(keyChoices(minor));
@@ -566,7 +569,8 @@
     const title = song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled');
     const { origin: _, ...data } = $state.snapshot(entity.data) as SongData;
     const newId = uid();
-    store.put<SongData>(target, 'song', newId, { ...data, text: setMetaInText(data.text, 'title', `${title} (${t('sets.copy')})`) });
+    // A draft: the team sees the copy once it has its own title (editor "Done").
+    store.put<SongData>(target, 'song', newId, { ...data, text: setMetaInText(data.text, 'title', `${title} (${t('sets.copy')})`) }, { hold: true });
     toast(target === entity.room ? t('song.duplicated') : t('song.duplicatedPersonal'), 'success');
     navigate(`/song/${target}/${newId}/edit`);
   }
@@ -699,10 +703,20 @@
   <!-- Hidden instead of removed, so a running metronome keeps going while the bars are away. -->
   <header class="bar" hidden={!chrome}>
       <button class="icon-btn" onclick={() => back(backHref)} aria-label={t('common.back')}><IconBack size={22} /></button>
-      <div class="title grow">
-        <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
-        {#if set}<span class="muted small">{index + 1} / {setSongs.length} · {set.data?.title}</span>{/if}
-      </div>
+      {#if set?.data}
+        <!-- In a set the title opens the list of all its songs at the left edge. -->
+        <button class="title grow set-list" onclick={() => (listOpen = true)} aria-label={t('sets.list')} aria-expanded={listOpen}>
+          <IconSets size={18} />
+          <span class="title-text">
+            <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
+            <span class="muted small">{index + 1} / {setSongs.length} · {set.data.title}</span>
+          </span>
+        </button>
+      {:else}
+        <div class="title grow">
+          <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
+        </div>
+      {/if}
       <button class="tool key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')}>
         <span class="tool-label">{t('song.key')}</span>
         <strong>{sounding || '–'}</strong>
@@ -818,6 +832,10 @@
     </nav>
   {/if}
 </div>
+
+{#if set?.data && setRoom && setId}
+  <SetDrawer bind:open={listOpen} set={set.data} {setRoom} {setId} {index} />
+{/if}
 
 <Sheet bind:open={keyOpen} title={t('song.keyAndCapo')}>
   {#if item?.key}<p class="notice small">{t('song.setKeyInfo', { key: item.key })}</p>{/if}
@@ -1090,6 +1108,32 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* In a set: the title is a button that opens the list of the set's songs. */
+  .set-list {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .set-list:hover {
+    background: var(--surface-2);
+  }
+  .set-list :global(svg) {
+    flex: none;
+    color: var(--muted);
+  }
+  .title-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
   /* Global inside the bar: the metronome component renders its own tool button. */
   .bar :global(.tool) {

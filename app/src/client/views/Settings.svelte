@@ -11,6 +11,8 @@
   import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
   import { ACCENTS, accentName, accentPalette } from '../lib/theme.svelte.ts';
   import ColorPicker from '../components/ColorPicker.svelte';
+  import InstallHint from '../components/InstallHint.svelte';
+  import { canInstall } from '../lib/install.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { downloadFile } from '../lib/util.ts';
 
@@ -252,6 +254,7 @@
         </div>
         {#if store.persisted === false}<button class="btn small" onclick={() => store.ensurePersistentStorage()}>{t('settings.persist')}</button>{/if}
       </div>
+      {#if canInstall()}<InstallHint />{/if}
       <p class="hint">{t('settings.exportHint')}</p>
       <div class="row">
         {#each store.rooms as r (r.id)}

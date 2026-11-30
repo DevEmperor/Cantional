@@ -70,6 +70,8 @@ that buttons and links stay readable in light and dark mode.
   [Sync and offline](Sync-and-offline#keep-the-songs-on-the-device)).
 - One download button per library for a complete copy (see
   [Printing and exporting](Printing-and-exporting#a-copy-of-a-whole-library)).
+- **Install Cantional as an app**, as long as it isn't installed yet (see
+  [Getting started](Getting-started#2-add-cantional-to-your-home-screen)).
 
 ## Help
 

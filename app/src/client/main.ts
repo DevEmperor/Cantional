@@ -3,6 +3,8 @@ import App from './App.svelte';
 import './fonts.css';
 import './app.css';
 import { t } from './lib/i18n.svelte.ts';
+// Listens for the browser's install offer from the first moment on.
+import './lib/install.svelte.ts';
 import { toast } from './lib/toasts.svelte.ts';
 
 mount(App, { target: document.getElementById('app')! });

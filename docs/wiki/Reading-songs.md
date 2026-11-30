@@ -57,7 +57,8 @@ Cantional can show a song in two ways. You switch under **Display → Layout** o
 - **Tap zones** (optional, under Settings): tapping the left or right edge turns the page. **Swap tap
   zones** turns this around for the left hand.
 - In a set, **Previous** and **Next** at the bottom move between songs; *Next:* shows the title of the
-  song that follows. See [Sets](Sets#playing-a-set).
+  song that follows. A tap on the title at the top left lists all songs of the set at the left edge. See
+  [Sets](Sets#playing-a-set).
 
 ## Full screen and keeping the screen on
 

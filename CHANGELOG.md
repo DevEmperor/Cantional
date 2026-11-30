@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0 – 2026-11-30
+
+- While playing a set, a tap on the title opens all songs of the set at the left edge, with their keys, headings and notes; tap one to go there.
+- Sets whose date is over move into an archive at the bottom of the list, struck through; it opens with a tap.
+- Everyone, also musicians, can hide a set for themselves ("Hide for me" in the set); it then waits in their archive and leaves their start page. Nothing changes for the others.
+- "All" next to Personal and the teams shows the songs or sets of every library at once.
+- Changes in the editor reach the others when you tap Done (or leave the editor): one change, one notice and one entry in the version history, instead of one per pause in typing. New and duplicated songs appear for the others with Done, already titled.
+- Install as an app: Chrome and Edge get an Install button on the start page, iPhone and iPad a short instruction (Share → Add to Home Screen). "Not now" hides it; Settings → Data still offers it.
+
 ## 0.9.0 – 2026-11-30
 
 - Own colours everywhere: a colour window of Cantional's own (no more browser colour picker) with a field for saturation and brightness, a hue bar, the colour code and the colours used last.

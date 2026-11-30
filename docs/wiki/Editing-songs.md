@@ -38,9 +38,12 @@ switch between **Text** and **Preview**.
 
 ## Saving
 
-There is no save button. Cantional saves while you type; the bar shows **Saving …** and then
-**Saved**. **Done** (or **‹**) takes you back to the song. If you are offline, the change is kept on the
-device and sent as soon as you are online again.
+There is no save button. Cantional saves on your device while you type, so nothing is lost, and the
+bar shows **Not shared yet**. The others get your change only when you tap **Done** (or leave the editor
+with **‹**): all of it at once, with one notice such as *"Anna changed: order"* and one entry in the
+[version history](#versions), instead of one per pause in typing. A new or duplicated song likewise
+appears for the others with **Done**, already with its title. If you are offline, the change waits on
+the device and is sent as soon as you are online again.
 
 If someone else edits the same song at the same time, Cantional merges both changes line by line and
 says *"Simultaneous changes were merged."* Only when you both changed the very same line can one of the

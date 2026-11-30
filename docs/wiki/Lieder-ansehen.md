@@ -59,7 +59,8 @@ in den [Einstellungen](Einstellungen-und-Konto):
 - **Tippzonen** (optional, in den Einstellungen): Ein Tipp auf den linken oder rechten Rand blättert um.
   **Tippzonen tauschen** dreht das für die linke Hand um.
 - In einem Set wechseln **Vorheriges** und **Nächstes** unten zwischen den Liedern; *Nächstes:* zeigt den
-  Titel des folgenden Liedes. Siehe [Sets planen](Sets-planen#ein-set-spielen).
+  Titel des folgenden Liedes. Ein Tipp auf den Titel oben links zeigt alle Lieder des Sets am linken Rand.
+  Siehe [Sets planen](Sets-planen#ein-set-spielen).
 
 ## Vollbild und Bildschirm anlassen
 

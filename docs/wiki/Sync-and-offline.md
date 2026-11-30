@@ -20,7 +20,8 @@ song means *"Change is being sent"*: your change to it hasn't reached the server
 ## Changes reach everyone right away
 
 When someone changes a song or a set, everyone who has it open sees the change within a moment, without
-reloading. A short notice says who did what:
+reloading. Song edits count from the moment the editor is done, so a song changes once, not with every
+typed letter (see [Editing songs](Editing-songs#saving)). A short notice says who did what:
 
 - in a song: *"Anna changed: order"*, *"Anna changed: key → G"*, *"Anna changed: details"*,
 - elsewhere: *"Anna changed “Holy, Holy, Holy”"*, *"Anna added “Joy to the World”"*,

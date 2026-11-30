@@ -16,8 +16,14 @@ Jedes Lied liegt in einer Bibliothek:
 - **Auf diesem Gerät** erscheint, wenn du Cantional ohne Konto nutzt. Diese Bibliothek wird nicht
   synchronisiert.
 
-Hast du mehr als eine Bibliothek, wählst du mit den Knöpfen über der Suche, welche du siehst. Dieselben
-Knöpfe erscheinen überall, wo eine Bibliothek gewählt wird, zum Beispiel unter [Sets](Sets-planen).
+Hast du mehr als eine Bibliothek, wählst du mit den Knöpfen über der Suche, welche du siehst. **Alle**
+zeigt die Lieder aller Bibliotheken auf einmal; jede Zeile sagt dann, in welcher Bibliothek das Lied liegt
+(ein Lied, das in mehreren liegt, steht nur einmal da). Zum Anlegen oder Importieren wählst du eine
+einzelne Bibliothek. Dieselben Knöpfe gibt es unter [Sets](Sets-planen).
+
+<p align="center">
+  <img src="images/de/library-all.webp" width="300" alt="Die Liederliste mit „Alle“: jedes Lied mit dem Namen seiner Bibliothek">
+</p>
 
 Ein Lied kann in mehreren Bibliotheken zugleich liegen, zum Beispiel in deiner persönlichen Bibliothek und
 in einem Team. Es bleibt trotzdem ein Lied: Eine Änderung in einer Bibliothek kommt auch in den anderen an.

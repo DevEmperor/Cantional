@@ -3,7 +3,8 @@
   import type { SetData, SetItem, SongData } from '@cantional/sync';
   import Sheet from '../components/Sheet.svelte';
   import { t, tn } from '../lib/i18n.svelte.ts';
-  import { IconBack, IconCopy, IconDown, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUp } from '../lib/icons.ts';
+  import { isHidden, isPast, setHidden } from '../lib/archive.ts';
+  import { IconArchive, IconBack, IconCopy, IconDown, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUnarchive, IconUp } from '../lib/icons.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -21,6 +22,15 @@
   });
   const data = $derived(entity?.data);
   const canEdit = $derived(store.canWrite(room, 'set'));
+
+  // "Hide for me": only in this person's own archive (past sets are archived by their date anyway).
+  const hidden = $derived(isHidden(room, id));
+  function toggleHidden() {
+    const hide = !hidden;
+    setHidden(room, id, hide);
+    if (hide && entity && !isPast(entity)) toast(t('sets.hidden'), 'success', { action: { label: t('common.undo'), run: () => setHidden(room, id, false) } });
+    else if (!hide) toast(t('sets.shown'), 'success');
+  }
 
   // A freshly created set (default title, no songs yet) opens with the cursor in the title,
   // so it is obvious that the title is meant to be typed over.
@@ -194,6 +204,12 @@
     <span class="grow"></span>
     {#if songCount}<a class="btn primary" href={`/set/${room}/${id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>{/if}
     <button class="icon-btn" onclick={print} aria-label={t('song.print')} title={t('song.print')}><IconPrint size={20} /></button>
+    {#if data && entity && !isPast(entity)}
+      <!-- Everyone, also without planning rights, can put a set away for themselves (past ones are archived anyway). -->
+      <button class="icon-btn" onclick={toggleHidden} aria-label={hidden ? t('sets.unhide') : t('sets.hide')} title={hidden ? t('sets.unhide') : t('sets.hide')} aria-pressed={hidden}>
+        {#if hidden}<IconUnarchive size={20} />{:else}<IconArchive size={20} />{/if}
+      </button>
+    {/if}
     {#if canEdit}
       <button class="icon-btn" onclick={duplicate} aria-label={t('sets.duplicate')} title={t('sets.duplicate')}><IconCopy size={20} /></button>
       <button class="icon-btn" onclick={() => (deleteOpen = true)} aria-label={t('common.delete')} title={t('common.delete')}><IconTrash size={20} /></button>

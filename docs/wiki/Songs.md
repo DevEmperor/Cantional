@@ -15,8 +15,14 @@ Every song lives in a library:
   it; who may change it depends on the role (see [Teams](Teams)).
 - **On this device** appears when you use Cantional without an account. It is not synced.
 
-When you have more than one library, the buttons above the search choose which one you see. The same
-buttons appear wherever a library is chosen, for example under [Sets](Sets).
+When you have more than one library, the buttons above the search choose which one you see. **All**
+shows the songs of every library at once; each row then says which library the song is in (a song that
+lives in several is listed once). To add or import songs, choose a single library. The same buttons
+appear under [Sets](Sets).
+
+<p align="center">
+  <img src="images/en/library-all.webp" width="300" alt="The song list with All chosen: every song with the name of its library">
+</p>
 
 A song can live in several libraries at once, for example in your personal library and in a team. It is
 still one song: a change in one library reaches the others. Only **Duplicate** makes a separate version.

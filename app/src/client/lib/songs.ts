@@ -30,9 +30,10 @@ export function newSongText(): string {
 }
 
 /** Create a song and return its id. */
-export function createSong(room: string, text: string, origin?: SongData['origin']): string {
+/** `draft`: a new song opened in the editor reaches the others only when the editor is done. */
+export function createSong(room: string, text: string, origin?: SongData['origin'], draft = false): string {
   const id = uid();
-  store.put<SongData>(room, 'song', id, origin ? { text, origin } : { text });
+  store.put<SongData>(room, 'song', id, origin ? { text, origin } : { text }, { hold: draft });
   return id;
 }
 

@@ -35,10 +35,10 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 **On stage**
 
 - Read chords above the lyrics, already in the key of the set – with your own capo and your own notation (letters, German H/B, Nashville numbers, Roman numerals, solfège).
-- Swipe through the set like a stack of cards; long songs turn page by page.
+- Swipe through the set like a stack of cards; long songs turn page by page. A tap on the title shows every song of the set at the left edge.
 - **Annotate** the chart like paper: pen, highlighter and text in seven colours, eraser, select several marks and move them, undo and redo. Every mark sticks to the word or chord it belongs to, so it stays in place when you change the size, the style or turn the tablet, and it is printed with the song. Annotate just for you, or for the whole team.
 - Use the **metronome**: tap the tempo, choose any time signature from 2/4 to 12/8 (7/8 as 2+2+3 or 3+2+2), count in one bar, or switch the click off and let the beat flash silently.
-- Make it yours: fonts, sizes and colours for every part of the chart, light and dark mode.
+- Make it yours: fonts, sizes and colours for every part of the chart (any colour you like), light and dark mode.
 - The screen stays on, and everything works offline – also on old iPads (iPadOS 15).
 
 **When planning**
@@ -46,7 +46,8 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 - Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
 - Build sets for services: order, headings, notes, the key for everyone and the song order (`V1 C V2 C B C`) per song.
 - One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Duplicate a song to keep a version of your own; move a set to another team at any time.
-- Every change shows up immediately with a short notice ("Anna changed the chorus"), and each song keeps its history.
+- Every change shows up immediately with a short notice ("Anna changed the chorus") once the editor is done, and each song keeps its history.
+- Past services move into an archive by themselves; anyone can also put a set away just for themselves.
 
 **As a team**
 

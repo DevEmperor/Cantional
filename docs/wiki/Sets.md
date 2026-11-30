@@ -6,15 +6,29 @@ song order and short notes. On Sunday the band opens the set and swipes from son
 ## The list of sets
 
 **Sets** shows the upcoming sets of one library, the next one first. Like under [Songs](Songs), the
-buttons at the top choose the library: your **Personal** sets or those of a team. **Show past sets**
-lists the ones that are over.
+buttons at the top choose the library: your **Personal** sets, those of a team, or **All** of them at
+once, each with the name of its library.
 
 <p align="center">
-  <img src="images/en/sets.webp" width="760" alt="The list of sets of the Worship Team: Sunday Service on 6 December with four songs, Christmas Eve on 24 December with five songs">
+  <img src="images/en/sets.webp" width="760" alt="The list of sets of the Worship Team: the upcoming Sunday Service and Christmas Eve, and below them the closed archive">
 </p>
 
 In a team, sets are planned by the roles Planner, Admin and Owner. Everyone else in the team sees them
 and can play them (see [Teams](Teams#roles)).
+
+## The archive
+
+Once the date of a set is over, it moves into the **Archive** at the bottom of the list, struck through
+like a ticked-off list. Tap **Archive** to open or close it; the newest set comes first.
+
+**Hide for me:** everyone, also a musician who cannot plan sets, can put a set away for themselves.
+Open the set and tap the archive button at the top. The set moves into your archive, marked *hidden for
+you*; for everyone else nothing changes. **Show again** (the same button) brings it back. Hidden sets
+also disappear from your start page.
+
+<p align="center">
+  <img src="images/en/sets-archive.webp" width="300" alt="The open archive on a phone: a past set struck through">
+</p>
 
 ## Plan a set
 
@@ -78,6 +92,10 @@ The song itself doesn't change, so next week's set can play it differently.
 </p>
 
 - The bar shows the position, for example *3 / 4 · Sunday Service*.
+- **All songs at a glance:** tap the title at the top left. A panel opens at the left edge with every
+  song of the set in order, with its key, and the headings and notes between them; the current song is
+  highlighted. Tap a song to go there. ✕, Escape or a tap beside the panel closes it again, and *Open
+  the set overview* at its bottom leads to the set's page.
 - Swipe sideways through the pages; after the last page comes the next song.
 - **Previous** and **Next: Amazing Grace** at the bottom move between songs.
 - Pedals and the keyboard turn pages and songs as well (see [Reading songs](Reading-songs#turning-pages-and-songs)).
@@ -85,9 +103,12 @@ The song itself doesn't change, so next week's set can play it differently.
 When the worship leader changes the order of the set or a key during the rehearsal, it reaches every
 device at once.
 
-<p align="center">
-  <img src="images/en/play-phone.webp" width="300" alt="Playing the set on a phone">
-</p>
+<table>
+  <tr>
+    <td align="center" width="62%"><img src="images/en/set-drawer.webp" alt="The panel with the songs of the set at the left edge: Opening, Lobe den Herren in G, Großer Gott in F (highlighted), a note, Worship, Blessed Assurance in E flat, Amazing Grace in G"><br><sub>All songs of the set</sub></td>
+    <td align="center" width="38%"><img src="images/en/play-phone.webp" width="260" alt="Playing the set on a phone"><br><sub>On a phone</sub></td>
+  </tr>
+</table>
 
 ## Duplicate, move, delete, print
 
@@ -96,6 +117,8 @@ The buttons at the top of a set:
 - **Print / PDF** prints all songs of the set in the key and order of the set, each on its own page (see
   [Printing and exporting](Printing-and-exporting)).
 - **Duplicate set** makes a copy, for example as the starting point for next Sunday.
+- The **archive button** hides the set for you alone (see [The archive](#the-archive)); everyone can use
+  it.
 - The **bin** deletes the set. It disappears for everyone in the team; the songs stay.
 
 **Belongs to** moves the set into another library, for example from your personal sets into the team

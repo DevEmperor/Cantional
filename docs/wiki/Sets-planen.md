@@ -7,15 +7,29 @@ Lied zu Lied.
 ## Die Liste der Sets
 
 **Sets** zeigt die anstehenden Sets einer Bibliothek, das nächste zuerst. Wie unter [Lieder](Lieder)
-wählst du mit den Knöpfen oben die Bibliothek: deine Sets unter **Persönlich** oder die eines Teams.
-**Vergangene Sets anzeigen** listet die, die schon vorbei sind.
+wählst du mit den Knöpfen oben die Bibliothek: deine Sets unter **Persönlich**, die eines Teams oder mit
+**Alle** alle auf einmal, jeweils mit dem Namen ihrer Bibliothek.
 
 <p align="center">
-  <img src="images/de/sets.webp" width="760" alt="Die Liste der Sets des Lobpreisteams: Sonntagsgottesdienst am 6. Dezember mit vier Liedern, Heiligabend am 24. Dezember mit fünf Liedern">
+  <img src="images/de/sets.webp" width="760" alt="Die Liste der Sets des Lobpreisteams: die anstehenden Sets Sonntagsgottesdienst und Heiligabend, darunter das zugeklappte Archiv">
 </p>
 
 In einem Team planen die Rollen Planer, Admin und Besitzer die Sets. Alle anderen im Team sehen sie und
 können sie spielen (siehe [Teams und Rollen](Teams-und-Rollen#rollen)).
+
+## Das Archiv
+
+Ist das Datum eines Sets vorbei, wandert es ins **Archiv** unten in der Liste, durchgestrichen wie auf
+einer abgehakten Liste. Ein Tipp auf **Archiv** klappt es auf und zu; das neueste Set steht oben.
+
+**Für mich ausblenden:** Jeder, auch Musiker ohne Planungsrechte, kann ein Set für sich selbst
+wegräumen. Öffne das Set und tippe oben auf den Archiv-Knopf. Das Set landet in deinem Archiv, markiert
+mit *für dich ausgeblendet*; für alle anderen ändert sich nichts. **Wieder einblenden** (derselbe Knopf)
+holt es zurück. Ausgeblendete Sets verschwinden auch von deiner Startseite.
+
+<p align="center">
+  <img src="images/de/sets-archive.webp" width="300" alt="Das aufgeklappte Archiv auf dem Handy: ein vergangenes Set durchgestrichen">
+</p>
 
 ## Ein Set planen
 
@@ -86,6 +100,10 @@ diesem Lied.
 </p>
 
 - Die Leiste zeigt die Position, zum Beispiel *3 / 4 · Sonntagsgottesdienst*.
+- **Alle Lieder auf einen Blick:** Tippe oben links auf den Titel. Am linken Rand öffnet sich eine Leiste
+  mit allen Liedern des Sets in ihrer Reihenfolge, mit Tonart, dazu die Überschriften und Notizen; das
+  aktuelle Lied ist hervorgehoben. Ein Tipp auf ein Lied springt dorthin. ✕, Escape oder ein Tipp
+  daneben schließt die Leiste wieder, und *Zur Set-Übersicht* ganz unten führt zur Seite des Sets.
 - Wisch seitlich durch die Seiten; nach der letzten Seite kommt das nächste Lied.
 - **Vorheriges** und **Nächstes: Amazing Grace** unten wechseln zwischen den Liedern.
 - Auch Pedale und Tastatur blättern Seiten und Lieder um (siehe
@@ -94,9 +112,12 @@ diesem Lied.
 Ändert die Lobpreisleitung während der Probe die Reihenfolge des Sets oder eine Tonart, ist das sofort
 auf jedem Gerät.
 
-<p align="center">
-  <img src="images/de/play-phone.webp" width="300" alt="Ein Set auf dem Handy spielen: Lobe den Herren als erstes von vier Liedern">
-</p>
+<table>
+  <tr>
+    <td align="center" width="62%"><img src="images/de/set-drawer.webp" alt="Die Leiste mit den Liedern des Sets am linken Rand: Eröffnung, Lobe den Herren in G, Großer Gott in F (hervorgehoben), eine Notiz, Lobpreis, Blessed Assurance in Es, Amazing Grace in G"><br><sub>Alle Lieder des Sets</sub></td>
+    <td align="center" width="38%"><img src="images/de/play-phone.webp" width="260" alt="Ein Set auf dem Handy spielen: Lobe den Herren als erstes von vier Liedern"><br><sub>Auf dem Handy</sub></td>
+  </tr>
+</table>
 
 ## Duplizieren, verschieben, löschen, drucken
 
@@ -104,6 +125,8 @@ Die Knöpfe oben in einem Set:
 
 - **Drucken / PDF** druckt alle Lieder des Sets in Tonart und Ablauf des Sets, jedes auf einer eigenen
   Seite (siehe [Drucken und exportieren](Drucken-und-exportieren)).
+- Der **Archiv-Knopf** blendet das Set nur für dich aus (siehe [Das Archiv](#das-archiv)); ihn kann
+  jeder benutzen.
 - **Set duplizieren** legt eine Kopie an, zum Beispiel als Ausgangspunkt für den nächsten Sonntag.
 - Der **Mülleimer** löscht das Set. Es verschwindet für alle im Team; die Lieder bleiben.
 

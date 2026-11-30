@@ -45,10 +45,13 @@ if (!TEAM) throw new Error('the test account needs a team');
 // route: page to open; run: script run in the page afterwards (helpers in `__w`, see HELPERS below);
 // full: the whole page instead of the screen; theme: 'dark'; settings: device settings for this picture.
 const song = (id) => `/song/${TEAM}/${id}`;
+// Safari on an iPad: the start page shows how to add Cantional to the home screen.
+const IPAD = 'Mozilla/5.0 (iPad; CPU OS 15_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1';
 // Own colours offered under "Used recently" in the colour window.
 const RECENT = ['#0f766e', '#be185d', '#7c3aed', '#ca8a04', '#334155'];
-// The headless browser never gets persistent storage; its notice would crowd most pictures.
-const QUIET = '.notice.warn { display: none !important; }';
+// The headless browser never gets persistent storage and is always offered the install; these notices
+// would crowd most pictures (the phone start page and "install-ipad" show them).
+const QUIET = '.notice.warn, .notice.install { display: none !important; }';
 const SHOTS = [
   // Getting started
   { name: 'register', size: 'phone', route: '/register', loggedOut: true },
@@ -105,6 +108,10 @@ const SHOTS = [
 
   // Sets
   { name: 'sets', size: 'tablet', route: '/sets', run: `await __w.team()` },
+  { name: 'sets-archive', size: 'phone', route: '/sets', run: `await __w.all(); document.querySelector('details.archive').open = true; await __w.sleep(300); document.querySelector('details.archive').scrollIntoView()` },
+  { name: 'library-all', size: 'phone', route: '/library', run: `await __w.all()` },
+  { name: 'set-drawer', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/1`, run: `document.querySelector('.set-list').click(); await __w.sleep(500)` },
+  { name: 'install-ipad', size: 'tablet', route: '/', ua: IPAD },
   { name: 'set-edit', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, full: true },
   { name: 'set-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001` },
   { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong')` },
@@ -157,10 +164,15 @@ window.__w = (() => {
   }
   const key = (k, mods = {}) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...mods }));
   const scrollSheet = (y) => document.querySelector('dialog[open] .body')?.scrollTo(0, y);
-  // The library shown is the team's.
+  // The library shown is the team's, or all of them.
   async function team() {
     const { store } = await mod('store.svelte.ts');
     store.activeRoom = ${JSON.stringify(TEAM)};
+    await sleep(500);
+  }
+  async function all() {
+    const { store, ALL_ROOMS } = await mod('store.svelte.ts');
+    store.activeRoom = ALL_ROOMS;
     await sleep(500);
   }
   // Drawing mode: on phones "Notes" is in the "More" menu.
@@ -177,7 +189,7 @@ window.__w = (() => {
     await press('common.more');
     await press('metro.title');
   }
-  return { sleep, mod, t, find, press, type, key, scrollSheet, team, notes, metronome };
+  return { sleep, mod, t, find, press, type, key, scrollSheet, team, all, notes, metronome };
 })();
 // Test accounts are admins locally; normal users do not have this area.
 addEventListener('DOMContentLoaded', () => {
@@ -212,6 +224,13 @@ const SEED = `(async () => {
     const date = year + '-12-24';
     if (xmas.data.date !== date || items.length !== xmas.data.items.length) store.put(team, 'set', 'DemoChristmasSet', { ...xmas.data, date, items });
   }
+  // A set from last week: struck through in the archive.
+  const past = new Date(now); past.setDate(now.getDate() - 8);
+  const old = store.get(team, 'set', 'WikiPastSet00001');
+  if (!old?.data || old.data.date !== day(past)) {
+    const items = ['DemoLobeDenHerre', 'WikiBeThouMyVisi', 'WikiItIsWell0001'].map((s, i) => ({ id: 'p' + i, type: 'song', songId: s, roomId: team }));
+    store.put(team, 'set', 'WikiPastSet00001', { title: old?.data?.title ?? 'Youth Service', date: day(past), time: '18:00', items });
+  }
   await __w.sleep(2500);
   return 'seeded';
 })()`;
@@ -219,8 +238,8 @@ const SEED = `(async () => {
 // Demo texts in the language of the pictures: team name, the Sunday set, and two annotations. The note
 // beside "Verse 1" hangs at the end of the section name (anchor "~Le"), as one placed there in the app.
 const DEMO = {
-  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', piano: 'Piano only, band from verse 2', softer: 'softer' },
-  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser' },
+  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', past: 'Youth Service', piano: 'Piano only, band from verse 2', softer: 'softer' },
+  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', past: 'Jugendgottesdienst', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser' },
 };
 const ME = me.rooms.find((r) => r.personal)?.id;
 async function localize(locale) {
@@ -241,6 +260,8 @@ async function localize(locale) {
     }
     const xmas = store.get(team, 'set', 'DemoChristmasSet')?.data;
     if (xmas) store.put(team, 'set', 'DemoChristmasSet', { ...xmas, title: d.xmas });
+    const past = store.get(team, 'set', 'WikiPastSet00001')?.data;
+    if (past) store.put(team, 'set', 'WikiPastSet00001', { ...past, title: d.past });
     const relabel = (room, id, fn) => {
       const n = store.get(room, 'note', id)?.data;
       if (n?.items) store.put(room, 'note', id, { ...n, items: n.items.map((i) => (i.type === 'text' ? fn(i) : i)) });
@@ -263,7 +284,12 @@ const pending = new Map();
 // Never leave a headless browser behind, also when the run fails or is stopped.
 const cleanup = () => {
   chrome?.kill();
-  rmSync(work, { recursive: true, force: true });
+  try {
+    // The browser may still be writing its profile while it shuts down.
+    rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch {
+    // Left in the temp folder; the system clears it.
+  }
 };
 process.on('exit', cleanup);
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(1));
@@ -339,6 +365,7 @@ let seeded = false;
 for (const locale of LOCALES) {
   mkdirSync(join(OUT, locale), { recursive: true });
   await startBrowser(locale);
+  const defaultUa = (await send('Browser.getVersion')).userAgent;
   if (!seeded) {
     console.log(await evaluate(SEED));
     seeded = true;
@@ -349,7 +376,8 @@ for (const locale of LOCALES) {
     const [width, height, dpr, mobile] = SIZES[shot.size];
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
     await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: shot.theme ?? 'light' }] });    const settings = { ...BASE_SETTINGS, ...shot.settings, locale };
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: shot.theme ?? 'light' }] });
+    await send('Emulation.setUserAgentOverride', { userAgent: shot.ua ?? defaultUa });    const settings = { ...BASE_SETTINGS, ...shot.settings, locale };
     await evaluate(`localStorage.setItem('cantional.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('cantional.settings') || '{}'), ...${JSON.stringify(settings)} }))`);
     if (shot.loggedOut) await send('Network.deleteCookies', { name: 'cantional_session', domain: host });
     try {

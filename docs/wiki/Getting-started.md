@@ -30,9 +30,19 @@ valid for one hour.
 Cantional is a web app that behaves like an installed app once it is on your home screen: it opens in
 full screen, without the browser's address bar, and the browser keeps its songs for good.
 
-- **iPad and iPhone (Safari):** tap the Share button, then **Add to Home Screen**.
-- **Android (Chrome):** menu ⋮ → **Install app** or **Add to Home screen**.
-- **Computer (Chrome, Edge):** the install icon at the right end of the address bar.
+The start page offers it by itself with the notice **Install Cantional as an app**:
+
+- **Chrome and Edge** (Android, computer): tap **Install**, and the browser's install window opens.
+- **iPad and iPhone:** Safari has no install window, so the notice explains the way: tap **Share**, then
+  **Add to Home Screen**.
+
+**Not now** hides the notice; **Settings → Data** still offers it. Once Cantional runs as an app, the
+notice no longer appears. Without the notice: on Android menu ⋮ → **Install app**, on a computer the
+install icon at the right end of the address bar.
+
+<p align="center">
+  <img src="images/en/install-ipad.webp" width="760" alt="The start page on an iPad with the notice Install Cantional as an app: tap Share and then Add to Home Screen">
+</p>
 
 ### Keep the songs on the device
 
@@ -44,7 +54,7 @@ Cantional to the home screen does the same. You find the state at any time under
 
 ## 3. The start page
 
-<img src="images/en/home-phone.webp" width="300" align="right" alt="The start page on a phone: greeting, the notice about storage, and the next service with its songs">
+<img src="images/en/home-phone.webp" width="300" align="right" alt="The start page on a phone: greeting, the notice Install Cantional as an app, and the next service with its songs">
 
 **Home** greets you and shows what matters next:
 

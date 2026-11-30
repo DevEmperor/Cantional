@@ -72,6 +72,8 @@ abgedunkelt oder aufgehellt, dass Knöpfe und Links im hellen und im dunklen Mod
   [Synchronisierung und offline](Synchronisierung-und-offline#lieder-auf-dem-gerät-behalten)).
 - Ein Knopf zum Herunterladen pro Bibliothek, für eine vollständige Kopie (siehe
   [Drucken und exportieren](Drucken-und-exportieren#eine-kopie-einer-ganzen-bibliothek)).
+- **Cantional als App installieren**, solange es noch nicht installiert ist (siehe
+  [Erste Schritte](Erste-Schritte#2-cantional-zum-home-bildschirm-hinzufügen)).
 
 ## Hilfe
 
