@@ -1,0 +1,102 @@
+*Deutsch: [Lieder bearbeiten](Lieder-bearbeiten)*
+
+Songs in Cantional are plain text in the [Cantio format](Cantio-format), an extension of ChordPro.
+You write the text with the chords in square brackets, and the preview shows the finished chart while
+you type.
+
+Changes in the editor apply to **everyone** who has the song. Things that are only for you – key, capo,
+text size, annotations – are set in the song itself, not here.
+
+## Open the editor
+
+Open a song and tap **Edit** in its bar. The button is only there if you may change songs in that
+library: in your personal library always, in a team with the role Editor, Planner, Admin or Owner (see
+[Teams](Teams#roles)). **New song** under [Songs](Songs) opens the editor with an empty song.
+
+<p align="center">
+  <img src="images/en/editor.webp" width="760" alt="The editor on a computer: the source text with coloured directives on the left, the finished chart on the right">
+</p>
+
+## Writing
+
+- Type lyrics and put each chord in square brackets right before the syllable it belongs to:
+  `[G]Amazing [C]grace`. Cantional places it above that syllable.
+- **Insert section** puts the start and end of a section (Verse, Chorus, Bridge …) at the cursor.
+- The chips next to it are the **Chords of the key**: tap one to insert it at the cursor, for example
+  `[Em]`.
+- **Transpose source** (−/+) moves every chord of the song by a semitone and changes the song's key –
+  for everyone. To play in another key just for yourself, use [Key and capo](Key-and-capo) instead.
+- The **Cantio format quick reference** at the bottom shows the most important lines; *Full description
+  in the guide* opens [The Cantio format](Cantio-format).
+
+On a computer and on tablets in landscape the text and the preview sit side by side. On a phone you
+switch between **Text** and **Preview**.
+
+<p align="center">
+  <img src="images/en/editor-phone.webp" width="300" alt="The editor on a phone, showing the text of Stille Nacht with its English translation">
+</p>
+
+## Saving
+
+There is no save button. Cantional saves while you type; the bar shows **Saving …** and then
+**Saved**. **Done** (or **‹**) takes you back to the song. If you are offline, the change is kept on the
+device and sent as soon as you are online again.
+
+If someone else edits the same song at the same time, Cantional merges both changes line by line and
+says *"Simultaneous changes were merged."* Only when you both changed the very same line can one of the
+two changes win; the other one is still in the [version history](#versions).
+
+## Hints in the editor
+
+Above the text, Cantional points out problems with the line number, for example *"Unknown chord “Hx”"*,
+*"Section not closed at the end of the file"*, *"Order names unknown section “B2”"*, *"No key"*. The song
+still works; the hints help you find what doesn't look right in the chart.
+
+## One song, many libraries
+
+The same song can be in your personal library and in one or more teams. It is still one song: when you
+change it in one library, the change reaches every other library where you may edit songs, and with
+them every set that uses it. A team member's change also arrives in your personal copy.
+
+The editor tells you where else the song is: *"Same song also in: Worship Team. Changes apply everywhere;
+use “Duplicate” for a version of your own."*
+
+If you may not change songs in one of these libraries (for example as a Musician in another team), that
+library keeps the previous version until someone who may edit there is online, and its changes still
+arrive in your copy. The editor says so as well.
+
+You get such a shared song when you add a song from your personal library to a team's set (see
+[Sets](Sets#adding-songs)): the team receives the song itself, so everyone there can open it.
+
+## Duplicate
+
+**⋯ More → Duplicate** makes a separate copy with its own title, for example for another arrangement or
+a version for the youth service. The copy opens in the editor; give it a new title there. From then on
+the two versions are independent. If you may not create songs in the library, the copy goes into your
+personal library.
+
+## Versions
+
+**⋯ More → Version history** lists every saved version of the song with date and author (this needs an
+internet connection). Tap one to see it, then **Restore this version** to go back to it. Restoring is a
+change like any other: everyone gets it, and the current version stays in the history.
+
+**⋯ More → Restore the imported original** goes back to the song exactly as it was imported (see
+[Importing songs](Importing-songs)).
+
+The bottom of the **More** menu shows who changed the song last and when.
+
+<p align="center">
+  <img src="images/en/song-history.webp" width="760" alt="The version history: three versions with date and name">
+</p>
+
+## Add to a set
+
+**⋯ More → Add to a set** lists the sets you may edit. Tap one and the song is added at the end. See
+[Sets](Sets).
+
+## Delete
+
+**⋯ More → Delete** moves the song to the trash of its library. It disappears for everyone in the team
+and can be restored for 30 days under **Songs → Trash** (see [Songs](Songs#trash)). Sets that use the
+song show *"Song not found"* in its place until it is restored.

@@ -1,0 +1,171 @@
+*English: [The Cantio format](Cantio-format)*
+
+Jedes Lied in Cantional ist ein kurzer Text in **Cantio**, einer offenen Erweiterung von
+[ChordPro](https://www.chordpro.org). Jede ChordPro-Datei – auch der Download aus CCLI SongSelect – ist
+schon gültiges Cantio. Cantio ergänzt, was Bands brauchen: Kennungen für Abschnitte, einen Ablauf,
+Schläge, Übersetzungen und Hinweise für einzelne Instrumente. Du schreibst es im
+[Editor](Lieder-bearbeiten); diese Seite erklärt jeden Teil mit Beispielen.
+
+## Ein vollständiges Lied
+
+```
+{title: Großer Gott, wir loben dich}
+{meta: author Ignaz Franz}
+{key: F}
+{tempo: 76}
+{time: 4/4}
+
+{flow: I V1 V2 V1}
+{flow-kurz: V1 V2}
+
+{start_of_intro}
+[F:4] [C:4] [F:4]
+{end_of_intro}
+
+{start_of_verse id=V1 label="Strophe 1" energy=2}
+[F]Großer Gott, wir [C]loben [F]dich;
+{cue-drums: nur Becken}
+[F]Herr, wir [Bb]preisen [C]deine [F]Stärke.
+{end_of_verse}
+
+{start_of_verse-en id=V1}
+[F]Holy God, we [C]praise Thy [F]name;
+[F]Lord of [Bb]all, we [C]bow be[F]fore Thee!
+{end_of_verse-en}
+```
+
+Zeilen in geschweiften Klammern `{…}` sind **Anweisungen**: Sie beschreiben das Lied und werden nicht als
+Liedtext gedruckt. Alles andere ist Liedtext mit Akkorden. Eine Zeile, die mit `#` beginnt, ist ein
+Kommentar für dich selbst und wird nicht angezeigt.
+
+## Angaben zum Lied
+
+| Du schreibst | Bedeutung |
+| --- | --- |
+| `{title: Lobe den Herren}` | Titel (Pflicht) |
+| `{subtitle: …}` | Untertitel |
+| `{artist: …}` | Interpret |
+| `{composer: …}` `{lyricist: …}` `{arranger: …}` | Wer die Musik und den Text geschrieben hat, wer es arrangiert hat |
+| `{meta: author …}` | Ein Autor, dessen Rolle nicht bekannt ist (so führt SongSelect die Autoren auf) |
+| `{meta: translator …}` | Wer den Text übersetzt hat |
+| `{copyright: …}` `{year: 1779}` `{album: …}` | Copyright, Jahr, Album |
+| `{key: G}` | Die Originaltonart. Nötig zum Transponieren; Moll-Tonarten als `Em` |
+| `{tempo: 84}` | Tempo in Schlägen pro Minute, für das [Metronom](Metronom). `84 BPM` geht auch |
+| `{time: 3/4}` | Taktart. `{time: 7/8:3+2+2}` legt auch die Betonung fest |
+| `{capo: 2}` `{duration: 4:30}` | Capo des Original-Akkordblatts, Länge |
+| `{ccli: 22025}` | CCLI-Liednummer |
+| `{meta: language de}` | Sprache des Originaltexts |
+| `{meta: scripture Ps 96,1-3}` | Bibelstelle (darf mehrmals vorkommen) |
+| `{meta: theme Weihnachten, Lob}` `{meta: tag …}` | Themen und Schlagwörter, durch Kommas getrennt; auch die Suche findet sie |
+| `{meta: range D4-E5}` | Tonumfang der Melodie |
+| `{meta: link https://…}` | Link zu einer Aufnahme oder einem Notenblatt |
+
+Die Angaben erscheinen unter dem Titel. Titel, Autoren, CCLI-Nummer, Schlagwörter und den Liedtext findet
+die [Suche](Lieder#suchen).
+
+## Akkorde
+
+| Du schreibst | Bedeutung |
+| --- | --- |
+| `[G]Lobe den [D]Herren` | Ein Akkord vor der Silbe, zu der er gehört |
+| `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Akkorde mit Zusatz und Basston, wie in ChordPro |
+| `[G:4]` | Der Akkord dauert vier Schläge (für Intros und Instrumentalteile) |
+| `[(G)]` | Optionaler Akkord, in Klammern angezeigt |
+| `[*Coda]` | Eine Notiz in der Akkordzeile; wird nie transponiert |
+| `[N.C.]` `[%]` `[\|]` `[x]` | Zeichen für „kein Akkord“, Wiederholung, Taktstrich und Ähnliches; werden nie transponiert |
+| `{meta: notation german}` | Das Lied ist in deutscher Schreibweise notiert (`H`, `B`, `Fis`, `Es`) |
+
+Eine Zeile nur aus Akkorden, zum Beispiel `[F:4] [C:4] [F:4]`, ist eine Akkordzeile für Intros und
+Zwischenspiele. Willst du die Klammern als Zeichen schreiben, setz einen Backslash davor: `\[`.
+
+## Abschnitte
+
+Jeder Teil des Liedes ist ein Abschnitt zwischen einem Anfang und einem Ende:
+
+```
+{start_of_verse}
+…
+{end_of_verse}
+```
+
+Die Arten, in Klammern ihr Name im Akkordblatt: `intro` (Intro), `verse` (Strophe), `prechorus`
+(Pre-Chorus), `chorus` (Refrain), `bridge` (Bridge), `interlude` (Zwischenspiel), `instrumental`
+(Instrumental), `outro` (Schluss), `tag` (Tag), `vamp` (Vamp). Im Akkordblatt steht der Name (Strophe 1,
+Refrain …) jeweils in der Sprache, in der man Cantional gerade nutzt. Jede Art kann in deinem
+[Stil](Darstellung-und-Stile#eigener-stil) ihr eigenes Aussehen haben.
+
+| Du schreibst | Bedeutung |
+| --- | --- |
+| `{start_of_verse: Strophe 3}` | Ein Abschnitt mit der Beschriftung „Strophe 3“ (wie in ChordPro) |
+| `{start_of_verse id=V1 label="Strophe 1"}` | Ein Abschnitt mit eigener Kennung und Beschriftung |
+| `energy=1` … `energy=5` | Wie kräftig der Abschnitt gespielt wird, zum Beispiel `energy=2` leise, `energy=5` volle Band |
+| `{chorus}` | Hier den letzten Refrain wiederholen |
+| `{comment: Leise}` | Ein Kommentar, der im Akkordblatt erscheint |
+
+**Kennungen.** Jeder Abschnitt hat eine kurze Kennung, die die Ablaufkarte und der Ablauf verwenden.
+Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Refrain `C`, der Pre-Chorus
+`PC`, die Bridge `B`, das Intro `I`, der Schluss `O`, Zwischenspiele `IL`, Instrumentalteile `INS`, Tags
+`T`, Vamps `VA`. Hat ein Lied zwei Refrains, heißen sie `C1` und `C2`. Eine Zahl in der Beschriftung wird
+übernommen: Aus „Strophe 3“ wird `V3`.
+
+## Ablauf
+
+```
+{flow: I V1 C V2 C B*2 C}
+{flow-kurz: V1 C B C}
+```
+
+- `{flow: …}` ist der übliche Ablauf, in dem das Lied gespielt wird. Die Teile stehen dann in dieser
+  Reihenfolge ausgeschrieben da, sodass niemand zurückspringen muss.
+- `*2` wiederholt einen Teil. `×2`, `(2x)` und `x2` gehen auch.
+- `{flow-kurz: …}` ist eine benannte Alternative („kurz“). Nach dem Bindestrich geht jeder Name, zum
+  Beispiel `{flow-abendmahl: …}`. Musiker wählen sie unter **Darstellung → Ablauf**.
+- Teile ohne Leerzeichen in der Beschriftung lassen sich auch so nennen, zum Beispiel `Refrain`. Am
+  sichersten sind die Kennungen (`V2`, `C`).
+- Ein [Set](Sets-planen#ablauf) kann für einen Gottesdienst einen eigenen Ablauf festlegen, ohne das Lied
+  zu ändern.
+
+## Übersetzungen
+
+Ein Abschnitt mit einer Sprache nach dem Bindestrich ist die Übersetzung des Abschnitts mit derselben
+Kennung:
+
+```
+{start_of_verse id=V1}
+[C]Stille Nacht, heilige Nacht!
+{end_of_verse}
+
+{start_of_verse-en id=V1}
+[C]Silent night, holy night!
+{end_of_verse-en}
+```
+
+Unter **Darstellung → Sprache** wählt jeder Musiker das Original, die Übersetzung oder beides (siehe
+[Darstellung und Stile](Darstellung-und-Stile#sprache)). Andere ChordPro-Programme lassen die
+Übersetzungen einfach weg.
+
+## Für die Band
+
+| Du schreibst | Bedeutung |
+| --- | --- |
+| `{cue-drums: nur Hi-Hat}` | Ein Hinweis für ein Instrument: `drums` (Schlagzeug), `bass` (Bass), `guitar` (Gitarre), `keys` (Keys), `vocals` (Gesang), `tech` (Technik) |
+| `{cue: alle aus}` | Ein Hinweis für alle |
+| `{voice: Frauen}` … `{voice}` | Wer die folgenden Zeilen singt, bis `{voice}` |
+| `energy=4` (am Anfang des Abschnitts) | Wie kräftig der Abschnitt gespielt wird |
+
+Unter **Darstellung → Hinweise für Instrumente** wählt jeder Musiker, wessen Hinweise er sieht.
+
+## Aus anderen Programmen
+
+- **ChordPro**-Dateien funktionieren, wie sie sind; `{c: …}`, `{soc}`/`{eoc}` und die anderen Kurzformen
+  werden verstanden.
+- **SongSelect:** Abschnittsnamen, die als Kommentare geschrieben sind (`{comment: Verse 1}`), werden zu
+  Abschnitten, und der Fußtext mit CCLI-Nummer, Autoren und Copyright wird zu den Angaben des Liedes.
+- **Akkorde über dem Text:** Eine Zeile, die nur aus Akkorden besteht, wird spaltengenau in die Textzeile
+  darunter eingefügt. Siehe [Lieder importieren](Lieder-importieren#text-einfügen).
+
+Exportierst du ein Lied **als ChordPro** (siehe [Drucken und exportieren](Drucken-und-exportieren)),
+schreibt Cantional reines ChordPro, das andere Programme lesen können.
+
+Die vollständige technische Beschreibung steht in
+[spec/cantio.md](https://github.com/DevEmperor/Cantional/blob/main/spec/cantio.md) (CC BY 4.0).

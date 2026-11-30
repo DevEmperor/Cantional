@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://cantional.app"><strong>Open cantional.app</strong></a> ·
+  <a href="https://github.com/DevEmperor/Cantional/wiki">Guide</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#the-cantio-format">Cantio format</a> ·
   <a href="CHANGELOG.md">What's new</a>
@@ -25,7 +26,7 @@ Everyone in the band reads the same song on their own device – in their own ca
 <details>
 <summary><strong>Auf Deutsch</strong></summary>
 
-Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, Sets für Gottesdienste und eine gemeinsame Team-Bibliothek. Jede und jeder liest auf dem eigenen Gerät, mit eigenem Capo, eigener Schrift und Farbe. Änderungen der Leitung sind sofort bei allen. Die App funktioniert offline, läuft auch auf alten iPads und ist komplett auf Deutsch und Englisch. Einfach [cantional.app](https://cantional.app) öffnen, Konto anlegen, Lieder importieren (z. B. ChordPro von SongSelect) und das Team per Link einladen.
+Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, Sets für Gottesdienste und eine gemeinsame Team-Bibliothek. Jede und jeder liest auf dem eigenen Gerät, mit eigenem Capo, eigener Schrift und Farbe. Änderungen der Leitung sind sofort bei allen. Die App funktioniert offline, läuft auch auf alten iPads und ist komplett auf Deutsch und Englisch. Einfach [cantional.app](https://cantional.app) öffnen, Konto anlegen, Lieder importieren (z. B. ChordPro von SongSelect) und das Team per Link einladen. Jede Funktion ist in der **[Anleitung auf Deutsch](https://github.com/DevEmperor/Cantional/wiki/Anleitung)** Schritt für Schritt mit Bildern erklärt.
 
 </details>
 
@@ -82,6 +83,8 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 5. On Sunday, open the set and press **Play**. Swipe from song to song.
 
 **Tip:** add Cantional to your home screen (iPad and iPhone: Share → *Add to Home Screen*; Android: menu → *Install app*). It then opens in full screen and keeps all songs available offline.
+
+**The guide** explains every function step by step, with pictures, in English and German: **[Cantional guide](https://github.com/DevEmperor/Cantional/wiki)** · [Anleitung auf Deutsch](https://github.com/DevEmperor/Cantional/wiki/Anleitung). In the app it is under **Settings → Help**.
 
 <details>
 <summary><strong>Questions</strong></summary>

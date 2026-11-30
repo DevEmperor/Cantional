@@ -20,7 +20,8 @@
   import { onMount } from 'svelte';
   import { createEditor, insertAtCursor, replaceDoc, type EditorView } from '../lib/cm.ts';
   import { t } from '../lib/i18n.svelte.ts';
-  import { IconBack, IconCheck, IconLink, IconMinus, IconPlus } from '../lib/icons.ts';
+  import { helpUrl } from '../lib/help.ts';
+  import { IconBack, IconCheck, IconExternal, IconLink, IconMinus, IconPlus } from '../lib/icons.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { currentProfile } from '../lib/profiles.ts';
   import { back } from '../lib/router.svelte.ts';
@@ -207,6 +208,7 @@
 {flow: I V1 C V2 C B*2 C}   {flow-kurz: V1 C}
 {cue-drums: nur Hi-Hat}   {comment: …}   {voice: Frauen}
 {start_of_verse-en id=V1} … {end_of_verse-en}   (Übersetzung)`}</pre>
+    <a class="more" href={helpUrl('cantio')} target="_blank" rel="noopener">{t('help.cantio')}<IconExternal size={13} /></a>
   </details>
 </div>
 
@@ -332,5 +334,12 @@
   .help pre {
     white-space: pre-wrap;
     margin: 0.4rem 0 0;
+  }
+  .help .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0.3rem 0 0.2rem;
+    font-weight: 600;
   }
 </style>

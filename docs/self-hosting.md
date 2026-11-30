@@ -79,6 +79,14 @@ Hard limits keep the service free: 5,000 songs, 2,000 sets and 20,000 annotation
 
 Versions follow [semantic versioning](https://semver.org); all packages share one version number. Every change that goes live raises it (patch for fixes, minor for new features), gets an entry in [CHANGELOG.md](../CHANGELOG.md) and a tag `vX.Y.Z`.
 
+## The user guide
+
+The guide is the repository's [GitHub wiki](https://github.com/DevEmperor/Cantional/wiki), one page per topic in English and German. The app links to it (Settings → Help, the sidebar, the start page for new users, the editor's Cantio reference; page names in `app/src/client/lib/help.ts`).
+
+- The pages are written in `docs/wiki/` (English: `Home.md`, `Songs.md` …; German: `Anleitung.md`, `Lieder.md` …; both in `_Sidebar.md`). Every change that users can see updates the matching pages in both languages in the same commit.
+- The pictures in `docs/wiki/images/<locale>/` are taken by `node app/scripts/wiki-shots.mjs [name …]` against the local development server, signed in as the first test account. It adds the public-domain songs from `app/scripts/wiki-seed.json` to the test team first. Retake every picture a change shows up on, in both languages.
+- `app/scripts/publish-wiki.sh` copies `docs/wiki/` into the wiki's own repository and pushes it. Never edit the wiki on GitHub directly.
+
 ## Repository layout
 
 ```
@@ -93,4 +101,5 @@ app/               web app and Cloudflare Worker (AGPL-3.0)
   migrations/      D1 schema
   test/            app tests
 docs/              this page and the screenshots of the README
+  wiki/            the user guide (published to the GitHub wiki)
 ```

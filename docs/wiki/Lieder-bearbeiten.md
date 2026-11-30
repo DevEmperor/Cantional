@@ -1,0 +1,111 @@
+*English: [Editing songs](Editing-songs)*
+
+Lieder sind in Cantional einfacher Text im [Cantio-Format](Das-Cantio-Format), einer Erweiterung von
+ChordPro. Du schreibst den Text mit den Akkorden in eckigen Klammern, und die Vorschau zeigt schon beim
+Tippen das fertige Akkordblatt.
+
+Änderungen im Editor gelten für **alle**, die das Lied haben. Was nur für dich ist – Tonart, Capo,
+Schriftgröße, Anmerkungen –, stellst du im Lied selbst ein, nicht hier.
+
+## Den Editor öffnen
+
+Öffne ein Lied und tippe in seiner Leiste auf **Bearbeiten**. Den Knopf gibt es nur, wenn du in dieser
+Bibliothek Lieder ändern darfst: in deiner persönlichen Bibliothek immer, in einem Team mit der Rolle
+Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Rollen#rollen)).
+**Neues Lied** unter [Lieder](Lieder) öffnet den Editor mit einem leeren Lied.
+
+<p align="center">
+  <img src="images/de/editor.webp" width="760" alt="Der Editor am Computer: links der Quelltext von Großer Gott, wir loben dich mit farbigen Anweisungen, rechts das fertige Akkordblatt">
+</p>
+
+## Schreiben
+
+- Tippe den Liedtext und setze jeden Akkord in eckigen Klammern direkt vor die Silbe, zu der er gehört:
+  `[G]Lobe den [D]Herren`. Cantional setzt ihn über diese Silbe.
+- **Abschnitt einfügen** setzt Anfang und Ende eines Abschnitts (Strophe, Refrain, Bridge …) an die
+  Stelle des Cursors.
+- Die Knöpfe daneben sind die **Akkorde der Tonart**: Tippe einen an, und er wird an der Cursorstelle
+  eingefügt, zum Beispiel `[Em]`.
+- **Quelle transponieren** (−/+) verschiebt jeden Akkord des Liedes um einen Halbton und ändert die
+  Tonart des Liedes – für alle. Willst du nur für dich in einer anderen Tonart spielen, nimm stattdessen
+  [Tonart und Capo](Tonart-und-Capo).
+- Die **Kurzreferenz Cantio-Format** ganz unten zeigt die wichtigsten Zeilen; *Ausführlich in der
+  Anleitung* öffnet [Das Cantio-Format](Das-Cantio-Format).
+
+Am Computer und auf Tablets im Querformat stehen Text und Vorschau nebeneinander. Auf dem Handy wechselst
+du zwischen **Text** und **Vorschau**.
+
+<p align="center">
+  <img src="images/de/editor-phone.webp" width="300" alt="Der Editor auf dem Handy mit den Knöpfen Text und Vorschau: der Text von Stille Nacht mit seiner englischen Übersetzung">
+</p>
+
+## Speichern
+
+Einen Knopf zum Speichern gibt es nicht. Cantional speichert, während du tippst; die Leiste zeigt
+**Wird gespeichert …** und dann **Gespeichert**. **Fertig** (oder **‹**) bringt dich zurück zum Lied.
+Bist du offline, bleibt die Änderung auf dem Gerät und wird gesendet, sobald du wieder online bist.
+
+Bearbeitet jemand anderes dasselbe Lied zur gleichen Zeit, führt Cantional beide Änderungen Zeile für
+Zeile zusammen und meldet *„Gleichzeitige Änderungen wurden zusammengeführt.“* Nur wenn ihr beide genau
+dieselbe Zeile geändert habt, kann eine der beiden Änderungen gewinnen; die andere steht trotzdem im
+[Versionsverlauf](#versionen).
+
+## Hinweise im Editor
+
+Über dem Text weist Cantional mit der Zeilennummer auf Probleme hin, zum Beispiel
+*„Unbekannter Akkord „Hx““*, *„Abschnitt am Dateiende nicht geschlossen“*,
+*„Ablauf nennt unbekannten Abschnitt „B2““*, *„Keine Tonart“*. Das Lied funktioniert trotzdem; die
+Hinweise helfen dir zu finden, was im Akkordblatt nicht stimmt.
+
+## Ein Lied, mehrere Bibliotheken
+
+Dasselbe Lied kann in deiner persönlichen Bibliothek und in einem oder mehreren Teams sein. Es bleibt
+trotzdem ein einziges Lied: Änderst du es in einer Bibliothek, kommt die Änderung in jeder anderen
+Bibliothek an, in der du Lieder bearbeiten darfst, und damit in jedem Set, das es verwendet. Auch die
+Änderung eines Teammitglieds kommt in deiner persönlichen Kopie an.
+
+Der Editor sagt dir, wo das Lied sonst noch ist: *„Gleiches Lied auch in: Lobpreisteam. Änderungen gelten
+überall; eine eigene Fassung bekommst du mit „Duplizieren“.“*
+
+Darfst du in einer dieser Bibliotheken keine Lieder ändern (zum Beispiel als Musiker in einem anderen
+Team), behält diese Bibliothek die bisherige Fassung, bis jemand online ist, der dort bearbeiten darf.
+Ihre Änderungen kommen trotzdem in deiner Kopie an. Auch das sagt dir der Editor.
+
+So ein gemeinsames Lied entsteht, wenn du ein Lied aus deiner persönlichen Bibliothek zum Set eines Teams
+hinzufügst (siehe [Sets planen](Sets-planen#lieder-hinzufügen)): Das Team bekommt das Lied selbst, damit
+alle dort es öffnen können.
+
+## Duplizieren
+
+**⋯ Mehr → Duplizieren** legt eine eigene Kopie mit eigenem Titel an, zum Beispiel für ein anderes
+Arrangement oder eine Fassung für den Jugendgottesdienst. Die Kopie öffnet sich im Editor; gib ihr dort
+einen neuen Titel. Ab dann sind die beiden Fassungen unabhängig voneinander. Darfst du in der Bibliothek
+keine Lieder anlegen, landet die Kopie in deiner persönlichen Bibliothek.
+
+## Versionen
+
+**⋯ Mehr → Versionsverlauf** listet jede gespeicherte Fassung des Liedes mit Datum und Namen (dafür
+brauchst du eine Internetverbindung). Tippe eine an, um sie anzusehen, und dann auf **Diese Fassung
+wiederherstellen**, um zu ihr zurückzukehren. Wiederherstellen ist eine Änderung wie jede andere: Alle
+bekommen sie, und die aktuelle Fassung bleibt im Verlauf.
+
+**⋯ Mehr → Importierte Originalfassung wiederherstellen** holt das Lied genau so zurück, wie es
+importiert wurde (siehe [Lieder importieren](Lieder-importieren)).
+
+Ganz unten im Menü **Mehr** steht, wer das Lied zuletzt geändert hat und wann.
+
+<p align="center">
+  <img src="images/de/song-history.webp" width="760" alt="Das Fenster Versionsverlauf über dem Lied Großer Gott, wir loben dich">
+</p>
+
+## Zu einem Set hinzufügen
+
+**⋯ Mehr → Zu einem Set hinzufügen** listet die Sets, die du bearbeiten darfst. Tippe eins an, und das
+Lied kommt ans Ende. Siehe [Sets planen](Sets-planen).
+
+## Löschen
+
+**⋯ Mehr → Löschen** verschiebt das Lied in den Papierkorb seiner Bibliothek. Es verschwindet für alle im
+Team und lässt sich 30 Tage lang unter **Lieder → Papierkorb** wiederherstellen (siehe
+[Lieder](Lieder#papierkorb)). Sets, die das Lied verwenden, zeigen an seiner Stelle *„Lied nicht
+gefunden“*, bis es wiederhergestellt ist.

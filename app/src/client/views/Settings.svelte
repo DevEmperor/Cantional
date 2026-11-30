@@ -3,7 +3,8 @@
   import Sheet from '../components/Sheet.svelte';
   import { api, ApiError } from '../lib/api.ts';
   import { t, tn } from '../lib/i18n.svelte.ts';
-  import { IconDownload, IconExternal, IconLogout, IconPalette } from '../lib/icons.ts';
+  import { helpUrl } from '../lib/help.ts';
+  import { IconDownload, IconExternal, IconHelp, IconLogout, IconPalette } from '../lib/icons.ts';
   import { allProfiles } from '../lib/profiles.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -246,6 +247,12 @@
       </div>
     </section>
 
+    <section class="panel" aria-labelledby="s-help">
+      <h2 id="s-help">{t('help.title')}</h2>
+      <p class="hint">{t('help.text')}</p>
+      <a class="btn" href={helpUrl()} target="_blank" rel="noopener"><IconHelp size={18} />{t('help.open')}<IconExternal size={14} /></a>
+    </section>
+
     <section class="panel" aria-labelledby="s-about">
       <h2 id="s-about">{t('settings.about')}</h2>
       <p>{t('settings.aboutText')}</p>
@@ -349,7 +356,8 @@
   .links {
     margin-bottom: var(--s5);
   }
-  .links :global(svg) {
+  .links :global(svg),
+  #s-help ~ .btn :global(svg:last-child) {
     color: var(--muted);
   }
   .alt {

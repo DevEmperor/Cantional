@@ -1,0 +1,76 @@
+*English: [Settings and account](Settings-and-account)*
+
+Unter **Einstellungen** findest du dein Konto, wie Lieder auf diesem Gerät dargestellt werden, die
+Oberfläche, deine Daten, Hilfe und Informationen über Cantional.
+
+<p align="center">
+  <img src="images/de/settings.webp" width="760" alt="Die Einstellungen am Computer: Konto, Darstellung der Lieder, Musik, Oberfläche, Daten, Hilfe und Über Cantional">
+</p>
+
+## Konto
+
+- **Name**: Den sieht dein Team neben deinen Änderungen. Ändere ihn und drück auf **Speichern**.
+- **E-Mail**: **Ändern** schickt einen Bestätigungslink an die neue Adresse. Bis du ihn öffnest, bleibt
+  deine bisherige Adresse gültig, und in den Einstellungen steht *„Neue Adresse … wartet auf
+  Bestätigung.“* Dafür brauchst du dein Passwort.
+- **Passwort ändern**: Gib dein aktuelles und dein neues Passwort ein (mindestens 8 Zeichen). Aktuelles
+  Passwort vergessen? **Link per E-Mail senden** schickt dir einen Link, mit dem du ein neues festlegst.
+- **Abmelden** meldet dich auf diesem Gerät ab und entfernt deine Bibliotheken davon, zum Beispiel auf
+  einem geliehenen iPad. Sie kommen zurück, wenn du dich wieder anmeldest. Melde dich ab, solange du
+  online bist, damit Änderungen, die noch auf dem Gerät warten, vorher gesendet werden.
+
+**Konto löschen** steht ganz unten, unter *Über Cantional*. Dein Konto und deine persönliche Bibliothek
+werden gelöscht, ebenso Teams, die du allein besitzt. Übergib vorher die Teams, die bleiben sollen (siehe
+[Teams und Rollen](Teams-und-Rollen#mitglieder)). Dafür brauchst du dein Passwort, und es lässt sich
+nicht rückgängig machen.
+
+## Darstellung der Lieder
+
+Diese Einstellungen gelten für dieses Gerät. Die Stile selbst werden zwischen deinen Geräten
+synchronisiert.
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| **Stilprofil** | Welchen Stil dieses Gerät verwendet; **Stile bearbeiten** öffnet den Stil-Editor. Siehe [Darstellung und Stile](Darstellung-und-Stile#stile) |
+| **Anordnung** | **Seiten** nebeneinander oder **Scrollen** in einer Spalte. Siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) |
+| **Blättern durch Tippen auf den linken oder rechten Rand** | Zusätzlich zum Wischen: links tippen blättert zurück, rechts vor |
+| **Tippzonen tauschen (links weiter)** | Für Bedienung mit der linken Hand |
+| **Bildschirm beim Spielen anlassen** | Der Bildschirm wird nicht dunkel, solange ein Lied offen ist. Bluetooth-Pedale funktionieren als Pfeiltasten oder Bild auf/ab |
+
+## Musik
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| **Akkordschreibweise** | Buchstaben, Deutsch (H und B), Nashville-Zahlen, Stufen (I IV V) oder Solfège, für alle Lieder. Für einzelne Lieder kannst du sie beim Spielen ändern. Siehe [Tonart und Capo](Tonart-und-Capo#akkordschreibweise) |
+| **Vorzeichen als ♯ und ♭ anzeigen** | F♯ statt F#, B♭ statt Bb |
+
+## Oberfläche
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| **Sprache** | Deutsch oder English |
+| **Größe der Bedienelemente** | Klein, Normal, Groß oder Sehr groß: Knöpfe und Texte der Oberfläche, nicht die Lieder |
+| **Erscheinungsbild** | **Wie das System**, **Hell** oder **Dunkel** |
+| **Akzentfarbe** | Rot, Blau, Grün, Violett, Orange oder Graphit für Knöpfe und Hervorhebungen |
+| **Bewegungen reduzieren** | Schaltet Übergänge und Animationen aus, zum Beispiel das Gleiten der Seiten |
+
+## Daten
+
+- Wie viele Lieder und Sets auf diesem Gerät liegen, ob der Browser sie dauerhaft speichert und wie viel
+  Platz sie belegen. **Dauerhaft anfordern** bittet den Browser, sie zu behalten (siehe
+  [Synchronisierung und offline](Synchronisierung-und-offline#lieder-auf-dem-gerät-behalten)).
+- Ein Knopf zum Herunterladen pro Bibliothek, für eine vollständige Kopie (siehe
+  [Drucken und exportieren](Drucken-und-exportieren#eine-kopie-einer-ganzen-bibliothek)).
+
+## Hilfe
+
+**Anleitung öffnen** öffnet diese Anleitung in der Sprache der Oberfläche. Auf Tablets und Computern
+macht **Hilfe** unten in der Seitenleiste dasselbe.
+
+## Über Cantional
+
+Die Version, die du nutzt, die Lizenz und Links zu **Quellcode auf GitHub** und **Was ist neu**.
+
+<p align="center">
+  <img src="images/de/settings-phone.webp" width="300" alt="Die Einstellungen auf dem Handy: Konto und Darstellung der Lieder">
+</p>

@@ -1,0 +1,87 @@
+*English: [Reading songs](Reading-songs)*
+
+Tippe unter **Lieder**, in einem Set oder auf der Startseite auf ein Lied, dann öffnet es sich auf dem
+ganzen Bildschirm.
+
+<p align="center">
+  <img src="images/de/song-tablet.webp" width="760" alt="Ein Lied auf dem Tablet: oben die Leiste mit Tonart, Darstellung, Bearbeiten, Notizen, Metronom, Vollbild und Mehr; das Lied in zwei Spalten">
+</p>
+
+## Die Liedansicht
+
+Oben steht der Titel, am Anfang des Liedblatts stehen die Angaben des Liedes (Tonart, Tempo, Taktart) und
+darunter die **Ablaufkarte**: ein kleines Kästchen für jeden Teil des Liedes, in der Reihenfolge, in der
+die Teile gespielt werden, zum Beispiel `I V1 V2 V1`. Tippe auf ein Kästchen, um zu diesem Teil zu springen.
+
+In der Leiste oben findest du von links nach rechts:
+
+| Knopf | Was er tut |
+| --- | --- |
+| **‹** | Zurück dahin, wo du herkamst |
+| **Tonart** | Die Tonart, in der du spielst, und dein Capo, falls du einen nutzt. Öffnet [Tonart und Capo](Tonart-und-Capo) |
+| **Darstellung** | Schriftgröße, Seiten oder Scrollen, Inhalt, Ablauf, Sprache, Hinweise: [Darstellung und Stile](Darstellung-und-Stile) |
+| **Bearbeiten** | Öffnet den [Editor](Lieder-bearbeiten) (nur wenn du in dieser Bibliothek Lieder ändern darfst) |
+| **Notizen** | Auf dem Liedblatt zeichnen und schreiben: [Anmerkungen](Anmerkungen). Die Zahl zeigt, wie viele es gibt |
+| Metronom mit dem Tempo | [Metronom](Metronom) |
+| **⛶** | Vollbild |
+| **⋯ Mehr** | Zu einem Set hinzufügen, duplizieren, drucken, exportieren, Versionsverlauf, löschen |
+
+Auf dem Handy ist die Leiste kürzer: **Notizen**, **Metronom** und **Vollbild** stecken im Menü **Mehr**.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="images/de/song-phone.webp" width="300" alt="Ein Lied auf dem Handy"><br><sub>Ein Lied auf dem Handy</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, Drucken / PDF, Als ChordPro exportieren, Als Cantio exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
+  </tr>
+</table>
+
+## Seiten oder Scrollen
+
+Cantional kann ein Lied auf zwei Arten zeigen. Umschalten kannst du unter **Darstellung → Anordnung** oder
+in den [Einstellungen](Einstellungen-und-Konto):
+
+- **Seiten** (Voreinstellung): Das Lied wird in Seiten mit so vielen Spalten aufgeteilt, wie auf den
+  Bildschirm passen, wie Blätter auf dem Notenständer. Ein Tablet im Querformat zeigt meist das ganze Lied
+  auf einmal. Gibt es mehr als eine Seite, steht unten die Seitenzahl.
+- **Scrollen**: Das Lied läuft in einer Spalte nach unten, und du scrollst wie gewohnt.
+
+<p align="center">
+  <img src="images/de/song-scroll.webp" width="300" alt="Dasselbe Lied auf dem Handy, in einer Spalte zum Scrollen">
+</p>
+
+## Seiten und Lieder wechseln
+
+- **Wischen** zur Seite: Die Seiten folgen deinem Finger. Wischst du auf der letzten Seite weiter, kommt
+  das nächste Lied des Sets, auf der ersten Seite das vorige.
+- **Tastatur und Pedale:** →, ↓, Bild ab, Leertaste und Enter blättern vor; ←, ↑, Bild auf und die
+  Rücktaste blättern zurück. Bluetooth-Pedale zum Umblättern senden genau diese Tasten. Sie funktionieren
+  also ohne Einrichtung.
+- **Tippzonen** (optional, in den Einstellungen): Ein Tipp auf den linken oder rechten Rand blättert um.
+  **Tippzonen tauschen** dreht das für die linke Hand um.
+- In einem Set wechseln **Vorheriges** und **Nächstes** unten zwischen den Liedern; *Nächstes:* zeigt den
+  Titel des folgenden Liedes. Siehe [Sets planen](Sets-planen#ein-set-spielen).
+
+## Vollbild und Bildschirm anlassen
+
+**⛶** blendet die Leisten des Browsers aus, auf dem Handy auch die Systemleisten, soweit der Browser das
+zulässt. Wo der Browser kein Vollbild kennt (iPhone), blendet Cantional stattdessen seine eigene Leiste
+aus; tippe auf das Lied, um sie zurückzuholen. Drück den Knopf noch einmal oder Esc, um das Vollbild zu
+verlassen.
+
+Solange ein Lied offen ist, lässt Cantional den Bildschirm an, damit er nicht mitten in der Strophe dunkel
+wird. Abschalten kannst du das unter **Einstellungen → Darstellung der Lieder → Bildschirm beim Spielen
+anlassen**. Im Energiesparmodus lassen manche Geräte das nicht zu.
+
+## Wenn jemand das Lied ändert
+
+Ändert jemand aus deinem Team das Lied, während du es offen hast, aktualisiert sich das Liedblatt sofort,
+und ein kurzer Hinweis sagt, wer was geändert hat, zum Beispiel *„Anna hat geändert: Ablauf“* oder
+*„Tonart → G“*. Du musst nichts neu laden oder bestätigen. Mehr dazu unter
+[Synchronisierung und offline](Synchronisierung-und-offline).
+
+## Persönliche und gemeinsame Einstellungen
+
+Alles, was du für ein Lied wählst – Tonart, Capo, Schreibweise, Schriftgröße, Inhalt, Ablauf, Sprache –,
+gilt **nur für dich** und folgt dir auf alle deine Geräte. Für die anderen im Team ändert sich nichts. Nur
+Änderungen im [Editor](Lieder-bearbeiten) sowie Tonart und Ablauf in einem [Set](Sets-planen) gelten für
+alle.

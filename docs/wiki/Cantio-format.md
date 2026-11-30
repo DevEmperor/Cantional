@@ -1,0 +1,166 @@
+*Deutsch: [Das Cantio-Format](Das-Cantio-Format)*
+
+Every song in Cantional is a short text in **Cantio**, an open extension of
+[ChordPro](https://www.chordpro.org). Every ChordPro file – including the download from CCLI SongSelect –
+is already valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations
+and cues for single instruments. You write it in the [editor](Editing-songs); this page explains every
+part with examples.
+
+## A complete song
+
+```
+{title: Großer Gott, wir loben dich}
+{meta: author Ignaz Franz}
+{key: F}
+{tempo: 76}
+{time: 4/4}
+
+{flow: I V1 V2 V1}
+{flow-short: V1 V2}
+
+{start_of_intro}
+[F:4] [C:4] [F:4]
+{end_of_intro}
+
+{start_of_verse id=V1 label="Strophe 1" energy=2}
+[F]Großer Gott, wir [C]loben [F]dich;
+{cue-drums: cymbals only}
+[F]Herr, wir [Bb]preisen [C]deine [F]Stärke.
+{end_of_verse}
+
+{start_of_verse-en id=V1}
+[F]Holy God, we [C]praise Thy [F]name;
+[F]Lord of [Bb]all, we [C]bow be[F]fore Thee!
+{end_of_verse-en}
+```
+
+Lines in curly brackets `{…}` are **directives**: they describe the song and are not printed as lyrics.
+Everything else is lyrics with chords. A line starting with `#` is a comment for yourself and is not
+shown.
+
+## Song details
+
+| You write | It means |
+| --- | --- |
+| `{title: Amazing Grace}` | Title (needed) |
+| `{subtitle: …}` | Subtitle |
+| `{artist: …}` | Performer |
+| `{composer: …}` `{lyricist: …}` `{arranger: …}` | Who wrote the music and the words, who arranged it |
+| `{meta: author …}` | A writer whose role is unknown (SongSelect lists writers this way) |
+| `{meta: translator …}` | Who translated the lyrics |
+| `{copyright: …}` `{year: 1779}` `{album: …}` | Copyright, year, album |
+| `{key: G}` | The original key. Needed for transposing; minor keys as `Em` |
+| `{tempo: 84}` | Tempo in beats per minute, used by the [metronome](Metronome). `84 BPM` works too |
+| `{time: 3/4}` | Time signature. `{time: 7/8:3+2+2}` also sets the accents |
+| `{capo: 2}` `{duration: 4:30}` | Capo of the original chart, length |
+| `{ccli: 22025}` | CCLI song number |
+| `{meta: language de}` | Language of the original lyrics |
+| `{meta: scripture Ps 96,1-3}` | Bible reference (may appear several times) |
+| `{meta: theme Christmas, Praise}` `{meta: tag …}` | Themes and tags, separated by commas; also found by the search |
+| `{meta: range D4-E5}` | Range of the melody |
+| `{meta: link https://…}` | Link to a recording or a sheet |
+
+The details appear under the title. Title, writers, CCLI number, tags and the lyrics are found by the
+[search](Songs#search).
+
+## Chords
+
+| You write | It means |
+| --- | --- |
+| `[G]Amazing [C]grace` | A chord before the syllable it belongs to |
+| `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Chords with quality and bass note, as in ChordPro |
+| `[G:4]` | The chord lasts four beats (for intros and instrumentals) |
+| `[(G)]` | Optional chord, shown in brackets |
+| `[*Coda]` | A note in the chord row; never transposed |
+| `[N.C.]` `[%]` `[\|]` `[x]` | Markers for no chord, repeat, bar line and the like; never transposed |
+| `{meta: notation german}` | The song is written in German notation (`H`, `B`, `Fis`, `Es`) |
+
+A line with only chords, for example `[F:4] [C:4] [F:4]`, is a chord line for intros and interludes.
+To write the brackets as characters, put a backslash before them: `\[`.
+
+## Sections
+
+Every part of the song is a section between a start and an end:
+
+```
+{start_of_verse}
+…
+{end_of_verse}
+```
+
+The kinds: `intro`, `verse`, `prechorus`, `chorus`, `bridge`, `interlude`, `instrumental`, `outro`,
+`tag`, `vamp`. Each has its own name in the chart (Verse 1, Chorus …, translated into the reader's
+language) and can have its own look in your [style](Display-and-styles#your-own-style).
+
+| You write | It means |
+| --- | --- |
+| `{start_of_verse: Verse 3}` | A section with the label "Verse 3" (as in ChordPro) |
+| `{start_of_verse id=V1 label="Strophe 1"}` | A section with its own id and label |
+| `energy=1` … `energy=5` | How strong the section is played, for example `energy=2` quiet, `energy=5` full band |
+| `{chorus}` | Repeat the last chorus here |
+| `{comment: Quiet}` | A comment shown in the chart |
+
+**Ids.** Every section has a short id, which the song map and the song order use. When you leave it out,
+Cantional assigns it: verses `V1`, `V2` …, the chorus `C`, the pre-chorus `PC`, the bridge `B`, the intro
+`I`, the outro `O`, interludes `IL`, instrumentals `INS`, tags `T`, vamps `VA`. When a song has two
+choruses, they become `C1` and `C2`. A number in the label is used: "Verse 3" becomes `V3`.
+
+## Song order
+
+```
+{flow: I V1 C V2 C B*2 C}
+{flow-short: V1 C B C}
+```
+
+- `{flow: …}` is the usual order in which the song is played. The parts are written out in that order,
+  so nobody has to jump back.
+- `*2` repeats a part. `×2`, `(2x)` and `x2` work too.
+- `{flow-short: …}` is a named alternative ("short"). Any name works after the dash, for example
+  `{flow-communion: …}`. Musicians choose it under **Display → Order**.
+- Parts whose label has no space can also be named by it, for example `Chorus`. The ids (`V2`, `C`) are
+  the safest choice.
+- A [set](Sets#order) can set its own order for one service without changing the song.
+
+## Translations
+
+A section with a language after the dash is the translation of the section with the same id:
+
+```
+{start_of_verse id=V1}
+[C]Stille Nacht, heilige Nacht!
+{end_of_verse}
+
+{start_of_verse-en id=V1}
+[C]Silent night, holy night!
+{end_of_verse-en}
+```
+
+Under **Display → Language** each musician chooses the original, the translation, or both (see
+[Display and styles](Display-and-styles#language)). Other ChordPro programs simply ignore the
+translations.
+
+## For the band
+
+| You write | It means |
+| --- | --- |
+| `{cue-drums: only hi-hat}` | A cue for one instrument: `drums`, `bass`, `guitar`, `keys`, `vocals`, `tech` |
+| `{cue: everyone out}` | A cue for everybody |
+| `{voice: women}` … `{voice}` | Who sings the following lines, until `{voice}` |
+| `energy=4` (at the section start) | How strong the section is played |
+
+Musicians choose under **Display → Instrument cues** whose cues they see.
+
+## Coming from other apps
+
+- **ChordPro** files work as they are; `{c: …}`, `{soc}`/`{eoc}` and the other short forms are
+  understood.
+- **SongSelect:** section names written as comments (`{comment: Verse 1}`) become sections, and the
+  footer with CCLI number, writers and copyright becomes the song's details.
+- **Chords above the lyrics:** a line that consists only of chords is placed into the lyric line below
+  it, by column. See [Importing songs](Importing-songs#paste-text).
+
+When you export a song **as ChordPro** (see [Printing and exporting](Printing-and-exporting)), Cantional
+writes plain ChordPro that other programs read.
+
+The complete technical description is in
+[spec/cantio.md](https://github.com/DevEmperor/Cantional/blob/main/spec/cantio.md) (CC BY 4.0).

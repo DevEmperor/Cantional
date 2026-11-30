@@ -1,0 +1,117 @@
+*English: [Sets](Sets)*
+
+Ein **Set** ist die Liste der Lieder für einen Gottesdienst oder eine Probe: in der richtigen Reihenfolge,
+mit der Tonart für alle, dem Ablauf und kurzen Notizen. Am Sonntag öffnet die Band das Set und wischt von
+Lied zu Lied.
+
+## Die Liste der Sets
+
+**Sets** zeigt die anstehenden Sets einer Bibliothek, das nächste zuerst. Wie unter [Lieder](Lieder)
+wählst du mit den Knöpfen oben die Bibliothek: deine Sets unter **Persönlich** oder die eines Teams.
+**Vergangene Sets anzeigen** listet die, die schon vorbei sind.
+
+<p align="center">
+  <img src="images/de/sets.webp" width="760" alt="Die Liste der Sets des Lobpreisteams: Sonntagsgottesdienst am 6. Dezember mit vier Liedern, Heiligabend am 24. Dezember mit fünf Liedern">
+</p>
+
+In einem Team planen die Rollen Planer, Admin und Besitzer die Sets. Alle anderen im Team sehen sie und
+können sie spielen (siehe [Teams und Rollen](Teams-und-Rollen#rollen)).
+
+## Ein Set planen
+
+1. Drück auf **Neues Set**. Ein Set namens *Gottesdienst* öffnet sich, der Cursor steht im Titel.
+2. Tippe den Titel ein, zum Beispiel *Sonntagsgottesdienst*, und füll **Datum**, **Uhrzeit** und **Ort**
+   aus.
+3. In **Notizen** kommt alles, was die Band wissen sollte: Probenzeit, wer leitet, was besonders ist.
+4. Füge Lieder, Überschriften und Notizen hinzu (siehe unten).
+
+Alles wird beim Tippen gespeichert und ist sofort beim Team. Das Set erscheint bei allen auf der
+[Startseite](Erste-Schritte#3-die-startseite), sobald es das nächste ist.
+
+<p align="center">
+  <img src="images/de/set-edit.webp" width="760" alt="Das Set Sonntagsgottesdienst planen: Datum, Uhrzeit, Ort, Gehört zu und Notizen; die Überschrift Eröffnung, Lieder mit Tonart für alle und Ablauf, die Notiz Gebet und Lesung und unten die Knöpfe Lied hinzufügen, Überschrift und Notiz">
+</p>
+
+## Lieder hinzufügen
+
+<img src="images/de/set-add.webp" width="300" align="right" alt="Das Fenster Lied hinzufügen mit einem Suchfeld und den Liedern der Bibliothek">
+
+- **Lied hinzufügen** öffnet die Lieder aus der Bibliothek des Sets mit einer Suche. Tippe neben einem
+  Lied auf **+**, um es ans Ende zu setzen; du kannst mehrere nacheinander hinzufügen.
+- **Überschrift** fügt eine Zeile wie *Eröffnung*, *Lobpreis* oder *Abendmahl* ein, um den Gottesdienst
+  zu gliedern.
+- **Notiz** fügt eine Zeile zwischen den Liedern ein, zum Beispiel *Gebet und Lesung*.
+- **↑** und **↓** verschieben einen Eintrag, der Mülleimer entfernt ihn aus dem Set (das Lied selbst
+  bleibt in der Bibliothek).
+
+**Ein Lied aus deiner persönlichen Bibliothek:** Öffne es und wähle **⋯ Mehr → Zu einem Set hinzufügen**.
+Dort stehen alle Sets, die du bearbeiten darfst, auch die des Teams. Gehört das Set zu einem Team,
+bekommt das Team das Lied selbst, damit alle in der Band es öffnen können. Es bleibt ein einziges Lied:
+Änderst du es später in deiner persönlichen Bibliothek oder im Team, haben beide die neue Fassung (siehe
+[Lieder bearbeiten](Lieder-bearbeiten#ein-lied-mehrere-bibliotheken)).
+
+<br clear="right">
+
+## Tonart für alle
+
+Jedes Lied zeigt seine Originaltonart und ein Feld **Tonart für alle**. Die Tonart, die du dort wählst,
+gilt für die ganze Band, wenn sie das Set spielt: Das Lied öffnet sich auf jedem Gerät in dieser Tonart.
+**Capo** und **Akkordschreibweise** wählt trotzdem jeder Musiker selbst (siehe
+[Tonart und Capo](Tonart-und-Capo)). So lesen die Gitarristin mit Capo im 2. Bund und der Keyboarder,
+der in der klingenden Tonart spielt, dasselbe Set.
+
+Außerhalb des Sets bleibt das Lied in seiner Originaltonart.
+
+## Ablauf
+
+**Ablauf** legt die Reihenfolge der Liedteile nur für dieses Set fest, zum Beispiel `V1 C V2 C B C C`.
+Bleibt das Feld leer, wird der übliche Ablauf des Liedes gespielt; das Feld zeigt ihn grau an. Verwende
+die Kennungen der Abschnitte, wie sie in der Ablaufkarte des Liedes stehen (siehe
+[Das Cantio-Format](Das-Cantio-Format#ablauf)). `C*2` spielt den Refrain zweimal.
+
+Das Lied selbst ändert sich dabei nicht, im Set der nächsten Woche kann es also anders laufen.
+
+## Notiz pro Lied
+
+**Notiz** neben jedem Lied ist für kurze Bemerkungen, die die Band im Set sieht: *„a cappella
+beginnen“*, *„Strophe 1 nur Klavier“*, *„Tonartwechsel vor dem letzten Refrain“*.
+
+## Ein Set spielen
+
+**Spielen** öffnet das erste Lied. Tippst du im Set auf den Titel eines Liedes, öffnet sich das Set bei
+diesem Lied.
+
+<p align="center">
+  <img src="images/de/play.webp" width="760" alt="Das Set spielen: Blessed Assurance in E♭, der Tonart für alle, oben 3 / 4 · Sonntagsgottesdienst, unten Vorheriges und Nächstes: Amazing Grace">
+</p>
+
+- Die Leiste zeigt die Position, zum Beispiel *3 / 4 · Sonntagsgottesdienst*.
+- Wisch seitlich durch die Seiten; nach der letzten Seite kommt das nächste Lied.
+- **Vorheriges** und **Nächstes: Amazing Grace** unten wechseln zwischen den Liedern.
+- Auch Pedale und Tastatur blättern Seiten und Lieder um (siehe
+  [Lieder ansehen](Lieder-ansehen#seiten-und-lieder-wechseln)).
+
+Ändert die Lobpreisleitung während der Probe die Reihenfolge des Sets oder eine Tonart, ist das sofort
+auf jedem Gerät.
+
+<p align="center">
+  <img src="images/de/play-phone.webp" width="300" alt="Ein Set auf dem Handy spielen: Lobe den Herren als erstes von vier Liedern">
+</p>
+
+## Duplizieren, verschieben, löschen, drucken
+
+Die Knöpfe oben in einem Set:
+
+- **Drucken / PDF** druckt alle Lieder des Sets in Tonart und Ablauf des Sets, jedes auf einer eigenen
+  Seite (siehe [Drucken und exportieren](Drucken-und-exportieren)).
+- **Set duplizieren** legt eine Kopie an, zum Beispiel als Ausgangspunkt für den nächsten Sonntag.
+- Der **Mülleimer** löscht das Set. Es verschwindet für alle im Team; die Lieder bleiben.
+
+**Gehört zu** verschiebt das Set in eine andere Bibliothek, zum Beispiel aus deinen persönlichen Sets ins
+Team, sobald es fertig ist. Lieder, die die Zielbibliothek noch nicht hat, werden dorthin kopiert;
+Cantional sagt dir, wie viele es sind, bevor du mit **Verschieben** bestätigst.
+
+## Wenn jemand ein Set ändert
+
+Wird ein Set angelegt, geändert oder gelöscht, sehen alle im Team einen kurzen Hinweis wie *„Anna hat das
+Set „Sonntagsgottesdienst“ geändert.“*, mit **Öffnen**.

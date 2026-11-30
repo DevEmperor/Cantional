@@ -1,0 +1,115 @@
+*Deutsch: [Darstellung und Stile](Darstellung-und-Stile)*
+
+Every musician needs something different on the stand: the drummer wants the song order big, the
+singer only the lyrics, the keyboarder the chords and a cue for the second chorus. In Cantional each
+person sets this up for themselves. Nothing here changes the chart for the others.
+
+## The Display window
+
+Tap **Display** in the bar of a song.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="images/en/song-display.webp" width="300" alt="The Display window: style profile, text size, layout, content, order, language, instrument cues"><br><sub>Top of the window</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: language, instrument cues, show notes and annotations, print annotations"><br><sub>Further down</sub></td>
+  </tr>
+</table>
+
+| Setting | What it does | Applies to |
+| --- | --- | --- |
+| **Style profile** | Fonts, colours and layout of the chart, see [Styles](#styles). **Customize** opens the style editor | this device |
+| **Text size** | Smaller or larger, from 50 % to 250 % | this song |
+| **Layout** | **Pages** side by side or **Scroll** down in one column, see [Reading songs](Reading-songs#pages-or-scrolling) | this device |
+| **Content** | **Chords and lyrics**, **Lyrics only** (for singers and for projecting) or **Chords only** (the chord rows with the section names, for the band) | this song |
+| **Order** | Which song order is played, see below | this song |
+| **Language** | **Original**, a translation, or **Original and** the translation below it | this song |
+| **Instrument cues** | **Show all**, **Show none**, or only the cues for your instrument | this device |
+| **Show notes and annotations** | Your own and the team's [annotations](Annotations) in the song | this device |
+| **Print annotations** | Annotations on printouts and PDFs, see [Printing](Printing-and-exporting) | this device |
+
+"This song" settings are remembered per song and follow you to all your devices; "this device" settings
+stay on the device you set them on.
+
+### Order
+
+Many songs are written once but played in a longer order, for example
+`Intro, Verse 1, Chorus, Verse 2, Chorus, Bridge, Chorus, Chorus`. In the song this is the line
+`{flow: …}` (see [The Cantio format](Cantio-format#song-order)). Under **Order** you choose:
+
+- **Default**: the song's usual order, shown with its parts, for example *Default: I V1 V2 V1*,
+- other named orders the song offers, for example a short one for communion,
+- **As written**: every part once, as it stands in the text.
+
+In a set, the worship leader can fix the order for everyone (see [Sets](Sets#order)). The window then
+shows *"Order in the set: V1 C V2 C B C"* instead of the choice.
+
+The song map at the top of the chart always shows the order that is played, and repeated parts are
+written out again so you never have to jump back.
+
+### Language
+
+When a song contains a translation (see [The Cantio format](Cantio-format#translations)), choose
+**Original**, the other language (for example **EN**), or **Original and EN**, which shows the
+translation below each part of the original, in its own style (smaller and in italics unless your style
+says otherwise).
+
+### Instrument cues
+
+Songs can contain cues for single instruments, for example *Drums: cymbals only* or *Keys: alone in
+verse 1*. Choose your instrument (**Drums**, **Bass**, **Guitar**, **Keys**, **Vocals**, **Tech**) to see
+only your cues, **Show all** to see every cue, or **Show none**.
+
+## Styles
+
+A style decides how a chart looks: fonts, sizes, colours, spacing, columns, and how chords, section
+names and cues are shown. Cantional comes with four:
+
+| Style | For |
+| --- | --- |
+| **Light** | Daylight, the default |
+| **Dark** | Dark rooms, evening services |
+| **Stage** | The stage: large, bold, yellow chords on black |
+| **Print** | Paper, also used for printing |
+
+**Automatic (light/dark)** follows the appearance of the device: Light by day, Dark when the device is in
+dark mode.
+
+<p align="center">
+  <img src="images/en/song-dark.webp" width="760" alt="A song in the Stage style: white lyrics and yellow chords on black">
+</p>
+
+### Your own style
+
+Open **Settings → Song display → Edit styles**, or **Display → Customize** in a song.
+
+<p align="center">
+  <img src="images/en/styles.webp" width="760" alt="The style editor: the style Light with Copy as my own style, settings for the page, and a preview of a song on the right">
+</p>
+
+1. Choose a built-in style at the top and press **Copy as my own style**. Built-in styles can't be
+   changed, your copies can.
+2. Give it a **Name** and switch on **Use on this device**.
+3. Change what you like. The preview on the right (on a phone, below) shows a real song right away.
+
+What you can set:
+
+- **Page:** background and text colour, font, number of **Columns** (or *Automatic, as many as fit*),
+  **Base size**, **Line height**, **Minimum column width**, **Margin**, **Space between sections** and the
+  **Song map above the song**.
+- **Title**, **Details below the title**, **Section names**, **Lyrics**, **Chords**, **Comments**,
+  **Instrument cues** and **Translation**, each with **Show**, **Font**, **Size**, **Weight**, **Colour**,
+  **Italic** and **Capitals**. Section names can be written **Full (Verse 1)** or **Short (V1)**; chords
+  stand **Above the lyrics** or **Inline**.
+- **Sections by type:** a **Background**, an **Edge bar** and an **Indent** per kind of section, for
+  example a red bar beside every chorus and a grey background behind the bridge.
+
+Fonts to choose from include Atkinson Hyperlegible (very legible), Literata (serif), and the system's
+humanist, serif, rounded, condensed and monospace fonts.
+
+Your styles sync between your devices. Each device decides which style it uses, so the tablet on the
+stage can use *Stage* while your phone uses *Light*. **Export** saves a style as a file to share with
+others; **Import** reads one.
+
+<p align="center">
+  <img src="images/en/styles-phone.webp" width="300" alt="The style editor on a phone">
+</p>

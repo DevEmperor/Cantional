@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { SetData, SongData } from '@cantional/sync';
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
-  import { IconPlay, IconPlus, IconUpload } from '../lib/icons.ts';
+  import { helpUrl } from '../lib/help.ts';
+  import { IconHelp, IconPlay, IconPlus, IconUpload } from '../lib/icons.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { createSet, createSong, newSongText } from '../lib/songs.ts';
   import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
@@ -148,6 +149,7 @@
           <a class="btn" href={store.user ? '/team' : '/register'}>{store.user ? t('team.create') : t('auth.register')}</a>
         </li>
       </ol>
+      <a class="guide" href={helpUrl('gettingStarted')} target="_blank" rel="noopener"><IconHelp size={18} />{t('help.gettingStarted')}</a>
     </section>
   {:else}
     <section class="next" aria-labelledby="next-h">
@@ -257,6 +259,13 @@
   }
   .steps p {
     margin: 2px 0 0;
+  }
+  .guide {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    margin-top: var(--s4);
+    font-weight: 600;
   }
   .steps .grow {
     min-width: min(100%, 15rem);

@@ -1,0 +1,75 @@
+*Deutsch: [Einstellungen und Konto](Einstellungen-und-Konto)*
+
+**Settings** holds your account, how songs are shown on this device, the interface, your data, help and
+information about Cantional.
+
+<p align="center">
+  <img src="images/en/settings.webp" width="760" alt="The settings on a computer: Account, Song display, Music, Interface, Data, Help and About Cantional">
+</p>
+
+## Account
+
+- **Name**: shown to your team next to your changes. Change it and press **Save**.
+- **E-mail**: **Change** sends a confirmation link to the new address. Until you open it, your current
+  address stays active, and Settings says *"New address … is waiting for confirmation."* You need your
+  password for this.
+- **Change password**: enter your current and your new password (at least 8 characters). Forgot the
+  current one? **Send link by e-mail** sends a link to set a new one.
+- **Sign out** signs you out on this device and removes your libraries from it, for example on a
+  borrowed iPad. They come back when you sign in again. Sign out while you are online, so changes that
+  are still waiting on the device are sent first.
+
+**Delete account** is at the bottom, under *About Cantional*. Your account and your personal library are
+deleted, as are teams you own alone. Hand over teams you want to keep first (see [Teams](Teams#members)).
+This needs your password and cannot be undone.
+
+## Song display
+
+These settings apply to this device. Styles themselves sync between your devices.
+
+| Setting | What it does |
+| --- | --- |
+| **Style profile** | Which style this device uses; **Edit styles** opens the style editor. See [Display and styles](Display-and-styles#styles) |
+| **Layout** | **Pages** side by side or **Scroll** in one column. See [Reading songs](Reading-songs#pages-or-scrolling) |
+| **Turn pages by tapping the left or right edge** | In addition to swiping: tap left to go back, right to go forward |
+| **Swap tap zones (left goes forward)** | For use with the left hand |
+| **Keep the screen on while playing** | The screen doesn't dim while a song is open. Bluetooth pedals work as arrow keys or page up/down |
+
+## Music
+
+| Setting | What it does |
+| --- | --- |
+| **Chord notation** | Letters, German (H and B), Nashville numbers, Roman numerals or Solfège, for all songs. You can change it for single songs while playing. See [Key and capo](Key-and-capo#chord-notation) |
+| **Show accidentals as ♯ and ♭** | F♯ instead of F#, B♭ instead of Bb |
+
+## Interface
+
+| Setting | What it does |
+| --- | --- |
+| **Language** | Deutsch or English |
+| **Size of controls** | Small, Normal, Large or Extra large: buttons and texts of the interface, not the songs |
+| **Appearance** | **Same as system**, **Light** or **Dark** |
+| **Accent colour** | Red, Blue, Green, Violet, Orange or Graphite for buttons and highlights |
+| **Reduce motion** | Turns off transitions and animations, for example the sliding of pages |
+
+## Data
+
+- How many songs and sets are stored on this device, whether the browser keeps them permanently, and
+  how much space they use. **Request persistence** asks the browser to keep them (see
+  [Sync and offline](Sync-and-offline#keep-the-songs-on-the-device)).
+- One download button per library for a complete copy (see
+  [Printing and exporting](Printing-and-exporting#a-copy-of-a-whole-library)).
+
+## Help
+
+**Open the guide** opens this guide in the language of the interface. On tablets and computers, **Help**
+at the bottom of the sidebar does the same.
+
+## About Cantional
+
+The version you are using, the licence, and links to the **Source code on GitHub** and to
+**What's new**.
+
+<p align="center">
+  <img src="images/en/settings-phone.webp" width="300" alt="The settings on a phone">
+</p>

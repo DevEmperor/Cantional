@@ -2,7 +2,8 @@
   import type { Snippet } from 'svelte';
   import { route } from '../lib/router.svelte.ts';
   import { t } from '../lib/i18n.svelte.ts';
-  import { IconHome, IconSets, IconSettings, IconShield, IconSongs, IconTeam } from '../lib/icons.ts';
+  import { helpUrl } from '../lib/help.ts';
+  import { IconHelp, IconHome, IconSets, IconSettings, IconShield, IconSongs, IconTeam } from '../lib/icons.ts';
   import { store } from '../lib/store.svelte.ts';
   import SyncBadge from './SyncBadge.svelte';
 
@@ -32,7 +33,14 @@
         </a>
       {/each}
     </div>
-    <div class="side-foot"><SyncBadge /></div>
+    <div class="side-foot">
+      <!-- The guide opens in a new tab; on phones it is under Settings. -->
+      <a href={helpUrl()} class="nav-item" target="_blank" rel="noopener">
+        <IconHelp size={21} strokeWidth={1.75} />
+        <span>{t('nav.help')}</span>
+      </a>
+      <div class="sync"><SyncBadge /></div>
+    </div>
   </nav>
 
   <main class="content">
@@ -157,6 +165,10 @@
     }
     .side-foot {
       margin-top: auto;
+      display: grid;
+      gap: 8px;
+    }
+    .sync {
       display: flex;
       justify-content: center;
     }
@@ -195,7 +207,7 @@
       font-size: 0.98rem;
       text-align: left;
     }
-    .side-foot {
+    .sync {
       justify-content: flex-start;
       padding: 8px 12px;
     }

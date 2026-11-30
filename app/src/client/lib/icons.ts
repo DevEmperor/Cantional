@@ -31,6 +31,7 @@ export { default as IconRestore } from '@lucide/svelte/icons/rotate-ccw';
 export { default as IconNote } from '@lucide/svelte/icons/sticky-note';
 export { default as IconMetronome } from '@lucide/svelte/icons/metronome';
 export { default as IconExternal } from '@lucide/svelte/icons/external-link';
+export { default as IconHelp } from '@lucide/svelte/icons/circle-question-mark';
 export { default as IconPen } from '@lucide/svelte/icons/pen-line';
 export { default as IconHighlighter } from '@lucide/svelte/icons/highlighter';
 export { default as IconEraser } from '@lucide/svelte/icons/eraser';

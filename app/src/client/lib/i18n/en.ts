@@ -6,7 +6,14 @@ const en: Record<string, string> = {
   'nav.team': 'Team',
   'nav.settings': 'Settings',
   'nav.admin': 'Admin',
+  'nav.help': 'Help',
   'title.edit': 'Edit {title}',
+
+  'help.title': 'Help',
+  'help.text': 'The guide explains every function step by step, with pictures – in English and German.',
+  'help.open': 'Open the guide',
+  'help.gettingStarted': 'Read the guide',
+  'help.cantio': 'Full description in the guide',
 
   'admin.tab.overview': 'Overview',
   'admin.tab.users': 'Users',

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 – 2026-11-30
+
+- A guide for every function, in English and German, with pictures of every screen: [Cantional guide](https://github.com/DevEmperor/Cantional/wiki) · [Anleitung auf Deutsch](https://github.com/DevEmperor/Cantional/wiki/Anleitung).
+- The app links to it: **Settings → Help**, **Help** at the bottom of the sidebar on tablets and computers, the first steps on the start page, and the Cantio reference in the editor (opens the format page in the guide).
+
 ## 0.7.0 – 2026-11-30
 
 - One song, many libraries: a song in your personal library and in teams is the same song. A change in one library – yours or a team member's – reaches every other library where you may edit songs, and with it every set. Only **Duplicate** makes a version that stays apart.

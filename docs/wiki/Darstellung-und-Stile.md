@@ -1,0 +1,121 @@
+*English: [Display and styles](Display-and-styles)*
+
+Jeder in der Band braucht etwas anderes auf dem Notenständer: Der Schlagzeuger will den Ablauf groß sehen,
+die Sängerin nur den Text, der Keyboarder die Akkorde und einen Hinweis für den zweiten Refrain. In
+Cantional stellt sich das jede Person selbst ein. Nichts davon ändert das Liedblatt für die anderen.
+
+## Das Fenster „Darstellung“
+
+Tippe in der Leiste eines Liedes auf **Darstellung**.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="images/de/song-display.webp" width="300" alt="Das Fenster „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen und Anmerkungen anzeigen"><br><sub>Oberer Teil des Fensters</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen und Anmerkungen anzeigen, Anmerkungen mitdrucken"><br><sub>Weiter unten</sub></td>
+  </tr>
+</table>
+
+| Einstellung | Was sie tut | Gilt für |
+| --- | --- | --- |
+| **Stilprofil** | Schriften, Farben und Aufbau des Liedblatts, siehe [Stile](#stile). **Anpassen** öffnet den Stil-Editor | dieses Gerät |
+| **Schriftgröße** | Kleiner oder größer, von 50 % bis 250 % | dieses Lied |
+| **Anordnung** | **Seiten** nebeneinander oder **Scrollen** nach unten in einer Spalte, siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) | dieses Gerät |
+| **Inhalt** | **Akkorde und Text**, **Nur Text** (für Sänger und für die Projektion) oder **Nur Akkorde** (die Akkordzeilen mit den Abschnittsnamen, für die Band) | dieses Lied |
+| **Ablauf** | Welcher Ablauf gespielt wird, siehe unten | dieses Lied |
+| **Sprache** | **Original**, eine Übersetzung oder **Original und** die Übersetzung darunter | dieses Lied |
+| **Hinweise für Instrumente** | **Alle zeigen**, **Keine zeigen** oder nur die Hinweise für dein Instrument | dieses Gerät |
+| **Notizen und Anmerkungen anzeigen** | Deine eigenen [Anmerkungen](Anmerkungen) und die des Teams im Lied | dieses Gerät |
+| **Anmerkungen mitdrucken** | Anmerkungen auf Ausdrucken und PDFs, siehe [Drucken](Drucken-und-exportieren) | dieses Gerät |
+
+Einstellungen für „dieses Lied“ merkt sich Cantional für jedes Lied einzeln, und sie folgen dir auf alle
+deine Geräte. Einstellungen für „dieses Gerät“ bleiben auf dem Gerät, auf dem du sie gewählt hast.
+
+### Ablauf
+
+Viele Lieder sind einmal aufgeschrieben, werden aber in einem längeren Ablauf gespielt, zum Beispiel
+`Intro, Strophe 1, Refrain, Strophe 2, Refrain, Bridge, Refrain, Refrain`. Im Lied ist das die Zeile
+`{flow: …}` (siehe [Das Cantio-Format](Das-Cantio-Format#ablauf)). Unter **Ablauf** wählst du:
+
+- **Standard**: den üblichen Ablauf des Liedes, angezeigt mit seinen Teilen, zum Beispiel
+  *Standard: I V1 V2 V1*,
+- weitere benannte Abläufe, die das Lied anbietet, zum Beispiel einen kurzen fürs Abendmahl,
+- **Wie notiert**: jeden Teil einmal, so wie er im Text steht.
+
+In einem Set kann die Lobpreisleitung den Ablauf für alle festlegen (siehe
+[Sets planen](Sets-planen#ablauf)). Das Fenster zeigt dann statt der Auswahl
+*„Ablauf im Set: V1 C V2 C B C“*.
+
+Die Ablaufkarte oben auf dem Liedblatt zeigt immer den Ablauf, der gespielt wird. Wiederholte Teile sind
+noch einmal ausgeschrieben, damit du nie zurückspringen musst.
+
+### Sprache
+
+Enthält ein Lied eine Übersetzung (siehe [Das Cantio-Format](Das-Cantio-Format#übersetzungen)), wähle
+**Original**, die andere Sprache (zum Beispiel **EN**) oder **Original und EN**. Dann steht die Übersetzung
+unter jedem Teil des Originals, in ihrem eigenen Stil (kleiner und kursiv, wenn dein Stil nichts anderes
+festlegt).
+
+### Hinweise für Instrumente
+
+Lieder können Hinweise für einzelne Instrumente enthalten, zum Beispiel *Schlagzeug: nur Becken* oder
+*Keys: in Strophe 1 allein*. Wähle dein Instrument (**Schlagzeug**, **Bass**, **Gitarre**, **Keys**,
+**Gesang**, **Technik**), um nur deine Hinweise zu sehen, **Alle zeigen**, um jeden Hinweis zu sehen, oder
+**Keine zeigen**.
+
+## Stile
+
+Ein Stil bestimmt, wie ein Liedblatt aussieht: Schriften, Größen, Farben, Abstände, Spalten und wie
+Akkorde, Abschnittsnamen und Hinweise dargestellt werden. Cantional bringt vier Stile mit:
+
+| Stil | Für |
+| --- | --- |
+| **Hell** | Tageslicht, die Voreinstellung |
+| **Dunkel** | Dunkle Räume, Abendgottesdienste |
+| **Bühne** | Die Bühne: groß, fett, gelbe Akkorde auf Schwarz |
+| **Druck** | Papier, wird auch beim Drucken verwendet |
+
+**Automatisch (hell/dunkel)** richtet sich nach dem Erscheinungsbild des Geräts: *Hell* bei Tag, *Dunkel*,
+wenn das Gerät auf den dunklen Modus gestellt ist.
+
+<p align="center">
+  <img src="images/de/song-dark.webp" width="760" alt="Ein Lied im Stil „Bühne“: weißer Text und gelbe Akkorde auf Schwarz">
+</p>
+
+### Eigener Stil
+
+Öffne **Einstellungen → Darstellung der Lieder → Stile bearbeiten** oder in einem Lied
+**Darstellung → Anpassen**.
+
+<p align="center">
+  <img src="images/de/styles.webp" width="760" alt="Der Stil-Editor: der Stil „Hell“ mit „Als eigenen Stil kopieren“, Einstellungen für die Seite und rechts die Vorschau eines Liedes">
+</p>
+
+1. Wähle oben einen mitgelieferten Stil und drück **Als eigenen Stil kopieren**. Mitgelieferte Stile
+   lassen sich nicht ändern, deine Kopien schon.
+2. Trag unter **Name** einen Namen ein und schalte **Auf diesem Gerät verwenden** ein.
+3. Ändere, was du möchtest. Die Vorschau rechts (auf dem Handy darunter) zeigt sofort ein echtes Lied.
+
+Was du einstellen kannst:
+
+- **Seite:** Hintergrund- und Textfarbe, Schrift, Anzahl der **Spalten** (oder *Automatisch, so viele wie
+  passen*), **Grundgröße**, **Zeilenabstand**, **Mindestbreite einer Spalte**, **Rand**, **Abstand zwischen
+  Abschnitten** und die **Ablaufkarte über dem Lied**.
+- **Titel**, **Angaben unter dem Titel**, **Abschnittsnamen**, **Liedtext**, **Akkorde**, **Kommentare**,
+  **Hinweise für Instrumente** und **Übersetzung**, jeweils mit **Anzeigen**, **Schrift**, **Größe**,
+  **Stärke**, **Farbe**, **Kursiv** und **Großbuchstaben**. Abschnittsnamen können
+  **Ausgeschrieben (Strophe 1)** oder **Kurz (V1)** erscheinen; Akkorde stehen **Über dem Text** oder
+  **In der Zeile**.
+- **Abschnitte nach Art:** ein **Hintergrund**, ein **Randstrich** und ein **Einzug** für jede Art von
+  Abschnitt, zum Beispiel ein roter Strich neben jedem Refrain und ein grauer Hintergrund hinter der Bridge.
+
+Als Schriften gibt es unter anderem Atkinson Hyperlegible (gut lesbar), Literata (Serif) und die
+Systemschriften Humanistisch, Serif, Abgerundet, Schmal und Festbreite.
+
+Deine Stile werden zwischen deinen Geräten synchronisiert. Jedes Gerät entscheidet selbst, welchen Stil es
+verwendet. So kann das Tablet auf der Bühne *Bühne* nutzen, während dein Handy *Hell* nutzt.
+**Exportieren** speichert einen Stil als Datei, die du mit anderen teilen kannst; **Importieren** liest
+eine solche Datei ein.
+
+<p align="center">
+  <img src="images/de/styles-phone.webp" width="300" alt="Der Stil-Editor auf dem Handy">
+</p>

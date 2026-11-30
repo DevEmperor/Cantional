@@ -1,0 +1,387 @@
+// Takes every picture of the user guide (docs/wiki/images/<locale>/<name>.webp) with headless Chromium
+// against the local development server, signed in with the first local test account. Development tool only.
+//
+//   node app/scripts/wiki-shots.mjs              all pictures in English and German
+//   node app/scripts/wiki-shots.mjs song-key …   only these pictures
+//
+// Environment: BASE (default http://localhost:5180), LOCALES (default "en,de").
+//
+// Before the first picture it adds the public-domain songs from wiki-seed.json to the test team and moves
+// the demo sets to upcoming dates, so the pictures come out the same whenever they are retaken. Retake the
+// pictures whenever a change shows on one of them, and keep the names: the wiki pages refer to them.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const BASE = process.env.BASE ?? 'http://localhost:5180';
+const LOCALES = (process.env.LOCALES ?? 'en,de').split(',');
+const OUT = new URL('../../docs/wiki/images/', import.meta.url).pathname;
+const only = process.argv.slice(2);
+
+// Device sizes: [width, height, device pixel ratio, touch device]
+const SIZES = {
+  phone: [390, 844, 2, true],
+  tablet: [1180, 820, 1, true],
+  desktop: [1280, 800, 1, false],
+};
+
+const account = JSON.parse(readFileSync(new URL('./dev-accounts.example.json', import.meta.url), 'utf8')).accounts[0];
+const seed = JSON.parse(readFileSync(new URL('./wiki-seed.json', import.meta.url), 'utf8'));
+
+// ---------- Sign in and find the libraries ----------
+const login = await fetch(`${BASE}/api/auth/login`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'X-Cantional': '1' },
+  body: JSON.stringify({ email: account.email, password: account.password }),
+});
+const cookie = /cantional_session=([^;]+)/.exec(login.headers.get('set-cookie') ?? '')?.[1];
+if (!cookie) throw new Error('login failed: ' + login.status);
+const me = await (await fetch(`${BASE}/api/auth/me`, { headers: { Cookie: `cantional_session=${cookie}`, 'X-Cantional': '1' } })).json();
+const TEAM = me.rooms.find((r) => !r.personal)?.id;
+if (!TEAM) throw new Error('the test account needs a team');
+
+// ---------- The pictures ----------
+// route: page to open; run: script run in the page afterwards (helpers in `__w`, see HELPERS below);
+// full: the whole page instead of the screen; theme: 'dark'; settings: device settings for this picture.
+const song = (id) => `/song/${TEAM}/${id}`;
+// The headless browser never gets persistent storage; its notice would crowd most pictures.
+const QUIET = '.notice.warn { display: none !important; }';
+const SHOTS = [
+  // Getting started
+  { name: 'register', size: 'phone', route: '/register', loggedOut: true },
+  { name: 'home', size: 'tablet', route: '/', css: QUIET },
+  { name: 'home-phone', size: 'phone', route: '/' },
+  { name: 'home-dark', size: 'desktop', route: '/', theme: 'dark', css: QUIET },
+
+  // Songs and import
+  { name: 'library', size: 'tablet', route: '/library', run: `await __w.team()` },
+  { name: 'library-phone', size: 'phone', route: '/library', run: `await __w.team()` },
+  { name: 'library-search', size: 'phone', route: '/library', run: `await __w.team(); const { settings } = await __w.mod('settings.svelte.ts'); await __w.type('input[type=search]', settings.locale === 'de' ? 'heilig' : 'holy')` },
+  { name: 'import', size: 'desktop', route: '/library?import=1', run: `await __w.team()` },
+  {
+    name: 'import-paste',
+    size: 'desktop',
+    route: '/library?import=1',
+    run: `await __w.team(); await __w.press('import.paste'); await __w.type('textarea', ${JSON.stringify(
+      'Doxology\nKey - G | Tempo - 80 | Time - 4/4\n\nVerse\nG          D      Em       C   D\nPraise God, from whom all blessings flow;\nG          C       D        G\nPraise Him, all creatures here below;\n',
+    )}); await __w.press('import.check'); await __w.sleep(600); __w.scrollSheet(9999)`,
+  },
+
+  // Reading a song
+  { name: 'song-tablet', size: 'tablet', route: song('etgnBpaoajT2Piw2') },
+  { name: 'song-phone', size: 'phone', route: song('DemoBlessedAssur') },
+  { name: 'song-dark', size: 'tablet', route: song('WikiHolyHolyHoly'), settings: { profileId: 'stage' } },
+  { name: 'song-scroll', size: 'phone', route: song('etgnBpaoajT2Piw2'), settings: { pageMode: 'scroll' } },
+  { name: 'song-more', size: 'phone', route: song('DemoBlessedAssur'), run: `await __w.press('common.more')` },
+  { name: 'song-history', size: 'desktop', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('common.more'); await __w.press('song.history'); await __w.sleep(1200)` },
+
+  // Key, capo and notation
+  { name: 'song-key', size: 'phone', route: song('DemoBlessedAssur'), run: `await __w.press('song.keyAndCapo')` },
+  { name: 'song-nashville', size: 'phone', route: song('DemoBlessedAssur'), settings: { notation: 'nashville' } },
+  { name: 'song-german', size: 'phone', route: song('WikiHolyHolyHoly'), settings: { notation: 'german' } },
+
+  // Display and styles
+  { name: 'song-display', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('song.display')` },
+  { name: 'song-display-more', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('song.display'); __w.scrollSheet(9999)` },
+  { name: 'styles', size: 'desktop', route: '/settings/style' },
+  { name: 'styles-phone', size: 'phone', route: '/settings/style' },
+
+  // Annotations
+  { name: 'annotations', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
+  { name: 'annotations-phone', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
+  { name: 'annotations-select', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes(); await __w.press('ann.select'); __w.key('a', { ctrlKey: true })` },
+
+  // Metronome
+  { name: 'metronome', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.metronome()` },
+
+  // Editing
+  { name: 'editor', size: 'desktop', route: song('etgnBpaoajT2Piw2') + '/edit', run: `await __w.sleep(800)` },
+  { name: 'editor-phone', size: 'phone', route: song('WikiStilleNacht0') + '/edit', run: `await __w.sleep(800)` },
+
+  // Sets
+  { name: 'sets', size: 'tablet', route: '/sets', run: `await __w.team()` },
+  { name: 'set-edit', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, full: true },
+  { name: 'set-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001` },
+  { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong')` },
+  { name: 'play', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2` },
+  { name: 'play-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/0` },
+
+  // Teams
+  { name: 'team', size: 'desktop', route: `/team/${TEAM}`, full: true },
+  { name: 'team-phone', size: 'phone', route: `/team/${TEAM}` },
+
+  // Settings
+  { name: 'settings', size: 'desktop', route: '/settings', full: true },
+  { name: 'settings-phone', size: 'phone', route: '/settings' },
+];
+
+// ---------- Helpers available in the page as __w ----------
+const HELPERS = `
+window.__w = (() => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The app's own module instances (the URL with Vite's ?t= query), not fresh copies.
+  const mod = (name) => {
+    const url = performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/client/lib/' + name));
+    return import(url ?? '/src/client/lib/' + name);
+  };
+  const t = async (k, p) => (await mod('i18n.svelte.ts')).t(k, p);
+  const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  async function find(k, p) {
+    const label = await t(k, p);
+    const scope = document.querySelector('dialog[open]') ?? document;
+    const els = [...scope.querySelectorAll('button, a, summary, [role=radio]')].filter(visible);
+    return els.find((e) => e.getAttribute('aria-label') === label || e.title === label)
+      ?? els.find((e) => e.textContent.trim() === label)
+      ?? els.find((e) => e.textContent.trim().startsWith(label));
+  }
+  async function press(k, p) {
+    for (let i = 0; i < 20; i++) {
+      const el = await find(k, p);
+      if (el) { el.click(); await sleep(600); return; }
+      await sleep(150);
+    }
+    throw new Error('not found: ' + k);
+  }
+  async function type(selector, text) {
+    const el = document.querySelector('dialog[open] ' + selector) ?? document.querySelector(selector);
+    if (!el) throw new Error('no field ' + selector);
+    el.focus();
+    el.value = text;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(500);
+  }
+  const key = (k, mods = {}) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...mods }));
+  const scrollSheet = (y) => document.querySelector('dialog[open] .body')?.scrollTo(0, y);
+  // The library shown is the team's.
+  async function team() {
+    const { store } = await mod('store.svelte.ts');
+    store.activeRoom = ${JSON.stringify(TEAM)};
+    await sleep(500);
+  }
+  // Drawing mode: on phones "Notes" is in the "More" menu.
+  async function notes() {
+    const el = await find('notes.title');
+    if (el) { el.click(); await sleep(800); return; }
+    await press('common.more');
+    await press('notes.title');
+    await sleep(400);
+  }
+  async function metronome() {
+    const el = await find('metro.title');
+    if (el) { el.click(); await sleep(600); return; }
+    await press('common.more');
+    await press('metro.title');
+  }
+  return { sleep, mod, t, find, press, type, key, scrollSheet, team, notes, metronome };
+})();
+// Test accounts are admins locally; normal users do not have this area.
+addEventListener('DOMContentLoaded', () => {
+  const s = document.createElement('style');
+  s.textContent = 'a[href="/admin"] { display: none !important; }';
+  document.head.append(s);
+});
+`;
+
+// Seed: the public-domain songs and upcoming dates for the demo sets.
+const SEED = `(async () => {
+  await __w.sleep(500);
+  const { store } = await __w.mod('store.svelte.ts');
+  const team = ${JSON.stringify(TEAM)};
+  for (const s of ${JSON.stringify(seed.songs)}) {
+    const e = store.get(team, 'song', s.id);
+    if (!e?.data || e.deleted || e.data.text !== s.text) store.put(team, 'song', s.id, { text: s.text });
+  }
+  const day = (d) => d.toISOString().slice(0, 10);
+  const now = new Date();
+  const sunday = new Date(now); sunday.setDate(now.getDate() + ((7 - now.getDay()) % 7 || 7));
+  const sunSet = store.get(team, 'set', 'DemoSundaySet001');
+  if (sunSet?.data && sunSet.data.date !== day(sunday)) store.put(team, 'set', 'DemoSundaySet001', { ...sunSet.data, date: day(sunday) });
+  const xmas = store.get(team, 'set', 'DemoChristmasSet');
+  if (xmas?.data) {
+    let year = now.getFullYear();
+    if (now > new Date(year, 11, 24, 18)) year++;
+    const items = [...xmas.data.items];
+    for (const id of ${JSON.stringify(seed.christmas)}) {
+      if (!items.some((i) => i.songId === id)) items.push({ id: 'w' + id.slice(4, 10), type: 'song', songId: id, roomId: team });
+    }
+    const date = year + '-12-24';
+    if (xmas.data.date !== date || items.length !== xmas.data.items.length) store.put(team, 'set', 'DemoChristmasSet', { ...xmas.data, date, items });
+  }
+  await __w.sleep(2500);
+  return 'seeded';
+})()`;
+
+// Demo texts in the language of the pictures: team name, the Sunday set, and two annotations. A text
+// placed after a section name keeps its distance in em, so it moves right for the longer "Strophe 1".
+const DEMO = {
+  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', piano: ['Piano only, band from verse 2', 3.64], softer: 'softer' },
+  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', piano: ['Nur Klavier, Band ab Strophe 2', 4.7], softer: 'leiser' },
+};
+const ME = me.rooms.find((r) => r.personal)?.id;
+async function localize(locale) {
+  const d = DEMO[locale] ?? DEMO.en;
+  await fetch(`${BASE}/api/orgs/${TEAM.replace(/^o_/, '')}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'X-Cantional': '1', Cookie: `cantional_session=${cookie}` },
+    body: JSON.stringify({ name: d.team }),
+  });
+  return evaluate(`(async () => {
+    const { store } = await __w.mod('store.svelte.ts');
+    const d = ${JSON.stringify(d)}, team = ${JSON.stringify(TEAM)}, me = ${JSON.stringify(ME)};
+    const sun = store.get(team, 'set', 'DemoSundaySet001')?.data;
+    if (sun) {
+      const text = { h1: d.h1, h2: d.h2, n1: d.n1 };
+      const items = sun.items.map((i) => (text[i.id] ? { ...i, title: text[i.id] } : i.id === 's4' ? { ...i, notes: d.s4 } : i));
+      store.put(team, 'set', 'DemoSundaySet001', { ...sun, title: d.title, place: d.place, items });
+    }
+    const xmas = store.get(team, 'set', 'DemoChristmasSet')?.data;
+    if (xmas) store.put(team, 'set', 'DemoChristmasSet', { ...xmas, title: d.xmas });
+    const relabel = (room, id, fn) => {
+      const n = store.get(room, 'note', id)?.data;
+      if (n?.items) store.put(room, 'note', id, { ...n, items: n.items.map((i) => (i.type === 'text' ? fn(i) : i)) });
+    };
+    relabel(team, 'a_etgnBpaoajT2Piw2', (i) => (i.id === '4kCPjTjn7k' ? { ...i, text: d.piano[0], x: d.piano[1] } : i));
+    relabel(me, 'a_etgnBpaoajT2Piw2', (i) => (i.id === 'nMvuE6EBmN' ? { ...i, text: d.softer } : i));
+    await __w.sleep(2500);
+    return 'demo texts: ' + ${JSON.stringify(locale)};
+  })()`);
+}
+
+// ---------- Browser ----------
+// One browser per language: date and time fields follow the language the browser was started with.
+const work = join(tmpdir(), `cantional-wiki-${process.pid}`);
+mkdirSync(work, { recursive: true });
+let chrome = null;
+let ws = null;
+let id = 0;
+const pending = new Map();
+// Never leave a headless browser behind, also when the run fails or is stopped.
+const cleanup = () => {
+  chrome?.kill();
+  rmSync(work, { recursive: true, force: true });
+};
+process.on('exit', cleanup);
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(1));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function startBrowser(locale) {
+  if (chrome) {
+    ws.close();
+    chrome.kill();
+    await sleep(500);
+  }
+  const port = 9300 + Math.floor(Math.random() * 500);
+  chrome = spawn(
+    'chromium',
+    [
+      '--headless=new',
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${join(work, 'profile-' + locale)}`,
+      `--lang=${locale === 'de' ? 'de-DE' : 'en-GB'}`,
+      '--no-first-run',
+      '--hide-scrollbars',
+      '--autoplay-policy=no-user-gesture-required',
+      'about:blank',
+    ],
+    // On Linux, Chromium takes its language from the environment rather than from --lang.
+    { stdio: 'ignore', env: { ...process.env, LANG: locale === 'de' ? 'de_DE.UTF-8' : 'en_GB.UTF-8', LANGUAGE: locale === 'de' ? 'de' : 'en_GB' } },
+  );
+  let target;
+  for (let i = 0; i < 50 && !target; i++) {
+    await sleep(200);
+    try {
+      target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
+    } catch {
+      // not up yet
+    }
+  }
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+  ws.addEventListener('message', (ev) => {
+    const msg = JSON.parse(ev.data);
+    // A "leave page?" prompt would block the next navigation forever.
+    if (msg.method === 'Page.javascriptDialogOpening') ws.send(JSON.stringify({ id: ++id, method: 'Page.handleJavaScriptDialog', params: { accept: true } }));
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg);
+      pending.delete(msg.id);
+    }
+  });
+  await send('Page.enable');
+  await send('Network.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: HELPERS });
+  await signIn();
+  // The first load syncs all libraries into the new browser.
+  await send('Page.navigate', { url: BASE + '/' });
+  await sleep(4000);
+}
+const send = (method, params = {}) =>
+  new Promise((resolve, reject) => {
+    const i = ++id;
+    pending.set(i, (m) => (m.error ? reject(new Error(`${method}: ${m.error.message}`)) : resolve(m.result)));
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+async function evaluate(expression) {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+  return r.result.value;
+}
+const host = new URL(BASE).hostname;
+const signIn = () => send('Network.setCookie', { name: 'cantional_session', value: cookie, domain: host, path: '/', httpOnly: true });
+
+const BASE_SETTINGS = { theme: 'system', profileId: 'auto', pageMode: 'pages', notation: 'english', tapZones: false, showNotes: true, uiScale: 1, accent: 'red', reduceMotion: false };
+const failed = [];
+let seeded = false;
+for (const locale of LOCALES) {
+  mkdirSync(join(OUT, locale), { recursive: true });
+  await startBrowser(locale);
+  if (!seeded) {
+    console.log(await evaluate(SEED));
+    seeded = true;
+  }
+  console.log(await localize(locale));
+  for (const shot of SHOTS) {
+    if (only.length && !only.includes(shot.name)) continue;
+    const [width, height, dpr, mobile] = SIZES[shot.size];
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: shot.theme ?? 'light' }] });    const settings = { ...BASE_SETTINGS, ...shot.settings, locale };
+    await evaluate(`localStorage.setItem('cantional.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('cantional.settings') || '{}'), ...${JSON.stringify(settings)} }))`);
+    if (shot.loggedOut) await send('Network.deleteCookies', { name: 'cantional_session', domain: host });
+    try {
+      await send('Page.navigate', { url: BASE + shot.route });
+      await sleep(2200);
+      if (shot.css) await evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(shot.css)} }))`);
+      if (shot.run) await evaluate(`(async () => { ${shot.run} })()`);
+      await sleep(700);
+      if (shot.full) {
+        // A screen as tall as the page, so the sidebar reaches down to its end as well.
+        const { cssContentSize } = await send('Page.getLayoutMetrics');
+        const full = Math.max(height, Math.ceil(cssContentSize.height));
+        await send('Emulation.setDeviceMetricsOverride', { width, height: full, deviceScaleFactor: dpr, mobile });
+        await sleep(600);
+      }
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      const png = join(work, 'shot.png');
+      writeFileSync(png, Buffer.from(data, 'base64'));
+      const file = join(OUT, locale, `${shot.name}.webp`);
+      const r = spawnSync('cwebp', ['-quiet', '-q', '82', '-m', '6', png, '-o', file]);
+      if (r.status !== 0) throw new Error('cwebp failed: ' + r.stderr);
+      console.log(file);
+    } catch (e) {
+      failed.push(`${locale}/${shot.name}: ${e.message}`);
+      console.error(`${locale}/${shot.name}: ${e.message}`);
+    }
+    if (shot.loggedOut) await signIn();
+  }
+}
+// The test data stays English (the README pictures use it too).
+if (LOCALES.at(-1) !== 'en') {
+  await send('Page.navigate', { url: BASE + '/' });
+  await sleep(2500);
+  console.log(await localize('en'));
+}
+ws.close();
+if (failed.length) console.error(`\n${failed.length} pictures failed`);
+// Exiting also stops the browser (see cleanup), which would otherwise keep Node running.
+process.exit(failed.length ? 1 : 0);
