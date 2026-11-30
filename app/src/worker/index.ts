@@ -21,7 +21,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
 
   switch (area) {
     case 'health':
-      return json({ ok: true });
+      return json({ ok: true, version: __APP_VERSION__ });
     case 'auth':
       return handleAuth(req, env, rest.join('/'));
     case 'orgs':

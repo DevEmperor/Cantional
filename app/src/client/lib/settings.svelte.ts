@@ -20,6 +20,8 @@ export interface DeviceSettings {
   instrument: string;
   reduceMotion: boolean;
   toolbar: 'top' | 'bottom';
+  /** Version of the stored settings, for one-time adjustments. */
+  v: number;
 }
 
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
@@ -36,10 +38,12 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   leftHanded: false,
   startPage: 'home',
   keepAwake: true,
-  tapZones: true,
+  // Pages and songs are turned by swiping; tapping the edges is optional.
+  tapZones: false,
   instrument: '',
   reduceMotion: false,
   toolbar: 'top',
+  v: 0,
 };
 
 const KEY = 'cantional.settings';
@@ -54,6 +58,11 @@ $effect.root(() => {
 
 // Older versions stored a colour value or the former default green.
 if (settings.accent.startsWith('#') || settings.accent === 'green') settings.accent = 'red';
+// 0.2: swiping replaces tapping; tap zones were on by default before.
+if (settings.v < 2) {
+  settings.tapZones = false;
+  settings.v = 2;
+}
 
 /** Light or dark, after resolving "system". */
 export function effectiveTheme(): 'light' | 'dark' {

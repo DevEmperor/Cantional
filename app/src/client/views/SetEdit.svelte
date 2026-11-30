@@ -6,6 +6,7 @@
   import { IconBack, IconCopy, IconDown, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUp } from '../lib/icons.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
+  import { roomLabel } from '../lib/rooms.ts';
   import { printSongs } from '../lib/songs.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -86,6 +87,57 @@
     navigate(`/set/${room}/${newId}`, { replace: true });
   }
 
+  // ---------- Move to another library (team) ----------
+  const targets = $derived.by(() => {
+    store.version;
+    return store.rooms.filter((r) => store.canWrite(r.id, 'set'));
+  });
+  let moveTo = $state<string | null>(null);
+  /** Songs of the set that the target library does not have yet. */
+  const missing = $derived.by(() => {
+    store.version;
+    if (!moveTo || !data) return [];
+    const out: string[] = [];
+    for (const it of data.items) {
+      if (it.type !== 'song' || !it.songId) continue;
+      const s = songOf(it);
+      if (s?.data && s.room !== moveTo && !store.get<SongData>(moveTo, 'song', s.id) && !out.includes(s.id)) out.push(s.id);
+    }
+    return out;
+  });
+
+  function moveSet() {
+    const target = moveTo;
+    if (!data || !target || target === room) return;
+    // Songs that only live in another library are copied along (same id, so personal
+    // capo and key choices still apply), otherwise the team could not open them.
+    const items = data.items.map((it) => {
+      if (it.type !== 'song' || !it.songId) return { ...it };
+      const s = songOf(it);
+      if (!s?.data) return { ...it };
+      if (s.room !== target && !store.get<SongData>(target, 'song', s.id)) {
+        store.put<SongData>(target, 'song', s.id, $state.snapshot(s.data) as SongData);
+      }
+      return { ...it, roomId: target };
+    });
+    const newId = uid();
+    const [oldRoom, oldId] = [room, id];
+    store.put<SetData>(target, 'set', newId, { ...($state.snapshot(data) as SetData), items });
+    store.remove(oldRoom, 'set', oldId);
+    moveTo = null;
+    toast(t('sets.moved', { target: roomLabel(target) }), 'success', {
+      action: {
+        label: t('common.undo'),
+        run: () => {
+          store.restore(oldRoom, 'set', oldId);
+          store.remove(target, 'set', newId);
+          navigate(`/set/${oldRoom}/${oldId}`, { replace: true });
+        },
+      },
+    });
+    navigate(`/set/${target}/${newId}`, { replace: true });
+  }
+
   let deleteOpen = $state(false);
   function remove() {
     store.remove(room, 'set', id);
@@ -128,6 +180,21 @@
         <label class="field"><span>{t('sets.date')}</span><input class="input" type="date" value={data.date ?? ''} onchange={(e) => update({ date: (e.currentTarget as HTMLInputElement).value || undefined })} /></label>
         <label class="field"><span>{t('sets.time')}</span><input class="input" type="time" value={data.time ?? ''} onchange={(e) => update({ time: (e.currentTarget as HTMLInputElement).value || undefined })} /></label>
         <label class="field grow"><span>{t('sets.place')}</span><input class="input" value={data.place ?? ''} onchange={(e) => update({ place: (e.currentTarget as HTMLInputElement).value || undefined })} /></label>
+        {#if targets.length > 1}
+          <label class="field"><span>{t('sets.belongsTo')}</span>
+            <select
+              class="input"
+              value={room}
+              onchange={(e) => {
+                const el = e.currentTarget as HTMLSelectElement;
+                moveTo = el.value === room ? null : el.value;
+                el.value = room;
+              }}
+            >
+              {#each targets as r (r.id)}<option value={r.id}>{roomLabel(r.id)}</option>{/each}
+            </select>
+          </label>
+        {/if}
       </div>
       <label class="field"><span>{t('sets.notes')}</span><textarea class="input" rows="2" value={data.notes ?? ''} onchange={(e) => update({ notes: (e.currentTarget as HTMLTextAreaElement).value || undefined })}></textarea></label>
     {:else}
@@ -209,6 +276,17 @@
       <li class="muted">{t('library.noMatch')}</li>
     {/each}
   </ul>
+</Sheet>
+
+<Sheet open={!!moveTo} title={t('sets.moveTitle')} onclose={() => (moveTo = null)}>
+  {#if moveTo && data}
+    <p>{t('sets.moveText', { set: data.title, target: roomLabel(moveTo), source: roomLabel(room) })}</p>
+    {#if missing.length}<p class="notice">{tn('sets.moveCopies', missing.length, { target: roomLabel(moveTo) })}</p>{/if}
+  {/if}
+  {#snippet footer()}
+    <button class="btn" onclick={() => (moveTo = null)}>{t('common.cancel')}</button>
+    <button class="btn primary" onclick={moveSet}>{t('sets.moveConfirm')}</button>
+  {/snippet}
 </Sheet>
 
 <Sheet bind:open={deleteOpen} title={t('sets.deleteTitle')}>

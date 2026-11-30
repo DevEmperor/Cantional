@@ -3,7 +3,7 @@
   import Sheet from '../components/Sheet.svelte';
   import { api, ApiError } from '../lib/api.ts';
   import { formatTime, t } from '../lib/i18n.svelte.ts';
-  import { IconBack, IconCopy, IconLink, IconPlus, IconTrash } from '../lib/icons.ts';
+  import { IconBack, IconCopy, IconLink, IconNext, IconPlus, IconTrash } from '../lib/icons.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -167,12 +167,13 @@
       <button class="btn primary" onclick={() => (createOpen = true)}><IconPlus size={18} />{t('team.create')}</button>
     </header>
     {#if teams.length}
-      <ul class="list">
+      <ul class="list teams">
         {#each teams as r (r.id)}
           <li>
-            <a class="list-row" href={`/team/${r.id}`}>
+            <a class="team-card" href={`/team/${r.id}`}>
               <span class="grow title">{r.name}</span>
               <span class="badge">{t('role.' + r.role)}</span>
+              <IconNext size={18} />
             </a>
           </li>
         {/each}
@@ -321,10 +322,40 @@
   h3 {
     margin: var(--s5) 0 var(--s2);
   }
+  /* Same height as the buttons next to it. */
   .role {
     width: auto;
-    min-height: calc(38px * var(--ui));
+    min-height: var(--tap);
     padding: 0 var(--s6) 0 var(--s3);
+  }
+  .teams {
+    display: grid;
+    gap: var(--s2);
+  }
+  .team-card {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: calc(64px * var(--ui));
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--fast);
+  }
+  .team-card:hover {
+    border-color: var(--border-strong);
+  }
+  .team-card .title {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.08rem;
+  }
+  .team-card :global(svg) {
+    color: var(--muted);
+    flex: none;
   }
   .link {
     margin-top: var(--s4);

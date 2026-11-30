@@ -249,7 +249,7 @@
     <section class="panel" aria-labelledby="s-about">
       <h2 id="s-about">{t('settings.about')}</h2>
       <p>{t('settings.aboutText')}</p>
-      <p class="hint">{t('settings.version', { v: '0.1' })}<br />{t('settings.license')}</p>
+      <p class="hint">{t('settings.version', { v: __APP_VERSION__ })}<br />{t('settings.license')}</p>
       {#if store.user}
         <button class="btn danger small" onclick={() => (delOpen = true)}>{t('settings.deleteAccount')}</button>
       {/if}
@@ -304,7 +304,8 @@
   .panel h2 {
     margin-bottom: var(--s4);
   }
-  .panel .hint:first-of-type {
+  /* Explanation right under a panel heading sits close to it. */
+  .panel > h2 + .hint {
     margin-top: calc(-1 * var(--s2));
   }
   .swatches {
@@ -327,15 +328,19 @@
   .offline {
     display: flex;
     align-items: center;
-    gap: var(--s3);
+    gap: var(--s3) var(--s4);
     flex-wrap: wrap;
-    padding: var(--s3) var(--s4);
-    margin-bottom: var(--s4);
+    padding: var(--s4);
+    margin-bottom: var(--s5);
     border-radius: var(--r);
     background: var(--accent-soft);
   }
+  .offline strong {
+    display: block;
+    line-height: 1.3;
+  }
   .offline p {
-    margin: 2px 0 0;
+    margin: var(--s1) 0 0;
   }
   .alt {
     margin-top: var(--s5);

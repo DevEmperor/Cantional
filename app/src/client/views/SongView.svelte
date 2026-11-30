@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { importText, keyChoices, parse, parseKey, suggestCapo, languages as songLanguages, type Notation } from '@cantional/cantio';
+  import { importText, keyChoices, parse, parseKey, setMetaInText, suggestCapo, languages as songLanguages, type Notation } from '@cantional/cantio';
   import { BASE_CSS, profileCss, renderSong, sectionLabel, type RenderMode } from '@cantional/render';
   import type { PrefData, SetData, SongData } from '@cantional/sync';
   import { onMount, untrack } from 'svelte';
@@ -7,6 +7,7 @@
   import { formatTime, t } from '../lib/i18n.svelte.ts';
   import {
     IconBack,
+    IconCopy,
     IconDisplay,
     IconDownload,
     IconEdit,
@@ -181,18 +182,132 @@
     measure();
     if (paged && page < pages - 1) return goPage(page + 1);
     if (!paged && innerHeight + scrollY < document.documentElement.scrollHeight - 8) {
-      window.scrollBy({ top: innerHeight * 0.8, behavior: settings.reduceMotion ? 'auto' : 'smooth' });
+      window.scrollBy({ top: innerHeight * 0.8, behavior: motion ? 'smooth' : 'auto' });
       return;
     }
-    if (set && index < setSongs.length - 1) navigate(`/set/${setRoom}/${setId}/play/${index + 1}`, { replace: true });
+    void changeSong(1);
   }
   function prev() {
     if (paged && page > 0) return goPage(page - 1);
     if (!paged && scrollY > 4) {
-      window.scrollBy({ top: -innerHeight * 0.8, behavior: settings.reduceMotion ? 'auto' : 'smooth' });
+      window.scrollBy({ top: -innerHeight * 0.8, behavior: motion ? 'smooth' : 'auto' });
       return;
     }
-    if (set && index > 0) navigate(`/set/${setRoom}/${setId}/play/${index - 1}`, { replace: true });
+    void changeSong(-1);
+  }
+
+  // ---------- Moving between songs and pages (slide, like turning cards) ----------
+  const motion = $derived(!settings.reduceMotion && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const canSong = (d: number) => !!set && index + d >= 0 && index + d < setSongs.length;
+  /** Finger offset of the current page while swiping. */
+  let dragX = $state(0);
+  /** Offset and opacity of the whole song while it slides out or in. */
+  let songX = $state(0);
+  let songOpacity = $state(1);
+  let dragging = $state(false);
+  let songAnim = $state(false);
+  let swapping = $state(false);
+  let busy = false;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  async function changeSong(d: 1 | -1) {
+    if (busy || !canSong(d)) {
+      songX = 0;
+      return;
+    }
+    const url = `/set/${setRoom}/${setId}/play/${index + d}`;
+    if (!motion) {
+      navigate(url, { replace: true });
+      return;
+    }
+    busy = true;
+    // Out: the song leaves towards the side the finger went.
+    songAnim = true;
+    songX = -d * Math.max(vw, 320);
+    songOpacity = 0;
+    await wait(170);
+    // Swap without animation, then the next one comes in from the other side.
+    songAnim = false;
+    swapping = true;
+    navigate(url, { replace: true });
+    songX = d * Math.min(vw * 0.35, 180);
+    await frame();
+    swapping = false;
+    songAnim = true;
+    songX = 0;
+    songOpacity = 1;
+    await wait(240);
+    songAnim = false;
+    busy = false;
+  }
+
+  let swipe: { x: number; y: number; t: number; id: number; axis: 'x' | 'y' | null } | null = null;
+  let swiped = false;
+  /** What a horizontal move at this offset turns: a page of this song, or the song itself. */
+  function swipeTarget(dx: number): 'page' | 'song' {
+    if (paged && dx < 0 && page < pages - 1) return 'page';
+    if (paged && dx > 0 && page > 0) return 'page';
+    return 'song';
+  }
+  function onPointerDown(e: PointerEvent) {
+    if (e.pointerType === 'mouse' || busy || anyOpen) return;
+    if ((e.target as HTMLElement).closest('a, button, input, select, textarea')) return;
+    measure();
+    swipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, axis: null };
+  }
+  function onPointerMove(e: PointerEvent) {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    if (!swipe.axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      swipe.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (swipe.axis === 'x') {
+        dragging = true;
+        try {
+          viewer?.setPointerCapture(e.pointerId);
+        } catch {
+          // Pointer already gone; the up event still arrives on the viewer.
+        }
+      }
+    }
+    if (swipe.axis !== 'x') return;
+    if (swipeTarget(dx) === 'page') {
+      dragX = dx;
+      songX = 0;
+    } else {
+      dragX = 0;
+      // At the first or last song the content only gives a little (rubber band).
+      songX = canSong(dx < 0 ? 1 : -1) ? dx : dx * 0.25;
+    }
+  }
+  function onPointerUp(e: PointerEvent) {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const s = swipe;
+    swipe = null;
+    if (s.axis !== 'x') return;
+    swiped = true;
+    dragging = false;
+    const dx = e.clientX - s.x;
+    const fast = Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > 0.45;
+    const far = Math.abs(dx) > Math.min(120, vw * 0.18);
+    const d: 1 | -1 = dx < 0 ? 1 : -1;
+    if (fast || far) {
+      if (swipeTarget(dx) === 'page') {
+        dragX = 0;
+        goPage(page + d);
+      } else void changeSong(d);
+    } else {
+      dragX = 0;
+      songX = 0;
+    }
+  }
+  function onPointerCancel() {
+    swipe = null;
+    dragging = false;
+    dragX = 0;
+    songX = 0;
   }
 
   function onKey(e: KeyboardEvent) {
@@ -218,16 +333,22 @@
       return;
     }
     if (target.closest('a, button, input, select')) return;
-    if (!settings.tapZones) {
-      chrome = !chrome;
+    // A swipe ends with a click on some devices: that is not a tap.
+    if (swiped) {
+      swiped = false;
       return;
     }
+    // Tapping never hides anything; it only brings hidden bars back.
+    if (!chrome) {
+      chrome = true;
+      return;
+    }
+    if (!settings.tapZones) return;
     const x = e.clientX / innerWidth;
     const left = settings.leftHanded ? x > 0.7 : x < 0.3;
     const right = settings.leftHanded ? x < 0.3 : x > 0.7;
     if (left) prev();
     else if (right) next();
-    else chrome = !chrome;
   }
 
   // ---------- Keep the screen on ----------
@@ -363,6 +484,22 @@
     toast(t('song.addedToSet', { set: s.data.title }), 'success');
   }
 
+  /**
+   * Own version of this song (other title, other arrangement for another occasion). The copy
+   * goes into the same library, or the personal one if the user may not add songs there.
+   */
+  function duplicate() {
+    if (!entity?.data) return;
+    moreOpen = false;
+    const target = store.canWrite(entity.room, 'song') ? entity.room : store.prefRoom;
+    const title = song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled');
+    const { origin: _, ...data } = $state.snapshot(entity.data) as SongData;
+    const newId = uid();
+    store.put<SongData>(target, 'song', newId, { ...data, text: setMetaInText(data.text, 'title', `${title} (${t('sets.copy')})`) });
+    toast(target === entity.room ? t('song.duplicated') : t('song.duplicatedPersonal'), 'success');
+    navigate(`/song/${target}/${newId}/edit`);
+  }
+
   function remove() {
     if (!entity) return;
     store.remove(entity.room, 'song', songId);
@@ -422,23 +559,38 @@
   {#if !entity}
     <div class="empty">{store.ready ? t('song.notFound') : t('common.loading')}</div>
   {:else}
-    <div class="viewer" bind:this={viewer} bind:clientWidth={vw} bind:clientHeight={vh} onclick={onTap} role="presentation">
+    <div
+      class="viewer"
+      bind:this={viewer}
+      bind:clientWidth={vw}
+      bind:clientHeight={vh}
+      onclick={onTap}
+      onpointerdown={onPointerDown}
+      onpointermove={onPointerMove}
+      onpointerup={onPointerUp}
+      onpointercancel={onPointerCancel}
+      role="presentation"
+    >
       <div
         bind:this={chart}
         class="ct ct-view"
         class:pages-mode={paged}
+        class:song-anim={songAnim}
         style:--ct-size="{fontPx}px"
         style:--ct-cols={paged ? undefined : String(profile.page.columns || 1)}
         style:--ct-colw={paged ? undefined : 'auto'}
         style:height={paged ? `${vh}px` : undefined}
+        style:transform={songX ? `translateX(${songX}px)` : undefined}
+        style:opacity={songOpacity < 1 ? songOpacity : undefined}
       >
         <div
           bind:this={flow}
           class="ct-flow"
+          class:still={dragging || swapping || !motion}
           style:height={paged ? `${Math.max(100, vh - 2 * pad)}px` : undefined}
           style:column-width={paged ? `${colW}px` : undefined}
           style:column-gap={paged ? `${gap}px` : undefined}
-          style:transform={paged && page ? `translateX(${-page * step}px)` : undefined}
+          style:transform={paged && (page || dragX) ? `translateX(${-page * step + dragX}px)` : undefined}
         >
           {@html result.html}
         </div>
@@ -451,8 +603,8 @@
 
   {#if set && chrome}
     <nav class="setnav">
-      <button class="btn small" disabled={index === 0} onclick={() => navigate(`/set/${setRoom}/${setId}/play/${index - 1}`, { replace: true })}><IconBack size={16} />{t('song.prev')}</button>
-      <button class="btn small" disabled={index >= setSongs.length - 1} onclick={() => navigate(`/set/${setRoom}/${setId}/play/${index + 1}`, { replace: true })}>
+      <button class="btn small" disabled={index === 0} onclick={() => changeSong(-1)}><IconBack size={16} />{t('song.prev')}</button>
+      <button class="btn small" disabled={index >= setSongs.length - 1} onclick={() => changeSong(1)}>
         <span class="next-title">{nextTitle ? t('song.nextIs', { title: nextTitle }) : t('song.next')}</span><IconNext size={16} />
       </button>
     </nav>
@@ -572,6 +724,10 @@
 <Sheet bind:open={moreOpen} title={t('common.more')}>
   <ul class="list menu">
     <li><button class="list-row" onclick={() => { moreOpen = false; addOpen = true; }}><IconPlus size={18} />{t('song.addToSet')}</button></li>
+    <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; toggleFullscreen(); }}><IconFullscreen size={18} />{t('song.fullscreen')}</button></li>
+    {#if entity?.data}
+      <li><button class="list-row" onclick={duplicate}><IconCopy size={18} /><span class="grow">{t('song.duplicate')}<span class="sub">{t('song.duplicateHint')}</span></span></button></li>
+    {/if}
     <li><button class="list-row" onclick={print}><IconPrint size={18} />{t('song.print')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'chordpro')}><IconDownload size={18} />{t('song.exportChordPro')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'cantio')}><IconDownload size={18} />{t('song.exportCantio')}</button></li>
@@ -711,6 +867,17 @@
     flex: 1;
     min-height: 0;
     position: relative;
+    /* Vertical scrolling and pinch zoom stay with the browser; horizontal swipes turn
+       pages and songs. Also stops the double-tap zoom. */
+    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
+    /* A song sliding out must not widen the page. */
+    contain: paint;
+  }
+  .ct-view.song-anim {
+    transition:
+      transform 240ms cubic-bezier(0.22, 0.8, 0.3, 1),
+      opacity 200ms ease-out;
   }
   .paged .viewer {
     overflow: hidden;
@@ -724,8 +891,11 @@
   }
   .pages-mode .ct-flow {
     column-fill: auto;
-    transition: transform var(--mid) ease-out;
+    transition: transform 280ms cubic-bezier(0.22, 0.8, 0.3, 1);
     will-change: transform;
+  }
+  .pages-mode .ct-flow.still {
+    transition: none;
   }
   .ct-view.pages-mode :global(.ct-body) {
     column-count: auto;
@@ -771,6 +941,10 @@
     font-weight: 600;
     text-align: left;
   }
+  .menu .sub {
+    font-weight: 400;
+    white-space: normal;
+  }
   .list-row {
     width: 100%;
     border: 0;
@@ -796,6 +970,11 @@
   }
   @media (max-width: 520px) {
     .hide-sm {
+      display: none;
+    }
+  }
+  @media (min-width: 521px) {
+    .show-sm {
       display: none;
     }
   }

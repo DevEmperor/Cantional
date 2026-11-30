@@ -24,8 +24,12 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** App version (package.json), shown in the settings and returned by /api/health. */
+const VERSION: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+
 export default defineConfig({
   plugins: [svelte(), cloudflare({ viteEnvironment: { name: 'worker' } }), serviceWorker()],
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
   environments: {
     client: {
       build: {

@@ -2,6 +2,8 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import './fonts.css';
 import './app.css';
+import { t } from './lib/i18n.svelte.ts';
+import { toast } from './lib/toasts.svelte.ts';
 
 mount(App, { target: document.getElementById('app')! });
 
@@ -11,7 +13,24 @@ if (import.meta.env.DEV) {
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('Service worker not registered', e));
+  addEventListener('load', async () => {
+    // A page that stays open (on a stand, for hours) would keep running the old version.
+    // Look for a new one when the app comes back to the foreground and every half hour;
+    // once it has taken over, offer to reload.
+    const hadController = !!navigator.serviceWorker.controller;
+    let shown = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || shown) return;
+      shown = true;
+      toast(t('app.updated'), 'info', { ms: 60000, action: { label: t('app.reload'), run: () => location.reload() } });
+    });
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      const check = () => void reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+      setInterval(check, 30 * 60 * 1000);
+    } catch (e) {
+      console.warn('Service worker not registered', e);
+    }
   });
 }

@@ -95,7 +95,8 @@
     border-radius: var(--r);
     background: var(--accent-soft);
     color: var(--accent);
-    line-height: 1.05;
+    line-height: 1;
+    gap: 3px;
     flex: none;
   }
   .d {

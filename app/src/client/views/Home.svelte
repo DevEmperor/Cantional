@@ -306,6 +306,9 @@
   .when {
     display: grid;
     place-items: center;
+    /* Day and month as one block in the middle, not spread over the tile. */
+    align-content: center;
+    gap: 3px;
     width: 64px;
     height: 64px;
     border-radius: var(--r);

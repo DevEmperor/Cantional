@@ -103,28 +103,32 @@
 
 {#snippet colorField(label: string, value: string, set: (v: string) => void, fallback: string)}
   <div class="color">
-    <span>{label}</span>
-    <label class="check small"><input type="checkbox" checked={!!value} disabled={!editable} onchange={(e) => set((e.currentTarget as HTMLInputElement).checked ? hex(value, fallback) : '')} />{t('style.own')}</label>
+    <div class="color-head">
+      <span class="label">{label}</span>
+      <label class="own"><input type="checkbox" checked={!!value} disabled={!editable} onchange={(e) => set((e.currentTarget as HTMLInputElement).checked ? hex(value, fallback) : '')} />{t('style.own')}</label>
+    </div>
     <input type="color" value={hex(value, fallback)} disabled={!editable || !value} oninput={(e) => set((e.currentTarget as HTMLInputElement).value)} aria-label={label} />
   </div>
 {/snippet}
 
 {#snippet elementEditor(el: ElementStyle)}
+  <label class="switch"><span class="text">{t('style.visible')}</span><input type="checkbox" bind:checked={el.visible} disabled={!editable} /></label>
   <div class="el-grid">
-    <label class="check"><input type="checkbox" bind:checked={el.visible} disabled={!editable} />{t('style.visible')}</label>
     <label class="field"><span>{t('style.font')}</span>
       <select class="input" bind:value={el.font} disabled={!editable}>
         {#each Object.keys(FONTS) as f}<option value={f}>{t('font.' + f)}</option>{/each}
       </select>
     </label>
-    <label class="field"><span>{t('style.size')} ({Math.round(el.size * 100)} %)</span><input type="range" min="0.5" max="2.2" step="0.05" bind:value={el.size} disabled={!editable} /></label>
     <label class="field"><span>{t('style.weight')}</span>
       <select class="input" bind:value={el.weight} disabled={!editable}>
         <option value={400}>{t('style.normal')}</option><option value={600}>{t('style.semibold')}</option><option value={700}>{t('style.bold')}</option><option value={800}>{t('style.heavy')}</option>
       </select>
     </label>
+    <label class="range"><span class="range-head"><span>{t('style.size')}</span><span class="val">{Math.round(el.size * 100)} %</span></span><input type="range" min="0.5" max="2.2" step="0.05" bind:value={el.size} disabled={!editable} /></label>
     {@render colorField(t('style.color'), el.color, (v) => (el.color = v), p.page.color)}
     {@render colorField(t('style.background'), el.background, (v) => (el.background = v), '#ffee99')}
+  </div>
+  <div class="checks">
     <label class="check"><input type="checkbox" bind:checked={el.italic} disabled={!editable} />{t('style.italic')}</label>
     <label class="check"><input type="checkbox" bind:checked={el.uppercase} disabled={!editable} />{t('style.uppercase')}</label>
   </div>
@@ -137,7 +141,7 @@
       <h1 class="grow">{t('style.title')}</h1>
     </header>
 
-    <div class="row">
+    <div class="row picker">
       <select class="input grow" value={p.id} onchange={(e) => select((e.currentTarget as HTMLSelectElement).value)} aria-label={t('display.profile')}>
         {#each profiles as x (x.id)}<option value={x.id}>{x.builtin ? t('profile.' + x.id) : x.name}</option>{/each}
       </select>
@@ -149,11 +153,14 @@
     </div>
 
     {#if !editable}
-      <p class="notice small">{t('style.builtinHint')} <button class="btn small primary" onclick={copy}>{t('style.duplicate')}</button></p>
+      <div class="notice builtin">
+        <p>{t('style.builtinHint')}</p>
+        <button class="btn small primary" onclick={copy}>{t('style.duplicate')}</button>
+      </div>
     {:else}
       <label class="field"><span>{t('style.name')}</span><input class="input" bind:value={p.name} maxlength="60" /></label>
     {/if}
-    <label class="check"><input type="checkbox" checked={settings.profileId === p.id} onchange={(e) => (settings.profileId = (e.currentTarget as HTMLInputElement).checked ? p.id : 'auto')} />{t('style.useOnDevice')}</label>
+    <label class="switch use"><span class="text">{t('style.useOnDevice')}</span><input type="checkbox" checked={settings.profileId === p.id} onchange={(e) => (settings.profileId = (e.currentTarget as HTMLInputElement).checked ? p.id : 'auto')} /></label>
 
     <details open>
       <summary>{t('style.page')}</summary>
@@ -163,20 +170,20 @@
         <label class="field"><span>{t('style.font')}</span>
           <select class="input" bind:value={p.page.font} disabled={!editable}>{#each Object.keys(FONTS) as f}<option value={f as FontId}>{t('font.' + f)}</option>{/each}</select>
         </label>
-        <label class="field"><span>{t('style.baseSize')} ({p.page.size} px)</span><input type="range" min="12" max="40" step="1" bind:value={p.page.size} disabled={!editable} /></label>
-        <label class="field"><span>{t('style.lineHeight')} ({p.page.lineHeight})</span><input type="range" min="1" max="2" step="0.05" bind:value={p.page.lineHeight} disabled={!editable} /></label>
         <label class="field"><span>{t('style.columns')}</span>
           <select class="input" bind:value={p.page.columns} disabled={!editable}>
             <option value={0}>{t('style.columnsAuto')}</option><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
           </select>
         </label>
+        <label class="range"><span class="range-head"><span>{t('style.baseSize')}</span><span class="val">{p.page.size} px</span></span><input type="range" min="12" max="40" step="1" bind:value={p.page.size} disabled={!editable} /></label>
+        <label class="range"><span class="range-head"><span>{t('style.lineHeight')}</span><span class="val">{p.page.lineHeight}</span></span><input type="range" min="1" max="2" step="0.05" bind:value={p.page.lineHeight} disabled={!editable} /></label>
         {#if !p.page.columns}
-          <label class="field"><span>{t('style.columnWidth')} ({p.page.columnWidth} em)</span><input type="range" min="12" max="40" step="1" bind:value={p.page.columnWidth} disabled={!editable} /></label>
+          <label class="range"><span class="range-head"><span>{t('style.columnWidth')}</span><span class="val">{p.page.columnWidth} em</span></span><input type="range" min="12" max="40" step="1" bind:value={p.page.columnWidth} disabled={!editable} /></label>
         {/if}
-        <label class="field"><span>{t('style.padding')} ({p.page.padding} px)</span><input type="range" min="0" max="48" step="2" bind:value={p.page.padding} disabled={!editable} /></label>
-        <label class="field"><span>{t('style.sectionGap')} ({p.page.sectionGap} em)</span><input type="range" min="0" max="2.5" step="0.1" bind:value={p.page.sectionGap} disabled={!editable} /></label>
-        <label class="check"><input type="checkbox" bind:checked={p.map.visible} disabled={!editable} />{t('style.map')}</label>
+        <label class="range"><span class="range-head"><span>{t('style.padding')}</span><span class="val">{p.page.padding} px</span></span><input type="range" min="0" max="48" step="2" bind:value={p.page.padding} disabled={!editable} /></label>
+        <label class="range"><span class="range-head"><span>{t('style.sectionGap')}</span><span class="val">{p.page.sectionGap} em</span></span><input type="range" min="0" max="2.5" step="0.1" bind:value={p.page.sectionGap} disabled={!editable} /></label>
       </div>
+      <label class="switch"><span class="text">{t('style.map')}</span><input type="checkbox" bind:checked={p.map.visible} disabled={!editable} /></label>
     </details>
 
     {#each elements as [k, label]}
@@ -200,10 +207,12 @@
       <summary>{t('style.sections')}</summary>
       {#each STYLED_SECTIONS as s}
         <div class="sec-row">
-          <strong>{t('type.' + s)}</strong>
-          {@render colorField(t('style.background'), p.sections[s].background, (v) => (p.sections[s].background = v), '#f3f0f2')}
-          {@render colorField(t('style.accent'), p.sections[s].accent, (v) => (p.sections[s].accent = v), '#d64545')}
-          <label class="field"><span>{t('style.indent')} ({p.sections[s].indent} em)</span><input type="range" min="0" max="3" step="0.1" bind:value={p.sections[s].indent} disabled={!editable} /></label>
+          <h3>{t('type.' + s)}</h3>
+          <div class="el-grid">
+            {@render colorField(t('style.background'), p.sections[s].background, (v) => (p.sections[s].background = v), '#f3f0f2')}
+            {@render colorField(t('style.accent'), p.sections[s].accent, (v) => (p.sections[s].accent = v), '#d64545')}
+            <label class="range"><span class="range-head"><span>{t('style.indent')}</span><span class="val">{p.sections[s].indent} em</span></span><input type="range" min="0" max="3" step="0.1" bind:value={p.sections[s].indent} disabled={!editable} /></label>
+          </div>
         </div>
       {/each}
     </details>
@@ -236,71 +245,145 @@
     }
   }
   .controls {
-    padding: 1rem 1rem 6rem;
+    padding: var(--s4) var(--s4) var(--s7);
     border-right: 1px solid var(--border);
     background: var(--surface);
+  }
+  @media (min-width: 720px) {
+    .controls {
+      padding: var(--s5) var(--s5) var(--s7);
+    }
   }
   .head {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    margin: -0.4rem 0 0.6rem -0.5rem;
+    gap: var(--s2);
+    margin: calc(-1 * var(--s2)) 0 var(--s4) calc(-1 * var(--s2));
   }
   .head h1 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1.4rem;
+  }
+  .picker {
+    flex-wrap: nowrap;
+    gap: var(--s1);
+    margin-bottom: var(--s4);
+  }
+  .picker select {
+    margin-right: var(--s1);
+  }
+  .builtin {
+    display: grid;
+    justify-items: start;
+    gap: var(--s3);
+    padding: var(--s4);
+  }
+  .builtin p {
+    margin: 0;
+  }
+  .use {
+    margin-bottom: var(--s2);
   }
   details {
     border-top: 1px solid var(--border);
-    padding: 0.6rem 0;
+  }
+  details[open] {
+    padding-bottom: var(--s4);
   }
   summary {
     cursor: pointer;
     font-weight: 700;
-    padding: 0.3rem 0;
+    padding: var(--s4) 0;
   }
+  details > .field {
+    margin-top: var(--s1);
+  }
+  /* Two columns for short controls; sliders take the full width. */
   .el-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 0.8rem;
-    margin-top: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s4) var(--s4);
   }
   .el-grid .field {
-    margin-bottom: 0.6rem;
+    margin: 0;
+  }
+  details > .switch,
+  .el-grid + .switch {
+    margin-top: var(--s2);
+  }
+  details > .switch:first-of-type {
+    padding-top: 0;
+  }
+  .range {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--s1);
+  }
+  .range-head,
+  .color-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .val {
+    color: var(--muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
   .color {
     display: grid;
-    gap: 0.1rem;
-    margin-bottom: 0.6rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--muted);
+    gap: 6px;
+    min-width: 0;
   }
-  .color .check {
-    min-height: 28px;
-    font-weight: 500;
+  .own {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .own input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
   }
   .color input[type='color'] {
     width: 100%;
-    height: 34px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    height: var(--tap);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r);
     background: var(--surface);
-    padding: 2px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .color input[type='color']:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
   input[type='range'] {
     width: 100%;
+    margin: 0;
+    min-height: 32px;
     accent-color: var(--accent);
   }
-  .sec-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 0.8rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px dashed var(--border);
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s5);
+    margin-top: var(--s2);
   }
-  .sec-row strong {
-    grid-column: 1 / -1;
+  .sec-row + .sec-row {
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: 1px dashed var(--border);
+  }
+  .sec-row h3 {
+    margin-bottom: var(--s3);
   }
   .preview {
     min-height: 60vh;

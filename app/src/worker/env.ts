@@ -1,5 +1,10 @@
 import type { Room } from './room.ts';
 
+declare global {
+  /** Version from app/package.json, set at build time (vite.config.ts). */
+  const __APP_VERSION__: string;
+}
+
 export interface RateLimit {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
