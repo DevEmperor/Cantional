@@ -72,12 +72,12 @@
       </form>
     {:else}
       <div class="actions">
-        <button class="btn primary" onclick={check} disabled={checking}>{t('gate.done')}</button>
-        <button class="btn" onclick={resend} disabled={busy}>{t('gate.resend')}</button>
+        <button class="btn primary block" onclick={check} disabled={checking}>{t('gate.done')}</button>
+        <button class="btn block" onclick={resend} disabled={busy}>{t('gate.resend')}</button>
       </div>
-      <div class="secondary">
-        <button class="btn quiet" onclick={() => { changing = true; email = store.user?.email ?? ''; }}>{t('gate.change')}</button>
-        <button class="btn quiet" onclick={() => store.logout()}>{t('auth.logout')}</button>
+      <div class="links">
+        <button type="button" onclick={() => { changing = true; email = store.user?.email ?? ''; }}>{t('gate.change')}</button>
+        <button type="button" onclick={() => store.logout()}>{t('auth.logout')}</button>
       </div>
     {/if}
     <p class="hint offline">{t('gate.offline')}</p>
@@ -111,20 +111,45 @@
   h1 {
     margin-bottom: var(--s3);
   }
+  .hint {
+    margin: 0;
+  }
   .actions {
-    display: flex;
+    display: grid;
     gap: var(--s2);
-    flex-wrap: wrap;
     margin-top: var(--s5);
   }
-  .secondary {
+  /* Secondary actions as text links, like on the sign-in page. */
+  .links {
     display: flex;
-    gap: var(--s2);
+    justify-content: space-between;
     flex-wrap: wrap;
-    margin: var(--s3) 0 0 calc(-1 * var(--s3));
+    gap: 0 var(--s4);
+    margin-top: var(--s2);
+  }
+  .links button {
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .links button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .change {
     margin-top: var(--s5);
+  }
+  @media (max-width: 420px) {
+    .gate {
+      padding: var(--s3);
+    }
+    .box {
+      padding: var(--s5) var(--s4);
+    }
   }
   .offline {
     margin: var(--s5) 0 0;

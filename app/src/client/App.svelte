@@ -150,7 +150,12 @@
     {:else if view.name === 'admin'}
       {@render lazyView(lazy.admin, {})}
     {:else}
-      <div class="page"><p class="empty">{t('error.notFound')}</p><a class="btn" href="/">{t('nav.home')}</a></div>
+      <div class="page">
+        <div class="empty">
+          <p>{t('error.notFound')}</p>
+          <div class="row"><a class="btn" href="/">{t('nav.home')}</a></div>
+        </div>
+      </div>
     {/if}
   </Shell>
 {/if}

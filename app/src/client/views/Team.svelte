@@ -153,7 +153,7 @@
 
 <div class="page">
   {#if !store.user}
-    <h1>{t('nav.team')}</h1>
+    <header class="head"><h1>{t('nav.team')}</h1></header>
     <div class="panel">
       <p>{t('team.needAccount')}</p>
       <div class="row">
@@ -180,7 +180,7 @@
     {:else}
       <div class="empty"><p>{t('team.none')}</p></div>
     {/if}
-    <p class="muted small">{t('team.explain')}</p>
+    <p class="muted small after-hint">{t('team.explain')}</p>
   {:else if !team}
     <p class="empty">{t('team.notFound')}</p>
   {:else}
@@ -230,7 +230,7 @@
       <ul class="list">
         {#each members as m (m.id)}
           <li class="list-row">
-            <span class="grow"><span class="title">{m.name}</span>{#if m.id === store.user.id} <span class="muted small">({t('team.you')})</span>{/if}<br /><span class="sub">{m.email}</span></span>
+            <span class="grow"><span class="title">{m.name}{#if m.id === store.user.id} <span class="you">({t('team.you')})</span>{/if}</span><span class="sub">{m.email}</span></span>
             {#if manage && m.id !== store.user.id && (team.role === 'owner' || m.role !== 'owner')}
               <select class="input role" value={m.role} onchange={(e) => setRole(m, (e.currentTarget as HTMLSelectElement).value as Role)} aria-label={t('team.role')}>
                 {#each ROLES.filter((r) => team.role === 'owner' || (r !== 'owner' && r !== 'admin') || r === m.role) as r}<option value={r}>{t('role.' + r)}</option>{/each}
@@ -296,38 +296,72 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
+    gap: var(--s3);
+    margin-bottom: var(--s5);
   }
   .head h1 {
     margin: 0;
   }
   section {
-    margin-bottom: 1.4rem;
+    margin-bottom: var(--s5);
+  }
+  section:not(.panel) > h2 {
+    margin-bottom: var(--s2);
+  }
+  /* Rows line up with the section heading instead of being indented. */
+  section .list-row {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .you {
+    margin-left: 0.3em;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  h3 {
+    margin: var(--s5) 0 var(--s2);
   }
   .role {
     width: auto;
-    min-height: 38px;
-    padding: 0.3rem 0.6rem;
+    min-height: calc(38px * var(--ui));
+    padding: 0 var(--s6) 0 var(--s3);
   }
   .link {
-    margin-top: 0.8rem;
+    margin-top: var(--s4);
     display: grid;
-    gap: 0.5rem;
+    gap: var(--s2);
+  }
+  .link p {
+    margin: 0;
   }
   code {
     display: block;
-    padding: 0.6rem;
-    border-radius: var(--radius-sm);
+    padding: var(--s3);
+    border-radius: var(--r-sm);
     background: var(--surface-2);
     word-break: break-all;
     font-size: 0.85rem;
   }
+  .roles {
+    margin-top: var(--s3);
+  }
+  .roles summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 700;
+    padding: var(--s2) 0;
+  }
   .roles ul {
-    padding-left: 1.2rem;
+    margin: 0;
+    padding-left: var(--s5);
+  }
+  .roles li + li {
+    margin-top: var(--s1);
   }
   .danger-zone {
-    margin-top: 2rem;
+    margin-top: var(--s6);
+    padding-top: var(--s5);
+    border-top: 1px solid var(--border);
   }
   .danger {
     color: var(--danger);

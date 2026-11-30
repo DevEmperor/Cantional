@@ -68,9 +68,6 @@
 </dialog>
 
 <style>
-  dialog.wide {
-    width: min(820px, calc(100vw - 24px));
-  }
   dialog[open] {
     display: flex;
     flex-direction: column;

@@ -58,6 +58,11 @@ let id = 0;
 const pending = new Map();
 ws.addEventListener('message', (ev) => {
   const msg = JSON.parse(ev.data);
+  // A "leave page?" prompt (unsynced changes) would block the next navigation forever.
+  if (msg.method === 'Page.javascriptDialogOpening') {
+    console.error(`dialog (${msg.params.type}) accepted: ${msg.params.message}`);
+    ws.send(JSON.stringify({ id: ++id, method: 'Page.handleJavaScriptDialog', params: { accept: true } }));
+  }
   if (msg.id && pending.has(msg.id)) {
     pending.get(msg.id)(msg);
     pending.delete(msg.id);

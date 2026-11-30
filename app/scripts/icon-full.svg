@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Full-bleed variant of public/icon.svg for apple-touch-icon and the maskable icon:
+       the platform cuts the corners itself. The mark stays inside the 80 % safe zone. -->
+  <rect width="64" height="64" fill="#c62828"/>
+  <path d="M44.3 21A16.5 16.5 0 1 0 44.3 43" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+  <ellipse cx="29" cy="38.2" rx="4.9" ry="3.7" transform="rotate(-22 29 38.2)" fill="#fff"/>
+  <path d="M32.3 37.6V22.6c0 3.6 6 4.5 6 9.2" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

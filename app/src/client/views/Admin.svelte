@@ -256,7 +256,7 @@
   {:else}
     <div class="chips tabs" role="tablist">
       {#each ['overview', 'users', 'orgs', 'sql'] as k}
-        <button class="chip" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onclick={() => (tab = k as Tab)}>{t('admin.tab.' + k)}</button>
+        <button class="chip" role="tab" aria-selected={tab === k} onclick={() => (tab = k as Tab)}>{t('admin.tab.' + k)}</button>
       {/each}
     </div>
 
@@ -303,8 +303,8 @@
       </div>
     {:else}
       <p class="muted small">{t('admin.sqlHint')}</p>
-      <textarea class="input mono" rows="4" bind:value={sql}></textarea>
-      <div class="row"><button class="btn primary" onclick={runSql}>{t('admin.run')}</button>{#if sqlCount !== null}<span class="muted small">{t('admin.rows', { n: sqlCount })}</span>{/if}</div>
+      <textarea class="input mono" rows="4" bind:value={sql} aria-label={t('admin.tab.sql')}></textarea>
+      <div class="row gap run"><button class="btn primary" onclick={runSql}>{t('admin.run')}</button>{#if sqlCount !== null}<span class="muted small">{t('admin.rows', { n: sqlCount })}</span>{/if}</div>
       {#if rows.length}
         <div class="table-wrap">
           <table>
@@ -319,64 +319,100 @@
 
 <Sheet bind:open={userOpen} title={user?.user?.name ?? ''} wide>
   {#if user}
-    <div class="grid2">
-      <label class="field"><span>{t('auth.name')}</span><input class="input" bind:value={editName} /></label>
-      <label class="field"><span>{t('auth.email')}</span><input class="input" type="email" bind:value={editEmail} /></label>
-    </div>
-    <label class="check"><input type="checkbox" bind:checked={editVerified} />{t('admin.verified')}</label>
-    <div class="row"><button class="btn primary" onclick={saveUser}>{t('common.save')}</button></div>
-    <p class="muted small">ID {user.user.id} · {t('admin.created')} {date(user.user.created_at)} · {t('admin.sessions', { n: user.sessions.length })}</p>
+    <section class="block">
+      <div class="grid2">
+        <label class="field"><span>{t('auth.name')}</span><input class="input" bind:value={editName} /></label>
+        <label class="field"><span>{t('auth.email')}</span><input class="input" type="email" bind:value={editEmail} /></label>
+      </div>
+      <label class="check"><input type="checkbox" bind:checked={editVerified} />{t('admin.verified')}</label>
+      <div class="row save"><button class="btn primary" onclick={saveUser}>{t('common.save')}</button></div>
+    </section>
 
-    <h2>{t('nav.team')}</h2>
-    {#if user.teams.length}
-      <ul class="list">{#each user.teams as tm}<li class="list-row"><span class="grow">{tm.name}</span><span class="badge">{t('role.' + tm.role)}</span><button class="btn small" onclick={() => { userOpen = false; void openOrg(tm.id); }}>{t('common.open')}</button></li>{/each}</ul>
-    {:else}<p class="muted">–</p>{/if}
+    <section class="block">
+      <dl class="facts">
+        <div><dt>ID</dt><dd class="mono">{user.user.id}</dd></div>
+        <div><dt>{t('admin.created')}</dt><dd>{date(user.user.created_at)}</dd></div>
+        <div><dt>{t('admin.sessions')}</dt><dd>{user.sessions.length}</dd></div>
+      </dl>
+    </section>
 
-    <h2>{t('library.personal')}</h2>
-    <p class="small">{t('admin.libraryCounts', { songs: user.library.counts.song ?? 0, sets: user.library.counts.set ?? 0, kb: Math.round(user.library.bytes / 1024) })}</p>
-    <button class="btn small" onclick={() => openLibrary(user.room, user.user.name)}>{t('admin.openLibrary')}</button>
+    <section class="block">
+      <h2>{t('nav.team')}</h2>
+      {#if user.teams.length}
+        <ul class="list">{#each user.teams as tm}<li class="list-row"><span class="grow">{tm.name}</span><span class="badge">{t('role.' + tm.role)}</span><button class="btn small" onclick={() => { userOpen = false; void openOrg(tm.id); }}>{t('common.open')}</button></li>{/each}</ul>
+      {:else}<p class="muted">{t('admin.noTeam')}</p>{/if}
+    </section>
 
-    <h2>{t('admin.actions')}</h2>
-    <div class="row">
-      <button class="btn small" onclick={signOutUser}>{t('admin.signOutAll')}</button>
-      <button class="btn small" onclick={makeResetLink}>{t('admin.resetLink')}</button>
-      <button class="btn small danger" onclick={() => (confirmDelete = { kind: 'user', id: user.user.id, name: user.user.name })}><IconTrash size={16} />{t('admin.deleteUser')}</button>
-    </div>
-    {#if resetLink}
-      <div class="linkbox"><code>{resetLink}</code><button class="btn small" onclick={() => copy(resetLink)}><IconCopy size={16} />{t('team.copy')}</button></div>
-      <p class="muted small">{t('admin.resetLinkHint')}</p>
-    {/if}
+    <section class="block">
+      <h2>{t('library.personal')}</h2>
+      <dl class="facts">
+        <div><dt>{t('admin.kind.song')}</dt><dd>{user.library.counts.song ?? 0}</dd></div>
+        <div><dt>{t('admin.kind.set')}</dt><dd>{user.library.counts.set ?? 0}</dd></div>
+        <div><dt>{t('admin.size')}</dt><dd>{Math.round(user.library.bytes / 1024)} kB</dd></div>
+      </dl>
+      <div class="row after"><button class="btn small" onclick={() => openLibrary(user.room, user.user.name)}>{t('admin.openLibrary')}</button></div>
+    </section>
+
+    <section class="block">
+      <h2>{t('admin.actions')}</h2>
+      <div class="row">
+        <button class="btn small" onclick={signOutUser}>{t('admin.signOutAll')}</button>
+        <button class="btn small" onclick={makeResetLink}>{t('admin.resetLink')}</button>
+        <button class="btn small danger" onclick={() => (confirmDelete = { kind: 'user', id: user.user.id, name: user.user.name })}><IconTrash size={16} />{t('admin.deleteUser')}</button>
+      </div>
+      {#if resetLink}
+        <div class="linkbox"><code>{resetLink}</code><button class="btn small" onclick={() => copy(resetLink)}><IconCopy size={16} />{t('team.copy')}</button></div>
+        <p class="muted small after">{t('admin.resetLinkHint')}</p>
+      {/if}
+    </section>
   {/if}
 </Sheet>
 
 <Sheet bind:open={orgOpen} title={org?.org?.name ?? ''} wide>
   {#if org}
-    <div class="grid2">
-      <label class="field"><span>{t('team.name')}</span><input class="input" bind:value={orgName} /></label>
-      <label class="field"><span>{t('team.ccli')}</span><input class="input" bind:value={orgCcli} /></label>
-    </div>
-    <div class="row"><button class="btn primary" onclick={saveOrg}>{t('common.save')}</button></div>
-    <p class="small">{t('admin.libraryCounts', { songs: org.library.counts.song ?? 0, sets: org.library.counts.set ?? 0, kb: Math.round(org.library.bytes / 1024) })} · {t('admin.connections', { n: org.library.connections })}</p>
-    <button class="btn small" onclick={() => openLibrary(org.room, org.org.name)}>{t('admin.openLibrary')}</button>
+    <section class="block">
+      <div class="grid2">
+        <label class="field"><span>{t('team.name')}</span><input class="input" bind:value={orgName} /></label>
+        <label class="field"><span>{t('team.ccli')}</span><input class="input" bind:value={orgCcli} /></label>
+      </div>
+      <div class="row"><button class="btn primary" onclick={saveOrg}>{t('common.save')}</button></div>
+    </section>
 
-    <h2>{t('team.members')}</h2>
-    <ul class="list">
-      {#each org.members as mb (mb.id)}
-        <li class="list-row">
-          <span class="grow"><span class="title">{mb.name}</span><br /><span class="sub">{mb.email}</span></span>
-          <select class="input role" value={mb.role} onchange={(e) => setRole(mb.id, (e.currentTarget as HTMLSelectElement).value as Role)}>
-            {#each ROLES as r}<option value={r}>{t('role.' + r)}</option>{/each}
-          </select>
-          <button class="icon-btn" onclick={() => removeMember(mb.id)} aria-label={t('team.remove')}><IconTrash size={18} /></button>
-        </li>
-      {/each}
-    </ul>
-    <div class="row"><button class="btn small danger" onclick={() => (confirmDelete = { kind: 'org', id: org.org.id, name: org.org.name })}><IconTrash size={16} />{t('team.delete')}</button></div>
+    <section class="block">
+      <h2>{t('admin.library')}</h2>
+      <dl class="facts">
+        <div><dt>{t('admin.kind.song')}</dt><dd>{org.library.counts.song ?? 0}</dd></div>
+        <div><dt>{t('admin.kind.set')}</dt><dd>{org.library.counts.set ?? 0}</dd></div>
+        <div><dt>{t('admin.size')}</dt><dd>{Math.round(org.library.bytes / 1024)} kB</dd></div>
+        <div><dt>{t('admin.connections')}</dt><dd>{org.library.connections}</dd></div>
+      </dl>
+      <div class="row after"><button class="btn small" onclick={() => openLibrary(org.room, org.org.name)}>{t('admin.openLibrary')}</button></div>
+    </section>
+
+    <section class="block">
+      <h2>{t('team.members')}</h2>
+      <ul class="list">
+        {#each org.members as mb (mb.id)}
+          <li class="list-row">
+            <span class="grow"><span class="title">{mb.name}</span><span class="sub">{mb.email}</span></span>
+            <select class="input role" value={mb.role} onchange={(e) => setRole(mb.id, (e.currentTarget as HTMLSelectElement).value as Role)} aria-label={t('team.role')}>
+              {#each ROLES as r}<option value={r}>{t('role.' + r)}</option>{/each}
+            </select>
+            <button class="icon-btn" onclick={() => removeMember(mb.id)} aria-label={t('team.remove')}><IconTrash size={18} /></button>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>{t('admin.actions')}</h2>
+      <div class="row"><button class="btn small danger" onclick={() => (confirmDelete = { kind: 'org', id: org.org.id, name: org.org.name })}><IconTrash size={16} />{t('team.delete')}</button></div>
+    </section>
   {/if}
 </Sheet>
 
 <Sheet bind:open={libOpen} title={libTitle} wide>
-  <div class="chips">
+  <div class="chips lib-filter">
     {#each ['song', 'set', 'pref', 'profile'] as k}
       <button class="chip" aria-pressed={kindFilter === k} onclick={() => (kindFilter = k)}>{t('admin.kind.' + k)} ({items.filter((i) => i.kind === k).length})</button>
     {/each}
@@ -385,7 +421,7 @@
     {#each shown as it (it.kind + it.id)}
       <li class="list-row">
         <button class="grow plain" onclick={() => openEntity(it)}>
-          <span class="title" class:gone={it.deleted}>{it.title || it.id}</span><br />
+          <span class="title" class:gone={it.deleted}>{it.title || it.id}</span>
           <span class="sub">{t('admin.rev', { n: it.rev })} · {date(it.at)} · {it.by ?? '–'} · {Math.max(1, Math.round(it.size / 1024))} kB</span>
         </button>
         <button class="icon-btn" onclick={() => toggleDeleted(it)} aria-label={it.deleted ? t('library.restore') : t('common.delete')}>
@@ -422,41 +458,49 @@
     max-width: 1200px;
   }
   .tabs {
-    margin-bottom: 1rem;
+    margin-bottom: var(--s5);
   }
   .stats {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 0.7rem;
-    margin-bottom: 1rem;
+    gap: var(--s3);
+    margin-bottom: var(--s4);
   }
   .stat {
     display: grid;
-    gap: 0.2rem;
+    gap: var(--s1);
   }
   .n {
     font-size: 1.8rem;
-    font-weight: 800;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
   }
   .search {
     position: relative;
     display: flex;
     align-items: center;
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--s3);
   }
   .search :global(svg) {
     position: absolute;
-    left: 0.75rem;
+    left: var(--s3);
     color: var(--muted);
   }
   .search .input {
-    padding-left: 2.4rem;
+    padding-left: 40px;
   }
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--r-lg);
     background: var(--surface);
+  }
+  .run {
+    margin-top: var(--s3);
+  }
+  .run + .table-wrap {
+    margin-top: var(--s4);
   }
   table {
     width: 100%;
@@ -466,15 +510,18 @@
   th,
   td {
     text-align: left;
-    padding: 0.55rem 0.7rem;
+    padding: var(--s2) var(--s3);
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
   }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
   th {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    background: var(--surface-2);
   }
   tr.click {
     cursor: pointer;
@@ -486,18 +533,64 @@
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: 0.85rem;
   }
+
+  /* Detail sheets: equal sections, separated by a line. */
+  .block + .block {
+    margin-top: var(--s5);
+    padding-top: var(--s5);
+    border-top: 1px solid var(--border);
+  }
+  .block > h2 {
+    margin-bottom: var(--s3);
+  }
+  .block > :last-child,
+  .block .list:last-child {
+    margin-bottom: 0;
+  }
   .grid2 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0 0.8rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 0 var(--s4);
   }
-  h2 {
-    margin-top: 1.2rem;
+  .check {
+    margin-top: calc(-1 * var(--s2));
+  }
+  .save {
+    margin-top: var(--s3);
+  }
+  .after {
+    margin-top: var(--s4);
+  }
+  p.after {
+    margin-bottom: 0;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: var(--s3) var(--s4);
+    margin: 0;
+  }
+  .facts dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 2px 0 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .block .list-row {
+    padding-left: 0;
+    padding-right: 0;
   }
   .role {
     width: auto;
-    min-height: 36px;
-    padding: 0.2rem 0.5rem;
+    min-height: calc(36px * var(--ui));
+    padding: 0 var(--s6) 0 var(--s3);
+  }
+  .lib-filter {
+    margin-bottom: var(--s3);
   }
   .plain {
     border: 0;
@@ -512,17 +605,20 @@
   }
   .linkbox {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--s2);
     align-items: center;
-    margin-top: 0.6rem;
+    margin-top: var(--s4);
   }
   .linkbox code {
     flex: 1;
     word-break: break-all;
     font-size: 0.8rem;
-    padding: 0.5rem;
+    padding: var(--s2) var(--s3);
     background: var(--surface-2);
-    border-radius: 8px;
+    border-radius: var(--r-sm);
+  }
+  .linkbox + .after {
+    margin-top: var(--s2);
   }
   .danger {
     color: var(--danger);

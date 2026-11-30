@@ -200,7 +200,7 @@
     {#each candidates as c (c.id)}
       <li>
         <button class="list-row pick" onclick={() => addSong(c.id)}>
-          <span class="grow"><span class="title">{c.meta?.title}</span><br /><span class="sub">{c.meta?.artist || c.meta?.firstLine}</span></span>
+          <span class="grow"><span class="title">{c.meta?.title}</span><span class="sub">{c.meta?.artist || c.meta?.firstLine}</span></span>
           {#if c.meta?.key}<span class="badge">{c.meta.key}</span>{/if}
           <IconPlus size={18} />
         </button>
