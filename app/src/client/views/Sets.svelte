@@ -13,7 +13,9 @@
   const today = todayIso();
   const room = $derived(store.activeRoom);
   const all = $derived(room === ALL_ROOMS);
-  const canWrite = $derived(store.canWrite(room, 'set'));
+  // With "All", a new set goes into the personal library (it can be moved to a team later).
+  const target = $derived(all ? store.prefRoom : room);
+  const canWrite = $derived(store.canWrite(target, 'set'));
 
   const sets = $derived.by(() => {
     store.version;
@@ -25,7 +27,7 @@
   const archive = $derived(sets.filter((s) => isArchived(s, today)).reverse());
 
   function add() {
-    navigate(`/set/${room}/${createSet(room, t('sets.newTitle'), today)}`);
+    navigate(`/set/${target}/${createSet(target, t('sets.newTitle'), today)}`);
   }
 </script>
 

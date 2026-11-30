@@ -8,7 +8,8 @@ Lied zu Lied.
 
 **Sets** zeigt die anstehenden Sets einer Bibliothek, das nächste zuerst. Wie unter [Lieder](Lieder)
 wählst du mit den Knöpfen oben die Bibliothek: deine Sets unter **Persönlich**, die eines Teams oder mit
-**Alle** alle auf einmal, jeweils mit dem Namen ihrer Bibliothek.
+**Alle** alle auf einmal, jeweils mit dem Namen ihrer Bibliothek. Bei **Alle** legt **Neues Set** das Set
+in deiner persönlichen Bibliothek an; mit **Gehört zu** schiebst du es ins Team, sobald es fertig ist.
 
 <p align="center">
   <img src="images/de/sets.webp" width="760" alt="Die Liste der Sets des Lobpreisteams: die anstehenden Sets Sonntagsgottesdienst und Heiligabend, darunter das zugeklappte Archiv">

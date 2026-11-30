@@ -1,7 +1,8 @@
 *English: [Importing songs](Importing-songs)*
 
-Öffne **Lieder**, wähle die Bibliothek, in die die Lieder sollen (zum Beispiel dein Team), und drück
-**Importieren**. Das Fenster **Lieder importieren** nimmt Dateien, eine Suche in CCLI SongSelect und
+Öffne **Lieder**, wähle die Bibliothek, in die die Lieder sollen (zum Beispiel dein Team; bei **Alle**
+landen sie in deiner persönlichen Bibliothek), und drück **Importieren** – auf dem Handy der Knopf mit
+dem Pfeil nach oben. Das Fenster **Lieder importieren** nimmt Dateien, eine Suche in CCLI SongSelect und
 eingefügten Text an.
 
 <p align="center">

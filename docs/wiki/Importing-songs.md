@@ -1,7 +1,8 @@
 *Deutsch: [Lieder importieren](Lieder-importieren)*
 
-Open **Songs**, choose the library the songs should go into (for example your team) and press
-**Import**. The window **Import songs** accepts files, a search in CCLI SongSelect and pasted text.
+Open **Songs**, choose the library the songs should go into (for example your team; with **All** they go
+into your personal library) and press **Import** – on a phone the button with the upward arrow. The
+window **Import songs** accepts files, a search in CCLI SongSelect and pasted text.
 
 <p align="center">
   <img src="images/en/import.webp" width="760" alt="The window Import songs: an area to choose or drop files, the SongSelect search and Paste text">

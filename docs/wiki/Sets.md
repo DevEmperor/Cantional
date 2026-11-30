@@ -7,7 +7,8 @@ song order and short notes. On Sunday the band opens the set and swipes from son
 
 **Sets** shows the upcoming sets of one library, the next one first. Like under [Songs](Songs), the
 buttons at the top choose the library: your **Personal** sets, those of a team, or **All** of them at
-once, each with the name of its library.
+once, each with the name of its library. With **All**, **New set** starts a set in your personal library;
+move it to a team with **Belongs to** when it is ready.
 
 <p align="center">
   <img src="images/en/sets.webp" width="760" alt="The list of sets of the Worship Team: the upcoming Sunday Service and Christmas Eve, and below them the closed archive">

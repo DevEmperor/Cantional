@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 – 2026-11-30
+
+- Songs and sets: the library buttons stay at the same height whichever library is chosen, also on phones (there Import shows only its icon) and in the trash.
+- With "All", New song, Import and New set are there as well and put the new songs and sets into your personal library.
+
 ## 0.10.0 – 2026-11-30
 
 - While playing a set, a tap on the title opens all songs of the set at the left edge, with their keys, headings and notes; tap one to go there.

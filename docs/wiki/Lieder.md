@@ -18,8 +18,8 @@ Jedes Lied liegt in einer Bibliothek:
 
 Hast du mehr als eine Bibliothek, wählst du mit den Knöpfen über der Suche, welche du siehst. **Alle**
 zeigt die Lieder aller Bibliotheken auf einmal; jede Zeile sagt dann, in welcher Bibliothek das Lied liegt
-(ein Lied, das in mehreren liegt, steht nur einmal da). Zum Anlegen oder Importieren wählst du eine
-einzelne Bibliothek. Dieselben Knöpfe gibt es unter [Sets](Sets-planen).
+(ein Lied, das in mehreren liegt, steht nur einmal da). **Neues Lied** und **Importieren** legen die
+Lieder dann in deiner persönlichen Bibliothek an. Dieselben Knöpfe gibt es unter [Sets](Sets-planen).
 
 <p align="center">
   <img src="images/de/library-all.webp" width="300" alt="Die Liederliste mit „Alle“: jedes Lied mit dem Namen seiner Bibliothek">

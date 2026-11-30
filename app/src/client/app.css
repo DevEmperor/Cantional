@@ -181,6 +181,8 @@ textarea {
   justify-content: space-between;
   gap: var(--s3);
   flex-wrap: wrap;
+  /* As tall as its buttons, so pages with and without them start their content at the same height. */
+  min-height: var(--tap);
   margin-bottom: var(--s5);
 }
 .page-head .actions {

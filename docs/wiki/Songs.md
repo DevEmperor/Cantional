@@ -17,8 +17,8 @@ Every song lives in a library:
 
 When you have more than one library, the buttons above the search choose which one you see. **All**
 shows the songs of every library at once; each row then says which library the song is in (a song that
-lives in several is listed once). To add or import songs, choose a single library. The same buttons
-appear under [Sets](Sets).
+lives in several is listed once). **New song** and **Import** then put the songs into your personal
+library. The same buttons appear under [Sets](Sets).
 
 <p align="center">
   <img src="images/en/library-all.webp" width="300" alt="The song list with All chosen: every song with the name of its library">

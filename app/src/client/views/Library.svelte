@@ -18,9 +18,10 @@
   let dragging = $state(false);
 
   const room = $derived(store.activeRoom);
-  // "All": every library at once; new songs and imports then need a chosen library.
+  // "All": every library at once; new and imported songs then go into the personal library.
   const all = $derived(room === ALL_ROOMS);
-  const canWrite = $derived(store.canWrite(room, 'song'));
+  const target = $derived(all ? store.prefRoom : room);
+  const canWrite = $derived(store.canWrite(target, 'song'));
 
   /** Title, first line, full text, or initials ("ggwld" finds "Großer Gott, wir loben dich"). */
   function matches(e: LocalEntity<SongData>, q: string): boolean {
@@ -106,7 +107,7 @@
   const last = $derived(Math.min(rows.length, indexAt(scrollY - top + viewH + 600) + 1));
 
   function newSong() {
-    navigate(`/song/${room}/${createSong(room, newSongText(), undefined, true)}/edit`);
+    navigate(`/song/${target}/${createSong(target, newSongText(), undefined, true)}/edit`);
   }
 </script>
 
@@ -135,7 +136,8 @@
     <h1>{showTrash ? t('library.trash') : t('nav.songs')}</h1>
     {#if canWrite && !showTrash}
       <div class="actions">
-        <button class="btn" onclick={() => (importOpen = true)}><IconUpload size={18} />{t('library.import')}</button>
+        <!-- On phones only the icon, so the title and both buttons share one line on every list. -->
+        <button class="btn" onclick={() => (importOpen = true)} aria-label={t('library.import')} title={t('library.import')}><IconUpload size={18} /><span class="hide-sm">{t('library.import')}</span></button>
         <button class="btn primary" onclick={newSong}><IconPlus size={18} />{t('library.newSong')}</button>
       </div>
     {/if}
@@ -212,7 +214,7 @@
   {#if dragging}<div class="dropmask">{t('import.dropHere')}</div>{/if}
 </div>
 
-<ImportSheet bind:open={importOpen} {room} bind:files={dropped} />
+<ImportSheet bind:open={importOpen} room={target} bind:files={dropped} />
 
 <style>
   .tools {
