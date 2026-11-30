@@ -6,6 +6,7 @@ const de: Record<string, string> = {
   'nav.team': 'Team',
   'nav.settings': 'Einstellungen',
   'nav.admin': 'Verwaltung',
+  'title.edit': '{title} bearbeiten',
 
   'admin.tab.overview': 'Übersicht',
   'admin.tab.users': 'Nutzer',

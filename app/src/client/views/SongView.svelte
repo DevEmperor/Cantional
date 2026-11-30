@@ -687,9 +687,6 @@
 </script>
 
 <svelte:window onkeydown={onKey} />
-<svelte:head>
-  <title>{result.steps.length ? (song.meta.find((m) => m.name === 'title')?.value ?? 'Cantional') : 'Cantional'}</title>
-</svelte:head>
 
 {@html `<style>${css}</style>`}
 

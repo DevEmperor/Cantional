@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 – 2026-11-30
+
+- The browser tab shows where you are ("Songs", "Sets", the set or song name, "Settings" …) instead of keeping the last opened song.
+
 ## 0.6.0 – 2026-11-30
 
 - Select several annotations at once: draw a loop around them with the select tool, or Shift+click on a computer. Move, recolour or delete them together; one undo brings everything back. Keyboard: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+A, Delete, Escape.

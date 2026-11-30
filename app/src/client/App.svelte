@@ -3,7 +3,9 @@
   import Shell from './components/Shell.svelte';
   import Toasts from './components/Toasts.svelte';
   import { t, tn } from './lib/i18n.svelte.ts';
+  import type { SetData, SongData } from '@cantional/sync';
   import { match, navigate, route } from './lib/router.svelte.ts';
+  import { roomLabel } from './lib/rooms.ts';
   import { settings } from './lib/settings.svelte.ts';
   import { applyTheme } from './lib/theme.svelte.ts';
   import { LOCAL_ROOM, store } from './lib/store.svelte.ts';
@@ -65,6 +67,40 @@
 
   // Accounts must confirm their e-mail address before they can use sync and teams.
   const gated = $derived(!!store.user && !store.user.emailVerified && view.name !== 'auth');
+
+  // Tab title: what is on screen, then the app name. Follows renames of songs and sets.
+  const pageTitle = $derived.by(() => {
+    store.version;
+    const v = view;
+    if (!store.ready) return 'Cantional';
+    const song = (room: string, id: string) => {
+      const e = store.get<SongData>(room, 'song', id) ?? store.findSong(id);
+      return e ? e.meta?.title || t('song.untitled') : '';
+    };
+    const set = (room: string, id: string) => store.get<SetData>(room, 'set', id)?.data;
+    let name = '';
+    if (gated) name = t('gate.title');
+    else if (v.name === 'library') name = t('nav.songs');
+    else if (v.name === 'sets') name = t('nav.sets');
+    else if (v.name === 'settings') name = t('nav.settings');
+    else if (v.name === 'admin') name = t('nav.admin');
+    else if (v.name === 'invite') name = t('invite.title');
+    else if (v.name === 'style') name = t('style.title');
+    else if (v.name === 'team') name = (v.roomId && roomLabel(v.roomId)) || t('nav.team');
+    else if (v.name === 'auth') name = t(v.mode === 'verify' ? 'auth.verifyTitle' : 'auth.' + v.mode);
+    else if (v.name === 'song') name = song(v.room, v.id);
+    else if (v.name === 'editor') name = song(v.room, v.id) && t('title.edit', { title: song(v.room, v.id) });
+    else if (v.name === 'set') name = set(v.room, v.id)?.title ?? '';
+    else if (v.name === 'play') {
+      const s = set(v.room, v.id);
+      const it = s?.items.filter((i) => i.type === 'song' && i.songId)[v.index];
+      name = it?.songId ? song(it.roomId ?? v.room, it.songId) : (s?.title ?? '');
+    }
+    return name ? `${name} – Cantional` : 'Cantional';
+  });
+  $effect(() => {
+    document.title = pageTitle;
+  });
 
   onMount(() => {
     void store.init();
