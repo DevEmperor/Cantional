@@ -3,7 +3,7 @@
   import Sheet from '../components/Sheet.svelte';
   import { api, ApiError } from '../lib/api.ts';
   import { t, tn } from '../lib/i18n.svelte.ts';
-  import { IconDownload, IconLogout, IconPalette } from '../lib/icons.ts';
+  import { IconDownload, IconExternal, IconLogout, IconPalette } from '../lib/icons.ts';
   import { allProfiles } from '../lib/profiles.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -250,6 +250,10 @@
       <h2 id="s-about">{t('settings.about')}</h2>
       <p>{t('settings.aboutText')}</p>
       <p class="hint">{t('settings.version', { v: __APP_VERSION__ })}<br />{t('settings.license')}</p>
+      <div class="row links">
+        <a class="btn small" href="https://github.com/DevEmperor/Cantional" target="_blank" rel="noopener">{t('settings.sourceCode')}<IconExternal size={14} /></a>
+        <a class="btn small" href="https://github.com/DevEmperor/Cantional/blob/main/CHANGELOG.md" target="_blank" rel="noopener">{t('settings.whatsNew')}<IconExternal size={14} /></a>
+      </div>
       {#if store.user}
         <button class="btn danger small" onclick={() => (delOpen = true)}>{t('settings.deleteAccount')}</button>
       {/if}
@@ -341,6 +345,12 @@
   }
   .offline p {
     margin: var(--s1) 0 0;
+  }
+  .links {
+    margin-bottom: var(--s5);
+  }
+  .links :global(svg) {
+    color: var(--muted);
   }
   .alt {
     margin-top: var(--s5);

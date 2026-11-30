@@ -42,7 +42,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **When planning**
 
-- Import songs as ChordPro (for example the SongSelect download), as text with chords above the lyrics, or simply paste them.
+- Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
 - Build sets for services: order, headings, notes, the key for everyone and the song order (`V1 C V2 C B C`) per song.
 - Duplicate a song to keep your own version for another occasion; move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus"), and each song keeps its history.
@@ -92,7 +92,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Where is my data stored?** On Cloudflare, in data centres within the EU. You can download a complete copy of every library under **Settings → Data**, and export single songs as ChordPro or Cantio.
 
-**Can I use songs from CCLI SongSelect?** Yes. Download the song as ChordPro in SongSelect and import the file. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
+**Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
 
 **Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs, musicians read and keep their own settings, viewers only read. Personal choices such as capo or notes "only for me" never change anything for others.
 

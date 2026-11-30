@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 – 2026-11-30
+
+- Search CCLI SongSelect from the import window: the search opens in a new tab, the window stays open and waits for the downloaded ChordPro file.
+- "About Cantional" links to the source code and to this changelog.
+
 ## 0.3.0 – 2026-11-30
 
 - Notes: pin a note to a line, a section or the whole song, in four colours, just for you or for the whole team. Tap a note to edit it; "Notes" mode shows where a tap puts a new one. Notes can be hidden under Display and are printed with the song.

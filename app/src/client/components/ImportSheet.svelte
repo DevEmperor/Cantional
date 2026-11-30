@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t, tn } from '../lib/i18n.svelte.ts';
-  import { IconUpload } from '../lib/icons.ts';
+  import { IconExternal, IconSearch, IconUpload } from '../lib/icons.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { analyzeImport, commitImport, readFiles, type ImportItem } from '../lib/songs.ts';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -34,6 +34,18 @@
     busy = false;
   }
 
+  // SongSelect has no open interface: the search opens there, the user downloads the
+  // ChordPro file and drops it here. The sheet stays open in the meantime.
+  let ssQuery = $state('');
+  let ssOpened = $state(false);
+  function searchSongSelect(ev: SubmitEvent) {
+    ev.preventDefault();
+    const q = ssQuery.trim();
+    if (!q) return;
+    window.open(`https://songselect.ccli.com/search/results?search=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    ssOpened = true;
+  }
+
   function addPasted() {
     if (!pasted.trim()) return;
     items = [...items, analyzeImport(t('import.pasted'), pasted, room)];
@@ -56,6 +68,7 @@
   <p class="muted small">{t('import.hint')}</p>
   <div
     class="drop"
+    class:waiting={ssOpened && !items.length}
     role="button"
     tabindex="0"
     onclick={() => input?.click()}
@@ -67,9 +80,20 @@
     }}
   >
     <IconUpload size={26} />
-    <span>{busy ? t('common.loading') : t('import.choose')}</span>
+    <span>{busy ? t('common.loading') : ssOpened && !items.length ? t('import.ssDrop') : t('import.choose')}</span>
     <span class="muted small">.cho .chordpro .pro .txt .cantio .zip</span>
   </div>
+
+  <form class="songselect" onsubmit={searchSongSelect}>
+    <div class="field">
+      <label class="label" for="ss-query">{t('import.ssTitle')}</label>
+      <div class="row">
+        <input id="ss-query" class="input grow" type="search" bind:value={ssQuery} placeholder={t('import.ssPlaceholder')} enterkeyhint="search" />
+        <button class="btn" disabled={!ssQuery.trim()} aria-label={t('import.ssSearch')}><IconSearch size={18} /><span class="hide-sm">{t('import.ssSearch')}</span><IconExternal size={16} /></button>
+      </div>
+    </div>
+    <p class="hint">{t('import.ssHint')}</p>
+  </form>
   <input
     bind:this={input}
     type="file"
@@ -129,11 +153,29 @@
     text-align: center;
     font-weight: 600;
   }
-  .drop:hover {
+  .drop:hover,
+  .drop.waiting {
     border-color: var(--accent);
   }
+  .drop.waiting {
+    background: var(--accent-soft);
+  }
+  .songselect {
+    margin-top: var(--s5);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
+  }
+  .songselect .field {
+    margin-bottom: var(--s2);
+  }
+  .songselect .row {
+    flex-wrap: nowrap;
+  }
+  .songselect .hint {
+    margin: 0;
+  }
   .paste {
-    margin: 1rem 0;
+    margin: var(--s4) 0;
   }
   .paste summary {
     cursor: pointer;
