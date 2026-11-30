@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "cantional",
-      // Replace with the id printed by `wrangler d1 create cantional --jurisdiction=eu`.
+      // Created with `wrangler d1 create cantional --jurisdiction=eu` (region EEUR).
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
