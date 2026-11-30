@@ -18,9 +18,8 @@
     {
       "binding": "DB",
       "database_name": "cantional",
-      // Replace with the id printed by `wrangler d1 create cantional --jurisdiction=eu`
-      // (run while logged in to the DevEmperor account).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Account DevEmperor, created with `wrangler d1 create cantional --jurisdiction=eu` (region EEUR).
+      "database_id": "d4d09a6d-c184-4120-b5eb-57e97bd9c592",
       "migrations_dir": "migrations"
     }
   ],
