@@ -220,7 +220,8 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
     const inner = word
       .map((p) =>
         p.chord !== undefined
-          ? `<span class="ct-c"><span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beatsHtml(p.beats, texts)}</span>${esc(p.text) || '&#8203;'}</span>`
+          ? // A chord over no syllable ("[G:4] [C:4] For…") is spaced like one of a chord line.
+            `<span class="ct-c${isBlank(p.text) ? ' ct-bare' : ''}"><span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beatsHtml(p.beats, texts)}</span>${esc(p.text) || '&#8203;'}</span>`
           : esc(p.text),
       )
       .join('');

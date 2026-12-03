@@ -22,6 +22,9 @@ library: in your personal library always, in a team with the role Editor, Planne
 - Type lyrics and put each chord in square brackets right before the syllable it belongs to:
   `[G]Amazing [C]grace`. Cantional places it above that syllable.
 - **Insert section** puts the start and end of a section (Verse, Chorus, Bridge …) at the cursor.
+  Typing a start yourself works too: as soon as you close it with `}`, for example
+  `{start_of_chorus: Chorus}`, the matching `{end_of_chorus}` appears below and the cursor waits on the
+  empty line between. If the section already has its end further down, nothing is added.
 - The chips next to it are the **Chords of the key**: tap one to insert it at the cursor, for example
   `[Em]`.
 - **Transpose source** (−/+) moves every chord of the song by a semitone and changes the song's key –

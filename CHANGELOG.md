@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0 – 2026-12-03
+
+- Editor: typing the `}` of a section start, such as `{start_of_chorus: Chorus}` or `{soc}`, adds the matching end below (`{end_of_chorus}`, `{eoc}`) and puts the cursor on the empty line between, as a code editor closes a tag. Nothing is added when the section is already closed further down.
+- Chords over no syllable (`[G:4] [C2:4] For – …`) are spaced like a chord line: chord, every dot and the next chord all the same distance apart.
+
 ## 0.15.1 – 2026-12-03
 
 - Beat dots stand apart one by one: in chord lines every dot has the same space as a chord (`| C • • • | F • G • |`), above the lyrics a smaller one; the second bar of a long chord starts with a wider gap.

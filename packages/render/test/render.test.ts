@@ -149,6 +149,11 @@ describe('chord lengths', () => {
     expect(h).toContain(`aria-label="6 beats">${dot.repeat(3)}<span class="ct-dot ct-dot-bar">•</span>${dot}</span>`);
     expect(h).toContain('class="ct-beats ct-beats-n" title="16 beats" aria-label="16 beats">16</span>');
     expect(h).toContain('>1.5</span>');
+    // Chords over no syllable are marked, so they are spaced like a chord line; a chord over a word is not.
+    const bare = renderSong(parse('{title: T}\n[G:4] [C2:4] For - [D]ever')).html;
+    expect(bare).toContain('<span class="ct-c ct-bare"><span class="ct-ch">G');
+    expect(bare).toContain('<span class="ct-c ct-bare"><span class="ct-ch">C2');
+    expect(bare).toContain('<span class="ct-c"><span class="ct-ch">D</span>ever');
     // Above the lyrics as well.
     expect(h).toContain(`<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">${dot.repeat(3)}</span></span>Herr`);
   });

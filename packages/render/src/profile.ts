@@ -364,8 +364,9 @@ export const BASE_CSS = `
 .ct-dot{display:inline-block}
 .ct-dot+.ct-dot{margin-left:.3em}
 .ct-dot+.ct-dot-bar{margin-left:.8em}
-.ct-chordline .ct-beats,.ct-chordline .ct-dot+.ct-dot{margin-left:.95em}
-.ct-chordline .ct-dot+.ct-dot-bar{margin-left:1.9em}
+.ct-chordline .ct-beats,.ct-chordline .ct-dot+.ct-dot,.ct-bare .ct-beats,.ct-bare .ct-dot+.ct-dot{margin-left:.95em}
+.ct-chordline .ct-dot+.ct-dot-bar,.ct-bare .ct-dot+.ct-dot-bar{margin-left:1.9em}
+.ct-c.ct-bare .ct-ch{padding-right:.9em}
 .ct-beats-n{padding:.08em .38em;border:1px solid currentColor;border-radius:.7em}
 .ct-comment{font-family:var(--ct-com-font);font-stretch:var(--ct-com-stretch);font-size:var(--ct-com-size);color:var(--ct-com-color);background:var(--ct-com-bg);font-weight:var(--ct-com-weight);font-style:var(--ct-com-style);text-transform:var(--ct-com-transform);display:var(--ct-com-display);margin:.2em 0}
 .ct-comment-box{display:inline-block;border:1px solid currentColor;padding:0 .35em;margin:.1em 0}

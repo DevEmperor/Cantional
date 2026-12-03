@@ -23,7 +23,10 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
 - Tippe den Liedtext und setze jeden Akkord in eckigen Klammern direkt vor die Silbe, zu der er gehört:
   `[G]Lobe den [D]Herren`. Cantional setzt ihn über diese Silbe.
 - **Abschnitt einfügen** setzt Anfang und Ende eines Abschnitts (Strophe, Refrain, Bridge …) an die
-  Stelle des Cursors.
+  Stelle des Cursors. Einen Anfang selbst zu tippen geht auch: Sobald du ihn mit `}` schließt, zum
+  Beispiel `{start_of_chorus: Refrain}`, erscheint darunter das passende `{end_of_chorus}`, und der
+  Cursor wartet in der leeren Zeile dazwischen. Hat der Abschnitt weiter unten schon sein Ende, kommt
+  nichts dazu.
 - Die Knöpfe daneben sind die **Akkorde der Tonart**: Tippe einen an, und er wird an der Cursorstelle
   eingefügt, zum Beispiel `[Em]`.
 - **Quelle transponieren** (−/+) verschiebt jeden Akkord des Liedes um einen Halbton und ändert die

@@ -54,6 +54,45 @@ const highlighter = ViewPlugin.fromClass(
   { decorations: (v) => v.decorations },
 );
 
+// Typing the "}" of a section start adds its end below, as code editors close a tag; the cursor lands on
+// the empty line between, ready for the lyrics. Not when the section is already closed further down.
+const SHORT: Record<string, string> = { c: 'chorus', v: 'verse', b: 'bridge', t: 'tab', g: 'grid' };
+const LETTER: Record<string, string> = Object.fromEntries(Object.entries(SHORT).map(([k, v]) => [v, k]));
+
+/** The ways the section opened by `before` (the line up to the "}") can be closed; the first is inserted. */
+function sectionEnds(before: string): string[] | null {
+  const long = /^\s*\{\s*start_of_([a-z]+)(-[\w-]+)?(?:[\s:][^{}]*)?$/i.exec(before);
+  const short = long ? null : /^\s*\{\s*so([cvbtg])(-[\w-]+)?(?:[\s:][^{}]*)?$/i.exec(before);
+  if (!long && !short) return null;
+  const type = long ? long[1].toLowerCase() : SHORT[short![1].toLowerCase()];
+  const sel = (long ?? short)![2] ?? '';
+  const ends = [`{end_of_${type}${sel}}`];
+  if (LETTER[type]) ends.push(`{eo${LETTER[type]}${sel}}`);
+  // A short start is closed the short way.
+  return short ? ends.reverse() : ends;
+}
+
+const autoCloseSection = EditorView.inputHandler.of((view, from, to, text) => {
+  if (text !== '}' || from !== to) return false;
+  const line = view.state.doc.lineAt(from);
+  if (line.text.slice(from - line.from).trim()) return false;
+  const ends = sectionEnds(line.text.slice(0, from - line.from));
+  if (!ends) return false;
+  const doc = view.state.doc;
+  for (let n = line.number + 1; n <= doc.lines; n++) {
+    const t = doc.line(n).text.replace(/\s+/g, '').toLowerCase();
+    if (ends.includes(t)) return false;
+    if (/^\{(start_of_|so[cvbtg](\W|$))/.test(t)) break;
+  }
+  view.dispatch({
+    changes: { from, insert: `}\n\n${ends[0]}` },
+    selection: { anchor: from + 2 },
+    scrollIntoView: true,
+    userEvent: 'input.type',
+  });
+  return true;
+});
+
 const theme = EditorView.theme({
   '&': { height: '100%', fontSize: '15px', backgroundColor: 'var(--surface)', color: 'var(--text)' },
   '.cm-scroller': { fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace', lineHeight: '1.55' },
@@ -80,6 +119,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (text: 
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.lineWrapping,
         highlighter,
+        autoCloseSection,
         theme,
         EditorView.contentAttributes.of({ spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
         EditorView.updateListener.of((u) => {
