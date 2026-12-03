@@ -1,6 +1,6 @@
 {
   "name": "@cantional/app",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -14,9 +14,9 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "@cantional/cantio": "0.11.0",
-    "@cantional/render": "0.11.0",
-    "@cantional/sync": "0.11.0",
+    "@cantional/cantio": "0.11.1",
+    "@cantional/render": "0.11.1",
+    "@cantional/sync": "0.11.1",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",

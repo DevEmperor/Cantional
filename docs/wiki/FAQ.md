@@ -63,6 +63,11 @@ link, and **Address misspelled?** lets you correct the address.
 **I forgot my password.**
 On the sign-in page choose **Forgot password?**. The link in the e-mail is valid for one hour.
 
+**The page says "Cantional has been updated in the meantime" or "Could not be loaded".**
+The page was open while a new version came out and wanted a part of the old one. Cantional normally
+reloads by itself; if not, tap **Reload**. Nothing is lost. If you are offline, the part comes as soon as
+you are online again.
+
 **A change doesn't arrive on the other device.**
 Check the sync state at the bottom of the sidebar (see [Sync and offline](Sync-and-offline#the-sync-state)).
 If it says *Offline*, the device has no connection; the change is sent as soon as it has. Reloading the

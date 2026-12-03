@@ -147,7 +147,12 @@
   {:then m}
     <m.default {...props} />
   {:catch}
-    <div class="page"><p class="empty">{t('error.loadFailed')}</p></div>
+    <div class="page">
+      <div class="empty">
+        <p>{navigator.onLine ? t('error.loadFailedOnline') : t('error.loadFailed')}</p>
+        <div class="row"><button class="btn primary" onclick={() => location.reload()}>{t('app.reload')}</button></div>
+      </div>
+    </div>
   {/await}
 {/snippet}
 

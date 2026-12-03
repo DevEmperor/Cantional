@@ -613,6 +613,7 @@ const de: Record<string, string> = {
   'error.offline': 'Keine Verbindung.',
   'error.notFound': 'Diese Seite gibt es nicht.',
   'error.loadFailed': 'Konnte nicht geladen werden. Bist du offline?',
+  'error.loadFailedOnline': 'Cantional wurde inzwischen aktualisiert. Lade die Seite neu, dann geht es weiter.',
   'error.syncRejected': 'Eine Änderung wurde vom Server abgelehnt.',
   'error.invalid-credentials': 'E-Mail oder Passwort stimmt nicht.',
   'error.email-taken': 'Mit dieser E-Mail-Adresse gibt es schon ein Konto.',

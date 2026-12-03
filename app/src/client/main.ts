@@ -7,6 +7,23 @@ import { t } from './lib/i18n.svelte.ts';
 import './lib/install.svelte.ts';
 import { toast } from './lib/toasts.svelte.ts';
 
+// A page left open over an update still runs the old version and may ask for a part of it (the editor,
+// the settings …) that the server no longer has. Then load the new version instead – once, and only
+// online; offline the page says so.
+addEventListener('vite:preloadError', (e) => {
+  if (!navigator.onLine) return;
+  try {
+    const last = Number(sessionStorage.getItem('cantional.reloadedAt') || 0);
+    if (Date.now() - last < 30000) return;
+    sessionStorage.setItem('cantional.reloadedAt', String(Date.now()));
+  } catch {
+    // Without session storage a reload loop cannot be ruled out: leave the message on the page.
+    return;
+  }
+  e.preventDefault();
+  location.reload();
+});
+
 mount(App, { target: document.getElementById('app')! });
 
 if (import.meta.env.DEV) {

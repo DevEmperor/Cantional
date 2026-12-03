@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1 – 2026-12-03
+
+- Fixed: a page left open while a new version came out could show "Could not be loaded. Are you offline?" when opening the editor or the settings. The offline copy of the previous version now stays until the next update, and if a part is still missing, the page reloads itself once (or offers **Reload**).
+
 ## 0.11.0 – 2026-12-03
 
 - Chord lengths are visible: `[C:2]` shows two dots after the chord (C ••), four beats as a group of four, so the band can count along; long or uneven lengths such as `[G:16]` show a small number. In chord lines and above the lyrics, on screen and on paper.

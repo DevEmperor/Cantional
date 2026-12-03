@@ -17,7 +17,14 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('cantional-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => {
+        // Keep the version before this one as well: a page still open with it (on a stand, for hours)
+        // can then load the parts it has not opened yet, such as the editor. Older ones go.
+        const older = keys
+          .filter((k) => k.startsWith('cantional-') && k !== CACHE)
+          .sort((a, b) => parseInt(b.slice(10), 36) - parseInt(a.slice(10), 36));
+        return Promise.all(older.slice(1).map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim()),
   );
 });

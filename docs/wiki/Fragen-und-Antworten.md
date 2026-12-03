@@ -70,6 +70,11 @@ Adresse.
 **Ich habe mein Passwort vergessen.**
 Wähle auf der Anmeldeseite **Passwort vergessen?**. Der Link in der E-Mail ist eine Stunde gültig.
 
+**Die Seite meldet „Cantional wurde inzwischen aktualisiert“ oder „Konnte nicht geladen werden“.**
+Die Seite war offen, während eine neue Version erschienen ist, und wollte noch einen Teil der alten
+nachladen. Normalerweise lädt Cantional dann von selbst neu; sonst tippe auf **Neu laden**. Dabei geht
+nichts verloren. Bist du offline, kommt der Teil, sobald du wieder online bist.
+
 **Eine Änderung kommt auf dem anderen Gerät nicht an.**
 Sieh dir den Sync-Status unten in der Seitenleiste an (siehe
 [Synchronisierung und offline](Synchronisierung-und-offline#der-sync-status)). Steht dort *Offline*, hat
