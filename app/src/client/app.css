@@ -168,7 +168,8 @@ textarea {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: var(--s5) var(--s4) calc(96px + env(safe-area-inset-bottom));
+  /* Phones: the same margin at the top as at the sides. */
+  padding: var(--s4) var(--s4) calc(96px + env(safe-area-inset-bottom));
 }
 @media (min-width: 720px) {
   .page {

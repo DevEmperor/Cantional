@@ -11,6 +11,8 @@ export interface RenderTexts {
   again: string;
   /** How long a chord lasts ([G:4]), "{n}" is the number of beats. */
   beats?: string;
+  /** How strong a section is played (energy=1…5), "{n}" is the level. */
+  energy?: string;
   instruments: Record<string, string>;
 }
 
@@ -45,6 +47,7 @@ export const TEXTS_EN: RenderTexts = {
   repeat: '×',
   again: 'again',
   beats: '{n} beats',
+  energy: 'Energy {n} of 5',
   instruments: {
     drums: 'Drums',
     bass: 'Bass',
@@ -78,6 +81,7 @@ export const TEXTS_DE: RenderTexts = {
   repeat: '×',
   again: 'Wdh.',
   beats: '{n} Schläge',
+  energy: 'Stärke {n} von 5',
   instruments: {
     drums: 'Schlagzeug',
     bass: 'Bass',

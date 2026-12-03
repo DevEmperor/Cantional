@@ -572,6 +572,7 @@ const de: Record<string, string> = {
   'style.el.translation': 'Übersetzung',
   'style.el.map': 'Ablaufkarte über dem Lied',
   'style.el.voice': 'Wer singt ({voice: …})',
+  'style.el.dynamics': 'Dynamik ({dynamics: …})',
   'style.sections': 'Abschnitte nach Art',
   'style.visible': 'Anzeigen',
   'style.font': 'Schrift',

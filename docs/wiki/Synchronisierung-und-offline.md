@@ -6,7 +6,8 @@ auf demselben Stand: deine und die aller in deinem Team. Du drückst nie auf „
 
 ## Der Sync-Status
 
-Auf Tablet und Computer steht der Status unten in der Seitenleiste. In der Liedliste bedeutet ein kleiner
+Auf Tablet und Computer steht der Status unten in der Seitenleiste, auf dem Handy oben rechts auf der
+Startseite. In der Liedliste bedeutet ein kleiner
 Punkt neben einem Lied *„Änderung wird gesendet“*: Deine Änderung daran ist noch nicht beim Server
 angekommen.
 

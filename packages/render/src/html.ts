@@ -7,6 +7,8 @@ import {
   translationsOf,
   type Display,
   type DisplayOptions,
+  type DynamicLevel,
+  type Dynamics,
   type Line,
   type Section,
   type Segment,
@@ -91,17 +93,75 @@ interface Piece {
 }
 
 /**
- * How long a chord lasts (`[G:4]`), so it can be counted: one dot per beat, grouped by four; a number
- * for long or uneven lengths. Empty when the song does not say.
+ * How long a chord lasts (`[G:4]`), so it can be counted: the chord itself is the first beat and every
+ * further beat is a dot (`[C:2]` → C •, `[C:4]` → C •••); after the first bar of four a new group starts.
+ * A number for long or uneven lengths; nothing for one beat or when the song does not say.
  */
 export function beatsHtml(n: number | undefined, texts?: Pick<RenderTexts, 'beats'>): string {
   if (n === undefined || !(n > 0)) return '';
   const label = esc((texts?.beats ?? '{n} beats').replace('{n}', String(n)));
   if (Number.isInteger(n) && n <= 8) {
-    const dots = '•'.repeat(n).replace(/^(•{4})(?=•)/, '$1 ');
+    if (n === 1) return '';
+    const rest = n - 1;
+    const dots = '•'.repeat(Math.min(rest, 3)) + (rest > 3 ? ' ' + '•'.repeat(rest - 3) : '');
     return `<span class="ct-beats" title="${label}" aria-label="${label}">${dots}</span>`;
   }
   return `<span class="ct-beats ct-beats-n" title="${label}" aria-label="${label}">${esc(String(n))}</span>`;
+}
+
+const DYN_NAMES: Record<DynamicLevel, string> = {
+  ppp: 'pianississimo',
+  pp: 'pianissimo',
+  p: 'piano',
+  mp: 'mezzopiano',
+  mf: 'mezzoforte',
+  f: 'forte',
+  ff: 'fortissimo',
+  fff: 'fortississimo',
+};
+/** Bars of the volume display, 1 (very soft) to 6 (very loud). */
+const DYN_STEP: Record<DynamicLevel, number> = { ppp: 1, pp: 1, p: 2, mp: 3, mf: 4, f: 5, ff: 6, fff: 6 };
+
+/** Bars rising like a volume display, from 4 to 16 units high; the first `filled` are solid. */
+function meterSvg(cls: string, filled: number, total: number): string {
+  const step = 12 / (total - 1);
+  const bars = Array.from({ length: total }, (_, i) => {
+    const h = 4 + i * step;
+    return `<rect x="${(i * 4.2).toFixed(1)}" y="${(16 - h).toFixed(1)}" width="2.8" height="${h.toFixed(1)}" rx="0.9"${i < filled ? '' : ' class="off"'}/>`;
+  }).join('');
+  return `<svg class="${cls}" viewBox="0 0 ${(total * 4.2 - 1.4).toFixed(1)} 16" aria-hidden="true">${bars}</svg>`;
+}
+
+function dynMeter(level: DynamicLevel): string {
+  return meterSvg('ct-dyn-meter', DYN_STEP[level], 6);
+}
+
+/** energy=1…5 at a section start, as five small bars after the section name. */
+function energyHtml(value: string | undefined, texts: RenderTexts): string {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1 || n > 5) return '';
+  const label = esc((texts.energy ?? 'Energy {n} of 5').replace('{n}', String(n)));
+  return `<span class="ct-energy" role="img" aria-label="${label}" title="${label}">${meterSvg('ct-energy-meter', n, 5)}</span>`;
+}
+
+/** The hairpin of sheet music: opening for louder, closing for softer. */
+function dynHairpin(change: 'cresc' | 'decresc'): string {
+  const d = change === 'cresc' ? 'M2 7L38 1.6M2 7L38 12.4' : 'M2 1.6L38 7M2 12.4L38 7';
+  return `<svg class="ct-dyn-hairpin" viewBox="0 0 40 14" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
+/** `{dynamics: p < ff Band baut auf}` → p ◁ ff "Band baut auf"; a single strength with its volume bars. */
+function dynamicsHtml(l: Dynamics & { raw: string }, anchor: string): string {
+  const mark = (lv: DynamicLevel) => `<span class="ct-dyn-mark" title="${DYN_NAMES[lv]}">${lv}</span>`;
+  const parts: string[] = [];
+  if (l.from) parts.push(mark(l.from));
+  if (l.from && !l.change) parts.push(dynMeter(l.from));
+  if (l.change) parts.push(dynHairpin(l.change));
+  if (l.to) parts.push(mark(l.to));
+  if (l.text) parts.push(`<span class="ct-dyn-text">${esc(l.text)}</span>`);
+  if (!parts.length) return '';
+  const words = [l.from && DYN_NAMES[l.from], l.change && (l.change === 'cresc' ? 'crescendo' : 'decrescendo'), l.to && DYN_NAMES[l.to], l.text].filter(Boolean).join(', ');
+  return `<div class="ct-dyn"${anchor} aria-label="${esc(words)}">${parts.join('')}</div>`;
 }
 
 function isBlank(t: string): boolean {
@@ -198,6 +258,8 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
     }
     case 'voice':
       return l.voice ? `<div class="ct-voice">${esc(l.voice)}</div>` : '';
+    case 'dynamics':
+      return dynamicsHtml(l, anchorAttr(a, 0));
     case 'empty':
       return '<div class="ct-gap"></div>';
     case 'raw':
@@ -315,10 +377,11 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     const repeat = st.repeat > 1 ? `<span class="ct-repeat">${esc(texts.repeat)}${st.repeat}</span>` : '';
     const changed = opts.changed?.has(s.id) ? ' ct-changed' : '';
     const energy = s.attrs.energy ? ` data-energy="${esc(s.attrs.energy)}"` : '';
+    const meter = energyHtml(s.attrs.energy, texts);
     const base = opts.anchors ? `${s.id}~${st.occurrence}` : undefined;
     const label =
-      full || repeat
-        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(shortLabel(s, texts, opts.localizeLabels ?? true) || full)}</span>${repeat}${labelEnd(base)}</div>`
+      full || repeat || meter
+        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(shortLabel(s, texts, opts.localizeLabels ?? true) || full)}</span>${repeat}${meter}${labelEnd(base)}</div>`
         : '';
     const compact = !expand && st.occurrence > 1;
     const lineNotes = atLine.get(s.id) ?? new Map<number, RenderNote[]>();

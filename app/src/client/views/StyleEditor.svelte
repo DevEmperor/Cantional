@@ -96,6 +96,7 @@
     ['comment', 'style.el.comment'],
     ['cue', 'style.el.cue'],
     ['voice', 'style.el.voice'],
+    ['dynamics', 'style.el.dynamics'],
     ['translation', 'style.el.translation'],
   ];
   const editable = $derived(!p.builtin);

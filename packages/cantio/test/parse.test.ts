@@ -6,6 +6,7 @@ import {
   importText,
   parse,
   parseChord,
+  parseDynamics,
   parseSectionLabel,
   serialize,
   songInfo,
@@ -102,6 +103,19 @@ describe('parser', () => {
     expect(info.authors).toEqual(['John Newton']);
     // The footer must not end up in the last verse.
     expect(song.sections[2].lines).toHaveLength(4);
+  });
+
+  it('reads dynamics: a strength, louder or softer towards another, and a note', () => {
+    expect(parseDynamics('mf')).toEqual({ from: 'mf', text: '' });
+    expect(parseDynamics('p < ff Band baut auf')).toEqual({ from: 'p', change: 'cresc', to: 'ff', text: 'Band baut auf' });
+    expect(parseDynamics('f>p')).toEqual({ from: 'f', change: 'decresc', to: 'p', text: '' });
+    expect(parseDynamics('cresc. bis zum Refrain')).toEqual({ change: 'cresc', text: 'bis zum Refrain' });
+    expect(parseDynamics('dim.')).toEqual({ change: 'decresc', text: '' });
+    expect(parseDynamics('ruhig, nur Klavier')).toEqual({ text: 'ruhig, nur Klavier' });
+    const song = parse('{title: T}\n{start_of_verse}\n{dyn: pp nur Klavier}\na\n{end_of_verse}');
+    expect(song.sections[0].lines[0]).toMatchObject({ kind: 'dynamics', from: 'pp', text: 'nur Klavier', raw: 'pp nur Klavier' });
+    expect(serialize(song)).toContain('{dynamics: pp nur Klavier}');
+    expect(toChordPro(serialize(song))).toContain('{comment_italic: pp nur Klavier}');
   });
 
   it('reads German short names in a song order (S = Strophe, R = Refrain, Z = Zwischenspiel)', () => {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from '@cantional/cantio';
 import { describe, expect, it } from 'vitest';
-import { TEXTS_DE, TEXTS_EN, profileCss, renderSong, sanitizeProfile, stageProfile, type RenderNote } from '../src/index.ts';
+import { TEXTS_DE, TEXTS_EN, beatsHtml, profileCss, renderSong, sanitizeProfile, stageProfile, type RenderNote } from '../src/index.ts';
 
 const example = (f: string) => readFileSync(join(import.meta.dirname, '../../../spec/examples', f), 'utf8');
 
@@ -89,6 +89,26 @@ describe('notes', () => {
   });
 });
 
+describe('dynamics', () => {
+  it('draws a strength with volume bars, and louder or softer as a hairpin', () => {
+    const h = renderSong(parse('{title: T}\n{start_of_verse}\n{dynamics: mf nur Klavier}\na\n{dyn: p < ff}\nb\n{end_of_verse}')).html;
+    expect(h).toContain('class="ct-dyn" aria-label="mezzoforte, nur Klavier"><span class="ct-dyn-mark" title="mezzoforte">mf</span><svg class="ct-dyn-meter"');
+    expect((h.match(/<rect /g) ?? []).length).toBe(6);
+    expect((h.match(/<rect [^>]*class="off"/g) ?? []).length).toBe(2);
+    expect(h).toContain('<span class="ct-dyn-text">nur Klavier</span>');
+    expect(h).toContain('title="piano">p</span><svg class="ct-dyn-hairpin" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 7L38 1.6M2 7L38 12.4"/></svg><span class="ct-dyn-mark" title="fortissimo">ff</span>');
+  });
+
+  it('shows a section energy as five bars after the section name, and ignores odd values', () => {
+    const song = (e: string) => parse(`{title: T}\n{start_of_verse energy=${e}}\na\n{end_of_verse}`);
+    const h = renderSong(song('4'), { texts: TEXTS_DE }).html;
+    expect(h).toContain('<span class="ct-energy" role="img" aria-label="Stärke 4 von 5" title="Stärke 4 von 5"><svg class="ct-energy-meter" viewBox="0 0 19.6 16"');
+    expect((h.match(/<rect /g) ?? []).length).toBe(5);
+    expect((h.match(/<rect [^>]*class="off"/g) ?? []).length).toBe(1);
+    for (const odd of ['0', '6', 'hoch', '2.5']) expect(renderSong(song(odd)).html).not.toContain('ct-energy');
+  });
+});
+
 describe('song map', () => {
   // Like a SongSelect import: a cue before the first verse, the chorus written out after each verse.
   const src =
@@ -119,15 +139,16 @@ describe('song map', () => {
 });
 
 describe('chord lengths', () => {
-  it('shows [C:2] as two beats, grouped by four, and long or uneven lengths as a number', () => {
+  it('counts the chord as the first beat: [C:2] is C and one dot, a new group after the first bar', () => {
     const h = renderSong(parse('{title: T}\n{start_of_intro}\n[C:2] [Am] [G:6] [F:16] [D:1.5]\n{end_of_intro}\n{start_of_verse}\n[F:4]Herr aller [G]Zeit\n{end_of_verse}')).html;
-    expect(h).toContain('C<span class="ct-beats" title="2 beats" aria-label="2 beats">••</span>');
+    expect(h).toContain('C<span class="ct-beats" title="2 beats" aria-label="2 beats">•</span>');
+    expect(beatsHtml(1)).toBe('');
     expect(h).toMatch(/>Am<\/span>/);
-    expect(h).toContain('>••••\u2002••</span>');
+    expect(h).toContain('>•••\u2002••</span>');
     expect(h).toContain('class="ct-beats ct-beats-n" title="16 beats" aria-label="16 beats">16</span>');
     expect(h).toContain('>1.5</span>');
     // Above the lyrics as well.
-    expect(h).toContain('<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">••••</span></span>Herr');
+    expect(h).toContain('<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">•••</span></span>Herr');
   });
 });
 

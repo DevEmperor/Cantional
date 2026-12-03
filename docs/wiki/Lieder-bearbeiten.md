@@ -2,7 +2,7 @@
 
 Lieder sind in Cantional einfacher Text im [Cantio-Format](Das-Cantio-Format), einer Erweiterung von
 ChordPro. Du schreibst den Text mit den Akkorden in eckigen Klammern, und die Vorschau zeigt schon beim
-Tippen das fertige Akkordblatt.
+Tippen das fertige Liedblatt.
 
 Änderungen im Editor gelten für **alle**, die das Lied haben. Was nur für dich ist – Tonart, Capo,
 Schriftgröße, Anmerkungen –, stellst du im Lied selbst ein, nicht hier.
@@ -15,7 +15,7 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
 **Neues Lied** unter [Lieder](Lieder) öffnet den Editor mit einem leeren Lied.
 
 <p align="center">
-  <img src="images/de/editor.webp" width="760" alt="Der Editor am Computer: links der Quelltext von Großer Gott, wir loben dich mit farbigen Anweisungen, rechts das fertige Akkordblatt">
+  <img src="images/de/editor.webp" width="760" alt="Der Editor am Computer: links der Quelltext von Großer Gott, wir loben dich mit farbigen Anweisungen, rechts das fertige Liedblatt">
 </p>
 
 ## Schreiben
@@ -64,7 +64,7 @@ dieselbe Zeile geändert habt, kann eine der beiden Änderungen gewinnen; die an
 Über dem Text weist Cantional mit der Zeilennummer auf Probleme hin, zum Beispiel
 *„Unbekannter Akkord „Hx““*, *„Abschnitt am Dateiende nicht geschlossen“*,
 *„Ablauf nennt unbekannten Abschnitt „B2““*, *„Keine Tonart“*. Das Lied funktioniert trotzdem; die
-Hinweise helfen dir zu finden, was im Akkordblatt nicht stimmt.
+Hinweise helfen dir zu finden, was im Text nicht stimmt.
 
 ## Ein Lied, mehrere Bibliotheken
 

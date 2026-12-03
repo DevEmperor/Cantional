@@ -92,6 +92,9 @@ export function serializeLine(l: Line, target: 'cantio' | 'chordpro' = 'cantio')
       return cp ? `{comment_italic${sel(l.selector)}: ${l.text}}` : `{cue${sel(l.selector)}: ${l.text}}`;
     case 'voice':
       return cp ? `{x_voice: ${l.voice}}` : l.voice ? `{voice: ${l.voice}}` : '{voice}';
+    case 'dynamics':
+      // Other programs show it as an italic comment ("p < ff Band baut auf").
+      return cp ? `{comment_italic: ${l.raw}}` : `{dynamics: ${l.raw}}`;
     case 'empty':
       return '';
     case 'raw':

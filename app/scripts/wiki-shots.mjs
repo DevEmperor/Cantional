@@ -77,6 +77,9 @@ const SHOTS = [
   { name: 'song-tablet', size: 'tablet', route: song('etgnBpaoajT2Piw2') },
   { name: 'song-phone', size: 'phone', route: song('DemoBlessedAssur') },
   { name: 'song-dark', size: 'tablet', route: song('WikiHolyHolyHoly'), settings: { profileId: 'stage' } },
+  { name: 'song-hints', size: 'tablet', route: song('WikiItIsWell0001') },
+  { name: 'song-hints-dark', size: 'tablet', route: song('WikiItIsWell0001'), settings: { profileId: 'dark' } },
+  { name: 'song-hints-stage', size: 'phone', route: song('WikiItIsWell0001'), settings: { profileId: 'stage', pageMode: 'scroll' }, run: `await __w.sleep(300); const v = document.querySelectorAll('.ct-sec')[1]; if (v) { v.style.scrollMarginTop = '76px'; v.scrollIntoView({ block: 'start' }); } await __w.sleep(300)` },
   { name: 'song-scroll', size: 'phone', route: song('etgnBpaoajT2Piw2'), settings: { pageMode: 'scroll' } },
   { name: 'song-more', size: 'phone', route: song('DemoBlessedAssur'), run: `await __w.press('common.more')` },
   { name: 'song-history', size: 'desktop', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('common.more'); await __w.press('song.history'); await __w.sleep(1200)` },
@@ -243,6 +246,14 @@ const DEMO = {
   en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', past: 'Youth Service', piano: 'Piano only, band from verse 2', softer: 'softer' },
   de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', past: 'Jugendgottesdienst', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser' },
 };
+// The hints in "It Is Well" (pictures song-hints*), English as in wiki-seed.json and German.
+const HINTS = [
+  ['{dynamics: p only piano}', '{dynamics: p nur Klavier}'],
+  ['{comment: Start gently}', '{comment: Sanft beginnen}'],
+  ['{dynamics: mf < f band joins}', '{dynamics: mf < f Band kommt dazu}'],
+  ['{voice: all}', '{voice: alle}'],
+  ['{cue-drums: toms only}', '{cue-drums: nur Toms}'],
+];
 const ME = me.rooms.find((r) => r.personal)?.id;
 async function localize(locale) {
   const d = DEMO[locale] ?? DEMO.en;
@@ -270,6 +281,13 @@ async function localize(locale) {
     };
     relabel(team, 'a_etgnBpaoajT2Piw2', (i) => (i.id === '4kCPjTjn7k' ? { ...i, text: d.piano, anchor: 'V1~1~Le', x: 0.6 } : i));
     relabel(me, 'a_etgnBpaoajT2Piw2', (i) => (i.id === 'nMvuE6EBmN' ? { ...i, text: d.softer } : i));
+    const well = store.findSong('WikiItIsWell0001');
+    if (well?.data) {
+      const de = ${JSON.stringify(locale === 'de')};
+      let text = well.data.text;
+      for (const [en, ger] of ${JSON.stringify(HINTS)}) text = de ? text.replace(en, ger) : text.replace(ger, en);
+      if (text !== well.data.text) store.put(well.room, 'song', well.id, { ...well.data, text });
+    }
     await __w.sleep(2500);
     return 'demo texts: ' + ${JSON.stringify(locale)};
   })()`);

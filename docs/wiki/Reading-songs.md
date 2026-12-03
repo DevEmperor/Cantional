@@ -15,6 +15,11 @@ The letters: **I** Intro, **V** Verse, **PC** Pre-Chorus, **C** Chorus, **B** Br
 **INS** Instrumental, **O** Outro, **T** Tag, **VA** Vamp. The same chorus played several times keeps the
 same name, and parts without lyrics (a cue before the first verse, for example) are left out.
 
+Between the lines the chart shows the hints for the band, each in its own colour: comments, cues for
+single instruments, who sings, and dynamics with a small volume display or a hairpin (see
+[The Cantio format](Cantio-format#for-the-band)). A dot after a chord counts one more beat: **G •••**
+lasts four beats.
+
 The bar at the top holds, from left to right:
 
 | Button | What it does |

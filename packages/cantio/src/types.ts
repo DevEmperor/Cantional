@@ -30,11 +30,27 @@ export interface Segment {
 
 export type CommentStyle = 'normal' | 'italic' | 'box' | 'highlight';
 
+/** Dynamic markings from very soft to very loud. */
+export const DYNAMIC_LEVELS = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'] as const;
+export type DynamicLevel = (typeof DYNAMIC_LEVELS)[number];
+
+/**
+ * Cantio `{dynamics: p < ff Band baut auf}`: a strength, optionally getting louder (`<`, cresc.) or
+ * softer (`>`, dim.) towards a second one, and a note in words.
+ */
+export interface Dynamics {
+  from?: DynamicLevel;
+  change?: 'cresc' | 'decresc';
+  to?: DynamicLevel;
+  text: string;
+}
+
 export type Line =
   | { kind: 'lyrics'; segments: Segment[]; src: number }
   | { kind: 'comment'; style: CommentStyle; text: string; selector?: string; src: number }
   | { kind: 'cue'; text: string; selector?: string; src: number }
   | { kind: 'voice'; voice: string; src: number }
+  | ({ kind: 'dynamics'; raw: string; src: number } & Dynamics)
   | { kind: 'empty'; src: number }
   | { kind: 'raw'; text: string; src: number }
   | { kind: 'slide'; src: number }

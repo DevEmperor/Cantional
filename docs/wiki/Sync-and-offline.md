@@ -5,7 +5,8 @@ yours, and those of everyone in your team. You never press "save" or "sync".
 
 ## The sync state
 
-On a tablet or computer the bottom of the sidebar shows the state. In the song list a small dot beside a
+On a tablet or computer the bottom of the sidebar shows the state, on a phone the top right corner of the
+start page. In the song list a small dot beside a
 song means *"Change is being sent"*: your change to it hasn't reached the server yet.
 
 | State | Meaning |

@@ -108,7 +108,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 ## The Cantio format
 
-Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro](https://www.chordpro.org). Every ChordPro file – including the SongSelect download – is valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations and cues for single instruments.
+Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro](https://www.chordpro.org). Every ChordPro file – including the SongSelect download – is valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations, dynamics and cues for single instruments.
 
 ```
 {title: Großer Gott, wir loben dich}
@@ -125,6 +125,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 {end_of_intro}
 
 {start_of_verse id=V1 label="Strophe 1" energy=2}
+{dynamics: p only piano}
 [F]Großer Gott, wir [C]loben [F]dich;
 {cue-drums: cymbals only}
 [F]Herr, wir [Bb]preisen [C]deine [F]Stärke.
@@ -144,7 +145,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{title: …}` `{artist: …}` `{key: G}` `{tempo: 84}` `{time: 3/4}` `{ccli: 1234567}` | Song details (as in ChordPro) |
 | `{meta: author …}` `{meta: scripture Ps 96,1-3}` `{meta: language de}` | Further details |
 | `[G]Amazing [C]grace` | A chord before the word it belongs to |
-| `[G:4]` | The chord lasts four beats; the chart shows them as dots (G ••••) to count along |
+| `[G:4]` | The chord lasts four beats; the chart shows the chord plus one dot per further beat (G •••) to count along |
 | `[(G)]` | Optional chord |
 | `[*Coda]` | Note in the chord row; never transposed |
 | `[N.C.]` `[%]` `[\|]` | No chord, repeat, bar line |
@@ -155,7 +156,8 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{start_of_verse-en id=V1}` | English translation of verse 1 |
 | `{cue-drums: only hi-hat}` | A cue for one instrument (`drums`, `bass`, `guitar`, `keys`, `vocals`, `tech`) |
 | `{voice: women}` | Who sings the next lines |
-| `energy=1` … `energy=5` | How strong a section is played (section attribute) |
+| `{dynamics: p < ff band builds up}` | Dynamics from `ppp` to `fff`, louder (`<`) or softer (`>`), with a note; drawn with small volume bars or a hairpin |
+| `energy=1` … `energy=5` | How strong a section is played (section attribute); five small bars after the section name |
 | `{comment: Quiet}` | A comment shown in the chart |
 | `{meta: notation german}` | Chords in German notation (`H`, `B`, `Fis`) |
 | `# …` | A comment in the source, not shown |

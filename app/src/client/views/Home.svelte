@@ -3,6 +3,7 @@
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
   import { isHidden } from '../lib/archive.ts';
   import InstallHint from '../components/InstallHint.svelte';
+  import SyncBadge from '../components/SyncBadge.svelte';
   import { canInstall, install } from '../lib/install.svelte.ts';
   import { helpUrl } from '../lib/help.ts';
   import { IconHelp, IconPlay, IconPlus, IconUpload } from '../lib/icons.ts';
@@ -95,7 +96,11 @@
 
 <div class="page">
   <header class="intro">
-    <h1>{greeting}</h1>
+    <div class="intro-top">
+      <h1>{greeting}</h1>
+      <!-- Phones have no sidebar, so the sync state shows here. -->
+      {#if store.user}<span class="phone-sync"><SyncBadge /></span>{/if}
+    </div>
     {#if counts.songs}
       <p class="muted">{t('home.offline', { songs: tn('count.songs', counts.songs), sets: tn('count.sets', counts.sets) })}</p>
     {/if}
@@ -237,8 +242,27 @@
   .intro {
     margin-bottom: var(--s5);
   }
-  .intro h1 {
-    margin-bottom: var(--s1);
+  .intro-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    /* The line height puts the capitals a little below the box; pull them up to the page margin. */
+    margin: -3px 0 var(--s1);
+  }
+  .phone-sync {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
+    display: flex;
+  }
+  .phone-sync :global(.sync) {
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    .phone-sync {
+      display: none;
+    }
   }
   .intro p {
     margin: 0;

@@ -3,7 +3,7 @@
 Jedes Lied in Cantional ist ein kurzer Text in **Cantio**, einer offenen Erweiterung von
 [ChordPro](https://www.chordpro.org). Jede ChordPro-Datei – auch der Download aus CCLI SongSelect – ist
 schon gültiges Cantio. Cantio ergänzt, was Bands brauchen: Kennungen für Abschnitte, einen Ablauf,
-Schläge, Übersetzungen und Hinweise für einzelne Instrumente. Du schreibst es im
+Schläge, Übersetzungen, Dynamik und Hinweise für einzelne Instrumente. Du schreibst es im
 [Editor](Lieder-bearbeiten); diese Seite erklärt jeden Teil mit Beispielen.
 
 ## Ein vollständiges Lied
@@ -23,6 +23,7 @@ Schläge, Übersetzungen und Hinweise für einzelne Instrumente. Du schreibst es
 {end_of_intro}
 
 {start_of_verse id=V1 label="Strophe 1" energy=2}
+{dynamics: p nur Klavier}
 [F]Großer Gott, wir [C]loben [F]dich;
 {cue-drums: nur Becken}
 [F]Herr, wir [Bb]preisen [C]deine [F]Stärke.
@@ -69,14 +70,14 @@ die [Suche](Lieder#suchen).
 | --- | --- |
 | `[G]Lobe den [D]Herren` | Ein Akkord vor der Silbe, zu der er gehört |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Akkorde mit Zusatz und Basston, wie in ChordPro |
-| `[G:4]` | Der Akkord dauert vier Schläge. Das Liedblatt zeigt die Länge als Punkte hinter dem Akkord (G ••••, in Vierergruppen), damit die Band mitzählen kann; lange oder krumme Längen wie `[G:16]` oder `[G:1.5]` erscheinen als kleine Zahl |
+| `[G:4]` | Der Akkord dauert vier Schläge. Der Akkord selbst ist der erste Schlag, jeder weitere ein Punkt dahinter (G •••; `[G:2]` ist G •), damit die Band mitzählen kann; nach dem ersten Takt beginnt eine neue Gruppe. Lange oder krumme Längen wie `[G:16]` oder `[G:1.5]` erscheinen als kleine Zahl |
 | `[(G)]` | Optionaler Akkord, in Klammern angezeigt |
 | `[*Coda]` | Eine Notiz in der Akkordzeile; wird nie transponiert |
 | `[N.C.]` `[%]` `[\|]` `[x]` | Zeichen für „kein Akkord“, Wiederholung, Taktstrich und Ähnliches; werden nie transponiert |
 | `{meta: notation german}` | Das Lied ist in deutscher Schreibweise notiert (`H`, `B`, `Fis`, `Es`) |
 
 Eine Zeile nur aus Akkorden, zum Beispiel `[|] [F:4] [|] [C:2] [Am:2] [|]`, ist eine Akkordzeile für Intros
-und Zwischenspiele; im Liedblatt steht dann `| F •••• | C •• Am •• |`. Willst du die Klammern als Zeichen schreiben, setz einen Backslash davor: `\[`.
+und Zwischenspiele; im Liedblatt steht dann `| F ••• | C • Am • |`. Willst du die Klammern als Zeichen schreiben, setz einen Backslash davor: `\[`.
 
 ## Abschnitte
 
@@ -88,9 +89,9 @@ Jeder Teil des Liedes ist ein Abschnitt zwischen einem Anfang und einem Ende:
 {end_of_verse}
 ```
 
-Die Arten, in Klammern ihr Name im Akkordblatt: `intro` (Intro), `verse` (Strophe), `prechorus`
+Die Arten, in Klammern ihr Name im Liedblatt: `intro` (Intro), `verse` (Strophe), `prechorus`
 (Pre-Chorus), `chorus` (Refrain), `bridge` (Bridge), `interlude` (Zwischenspiel), `instrumental`
-(Instrumental), `outro` (Schluss), `tag` (Tag), `vamp` (Vamp). Im Akkordblatt steht der Name (Strophe 1,
+(Instrumental), `outro` (Schluss), `tag` (Tag), `vamp` (Vamp). Im Liedblatt steht der Name (Strophe 1,
 Refrain …) jeweils in der Sprache, in der man Cantional gerade nutzt. Jede Art kann in deinem
 [Stil](Darstellung-und-Stile#eigener-stil) ihr eigenes Aussehen haben.
 
@@ -98,9 +99,9 @@ Refrain …) jeweils in der Sprache, in der man Cantional gerade nutzt. Jede Art
 | --- | --- |
 | `{start_of_verse: Strophe 3}` | Ein Abschnitt mit der Beschriftung „Strophe 3“ (wie in ChordPro) |
 | `{start_of_verse id=V1 label="Strophe 1"}` | Ein Abschnitt mit eigener Kennung und Beschriftung |
-| `energy=1` … `energy=5` | Wie kräftig der Abschnitt gespielt wird, zum Beispiel `energy=2` leise, `energy=5` volle Band |
+| `energy=1` … `energy=5` | Wie kräftig der Abschnitt gespielt wird, zum Beispiel `energy=2` leise, `energy=5` volle Band; erscheint als fünf kleine Balken hinter dem Abschnittsnamen |
 | `{chorus}` | Hier den letzten Refrain wiederholen |
-| `{comment: Leise}` | Ein Kommentar, der im Akkordblatt erscheint |
+| `{comment: Leise}` | Ein Kommentar, der im Liedblatt erscheint |
 
 **Kennungen.** Jeder Abschnitt hat eine kurze Kennung, die die Ablaufkarte und der Ablauf verwenden.
 Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Refrain `C`, der Pre-Chorus
@@ -153,9 +154,21 @@ Unter **Darstellung → Sprache** wählt jeder Musiker das Original, die Überse
 | `{cue-drums: nur Hi-Hat}` | Ein Hinweis für ein Instrument: `drums` (Schlagzeug), `bass` (Bass), `guitar` (Gitarre), `keys` (Keys), `vocals` (Gesang), `tech` (Technik) |
 | `{cue: alle aus}` | Ein Hinweis für alle |
 | `{voice: Frauen}` … `{voice}` | Wer die folgenden Zeilen singt, bis `{voice}` |
-| `energy=4` (am Anfang des Abschnitts) | Wie kräftig der Abschnitt gespielt wird |
+| `{dynamics: mf < ff Band baut auf}` | Wie laut ab hier gespielt wird, lauter oder leiser werden, mit Hinweis; siehe [Dynamik](#dynamik) |
 
-Unter **Darstellung → Hinweise für Instrumente** wählt jeder Musiker, wessen Hinweise er sieht.
+Unter **Darstellung → Hinweise für Instrumente** wählt jeder Musiker, wessen Hinweise er sieht. Wie kräftig
+ein ganzer Abschnitt gespielt wird, legt `energy=` an seinem Anfang fest (siehe [Abschnitte](#abschnitte)).
+
+### Dynamik
+
+`{dynamics: …}` beginnt mit einer Angabe von `ppp` (sehr leise) über `p`, `mp`, `mf`, `f` bis `fff`
+(sehr laut). Das Liedblatt zeigt sie kursiv wie in Noten, mit kleinen Balken, die mit der Lautstärke
+wachsen. Danach kann ein Lauter- oder Leiserwerden folgen: `<` (oder `cresc.`) und `>` (oder `dim.`,
+`decresc.`), wahlweise mit Ziel, zum Beispiel `p < f`. Das wird als Gabel gezeichnet. Alles dahinter
+ist ein Hinweis in Worten: `{dynamics: f > p nur Gesang und Klavier}`. Die Angabe darf auch fehlen:
+`{dynamics: cresc. bis zum Refrain}`.
+
+![Hinweise in einem Lied: Dynamik mit Balken und Gabel, ein Kommentar, wer singt, und ein Hinweis fürs Schlagzeug](images/de/song-hints.webp)
 
 ## Aus anderen Programmen
 

@@ -32,7 +32,7 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     en: 'Chords',
     items: [
       { code: '[C]Wenn die [Am]Welt auch tobt', de: 'Akkord in eckigen Klammern direkt vor der Silbe, über der er steht', en: 'Chord in square brackets right before the syllable it stands above' },
-      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen; im Liedblatt als Punkte (C ••), zum Mitzählen', en: 'Length in beats; shown as dots in the chart (C ••), for counting' },
+      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen; der Akkord ist der erste Schlag, jeder weitere ein Punkt (C •, F •••), zum Mitzählen', en: 'Length in beats; the chord is the first beat, every further one a dot (C •, F •••), for counting' },
       { code: '[|] [C] [Am] [|] [F] [G] [|]', de: 'Taktstriche in einer Akkordzeile (Intro, Zwischenspiel)', en: 'Bar lines in a chord line (intro, interlude)' },
       { code: '[(G)]', de: 'Optionaler Akkord, in Klammern angezeigt', en: 'Optional chord, shown in brackets' },
       { code: '[*Coda]', de: 'Hinweis in der Akkordzeile, wird nie transponiert', en: 'Note in the chord row, never transposed' },
@@ -47,7 +47,7 @@ export const CANTIO_REFERENCE: RefGroup[] = [
       { code: '{start_of_verse: Strophe 1}\n…\n{end_of_verse}', de: 'Eine Strophe; ebenso intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp', en: 'A verse; likewise intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp' },
       { code: '{start_of_chorus}\n…\n{end_of_chorus}', de: 'Der Refrain', en: 'The chorus' },
       { code: '{chorus}', de: 'Den letzten Refrain hier wiederholen', en: 'Repeat the last chorus here' },
-      { code: '{start_of_verse id=V2 label="Strophe 2" energy=4}', de: 'Eigene Kennung, Beschriftung und Stärke (1 leise bis 5 volle Band)', en: 'Own id, label and strength (1 quiet to 5 full band)' },
+      { code: '{start_of_verse id=V2 label="Strophe 2" energy=4}', de: 'Eigene Kennung, Beschriftung und Stärke (1 leise bis 5 volle Band, als Balken hinter dem Namen)', en: 'Own id, label and strength (1 quiet to 5 full band, shown as bars after the name)' },
       { code: '{comment: Leise beginnen}', de: 'Kommentar, im Liedblatt sichtbar', en: 'Comment, shown in the chart' },
       { code: '# nur für mich', de: 'Kommentar nur im Quelltext, nicht im Liedblatt', en: 'Comment in the source only, not in the chart' },
     ],
@@ -73,6 +73,8 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     items: [
       { code: '{cue-drums: nur Becken}', de: 'Hinweis für ein Instrument: drums, bass, guitar, keys, vocals, tech', en: 'Cue for one instrument: drums, bass, guitar, keys, vocals, tech' },
       { code: '{voice: Frauen}', de: 'Wer die nächsten Zeilen singt, bis {voice}', en: 'Who sings the next lines, until {voice}' },
+      { code: '{dynamics: p nur Klavier}', de: 'Dynamik ab hier: ppp bis fff mit kleinen Balken, dahinter ein Hinweis; kurz {dyn: …}', en: 'Dynamics from here on: ppp to fff with small bars, then a note; short {dyn: …}' },
+      { code: '{dynamics: mf < ff Band baut auf}', de: 'Lauter werden (< oder cresc.) bis ff, als Gabel wie in Noten; leiser mit > oder dim.', en: 'Getting louder (< or cresc.) up to ff, drawn as a hairpin; softer with > or dim.' },
     ],
   },
 ];

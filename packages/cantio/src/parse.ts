@@ -1,8 +1,11 @@
 import { isMarker, parseChord } from './chord.ts';
 import { ALWAYS_NUMBERED, ID_PREFIX, RAW_TYPES, parseSectionLabel, typeFromEnv } from './sections.ts';
+import { DYNAMIC_LEVELS } from './types.ts';
 import type {
   CommentStyle,
   Diagnostic,
+  DynamicLevel,
+  Dynamics,
   Flow,
   FlowItem,
   Line,
@@ -91,6 +94,9 @@ const OTHER_KNOWN = new Set([
   'flow',
   'cue',
   'voice',
+  'dynamics',
+  'dynamic',
+  'dyn',
   'slide_break',
   'define',
   'chord',
@@ -204,6 +210,27 @@ function parseEnvArgs(value: string | undefined): { label?: string; attrs: Recor
     return { label, attrs };
   }
   return { label: value.trim(), attrs: {} };
+}
+
+const CRESC = /^(?:<|cresc\.?|crescendo)$/i;
+const DECRESC = /^(?:>|decresc\.?|decrescendo|dim\.?|diminuendo)$/i;
+
+/**
+ * Reads `{dynamics: …}`: "mf", "p < ff", "f > p", "< Steigern", "mf nur Klavier", "cresc. bis zum Refrain".
+ * Words that are no marking become the note.
+ */
+export function parseDynamics(value: string): Dynamics {
+  const tokens = value.replace(/([<>])/g, ' $1 ').trim().split(/\s+/).filter(Boolean);
+  const out: Dynamics = { text: '' };
+  const isLevel = (t: string | undefined): t is DynamicLevel => !!t && (DYNAMIC_LEVELS as readonly string[]).includes(t);
+  let i = 0;
+  if (isLevel(tokens[i])) out.from = tokens[i++] as DynamicLevel;
+  if (tokens[i] !== undefined && (CRESC.test(tokens[i]) || DECRESC.test(tokens[i]))) {
+    out.change = CRESC.test(tokens[i++]) ? 'cresc' : 'decresc';
+    if (isLevel(tokens[i])) out.to = tokens[i++] as DynamicLevel;
+  }
+  out.text = tokens.slice(i).join(' ');
+  return out;
 }
 
 export function parseFlowItems(value: string | undefined): FlowItem[] {
@@ -465,6 +492,11 @@ export function parse(text: string, opts: ParseOptions = {}): Song {
       }
       if (name === 'voice') {
         pushLine({ kind: 'voice', voice: (value ?? '').trim(), src: n });
+        continue;
+      }
+      if (name === 'dynamics' || name === 'dynamic' || name === 'dyn') {
+        const raw = (value ?? '').trim();
+        pushLine({ kind: 'dynamics', raw, ...parseDynamics(raw), src: n });
         continue;
       }
       if (name === 'slide_break') {

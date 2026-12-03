@@ -572,6 +572,7 @@ const en: Record<string, string> = {
   'style.el.translation': 'Translation',
   'style.el.map': 'Song map above the song',
   'style.el.voice': 'Who sings ({voice: …})',
+  'style.el.dynamics': 'Dynamics ({dynamics: …})',
   'style.sections': 'Sections by type',
   'style.visible': 'Show',
   'style.font': 'Font',

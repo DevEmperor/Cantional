@@ -92,7 +92,7 @@ A label is shown as written. A label that only names type and number (`Verse 2`,
 
 ## 6. Lyrics and chords
 
-- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio).
+- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio); the chord counts as the first beat, so readers may show `[G:4]` as G followed by three dots.
 - `[*Coda]` is an annotation: shown in the chord row, never transposed.
 - `[N.C.]`, `[x]`, `[|]`, `[%]` are markers and are not transposed.
 - Chord names follow ChordPro: root (`C`–`B` with `#`/`b`), quality (`m7`, `sus4`, `maj7`, `6/9` …), optional bass (`/F#`). Parentheses mark an optional chord: `[(G)]`.
@@ -133,9 +133,18 @@ ChordPro readers ignore sections whose selector does not apply, so translations 
 |---|---|
 | `{cue-drums: only hi-hat}` | cue for one instrument (`drums`, `bass`, `guitar`, `keys`, `vocals`, `tech` …); without selector for everybody |
 | `{voice: women}` | who sings the following lines; `{voice}` ends it |
+| `{dynamics: mf only piano}` | dynamics from here on (short `{dyn: …}`), see below |
 | `{slide_break}` | slide change for projection |
-| `energy=1…5` (section attribute) | dynamic level of a section |
+| `energy=1…5` (section attribute) | how strongly a section is played, 1 (quiet) to 5 (full band); readers may show it as a level next to the label |
 | `at=0:14` (section attribute) | position in a reference recording |
+
+**Dynamics.** The value of `{dynamics: …}` is read from the left: an optional marking `ppp`, `pp`, `p`,
+`mp`, `mf`, `f`, `ff`, `fff`; optionally a change – `<`, `cresc.` or `crescendo` for louder, `>`,
+`decresc.`, `dim.` or `diminuendo` for softer – followed by an optional target marking; everything after
+that is a note in words. Examples: `{dynamics: p}`, `{dynamics: mf only piano and voice}`,
+`{dynamics: p < ff band builds up}`, `{dynamics: f > p}`, `{dynamics: cresc. towards the chorus}`.
+Readers show markings in the usual italic style and may draw a change as a hairpin. ChordPro readers get
+the value as an italic comment.
 
 ## 10. Related files
 
@@ -161,12 +170,13 @@ Their schemas are defined by `packages/sync/src/protocol.ts` and `packages/rende
 | `{flow…}` | `{x_flow…}` |
 | `{cue-X: …}` | `{comment_italic-X: …}` |
 | `{voice: …}`, `{slide_break}` | `{x_voice: …}`, `{x_slide_break}` |
+| `{dynamics: …}` | `{comment_italic: …}` |
 | translations | kept (selectors are ChordPro) |
 
 ## 12. Conformance levels
 
 - **A – Read:** ChordPro 6 and the SongSelect dialect.
-- **B – Structure:** section ids, flows, metadata vocabulary, translations, voices, cues.
+- **B – Structure:** section ids, flows, metadata vocabulary, translations, voices, cues, dynamics.
 - **C – Time:** beats, rhythm marks, timestamps.
 - **D – Stage:** slide breaks, energy, MIDI (not yet specified).
 

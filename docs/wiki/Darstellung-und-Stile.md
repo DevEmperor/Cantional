@@ -77,6 +77,23 @@ Akkorde, Abschnittsnamen und Hinweise dargestellt werden. Cantional bringt vier 
 **Automatisch (hell/dunkel)** richtet sich nach dem Erscheinungsbild des Geräts: *Hell* bei Tag, *Dunkel*,
 wenn das Gerät auf den dunklen Modus gestellt ist.
 
+In den mitgelieferten Stilen hat jede Art von Hinweis eine eigene Farbe, damit du sie auf einen Blick
+auseinanderhältst: Akkorde rot (auf der Bühne gelb), Kommentare bernsteinfarben und kursiv, Hinweise für
+Instrumente blau, wer singt türkis in Großbuchstaben, die Dynamik violett. Der Refrain steht auf einem
+hellen Farbton mit rotem Strich daneben, die Bridge auf kühlem Grau mit graublauem Strich, Pre-Chorus und
+Tag haben einen eigenen schmalen Strich. *Druck* bleibt bei Schwarz und Grau.
+
+<p align="center">
+  <img src="images/de/song-hints.webp" width="560" alt="Der Stil „Hell“: Dynamik violett mit Balken und Gabel, ein Kommentar in Bernstein, wer singt in Türkis und ein Hinweis fürs Schlagzeug in Blau; der Refrain auf einem getönten Block mit rotem Strich">
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="images/de/song-hints-dark.webp" width="300" alt="Dieselben Hinweise im Stil „Dunkel“"><br><sub>Dunkel</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-hints-stage.webp" width="300" alt="Dieselben Hinweise im Stil „Bühne“, groß auf Schwarz"><br><sub>Bühne</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <img src="images/de/song-dark.webp" width="760" alt="Ein Lied im Stil „Bühne“: weißer Text und gelbe Akkorde auf Schwarz">
 </p>
@@ -102,7 +119,8 @@ Was du einstellen kannst:
   zwischen Abschnitten**.
 - Jeder Teil des Liedblatts: **Titel**, **Angaben unter dem Titel**, **Abschnittsnamen**, **Ablaufkarte über
   dem Lied**, **Liedtext**, **Akkorde**, **Kommentare**, **Hinweise für Instrumente**, **Wer singt** (die
-  `{voice: …}`-Zeilen wie „ANNIKA & SUSI“) und **Übersetzung**, jeweils mit **Anzeigen**, **Schrift**,
+  `{voice: …}`-Zeilen wie „ANNIKA & SUSI“), **Dynamik** (die `{dynamics: …}`-Zeilen) und **Übersetzung**,
+  jeweils mit **Anzeigen**, **Schrift**,
   **Größe**, **Stärke**, **Farbe**, **Hintergrund**, **Kursiv** und **Großbuchstaben**. Abschnittsnamen können
   **Ausgeschrieben (Strophe 1)** oder **Kurz (S1)** erscheinen; Akkorde stehen **Über dem Text** oder
   **In der Zeile**. Die Taktpunkte richten sich nach den Akkorden, das „×2“ hinter einem Abschnittsnamen

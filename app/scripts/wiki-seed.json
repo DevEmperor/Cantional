@@ -11,7 +11,7 @@
     },
     {
       "id": "WikiItIsWell0001",
-      "text": "{cantio: 1}\n{title: It Is Well with My Soul}\n{lyricist: Horatio G. Spafford}\n{composer: Philip P. Bliss}\n{copyright: Public Domain}\n{key: C}\n{time: 4/4}\n{tempo: 72}\n\n{start_of_verse: Verse 1}\n[C]When peace like a river at[F]tendeth my [C]way,\nWhen sorrows like [G]sea billows [C]roll; [G]\n[C]Whatever my lot, Thou hast [F]taught me to [C]say,\nIt is [F]well, it is [G7]well with my [C]soul.\n{end_of_verse}\n\n{start_of_chorus}\nIt is [G]well with my [C]soul,\n[F]It is [C]well, it is [G7]well with my [C]soul.\n{end_of_chorus}\n"
+      "text": "{cantio: 1}\n{title: It Is Well with My Soul}\n{lyricist: Horatio G. Spafford}\n{composer: Philip P. Bliss}\n{copyright: Public Domain}\n{key: C}\n{time: 4/4}\n{tempo: 72}\n\n{start_of_intro}\n[|] [C:4] [|] [F:2] [G:2] [|] [C:4] [|]\n{end_of_intro}\n\n{start_of_verse: Verse 1}\n{dynamics: p only piano}\n{comment: Start gently}\n[C]When peace like a river at[F]tendeth my [C]way,\nWhen sorrows like [G]sea billows [C]roll; [G]\n[C]Whatever my lot, Thou hast [F]taught me to [C]say,\nIt is [F]well, it is [G7]well with my [C]soul.\n{end_of_verse}\n\n{start_of_chorus}\n{dynamics: mf < f band joins}\n{voice: all}\nIt is [G]well with my [C]soul,\n{cue-drums: toms only}\n[F]It is [C]well, it is [G7]well with my [C]soul.\n{end_of_chorus}\n"
     },
     {
       "id": "WikiComeThouFoun",

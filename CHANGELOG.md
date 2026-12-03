@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 – 2026-12-03
+
+- New look for the built-in styles: more room between sections, lines and hints, and every kind of hint in its own colour, so it can be told apart at a glance – comments amber, instrument cues blue, who sings teal, dynamics violet. The chorus stands on a light tint with a red bar, the bridge on cool grey, pre-chorus and tag get a bar of their own. Dark and Stage follow the same scheme, Print stays black and grey. Your own styles keep their colours.
+- Dynamics as an element of their own: `{dynamics: mf only piano}` (short `{dyn: …}`) shows the marking in italics like in sheet music with small bars that grow with the volume; `{dynamics: p < ff band builds up}` draws a hairpin, `>` or `dim.` a closing one. In the style editor under "Dynamics", in the format help and in the spec.
+- Beat dots count the chord as the first beat: `[C:2]` now shows C •, `[G:4]` G •••.
+- `energy=1` … `energy=5` at a section start is now visible: five small bars after the section name. Until now it was stored but never shown.
+- Phones: the sync state ("In sync", "Offline · 3 changes waiting" …) now shows at the top right of the start page, and pages start with the same margin at the top as at the sides.
+- Fixed: translations ignored their own style (italics, font, capitals) and looked like the original lyrics. Capitals, background, italics and condensed fonts set in the style editor now also work for lyrics, details below the title, comments and cues; chords are never put into capitals.
+
 ## 0.12.0 – 2026-12-03
 
 - The song map speaks the reader's language: in German S1, R, S2 … (Strophe, Refrain), in English V1, C, V2 …, numbered like the section names in the chart, so a refrain written out four times stays "R" instead of C1–C4. Pointing at a box shows the full name. Parts without lyrics (a cue before the first verse) are no longer shown as "S1".

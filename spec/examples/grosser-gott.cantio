@@ -17,6 +17,7 @@
 {end_of_intro}
 
 {start_of_verse id=V1 label="Strophe 1" energy=2}
+{dynamics: p nur Klavier}
 [F]Großer Gott, wir [C]loben [F]dich;
 [F]Herr, wir [Bb]preisen [C]deine [F]Stärke.
 {cue-drums: nur Becken}
@@ -36,6 +37,7 @@
 {end_of_verse-en}
 
 {start_of_verse id=V2 label="Strophe 2" energy=4}
+{dynamics: mf < f Band kommt dazu}
 [F]Alles, was dich [C]preisen [F]kann,
 [F]Cherubim und [Bb]Sera[C]phi[F]nen,
 [F]stimmen dir ein [C]Loblied [Dm]an; [C]

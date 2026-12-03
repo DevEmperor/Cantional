@@ -2,8 +2,8 @@
 
 Every song in Cantional is a short text in **Cantio**, an open extension of
 [ChordPro](https://www.chordpro.org). Every ChordPro file – including the download from CCLI SongSelect –
-is already valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations
-and cues for single instruments. You write it in the [editor](Editing-songs); this page explains every
+is already valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations,
+dynamics and cues for single instruments. You write it in the [editor](Editing-songs); this page explains every
 part with examples.
 
 ## A complete song
@@ -23,6 +23,7 @@ part with examples.
 {end_of_intro}
 
 {start_of_verse id=V1 label="Strophe 1" energy=2}
+{dynamics: p only piano}
 [F]Großer Gott, wir [C]loben [F]dich;
 {cue-drums: cymbals only}
 [F]Herr, wir [Bb]preisen [C]deine [F]Stärke.
@@ -69,14 +70,14 @@ The details appear under the title. Title, writers, CCLI number, tags and the ly
 | --- | --- |
 | `[G]Amazing [C]grace` | A chord before the syllable it belongs to |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Chords with quality and bass note, as in ChordPro |
-| `[G:4]` | The chord lasts four beats. The chart shows the length as dots after the chord (G ••••, grouped by four) so the band can count along; long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
+| `[G:4]` | The chord lasts four beats. The chord itself is the first beat and every further beat is a dot after it (G •••; `[G:2]` is G •), so the band can count along; after the first bar of four a new group starts. Long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
 | `[(G)]` | Optional chord, shown in brackets |
 | `[*Coda]` | A note in the chord row; never transposed |
 | `[N.C.]` `[%]` `[\|]` `[x]` | Markers for no chord, repeat, bar line and the like; never transposed |
 | `{meta: notation german}` | The song is written in German notation (`H`, `B`, `Fis`, `Es`) |
 
 A line with only chords, for example `[|] [F:4] [|] [C:2] [Am:2] [|]`, is a chord line for intros and
-interludes; in the chart it reads `| F •••• | C •• Am •• |`.
+interludes; in the chart it reads `| F ••• | C • Am • |`.
 To write the brackets as characters, put a backslash before them: `\[`.
 
 ## Sections
@@ -97,7 +98,7 @@ language) and can have its own look in your [style](Display-and-styles#your-own-
 | --- | --- |
 | `{start_of_verse: Verse 3}` | A section with the label "Verse 3" (as in ChordPro) |
 | `{start_of_verse id=V1 label="Strophe 1"}` | A section with its own id and label |
-| `energy=1` … `energy=5` | How strong the section is played, for example `energy=2` quiet, `energy=5` full band |
+| `energy=1` … `energy=5` | How strong the section is played, for example `energy=2` quiet, `energy=5` full band; shown as five small bars after the section name |
 | `{chorus}` | Repeat the last chorus here |
 | `{comment: Quiet}` | A comment shown in the chart |
 
@@ -146,9 +147,21 @@ translations.
 | `{cue-drums: only hi-hat}` | A cue for one instrument: `drums`, `bass`, `guitar`, `keys`, `vocals`, `tech` |
 | `{cue: everyone out}` | A cue for everybody |
 | `{voice: women}` … `{voice}` | Who sings the following lines, until `{voice}` |
-| `energy=4` (at the section start) | How strong the section is played |
+| `{dynamics: mf < ff band builds up}` | How loud to play from here on, getting louder or softer, with a note; see [Dynamics](#dynamics) |
 
-Musicians choose under **Display → Instrument cues** whose cues they see.
+Musicians choose under **Display → Instrument cues** whose cues they see. How strong a whole section is
+played is set with `energy=` at its start (see [Sections](#sections)).
+
+### Dynamics
+
+`{dynamics: …}` starts with a marking from `ppp` (very soft) through `p`, `mp`, `mf`, `f` to `fff` (very
+loud). The chart shows it in italics like in sheet music, with small bars that grow with the volume.
+Getting louder or softer comes next: `<` (or `cresc.`) and `>` (or `dim.`, `decresc.`), optionally
+followed by the target, for example `p < f`. That is drawn as a hairpin. Everything after it is a note
+in words: `{dynamics: f > p only voice and piano}`. You may also leave out the marking:
+`{dynamics: cresc. towards the chorus}`.
+
+![Hints in a song: dynamics with bars and a hairpin, a comment, who sings and a cue for the drums](images/en/song-hints.webp)
 
 ## Coming from other apps
 

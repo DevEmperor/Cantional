@@ -74,6 +74,23 @@ names and cues are shown. Cantional comes with four:
 **Automatic (light/dark)** follows the appearance of the device: Light by day, Dark when the device is in
 dark mode.
 
+The built-in styles give every kind of hint its own colour, so you can tell them apart at a glance:
+chords red (yellow on Stage), comments amber in italics, instrument cues blue, who sings teal in
+capitals, and dynamics violet. The chorus stands on a light tint with a red bar beside it, the bridge on
+a cool grey with a grey-blue bar, the pre-chorus and the tag have a thin bar of their own. Print keeps
+to black and grey.
+
+<p align="center">
+  <img src="images/en/song-hints.webp" width="560" alt="The Light style: dynamics in violet with bars and a hairpin, a comment in amber, who sings in teal and a drum cue in blue; the chorus on a tinted block with a red bar">
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="images/en/song-hints-dark.webp" width="300" alt="The same hints in the Dark style"><br><sub>Dark</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-hints-stage.webp" width="300" alt="The same hints in the Stage style, large on black"><br><sub>Stage</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <img src="images/en/song-dark.webp" width="760" alt="A song in the Stage style: white lyrics and yellow chords on black">
 </p>
@@ -97,7 +114,7 @@ What you can set:
   **Base size**, **Line height**, **Minimum column width**, **Margin** and **Space between sections**.
 - Every part of a chart: **Title**, **Details below the title**, **Section names**, **Song map above the
   song**, **Lyrics**, **Chords**, **Comments**, **Instrument cues**, **Who sings** (the `{voice: …}` lines
-  such as "ANNIKA & SUSI") and **Translation**, each with **Show**, **Font**, **Size**, **Weight**,
+  such as "ANNIKA & SUSI"), **Dynamics** (the `{dynamics: …}` lines) and **Translation**, each with **Show**, **Font**, **Size**, **Weight**,
   **Colour**, **Background**, **Italic** and **Capitals**. Section names can be written **Full (Verse 1)**
   or **Short (V1)**; chords stand **Above the lyrics** or **Inline**. The beat dots follow the chords, the
   "×2" after a section name follows the section names.

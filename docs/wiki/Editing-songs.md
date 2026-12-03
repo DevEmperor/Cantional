@@ -58,7 +58,7 @@ two changes win; the other one is still in the [version history](#versions).
 
 Above the text, Cantional points out problems with the line number, for example *"Unknown chord “Hx”"*,
 *"Section not closed at the end of the file"*, *"Order names unknown section “B2”"*, *"No key"*. The song
-still works; the hints help you find what doesn't look right in the chart.
+still works; the hints help you find what isn't right in the text.
 
 ## One song, many libraries
 
