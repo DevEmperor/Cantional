@@ -101,6 +101,10 @@ The song itself doesn't change, so next week's set can play it differently.
   song of the set in order, with its key, and the headings and notes between them; the current song is
   highlighted. Tap a song to go there. ✕, Escape or a tap beside the panel closes it again, and *Open
   the set overview* at its bottom leads to the set's page.
+- **Pin the list** (tablets and computers): the pin at the top of the panel keeps it open as a column
+  beside the song, which moves over and becomes a little narrower. It then stays open from song to song
+  and the next time you play a set on this device; a tap on the title hides and shows it. The pin
+  again (crossed out) unpins it, and the list opens over the song as before.
 - Swipe sideways through the pages; after the last page comes the next song.
 - **Previous** and **Next: Amazing Grace** at the bottom move between songs.
 - Pedals and the keyboard turn pages and songs as well (see [Reading songs](Reading-songs#turning-pages-and-songs)).
@@ -114,6 +118,10 @@ device at once.
     <td align="center" width="38%"><img src="images/en/play-phone.webp" width="260" alt="Playing the set on a phone"><br><sub>On a phone</sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="images/en/set-drawer-pinned.webp" width="760" alt="The list of the set pinned at the left as a column, the current song Großer Gott highlighted, the song beside it">
+</p>
 
 ## Duplicate, move, delete, print
 

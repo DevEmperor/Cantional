@@ -37,6 +37,8 @@
   --radius-sm: var(--r-sm);
   --fast: 120ms;
   --mid: 200ms;
+  /* The list of a set's songs, pinned beside the song while playing. */
+  --set-list-w: 300px;
 
   --s1: 4px;
   --s2: 8px;

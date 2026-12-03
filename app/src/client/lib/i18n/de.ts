@@ -411,6 +411,8 @@ const de: Record<string, string> = {
   'sets.shown': 'Das Set steht wieder bei den anstehenden Sets.',
   'sets.list': 'Lieder im Set',
   'sets.overview': 'Zur Set-Übersicht',
+  'sets.pin': 'Anheften: Liste bleibt neben dem Lied offen',
+  'sets.unpin': 'Lösen: Liste wieder über dem Lied öffnen',
   'sets.songs.one': '{n} Lied',
   'sets.songs.other': '{n} Lieder',
   'sets.play': 'Spielen',

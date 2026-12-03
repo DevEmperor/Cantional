@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0 – 2026-12-03
+
+- Playing a set on a tablet or computer, the list of its songs can be pinned: the pin at the top of the list keeps it open as a column beside the song, which moves over and becomes narrower. It stays open from song to song and is remembered on the device; a tap on the title hides and shows it, the pin unpins it. By default the list still opens over the song.
+- Beat dots stand in the middle between two chords in chord lines (`| F • G • |`), with the same space on both sides.
+- Dynamics are a little smaller.
+- The bar beside the chorus and bridge is straight at both ends (no more curved hooks at the corners).
+
 ## 0.14.0 – 2026-12-03
 
 - Sets: drag songs, headings and notes into a new order by the grip at their left edge – with a finger, the Apple Pencil or the mouse, on phones, tablets and computers. The page scrolls along near the edge, the others get the new order once you let go. The arrow buttons are gone; with a keyboard, the grip moves with ↑ and ↓.

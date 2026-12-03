@@ -407,7 +407,9 @@
       return;
     }
     if (!settings.tapZones) return;
-    const x = e.clientX / innerWidth;
+    // Measured on the song area, which is narrower beside the pinned list of the set.
+    const box = viewer?.getBoundingClientRect();
+    const x = box ? (e.clientX - box.left) / box.width : e.clientX / innerWidth;
     const left = settings.leftHanded ? x > 0.7 : x < 0.3;
     const right = settings.leftHanded ? x < 0.3 : x > 0.7;
     if (left) prev();
@@ -486,8 +488,19 @@
   let historyOpen = $state(false);
   let addOpen = $state(false);
   let deleteOpen = $state(false);
-  let listOpen = $state(false);
-  const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen || listOpen);
+  // The list of the set's songs can be pinned beside the song on wide screens (tablets, computers);
+  // pinned, it is open from the start and does not block swiping or the keys.
+  const WIDE = '(min-width: 720px)';
+  let wideScreen = $state(typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches);
+  $effect(() => {
+    const mq = matchMedia(WIDE);
+    const update = () => (wideScreen = mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  });
+  const listPinned = $derived(settings.setListPinned && wideScreen);
+  let listOpen = $state(untrack(() => settings.setListPinned && wideScreen));
+  const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen || (listOpen && !listPinned));
 
   const minor = $derived(parseKey(songKey)?.minor ?? false);
   const keys = $derived(keyChoices(minor));
@@ -699,13 +712,13 @@
 
 {@html `<style>${css}</style>`}
 
-<div class="view" class:paged style:background={profile.page.background}>
+<div class="view" class:paged class:beside-list={!!set?.data && listPinned && listOpen} style:background={profile.page.background}>
   <!-- Hidden instead of removed, so a running metronome keeps going while the bars are away. -->
   <header class="bar" hidden={!chrome}>
       <button class="icon-btn" onclick={() => back(backHref)} aria-label={t('common.back')}><IconBack size={22} /></button>
       {#if set?.data}
         <!-- In a set the title opens the list of all its songs at the left edge. -->
-        <button class="title grow set-list" onclick={() => (listOpen = true)} aria-label={t('sets.list')} aria-expanded={listOpen}>
+        <button class="title grow set-list" onclick={() => (listOpen = listPinned ? !listOpen : true)} aria-label={t('sets.list')} aria-expanded={listOpen}>
           <IconSets size={18} />
           <span class="title-text">
             <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
@@ -834,7 +847,7 @@
 </div>
 
 {#if set?.data && setRoom && setId}
-  <SetDrawer bind:open={listOpen} set={set.data} {setRoom} {setId} {index} />
+  <SetDrawer bind:open={listOpen} pinned={listPinned} canPin={wideScreen} set={set.data} {setRoom} {setId} {index} />
 {/if}
 
 <Sheet bind:open={keyOpen} title={t('song.keyAndCapo')}>
@@ -1075,6 +1088,10 @@
     height: 100vh;
     overflow: hidden;
   }
+  /* Beside the pinned list of the set's songs: the song moves over and becomes narrower. */
+  .view.beside-list {
+    margin-left: var(--set-list-w);
+  }
   .bar {
     position: sticky;
     top: 0;
@@ -1230,6 +1247,12 @@
   }
   @media (max-width: 760px) {
     .bar :global(.tool-label) {
+      display: none;
+    }
+  }
+  /* Beside the pinned set list the bar has --set-list-w (300px) less room. */
+  @media (max-width: 1060px) {
+    .beside-list .bar :global(.tool-label) {
       display: none;
     }
   }

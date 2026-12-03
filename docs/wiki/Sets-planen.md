@@ -109,6 +109,10 @@ diesem Lied.
   mit allen Liedern des Sets in ihrer Reihenfolge, mit Tonart, dazu die Überschriften und Notizen; das
   aktuelle Lied ist hervorgehoben. Ein Tipp auf ein Lied springt dorthin. ✕, Escape oder ein Tipp
   daneben schließt die Leiste wieder, und *Zur Set-Übersicht* ganz unten führt zur Seite des Sets.
+- **Leiste anheften** (Tablet und Computer): Die Nadel oben in der Leiste hält sie als Spalte neben dem
+  Lied offen; das Lied rückt nach rechts und wird etwas schmaler. Sie bleibt dann von Lied zu Lied offen,
+  auch beim nächsten Set auf diesem Gerät; ein Tipp auf den Titel blendet sie aus und wieder ein. Die
+  (durchgestrichene) Nadel löst sie wieder, und die Leiste öffnet sich wie vorher über dem Lied.
 - Wisch seitlich durch die Seiten; nach der letzten Seite kommt das nächste Lied.
 - **Vorheriges** und **Nächstes: Amazing Grace** unten wechseln zwischen den Liedern.
 - Auch Pedale und Tastatur blättern Seiten und Lieder um (siehe
@@ -123,6 +127,10 @@ auf jedem Gerät.
     <td align="center" width="38%"><img src="images/de/play-phone.webp" width="260" alt="Ein Set auf dem Handy spielen: Lobe den Herren als erstes von vier Liedern"><br><sub>Auf dem Handy</sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="images/de/set-drawer-pinned.webp" width="760" alt="Die Liste des Sets links als Spalte angeheftet, das aktuelle Lied Großer Gott hervorgehoben, das Lied daneben">
+</p>
 
 ## Duplizieren, verschieben, löschen, drucken
 

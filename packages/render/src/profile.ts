@@ -121,7 +121,7 @@ export function lightProfile(): StyleProfile {
     // Without its own colour the map takes the colour of the section names.
     map: el({ size: 0.72, weight: 700 }),
     voice: el({ size: 0.74, weight: 700, uppercase: true, color: '#0f766e' }),
-    dynamics: el({ font: 'literata', size: 0.95, weight: 700, italic: true, color: '#7c3aed' }),
+    dynamics: el({ font: 'literata', size: 0.88, weight: 700, italic: true, color: '#7c3aed' }),
     sections,
   };
 }
@@ -346,7 +346,7 @@ export const BASE_CSS = `
 .ct-map-item{font-family:var(--ct-map-font);font-stretch:var(--ct-map-stretch);font-size:var(--ct-map-size);font-weight:var(--ct-map-weight);font-style:var(--ct-map-style);text-transform:var(--ct-map-transform);line-height:1.7;border-radius:5px;padding:0 .55em;min-width:2.2em;border:1px solid currentColor;background:var(--ct-map-bg);color:var(--ct-map-color);cursor:pointer;opacity:.85}
 .ct-map-item:hover{opacity:1}
 .ct-body{column-width:var(--ct-colw);column-count:var(--ct-cols);column-gap:2.75em;column-fill:balance}
-.ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .8em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .8em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:0 6px 6px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ct-label{display:var(--ct-label-display);font-family:var(--ct-label-font);font-stretch:var(--ct-label-stretch);font-size:var(--ct-label-size);color:var(--ct-label-color);background:var(--ct-label-bg);font-weight:var(--ct-label-weight);font-style:var(--ct-label-style);text-transform:var(--ct-label-transform);letter-spacing:.03em;line-height:1.3;margin:0 0 .35em}
 .ct-label-short{display:none}
 .ct-label-end{display:inline-block;width:0;height:1.3em;vertical-align:top}
@@ -360,8 +360,9 @@ export const BASE_CSS = `
 .ct-ch{font-family:var(--ct-ch-font);font-stretch:var(--ct-ch-stretch);font-size:var(--ct-ch-size);color:var(--ct-ch-color);background:var(--ct-ch-bg);font-weight:var(--ct-ch-weight);font-style:var(--ct-ch-style);text-transform:none;white-space:pre}
 .ct-c .ct-ch{display:block;line-height:1.2;padding-right:.35em}
 .ct-chordline .ct-ch{display:inline-block;margin-right:.9em}
-.ct-beats{display:inline-block;margin-left:.55em;font-size:.95em;font-weight:700;letter-spacing:.2em;line-height:1;opacity:.85}
-.ct-beats-n{padding:.08em .38em;border:1px solid currentColor;border-radius:.7em;letter-spacing:0}
+.ct-beats{display:inline-block;margin:0 -.2em 0 .55em;font-size:.95em;font-weight:700;letter-spacing:.2em;line-height:1;opacity:.85}
+.ct-chordline .ct-beats{margin-left:.95em}
+.ct-beats-n{padding:.08em .38em;border:1px solid currentColor;border-radius:.7em;letter-spacing:0;margin-right:0}
 .ct-comment{font-family:var(--ct-com-font);font-stretch:var(--ct-com-stretch);font-size:var(--ct-com-size);color:var(--ct-com-color);background:var(--ct-com-bg);font-weight:var(--ct-com-weight);font-style:var(--ct-com-style);text-transform:var(--ct-com-transform);display:var(--ct-com-display);margin:.2em 0}
 .ct-comment-box{display:inline-block;border:1px solid currentColor;padding:0 .35em;margin:.1em 0}
 .ct-comment-highlight{font-weight:700}
@@ -369,10 +370,10 @@ export const BASE_CSS = `
 .ct-cue-inst{font-weight:700}
 .ct-voice{display:var(--ct-vo-display);font-family:var(--ct-vo-font);font-stretch:var(--ct-vo-stretch);font-size:var(--ct-vo-size);font-weight:var(--ct-vo-weight);font-style:var(--ct-vo-style);text-transform:var(--ct-vo-transform);color:var(--ct-vo-color);background:var(--ct-vo-bg);letter-spacing:.05em;margin:.45em 0 .1em}
 .ct-dyn{display:var(--ct-dyn-display);font-size:var(--ct-dyn-size);color:var(--ct-dyn-color);background:var(--ct-dyn-bg);text-transform:var(--ct-dyn-transform);line-height:1.35;margin:.3em 0 .25em}
-.ct-dyn-mark{font-family:var(--ct-dyn-font);font-stretch:var(--ct-dyn-stretch);font-weight:var(--ct-dyn-weight);font-style:var(--ct-dyn-style);font-size:1.18em;letter-spacing:.03em;padding-right:.08em}
-.ct-dyn-meter{display:inline-block;height:1em;width:1.5em;margin:0 .55em 0 .5em;vertical-align:-.08em;fill:currentColor}
+.ct-dyn-mark{font-family:var(--ct-dyn-font);font-stretch:var(--ct-dyn-stretch);font-weight:var(--ct-dyn-weight);font-style:var(--ct-dyn-style);font-size:1.06em;letter-spacing:.03em;padding-right:.08em}
+.ct-dyn-meter{display:inline-block;height:.85em;width:1.28em;margin:0 .5em 0 .45em;vertical-align:-.04em;fill:currentColor}
 .ct-dyn-meter .off{opacity:.25}
-.ct-dyn-hairpin{display:inline-block;height:.8em;width:2.6em;margin:0 .45em;vertical-align:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.ct-dyn-hairpin{display:inline-block;height:.7em;width:2.2em;margin:0 .4em;vertical-align:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .ct-dyn-text{font-family:var(--ct-font);font-size:.9em;font-style:normal;font-weight:600;margin-left:.35em}
 .ct-trans{font-family:var(--ct-tr-font);font-stretch:var(--ct-tr-stretch);font-size:var(--ct-tr-size);color:var(--ct-tr-color);background:var(--ct-tr-bg);font-style:var(--ct-tr-style);font-weight:var(--ct-tr-weight);text-transform:var(--ct-tr-transform);display:var(--ct-tr-display)}
 .ct-trans .ct-line{font-family:inherit;font-stretch:inherit;font-size:1em;color:inherit;background:none;font-weight:inherit;font-style:inherit;text-transform:inherit}

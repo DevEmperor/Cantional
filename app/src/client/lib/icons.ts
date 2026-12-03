@@ -22,6 +22,8 @@ export { default as IconCloud } from '@lucide/svelte/icons/cloud';
 export { default as IconOffline } from '@lucide/svelte/icons/cloud-off';
 export { default as IconSync } from '@lucide/svelte/icons/refresh-cw';
 export { default as IconClose } from '@lucide/svelte/icons/x';
+export { default as IconPin } from '@lucide/svelte/icons/pin';
+export { default as IconPinOff } from '@lucide/svelte/icons/pin-off';
 export { default as IconCheck } from '@lucide/svelte/icons/check';
 export { default as IconUp } from '@lucide/svelte/icons/arrow-up';
 export { default as IconDown } from '@lucide/svelte/icons/arrow-down';

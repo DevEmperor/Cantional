@@ -1,30 +1,57 @@
 <script lang="ts">
   // The whole set at the left edge while playing: every song (with its key), headings and notes. A tap on a
-  // song goes there; the panel closes again with ✕, Escape or a tap beside it.
+  // song goes there. By default the panel lies over the song and closes again with ✕, Escape or a tap
+  // beside it. Pinned (wide screens only), it stands as a column beside the song, which moves over and
+  // becomes narrower; the pin unpins it again.
   import type { SetData } from '@cantional/sync';
   import { formatDate, t } from '../lib/i18n.svelte.ts';
-  import { IconClose } from '../lib/icons.ts';
+  import { IconClose, IconPin, IconPinOff } from '../lib/icons.ts';
   import { navigate } from '../lib/router.svelte.ts';
+  import { settings } from '../lib/settings.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
 
   let {
     open = $bindable(false),
+    pinned = false,
+    canPin = false,
     set,
     setRoom,
     setId,
     index,
-  }: { open?: boolean; set: SetData; setRoom: string; setId: string; index: number } = $props();
+  }: { open?: boolean; pinned?: boolean; canPin?: boolean; set: SetData; setRoom: string; setId: string; index: number } = $props();
 
   let dialog: HTMLDialogElement | undefined = $state();
+  let aside: HTMLElement | undefined = $state();
 
   $effect(() => {
     if (!dialog) return;
-    if (open && !dialog.open) {
+    if (open && !pinned && !dialog.open) {
       dialog.showModal();
       // The current song in view, also in a long set.
       dialog.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'center' });
-    } else if (!open && dialog.open) dialog.close();
+    } else if ((!open || pinned) && dialog.open) dialog.close();
   });
+
+  // Pinned, the list follows the song being played.
+  $effect(() => {
+    index;
+    aside?.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  });
+
+  // Pinning closes the overlay dialog; its "close" event must not close the list itself.
+  let pinning = false;
+  function togglePin() {
+    if (pinned) {
+      // Unpinned, the song gets the whole width back.
+      settings.setListPinned = false;
+      open = false;
+      return;
+    }
+    pinning = true;
+    setTimeout(() => (pinning = false), 400);
+    settings.setListPinned = true;
+    open = true;
+  }
 
   // Every entry with the number of its song in play order.
   const rows = $derived.by(() => {
@@ -38,27 +65,48 @@
   });
 
   function go(n: number) {
-    open = false;
+    if (!pinned) open = false;
     if (n !== index) navigate(`/set/${setRoom}/${setId}/play/${n}`, { replace: true });
   }
 </script>
 
-<dialog
-  bind:this={dialog}
-  class="drawer"
-  aria-label={t('sets.list')}
-  onclose={() => (open = false)}
-  onclick={(e) => {
-    if (e.target === dialog) open = false;
-  }}
->
+{#if pinned}
+  {#if open}
+    <aside class="drawer pinned" bind:this={aside} aria-label={t('sets.list')}>
+      {@render panel()}
+    </aside>
+  {/if}
+{:else}
+  <dialog
+    bind:this={dialog}
+    class="drawer"
+    aria-label={t('sets.list')}
+    onclose={() => {
+      if (!pinning) open = false;
+    }}
+    onclick={(e) => {
+      if (e.target === dialog) open = false;
+    }}
+  >
+    {@render panel()}
+  </dialog>
+{/if}
+
+{#snippet panel()}
   <div class="panel">
     <div class="head">
       <div class="grow">
         <strong class="set-title">{set.title}</strong>
         {#if set.date}<span class="muted small">{formatDate(set.date, { weekday: 'long', day: 'numeric', month: 'long' })}{set.time ? `, ${set.time}` : ''}</span>{/if}
       </div>
-      <button class="icon-btn" onclick={() => (open = false)} aria-label={t('common.close')}><IconClose size={20} /></button>
+      {#if canPin || pinned}
+        <button class="icon-btn" class:on={pinned} onclick={togglePin} aria-pressed={pinned} aria-label={pinned ? t('sets.unpin') : t('sets.pin')} title={pinned ? t('sets.unpin') : t('sets.pin')}>
+          {#if pinned}<IconPinOff size={19} />{:else}<IconPin size={19} />{/if}
+        </button>
+      {/if}
+      {#if !pinned}
+        <button class="icon-btn" onclick={() => (open = false)} aria-label={t('common.close')}><IconClose size={20} /></button>
+      {/if}
     </div>
     <ol class="items">
       {#each rows as r (r.it.id)}
@@ -79,7 +127,7 @@
     </ol>
     <a class="overview" href={`/set/${setRoom}/${setId}`} onclick={() => (open = false)}>{t('sets.overview')}</a>
   </div>
-</dialog>
+{/snippet}
 
 <style>
   .drawer {
@@ -98,6 +146,18 @@
   }
   .drawer::backdrop {
     background: rgba(0, 0, 0, 0.32);
+  }
+  /* Pinned: a column of its own; the song view leaves this width free (--set-list-w). */
+  .drawer.pinned {
+    z-index: 15;
+    width: var(--set-list-w);
+  }
+  .pinned .panel {
+    box-shadow: none;
+    animation: none;
+  }
+  .icon-btn.on {
+    color: var(--accent);
   }
   .panel {
     display: flex;

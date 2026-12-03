@@ -411,6 +411,8 @@ const en: Record<string, string> = {
   'sets.shown': 'The set is back among the upcoming sets.',
   'sets.list': 'Songs of the set',
   'sets.overview': 'Open the set overview',
+  'sets.pin': 'Pin: keep the list open beside the song',
+  'sets.unpin': 'Unpin: open the list over the song again',
   'sets.songs.one': '{n} song',
   'sets.songs.other': '{n} songs',
   'sets.play': 'Play',

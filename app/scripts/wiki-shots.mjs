@@ -117,6 +117,7 @@ const SHOTS = [
   { name: 'sets-archive', size: 'phone', route: '/sets', run: `await __w.all(); document.querySelector('details.archive').open = true; await __w.sleep(300); document.querySelector('details.archive').scrollIntoView()` },
   { name: 'library-all', size: 'phone', route: '/library', run: `await __w.all()` },
   { name: 'set-drawer', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/1`, run: `document.querySelector('.set-list').click(); await __w.sleep(500)` },
+  { name: 'set-drawer-pinned', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/1`, settings: { setListPinned: true } },
   { name: 'install-ipad', size: 'tablet', route: '/', ua: IPAD },
   { name: 'set-edit', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, full: true },
   { name: 'set-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001` },
@@ -399,7 +400,7 @@ async function evaluate(expression) {
 const host = new URL(BASE).hostname;
 const signIn = () => send('Network.setCookie', { name: 'cantional_session', value: cookie, domain: host, path: '/', httpOnly: true });
 
-const BASE_SETTINGS = { theme: 'system', profileId: 'auto', pageMode: 'pages', notation: 'english', tapZones: false, showNotes: true, uiScale: 1, accent: 'red', reduceMotion: false };
+const BASE_SETTINGS = { theme: 'system', profileId: 'auto', pageMode: 'pages', notation: 'english', tapZones: false, showNotes: true, uiScale: 1, accent: 'red', reduceMotion: false, setListPinned: false };
 const failed = [];
 let seeded = false;
 for (const locale of LOCALES) {

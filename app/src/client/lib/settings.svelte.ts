@@ -29,6 +29,8 @@ export interface DeviceSettings {
   metroFlash: boolean;
   /** Own colours picked last ("#rrggbb"), newest first, offered again in the colour window. */
   recentColors: string[];
+  /** Playing a set on a wide screen: the list of its songs stays open beside the song instead of over it. */
+  setListPinned: boolean;
   /** Version of the stored settings, for one-time adjustments. */
   v: number;
 }
@@ -57,6 +59,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   metroSound: true,
   metroFlash: true,
   recentColors: [],
+  setListPinned: false,
   v: 0,
 };
 
