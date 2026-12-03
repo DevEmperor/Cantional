@@ -98,13 +98,15 @@ wenn das Gerät auf den dunklen Modus gestellt ist.
 Was du einstellen kannst:
 
 - **Seite:** Hintergrund- und Textfarbe, Schrift, Anzahl der **Spalten** (oder *Automatisch, so viele wie
-  passen*), **Grundgröße**, **Zeilenabstand**, **Mindestbreite einer Spalte**, **Rand**, **Abstand zwischen
-  Abschnitten** und die **Ablaufkarte über dem Lied**.
-- **Titel**, **Angaben unter dem Titel**, **Abschnittsnamen**, **Liedtext**, **Akkorde**, **Kommentare**,
-  **Hinweise für Instrumente** und **Übersetzung**, jeweils mit **Anzeigen**, **Schrift**, **Größe**,
-  **Stärke**, **Farbe**, **Kursiv** und **Großbuchstaben**. Abschnittsnamen können
-  **Ausgeschrieben (Strophe 1)** oder **Kurz (V1)** erscheinen; Akkorde stehen **Über dem Text** oder
-  **In der Zeile**.
+  passen*), **Grundgröße**, **Zeilenabstand**, **Mindestbreite einer Spalte**, **Rand** und **Abstand
+  zwischen Abschnitten**.
+- Jeder Teil des Liedblatts: **Titel**, **Angaben unter dem Titel**, **Abschnittsnamen**, **Ablaufkarte über
+  dem Lied**, **Liedtext**, **Akkorde**, **Kommentare**, **Hinweise für Instrumente**, **Wer singt** (die
+  `{voice: …}`-Zeilen wie „ANNIKA & SUSI“) und **Übersetzung**, jeweils mit **Anzeigen**, **Schrift**,
+  **Größe**, **Stärke**, **Farbe**, **Hintergrund**, **Kursiv** und **Großbuchstaben**. Abschnittsnamen können
+  **Ausgeschrieben (Strophe 1)** oder **Kurz (S1)** erscheinen; Akkorde stehen **Über dem Text** oder
+  **In der Zeile**. Die Taktpunkte richten sich nach den Akkorden, das „×2“ hinter einem Abschnittsnamen
+  nach den Abschnittsnamen.
 - **Abschnitte nach Art:** ein **Hintergrund**, ein **Randstrich** und ein **Einzug** für jede Art von
   Abschnitt, zum Beispiel ein roter Strich neben jedem Refrain und ein grauer Hintergrund hinter der Bridge.
 

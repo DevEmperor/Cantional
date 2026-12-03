@@ -32,7 +32,7 @@
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
-  import { exportSong, printSongs, renderTexts } from '../lib/songs.ts';
+  import { exportSong, flowText, printSongs, renderTexts } from '../lib/songs.ts';
   import { store } from '../lib/store.svelte.ts';
   import { annotationLayers, renderNotesOf, teamRoomOf, textNotes, type NoteEntry } from '../lib/notes.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -919,7 +919,7 @@
           const v = (e.currentTarget as HTMLSelectElement).value;
           setPref({ flow: v === '' ? undefined : v });
         }}>
-          {#each song.flows as f}<option value={f.name}>{f.name ? f.name : t('display.flowDefault')}: {f.raw}</option>{/each}
+          {#each song.flows as f}<option value={f.name}>{f.name ? f.name : t('display.flowDefault')}: {flowText(song, f)}</option>{/each}
           <option value={SOURCE}>{t('display.flowSource')}</option>
         </select>
       {/if}

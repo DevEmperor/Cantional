@@ -94,12 +94,13 @@ Open **Settings → Song display → Edit styles**, or **Display → Customize**
 What you can set:
 
 - **Page:** background and text colour, font, number of **Columns** (or *Automatic, as many as fit*),
-  **Base size**, **Line height**, **Minimum column width**, **Margin**, **Space between sections** and the
-  **Song map above the song**.
-- **Title**, **Details below the title**, **Section names**, **Lyrics**, **Chords**, **Comments**,
-  **Instrument cues** and **Translation**, each with **Show**, **Font**, **Size**, **Weight**, **Colour**,
-  **Italic** and **Capitals**. Section names can be written **Full (Verse 1)** or **Short (V1)**; chords
-  stand **Above the lyrics** or **Inline**.
+  **Base size**, **Line height**, **Minimum column width**, **Margin** and **Space between sections**.
+- Every part of a chart: **Title**, **Details below the title**, **Section names**, **Song map above the
+  song**, **Lyrics**, **Chords**, **Comments**, **Instrument cues**, **Who sings** (the `{voice: …}` lines
+  such as "ANNIKA & SUSI") and **Translation**, each with **Show**, **Font**, **Size**, **Weight**,
+  **Colour**, **Background**, **Italic** and **Capitals**. Section names can be written **Full (Verse 1)**
+  or **Short (V1)**; chords stand **Above the lyrics** or **Inline**. The beat dots follow the chords, the
+  "×2" after a section name follows the section names.
 - **Sections by type:** a **Background**, an **Edge bar** and an **Indent** per kind of section, for
   example a red bar beside every chorus and a grey background behind the bridge.
 

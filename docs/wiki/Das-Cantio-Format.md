@@ -106,7 +106,8 @@ Refrain …) jeweils in der Sprache, in der man Cantional gerade nutzt. Jede Art
 Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Refrain `C`, der Pre-Chorus
 `PC`, die Bridge `B`, das Intro `I`, der Schluss `O`, Zwischenspiele `IL`, Instrumentalteile `INS`, Tags
 `T`, Vamps `VA`. Hat ein Lied zwei Refrains, heißen sie `C1` und `C2`. Eine Zahl in der Beschriftung wird
-übernommen: Aus „Strophe 3“ wird `V3`.
+übernommen: Aus „Strophe 3“ wird `V3`. In der Ablaufkarte zeigt Cantional auf Deutsch dafür die Kürzel
+`S3`, `R`, `Z` …, ohne dass sich an den Kennungen etwas ändert.
 
 ## Ablauf
 
@@ -121,6 +122,8 @@ Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Re
 - `{flow-kurz: …}` ist eine benannte Alternative („kurz“). Nach dem Bindestrich geht jeder Name, zum
   Beispiel `{flow-abendmahl: …}`. Musiker wählen sie unter **Darstellung → Ablauf**.
 - Teile lassen sich auch mit ihrer Beschriftung nennen: `{flow: Intro Strophe 1 Refrain Strophe 2 Refrain}`.
+- Die deutschen Kürzel der Ablaufkarte gehen ebenfalls: `{flow: I S1 R S2 R B R*2}` – S für Strophe,
+  R für Refrain, Z für Zwischenspiel.
 - Ein [Set](Sets-planen#ablauf) kann für einen Gottesdienst einen eigenen Ablauf festlegen, ohne das Lied
   zu ändern.
 

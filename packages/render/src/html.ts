@@ -12,7 +12,7 @@ import {
   type Segment,
   type Song,
 } from '@cantional/cantio';
-import { TEXTS_EN, sectionLabel, type RenderTexts } from './labels.ts';
+import { TEXTS_EN, sectionLabel, shortLabel, type RenderTexts } from './labels.ts';
 
 export type RenderMode = 'full' | 'lyrics' | 'chords';
 
@@ -288,11 +288,24 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
   if (songNotes.length) parts.push(`<div class="ct-notes">${songNotes.join('')}</div>`);
 
   if (opts.map && steps.length > 1) {
-    const items = steps.map(
-      (st, i) =>
-        `<button type="button" class="ct-map-item ct-t-${st.section.type}" data-step="${i}">${esc(st.section.id)}${st.repeat > 1 ? `×${st.repeat}` : ''}</button>`,
-    );
-    parts.push(`<nav class="ct-map">${items.join('')}</nav>`);
+    // Short names as in the chart ("S1", "R" in German), the full name on hover. Unnamed parts without
+    // lyrics (a cue or comment before the first verse) are no stop on the way.
+    const localize = opts.localizeLabels ?? true;
+    const items: string[] = [];
+    steps.forEach((st, i) => {
+      const s = st.section;
+      let short = shortLabel(s, texts, localize);
+      if (!short) {
+        const sung = s.lines.some((l) => l.kind === 'lyrics' && l.segments.some((g) => g.chord !== undefined || !isBlank(g.text)));
+        if (!sung) return;
+        short = '•';
+      }
+      const full = sectionLabel(s, texts, localize) || short;
+      items.push(
+        `<button type="button" class="ct-map-item ct-t-${s.type}" data-step="${i}" title="${esc(full)}">${esc(short)}${st.repeat > 1 ? `×${st.repeat}` : ''}</button>`,
+      );
+    });
+    if (items.length > 1) parts.push(`<nav class="ct-map">${items.join('')}</nav>`);
   }
 
   const body: string[] = [];
@@ -305,7 +318,7 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     const base = opts.anchors ? `${s.id}~${st.occurrence}` : undefined;
     const label =
       full || repeat
-        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(s.id)}</span>${repeat}${labelEnd(base)}</div>`
+        ? `<div class="ct-label"${anchorAttr(base, 'L')}><span class="ct-label-full">${esc(full)}</span><span class="ct-label-short">${esc(shortLabel(s, texts, opts.localizeLabels ?? true) || full)}</span>${repeat}${labelEnd(base)}</div>`
         : '';
     const compact = !expand && st.occurrence > 1;
     const lineNotes = atLine.get(s.id) ?? new Map<number, RenderNote[]>();

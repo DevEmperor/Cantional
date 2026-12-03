@@ -8,7 +8,7 @@
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
-  import { printSongs } from '../lib/songs.ts';
+  import { flowText, printSongs } from '../lib/songs.ts';
   import { annotationLayers, renderNotesOf, teamRoomOf, textNotes } from '../lib/notes.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -22,6 +22,12 @@
   });
   const data = $derived(entity?.data);
   const canEdit = $derived(store.canWrite(room, 'set'));
+
+  /** The song's usual order as a hint in the order field, with the names of its song map ("S1 R S2 R"). */
+  function flowPlaceholder(text: string): string {
+    const song = parse(text);
+    return song.flows[0] ? flowText(song, song.flows[0]) : t('sets.flowHint');
+  }
 
   // "Hide for me": only in this person's own archive (past sets are archived by their date anyway).
   const hidden = $derived(isHidden(room, id));
@@ -268,7 +274,7 @@
                   </select>
                 </label>
                 <label class="opt grow"><span>{t('sets.flow')}</span>
-                  <input class="input" value={it.flow ?? ''} placeholder={s?.data ? (parse(s.data.text).flows[0]?.raw ?? t('sets.flowHint')) : ''} onchange={(e) => updateItem(i, { flow: (e.currentTarget as HTMLInputElement).value.trim() || undefined })} />
+                  <input class="input" value={it.flow ?? ''} placeholder={s?.data ? flowPlaceholder(s.data.text) : ''} onchange={(e) => updateItem(i, { flow: (e.currentTarget as HTMLInputElement).value.trim() || undefined })} />
                 </label>
                 <label class="opt grow"><span>{t('sets.itemNotes')}</span>
                   <input class="input" value={it.notes ?? ''} onchange={(e) => updateItem(i, { notes: (e.currentTarget as HTMLInputElement).value || undefined })} />

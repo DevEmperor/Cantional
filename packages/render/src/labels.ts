@@ -36,7 +36,8 @@ const TYPES_EN: Record<SectionType, string> = {
 
 export const TEXTS_EN: RenderTexts = {
   types: TYPES_EN,
-  short: {},
+  // As in the Cantio ids, so the song map and the song order use the same names.
+  short: { intro: 'I', verse: 'V', prechorus: 'PC', chorus: 'C', bridge: 'B', interlude: 'IL', instrumental: 'INS', outro: 'O', tag: 'T', vamp: 'VA' },
   key: 'Key',
   capo: 'Capo',
   shapes: 'shapes',
@@ -68,7 +69,8 @@ export const TEXTS_DE: RenderTexts = {
     instrumental: 'Instrumental',
     outro: 'Schluss',
   },
-  short: {},
+  // S = Strophe, R = Refrain, Z = Zwischenspiel; a song order understands these too.
+  short: { intro: 'I', verse: 'S', prechorus: 'PC', chorus: 'R', bridge: 'B', interlude: 'Z', instrumental: 'INS', outro: 'O', tag: 'T', vamp: 'VA' },
   key: 'Tonart',
   capo: 'Capo',
   shapes: 'Griffe',
@@ -88,6 +90,21 @@ export const TEXTS_DE: RenderTexts = {
     tech: 'Technik',
   },
 };
+
+/**
+ * Short name of a section for the song map and the short label style: "V1", "C", "B" in English,
+ * "S1", "R", "B" in German, with the number its full label has (four times the same "Refrain" stays
+ * "R"). Custom labels up to 12 characters are shown as written. Empty for unnamed parts.
+ */
+export function shortLabel(s: Section, texts: RenderTexts, localize = true): string {
+  const full = sectionLabel(s, texts, localize);
+  if (!full || s.type === 'other') return '';
+  const lab = s.label !== undefined ? parseSectionLabel(s.label) : null;
+  if (s.label !== undefined && (!lab || lab.type !== s.type)) return full.length <= 12 ? full : texts.short[s.type] ?? full.slice(0, 12);
+  const abbr = (localize ? texts.short[s.type] : undefined) ?? s.id.replace(/\d+(?:_\d+)?$/, '');
+  const num = /(\d+)$/.exec(full)?.[1];
+  return num ? `${abbr}${num}` : abbr;
+}
 
 /**
  * The label shown for a section. Labels that only name type and number ("Verse 2") are

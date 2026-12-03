@@ -90,10 +90,12 @@
     ['title', 'style.el.title'],
     ['meta', 'style.el.meta'],
     ['label', 'style.el.label'],
+    ['map', 'style.el.map'],
     ['lyrics', 'style.el.lyrics'],
     ['chord', 'style.el.chord'],
     ['comment', 'style.el.comment'],
     ['cue', 'style.el.cue'],
+    ['voice', 'style.el.voice'],
     ['translation', 'style.el.translation'],
   ];
   const editable = $derived(!p.builtin);
@@ -190,7 +192,6 @@
         <label class="range"><span class="range-head"><span>{t('style.padding')}</span><span class="val">{p.page.padding} px</span></span><input type="range" min="0" max="48" step="2" bind:value={p.page.padding} disabled={!editable} /></label>
         <label class="range"><span class="range-head"><span>{t('style.sectionGap')}</span><span class="val">{p.page.sectionGap} em</span></span><input type="range" min="0" max="2.5" step="0.1" bind:value={p.page.sectionGap} disabled={!editable} /></label>
       </div>
-      <label class="switch"><span class="text">{t('style.map')}</span><input type="checkbox" bind:checked={p.map.visible} disabled={!editable} /></label>
     </details>
 
     {#each elements as [k, label]}
@@ -321,8 +322,7 @@
   .el-grid .field {
     margin: 0;
   }
-  details > .switch,
-  .el-grid + .switch {
+  details > .switch {
     margin-top: var(--s2);
   }
   details > .switch:first-of-type {

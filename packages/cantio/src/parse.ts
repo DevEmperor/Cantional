@@ -585,10 +585,21 @@ function assignIds(song: Song, diag: (s: Severity, code: string, msg: string, li
   }
 }
 
-/** Find the section a flow token refers to ("C", "V2", "Chorus", "Bridge 2"). */
+/** German short names in a song order: S = Strophe, R = Refrain, Z = Zwischenspiel ("S2", "R"). */
+const GERMAN_SHORT: Record<string, SectionType> = { s: 'verse', r: 'chorus', z: 'interlude' };
+
+/** Find the section a flow token refers to ("C", "V2", "Chorus", "Bridge 2", German "S2", "R"). */
 export function resolveFlowToken(token: string, sections: Section[]): string | undefined {
   const base = sections.filter((s) => s.ref === undefined && !s.lang);
   const t = token.toLowerCase();
+  // German short names win over the ids of unnamed parts ("S1"), which nobody writes by hand.
+  const de = /^([srz])(\d+)?$/.exec(t);
+  if (de) {
+    const ofType = base.filter((s) => s.type === GERMAN_SHORT[de[1]]);
+    const num = de[2] === undefined ? undefined : Number(de[2]);
+    const hit = num === undefined ? ofType[0] : (ofType.find((s) => s.number === num) ?? (ofType.length > 1 ? ofType[num - 1] : num === 1 ? ofType[0] : undefined));
+    if (hit) return hit.id;
+  }
   const exact = base.find((s) => s.id.toLowerCase() === t);
   if (exact) return exact.id;
   // "C1" when the only chorus is "C"; "V" when there is exactly one verse.

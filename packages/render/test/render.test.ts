@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from '@cantional/cantio';
 import { describe, expect, it } from 'vitest';
-import { TEXTS_DE, profileCss, renderSong, sanitizeProfile, stageProfile, type RenderNote } from '../src/index.ts';
+import { TEXTS_DE, TEXTS_EN, profileCss, renderSong, sanitizeProfile, stageProfile, type RenderNote } from '../src/index.ts';
 
 const example = (f: string) => readFileSync(join(import.meta.dirname, '../../../spec/examples', f), 'utf8');
 
@@ -86,6 +86,35 @@ describe('notes', () => {
     const html = render([{ id: 'd', section: 'I', text: '<b>Intro</b>\nzweite Zeile' }], 'kurz');
     expect(html).toContain('<span class="ct-note-where">');
     expect(html).toContain('&lt;b&gt;Intro&lt;/b&gt;<br>zweite Zeile');
+  });
+});
+
+describe('song map', () => {
+  // Like a SongSelect import: a cue before the first verse, the chorus written out after each verse.
+  const src =
+    '{title: Du großer Gott}\n{cue-guitar: Intro gezupft}\n\n' +
+    [1, 2, 3].map((n) => `{start_of_verse: Vers ${n}}\n[A]Strophe ${n}\n{end_of_verse}\n\n{start_of_chorus: Chorus}\n[A]Dann jauchzt mein Herz\n{end_of_chorus}\n`).join('\n');
+  const items = (texts = TEXTS_DE) =>
+    [...renderSong(parse(src), { texts, map: true }).html.matchAll(/class="ct-map-item[^"]*" data-step="\d+" title="([^"]*)">([^<]*)</g)].map((m) => [m[2], m[1]]);
+
+  it('names the parts as the chart does, in German S for Strophe and R for Refrain', () => {
+    expect(items()).toEqual([
+      ['S1', 'Strophe 1'],
+      ['R', 'Refrain'],
+      ['S2', 'Strophe 2'],
+      ['R', 'Refrain'],
+      ['S3', 'Strophe 3'],
+      ['R', 'Refrain'],
+    ]);
+  });
+
+  it('uses V and C in English and leaves out the unnamed part with only a cue', () => {
+    expect(items(TEXTS_EN).map(([s]) => s)).toEqual(['V1', 'C', 'V2', 'C', 'V3', 'C']);
+  });
+
+  it('shows the short names in the short label style too', () => {
+    const h = renderSong(parse(src), { texts: TEXTS_DE }).html;
+    expect(h).toContain('<span class="ct-label-full">Strophe 2</span><span class="ct-label-short">S2</span>');
   });
 });
 

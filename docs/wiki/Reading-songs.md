@@ -10,7 +10,10 @@ Tap a song in **Songs**, in a set or on the start page, and it opens on the whol
 
 At the top you see the title, at the top of the chart the song's details (key, tempo, time signature)
 and below them the **song map**: one small box per part of the song in the order it is played, for
-example `I V1 V2 V1`. Tap a box to jump to that part.
+example `I V1 C V2 C`. Tap a box to jump to that part; with a mouse, pointing at it shows the full name.
+The letters: **I** Intro, **V** Verse, **PC** Pre-Chorus, **C** Chorus, **B** Bridge, **IL** Interlude,
+**INS** Instrumental, **O** Outro, **T** Tag, **VA** Vamp. The same chorus played several times keeps the
+same name, and parts without lyrics (a cue before the first verse, for example) are left out.
 
 The bar at the top holds, from left to right:
 

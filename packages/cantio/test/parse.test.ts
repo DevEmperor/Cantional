@@ -104,6 +104,21 @@ describe('parser', () => {
     expect(song.sections[2].lines).toHaveLength(4);
   });
 
+  it('reads German short names in a song order (S = Strophe, R = Refrain, Z = Zwischenspiel)', () => {
+    // The unnamed first paragraph gets the id S1, but "S1" in an order means the first verse.
+    const song = parse(
+      '{title: T}\n{flow: S1 R Z S2 R*2}\nunbenannt\n\n{start_of_verse}\na\n{end_of_verse}\n{start_of_chorus}\nb\n{end_of_chorus}\n{start_of_interlude}\n[G]\n{end_of_interlude}\n{start_of_verse}\nc\n{end_of_verse}',
+    );
+    expect(song.sections[0].id).toBe('S1');
+    expect(song.flows[0].items.map((i) => [i.id, i.repeat])).toEqual([
+      ['V1', 1],
+      ['C', 1],
+      ['IL', 1],
+      ['V2', 1],
+      ['C', 2],
+    ]);
+  });
+
   it('reads flow items that name sections by labels with a number', () => {
     const src =
       '{title: T}\n{flow: Intro Verse 1 Chorus Verse 2 (2x) Pre-Chorus 2*2 Bridge Strophe 3, V1 x2}\n' +

@@ -79,10 +79,11 @@ Außerhalb des Sets bleibt das Lied in seiner Originaltonart.
 
 ## Ablauf
 
-**Ablauf** legt die Reihenfolge der Liedteile nur für dieses Set fest, zum Beispiel `V1 C V2 C B C C`.
+**Ablauf** legt die Reihenfolge der Liedteile nur für dieses Set fest, zum Beispiel `S1 R S2 R B R R`.
 Bleibt das Feld leer, wird der übliche Ablauf des Liedes gespielt; das Feld zeigt ihn grau an. Verwende
-die Kennungen der Abschnitte, wie sie in der Ablaufkarte des Liedes stehen (siehe
-[Das Cantio-Format](Das-Cantio-Format#ablauf)). `C*2` spielt den Refrain zweimal.
+die Kürzel aus der Ablaufkarte des Liedes (S = Strophe, R = Refrain, B = Bridge …; die englischen
+Kennungen `V1`, `C` gehen genauso, siehe [Das Cantio-Format](Das-Cantio-Format#ablauf)). `R*2` spielt den
+Refrain zweimal.
 
 Das Lied selbst ändert sich dabei nicht, im Set der nächsten Woche kann es also anders laufen.
 

@@ -56,7 +56,7 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     de: 'Ablauf',
     en: 'Song order',
     items: [
-      { code: '{flow: I V1 C V2 C B C*2}', de: 'Der übliche Ablauf aus den Kennungen der Abschnitte; *2 wiederholt', en: 'The usual order, from the ids of the sections; *2 repeats' },
+      { code: '{flow: I V1 C V2 C B C*2}', de: 'Der übliche Ablauf aus den Kennungen der Abschnitte; *2 wiederholt. Die deutschen Kürzel der Ablaufkarte gehen auch: {flow: I S1 R S2 R B R*2}', en: 'The usual order, from the ids of the sections; *2 repeats' },
       { code: '{flow-kurz: V1 C B C}', de: 'Ein benannter anderer Ablauf, wählbar unter Darstellung → Ablauf', en: 'A named alternative order, chosen under Display → Order' },
     ],
   },

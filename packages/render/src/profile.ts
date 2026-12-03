@@ -68,7 +68,10 @@ export interface StyleProfile {
   comment: ElementStyle;
   cue: ElementStyle;
   translation: ElementStyle;
-  map: { visible: boolean };
+  /** The song map above the song ("I S1 R S2 …"); "visible" switches it on and off. */
+  map: ElementStyle;
+  /** Who sings the next lines ({voice: …}). */
+  voice: ElementStyle;
   sections: Record<StyledSection, SectionStyle>;
 }
 
@@ -106,7 +109,9 @@ export function lightProfile(): StyleProfile {
     comment: el({ size: 0.86, italic: true, color: '#5f5f68' }),
     cue: el({ size: 0.82, color: '#1f5fbf' }),
     translation: el({ size: 0.92, italic: true, color: '#5f5f68' }),
-    map: { visible: true },
+    // Without its own colour the map takes the colour of the section names.
+    map: el({ size: 0.72, weight: 700 }),
+    voice: el({ size: 0.75, weight: 700, uppercase: true, color: '#5f5f68' }),
     sections,
   };
 }
@@ -123,6 +128,7 @@ export function darkProfile(): StyleProfile {
   p.comment.color = '#a1a1aa';
   p.cue.color = '#7cb0ff';
   p.translation.color = '#a1a1aa';
+  p.voice.color = '#a1a1aa';
   p.sections.chorus.accent = '#ff7b72';
   p.sections.prechorus.accent = '#3f3f46';
   p.sections.bridge.accent = '#71717a';
@@ -158,6 +164,7 @@ export function printProfile(): StyleProfile {
   p.chord.color = '#000000';
   p.label.color = '#000000';
   p.cue.color = '#000000';
+  p.voice.color = '#000000';
   p.map.visible = false;
   for (const s of STYLED_SECTIONS) p.sections[s].accent = s === 'chorus' ? '#000000' : '';
   return p;
@@ -235,7 +242,8 @@ export function sanitizeProfile(input: unknown, base: StyleProfile = lightProfil
     comment: cleanElement(o.comment, base.comment),
     cue: cleanElement(o.cue, base.cue),
     translation: cleanElement(o.translation, base.translation),
-    map: { visible: bool(o.map?.visible, base.map.visible) },
+    map: cleanElement(o.map, base.map),
+    voice: cleanElement(o.voice, base.voice),
     sections,
   };
 }
@@ -276,6 +284,9 @@ export function profileCss(p: StyleProfile, scope = '.ct'): string {
     ...elementVars('com', p.comment),
     ...elementVars('cue', p.cue),
     ...elementVars('tr', p.translation),
+    ...elementVars('vo', p.voice),
+    ...elementVars('map', p.map, 'var(--ct-label-color)'),
+    // After the element's own "block": the map is a row of buttons.
     `--ct-map-display:${p.map.visible ? 'flex' : 'none'}`,
   ];
   const rules = [`${scope}{${vars.join(';')}}`];
@@ -306,7 +317,7 @@ export const BASE_CSS = `
 .ct-sub,.ct-meta{display:var(--ct-meta-display);font-family:var(--ct-meta-font);font-size:var(--ct-meta-size);color:var(--ct-meta-color);font-weight:var(--ct-meta-weight);margin-top:.15em}
 .ct-meta{display:flex;flex-wrap:wrap;gap:.15em 1.1em}
 .ct-map{display:var(--ct-map-display);flex-wrap:wrap;gap:.3em;margin:0 0 .8em}
-.ct-map-item{font:inherit;font-size:.72em;font-weight:700;line-height:1.7;border-radius:5px;padding:0 .55em;min-width:2.2em;border:1px solid currentColor;background:transparent;color:var(--ct-label-color);cursor:pointer;opacity:.85}
+.ct-map-item{font-family:var(--ct-map-font);font-stretch:var(--ct-map-stretch);font-size:var(--ct-map-size);font-weight:var(--ct-map-weight);font-style:var(--ct-map-style);text-transform:var(--ct-map-transform);line-height:1.7;border-radius:5px;padding:0 .55em;min-width:2.2em;border:1px solid currentColor;background:var(--ct-map-bg);color:var(--ct-map-color);cursor:pointer;opacity:.85}
 .ct-map-item:hover{opacity:1}
 .ct-body{column-width:var(--ct-colw);column-count:var(--ct-cols);column-gap:2em;column-fill:balance}
 .ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .4em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:2px}
@@ -327,7 +338,7 @@ export const BASE_CSS = `
 .ct-comment-highlight{font-weight:700}
 .ct-cue{font-family:var(--ct-cue-font);font-size:var(--ct-cue-size);color:var(--ct-cue-color);background:var(--ct-cue-bg);font-weight:var(--ct-cue-weight);font-style:var(--ct-cue-style);display:var(--ct-cue-display)}
 .ct-cue-inst{font-weight:700}
-.ct-voice{font-size:.75em;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.ct-voice{display:var(--ct-vo-display);font-family:var(--ct-vo-font);font-stretch:var(--ct-vo-stretch);font-size:var(--ct-vo-size);font-weight:var(--ct-vo-weight);font-style:var(--ct-vo-style);text-transform:var(--ct-vo-transform);color:var(--ct-vo-color);background:var(--ct-vo-bg);letter-spacing:.04em}
 .ct-trans{font-family:var(--ct-tr-font);font-size:var(--ct-tr-size);color:var(--ct-tr-color);font-style:var(--ct-tr-style);font-weight:var(--ct-tr-weight);display:var(--ct-tr-display)}
 .ct-trans:not(:first-child){margin-top:.35em}
 .ct-raw{font-family:${FONTS.mono.stack};font-size:.85em;white-space:pre;overflow-x:auto;margin:0}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 – 2026-12-03
+
+- The song map speaks the reader's language: in German S1, R, S2 … (Strophe, Refrain), in English V1, C, V2 …, numbered like the section names in the chart, so a refrain written out four times stays "R" instead of C1–C4. Pointing at a box shows the full name. Parts without lyrics (a cue before the first verse) are no longer shown as "S1".
+- Song orders understand the German short names too: `S1 R S2 R B R` in a set's order or in `{flow: …}`.
+- Every part of a chart can be styled: new in the style editor are "Who sings" (the `{voice: …}` lines) and the song map, each with font, size, weight, colour, background, italics and capitals.
+
 ## 0.11.1 – 2026-12-03
 
 - Fixed: a page left open while a new version came out could show "Could not be loaded. Are you offline?" when opening the editor or the settings. The offline copy of the previous version now stays until the next update, and if a part is still missing, the page reloads itself once (or offers **Reload**).

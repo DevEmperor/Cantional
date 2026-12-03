@@ -1,5 +1,5 @@
-import { importText, parse, toChordPro, type ImportResult } from '@cantional/cantio';
-import { BASE_CSS, TEXTS_DE, TEXTS_EN, printProfile, profileCss, renderSong, type RenderOptions } from '@cantional/render';
+import { importText, parse, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/cantio';
+import { BASE_CSS, TEXTS_DE, TEXTS_EN, printProfile, profileCss, renderSong, shortLabel, type RenderOptions } from '@cantional/render';
 import type { Annotation, SetData, SongData } from '@cantional/sync';
 import { paintAnnotations } from './annotations.svelte.ts';
 import { i18n } from './i18n.svelte.ts';
@@ -8,6 +8,17 @@ import { downloadFile, fileSafe, uid } from './util.ts';
 
 export function renderTexts() {
   return i18n.locale === 'de' ? TEXTS_DE : TEXTS_EN;
+}
+
+/** A song order with the short names the song map shows ("I S1 S2 S1" in German), not the source ids. */
+export function flowText(song: Song, flow: Flow): string {
+  return flow.items
+    .map((it) => {
+      const sec = song.sections.find((s) => s.id === it.id && !s.lang);
+      const name = (sec && shortLabel(sec, renderTexts())) || it.token;
+      return it.repeat > 1 ? `${name}*${it.repeat}` : name;
+    })
+    .join(' ');
 }
 
 export function newSongText(): string {

@@ -11,7 +11,11 @@ ganzen Bildschirm.
 
 Oben steht der Titel, am Anfang des Liedblatts stehen die Angaben des Liedes (Tonart, Tempo, Taktart) und
 darunter die **Ablaufkarte**: ein kleines Kästchen für jeden Teil des Liedes, in der Reihenfolge, in der
-die Teile gespielt werden, zum Beispiel `I V1 V2 V1`. Tippe auf ein Kästchen, um zu diesem Teil zu springen.
+die Teile gespielt werden, zum Beispiel `I S1 R S2 R`. Tippe auf ein Kästchen, um zu diesem Teil zu
+springen; mit der Maus zeigt das Darüberfahren den vollen Namen. Die Kürzel: **I** Intro, **S** Strophe,
+**PC** Pre-Chorus, **R** Refrain, **B** Bridge, **Z** Zwischenspiel, **INS** Instrumental, **O** Schluss,
+**T** Tag, **VA** Vamp. Wird derselbe Refrain mehrmals gespielt, heißt er jedes Mal gleich, und Teile ohne
+Liedtext (etwa ein Hinweis vor der ersten Strophe) fehlen in der Karte.
 
 In der Leiste oben findest du von links nach rechts:
 
