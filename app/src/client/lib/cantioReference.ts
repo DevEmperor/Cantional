@@ -1,0 +1,93 @@
+// The Cantio quick reference in the editor: what to write and what it does, with an example per line.
+// The examples can be inserted at the cursor; "…" marks where the own text goes.
+
+export interface RefItem {
+  code: string;
+  de: string;
+  en: string;
+}
+
+export interface RefGroup {
+  de: string;
+  en: string;
+  items: RefItem[];
+}
+
+export const CANTIO_REFERENCE: RefGroup[] = [
+  {
+    de: 'Angaben zum Lied',
+    en: 'Song details',
+    items: [
+      { code: '{title: Herr aller Zeit}', de: 'Titel des Liedes', en: 'Title of the song' },
+      { code: '{artist: …}', de: 'Interpret; ebenso {composer: …}, {lyricist: …}, {copyright: …}', en: 'Performer; likewise {composer: …}, {lyricist: …}, {copyright: …}' },
+      { code: '{key: C}', de: 'Originaltonart, nötig zum Transponieren; Moll als Am', en: 'Original key, needed for transposing; minor as Am' },
+      { code: '{tempo: 80}', de: 'Tempo in Schlägen pro Minute, für das Metronom', en: 'Tempo in beats per minute, for the metronome' },
+      { code: '{time: 3/4}', de: 'Taktart; {time: 7/8:2+2+3} legt auch die Betonung fest', en: 'Time signature; {time: 7/8:2+2+3} also sets the accents' },
+      { code: '{ccli: 7191478}', de: 'CCLI-Liednummer', en: 'CCLI song number' },
+      { code: '{meta: scripture Ps 96,1-3}', de: 'Bibelstelle; ebenso {meta: theme …}, {meta: language de}', en: 'Bible reference; likewise {meta: theme …}, {meta: language de}' },
+    ],
+  },
+  {
+    de: 'Akkorde',
+    en: 'Chords',
+    items: [
+      { code: '[C]Wenn die [Am]Welt auch tobt', de: 'Akkord in eckigen Klammern direkt vor der Silbe, über der er steht', en: 'Chord in square brackets right before the syllable it stands above' },
+      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen; im Liedblatt als Punkte (C ••), zum Mitzählen', en: 'Length in beats; shown as dots in the chart (C ••), for counting' },
+      { code: '[|] [C] [Am] [|] [F] [G] [|]', de: 'Taktstriche in einer Akkordzeile (Intro, Zwischenspiel)', en: 'Bar lines in a chord line (intro, interlude)' },
+      { code: '[(G)]', de: 'Optionaler Akkord, in Klammern angezeigt', en: 'Optional chord, shown in brackets' },
+      { code: '[*Coda]', de: 'Hinweis in der Akkordzeile, wird nie transponiert', en: 'Note in the chord row, never transposed' },
+      { code: '[N.C.] [%]', de: 'Kein Akkord, Wiederholung', en: 'No chord, repeat' },
+      { code: '{meta: notation german}', de: 'Das Lied ist in deutscher Schreibweise notiert (H, B, Fis)', en: 'The song is written in German notation (H, B, Fis)' },
+    ],
+  },
+  {
+    de: 'Abschnitte',
+    en: 'Sections',
+    items: [
+      { code: '{start_of_verse: Strophe 1}\n…\n{end_of_verse}', de: 'Eine Strophe; ebenso intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp', en: 'A verse; likewise intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp' },
+      { code: '{start_of_chorus}\n…\n{end_of_chorus}', de: 'Der Refrain', en: 'The chorus' },
+      { code: '{chorus}', de: 'Den letzten Refrain hier wiederholen', en: 'Repeat the last chorus here' },
+      { code: '{start_of_verse id=V2 label="Strophe 2" energy=4}', de: 'Eigene Kennung, Beschriftung und Stärke (1 leise bis 5 volle Band)', en: 'Own id, label and strength (1 quiet to 5 full band)' },
+      { code: '{comment: Leise beginnen}', de: 'Kommentar, im Liedblatt sichtbar', en: 'Comment, shown in the chart' },
+      { code: '# nur für mich', de: 'Kommentar nur im Quelltext, nicht im Liedblatt', en: 'Comment in the source only, not in the chart' },
+    ],
+  },
+  {
+    de: 'Ablauf',
+    en: 'Song order',
+    items: [
+      { code: '{flow: I V1 C V2 C B C*2}', de: 'Der übliche Ablauf aus den Kennungen der Abschnitte; *2 wiederholt', en: 'The usual order, from the ids of the sections; *2 repeats' },
+      { code: '{flow-kurz: V1 C B C}', de: 'Ein benannter anderer Ablauf, wählbar unter Darstellung → Ablauf', en: 'A named alternative order, chosen under Display → Order' },
+    ],
+  },
+  {
+    de: 'Übersetzungen',
+    en: 'Translations',
+    items: [
+      { code: '{start_of_verse-en id=V1}\n…\n{end_of_verse-en}', de: 'Englische Übersetzung von Strophe V1; wählbar unter Darstellung → Sprache', en: 'English translation of verse V1; chosen under Display → Language' },
+    ],
+  },
+  {
+    de: 'Für die Band',
+    en: 'For the band',
+    items: [
+      { code: '{cue-drums: nur Becken}', de: 'Hinweis für ein Instrument: drums, bass, guitar, keys, vocals, tech', en: 'Cue for one instrument: drums, bass, guitar, keys, vocals, tech' },
+      { code: '{voice: Frauen}', de: 'Wer die nächsten Zeilen singt, bis {voice}', en: 'Who sings the next lines, until {voice}' },
+    ],
+  },
+];
+
+/** Code split into pieces for colouring like the editor: directives, chords, comments, text. */
+export function highlight(code: string): Array<{ kind: 'directive' | 'chord' | 'remark' | 'text'; text: string }> {
+  if (code.startsWith('#')) return [{ kind: 'remark', text: code }];
+  const out: Array<{ kind: 'directive' | 'chord' | 'remark' | 'text'; text: string }> = [];
+  const re = /\{[^}]*\}|\[[^\]]*\]/g;
+  let last = 0;
+  for (const m of code.matchAll(re)) {
+    if (m.index > last) out.push({ kind: 'text', text: code.slice(last, m.index) });
+    out.push({ kind: m[0][0] === '{' ? 'directive' : 'chord', text: m[0] });
+    last = m.index + m[0].length;
+  }
+  if (last < code.length) out.push({ kind: 'text', text: code.slice(last) });
+  return out;
+}

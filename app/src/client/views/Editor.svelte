@@ -20,8 +20,8 @@
   import { onMount } from 'svelte';
   import { createEditor, insertAtCursor, replaceDoc, type EditorView } from '../lib/cm.ts';
   import { t } from '../lib/i18n.svelte.ts';
-  import { helpUrl } from '../lib/help.ts';
-  import { IconBack, IconCheck, IconExternal, IconLink, IconMinus, IconPlus } from '../lib/icons.ts';
+  import CantioReference from '../components/CantioReference.svelte';
+  import { IconBack, IconCheck, IconHelp, IconLink, IconMinus, IconPlus } from '../lib/icons.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { currentProfile } from '../lib/profiles.ts';
   import { back } from '../lib/router.svelte.ts';
@@ -42,6 +42,7 @@
   let text = $state('');
   let dirty = $state(false);
   let tab = $state<'text' | 'preview'>('text');
+  let refOpen = $state(false);
 
   // Typing is saved on this device as a draft; the others get the song once, with one notice, when the
   // editor is done (Done, back, or leaving it any other way).
@@ -181,6 +182,7 @@
       <button class="icon-btn" onclick={() => transposeSource(-1)} aria-label={t('song.down')}><IconMinus size={18} /></button>
       <button class="icon-btn" onclick={() => transposeSource(1)} aria-label={t('song.up')}><IconPlus size={18} /></button>
     </div>
+    <button class="btn small tool help-btn" onclick={() => (refOpen = true)} title={t('editor.helpTitle')}><IconHelp size={16} />{t('editor.help')}</button>
     <div class="tabs-sm chips">
       <button class="chip" aria-pressed={tab === 'text'} onclick={() => (tab = 'text')}>{t('editor.text')}</button>
       <button class="chip" aria-pressed={tab === 'preview'} onclick={() => (tab = 'preview')}>{t('editor.preview')}</button>
@@ -209,18 +211,9 @@
     <div class="code" bind:this={host}></div>
     <div class="prev ct ct-prev">{@html preview}</div>
   </div>
-  <details class="help">
-    <summary>{t('editor.helpTitle')}</summary>
-    <pre>{`{title: …}  {key: G}  {tempo: 72}  {time: 4/4}  {ccli: …}
-{start_of_verse: Strophe 1} … {end_of_verse}
-{start_of_chorus} … {end_of_chorus}   {chorus}
-[G]Text mit [C]Akkorden   [G:4] = 4 Schläge   [*Coda] = Hinweis
-{flow: I V1 C V2 C B*2 C}   {flow-kurz: V1 C}
-{cue-drums: nur Hi-Hat}   {comment: …}   {voice: Frauen}
-{start_of_verse-en id=V1} … {end_of_verse-en}   (Übersetzung)`}</pre>
-    <a class="more" href={helpUrl('cantio')} target="_blank" rel="noopener">{t('help.cantio')}<IconExternal size={13} /></a>
-  </details>
 </div>
+
+<CantioReference bind:open={refOpen} oninsert={(text) => view && insertAtCursor(view, text)} />
 
 <style>
   .editor {
@@ -234,7 +227,7 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: calc(0.3rem + env(safe-area-inset-top)) 0.6rem 0.3rem 0.3rem;
+    padding: calc(0.3rem + env(safe-area-inset-top)) 0.8rem 0.3rem 0.3rem;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
@@ -245,6 +238,7 @@
   }
   .status {
     white-space: nowrap;
+    margin: 0 0.6rem 0 0.4rem;
   }
   .tools {
     display: flex;
@@ -331,25 +325,7 @@
       display: none;
     }
   }
-  .help {
-    padding: 0.4rem 0.9rem calc(0.4rem + env(safe-area-inset-bottom));
-    font-size: 0.8rem;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-  }
-  .help summary {
-    cursor: pointer;
-    color: var(--muted);
-  }
-  .help pre {
-    white-space: pre-wrap;
-    margin: 0.4rem 0 0;
-  }
-  .help .more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin: 0.3rem 0 0.2rem;
-    font-weight: 600;
+  .help-btn {
+    gap: 6px;
   }
 </style>

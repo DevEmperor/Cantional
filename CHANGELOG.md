@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 – 2026-12-03
+
+- Chord lengths are visible: `[C:2]` shows two dots after the chord (C ••), four beats as a group of four, so the band can count along; long or uneven lengths such as `[G:16]` show a small number. In chord lines and above the lyrics, on screen and on paper.
+- The editor's quick reference is now a window (**Format help**): every kind of line with an example and its meaning, coloured like the editor, in German and English. **+** inserts an example at the cursor.
+
 ## 0.10.1 – 2026-11-30
 
 - Songs and sets: the library buttons stay at the same height whichever library is chosen, also on phones (there Import shows only its icon) and in the trash.

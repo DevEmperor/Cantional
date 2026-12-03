@@ -86,7 +86,22 @@ export function esc(s: string): string {
 
 interface Piece {
   chord?: string;
+  beats?: number;
   text: string;
+}
+
+/**
+ * How long a chord lasts (`[G:4]`), so it can be counted: one dot per beat, grouped by four; a number
+ * for long or uneven lengths. Empty when the song does not say.
+ */
+export function beatsHtml(n: number | undefined, texts?: Pick<RenderTexts, 'beats'>): string {
+  if (n === undefined || !(n > 0)) return '';
+  const label = esc((texts?.beats ?? '{n} beats').replace('{n}', String(n)));
+  if (Number.isInteger(n) && n <= 8) {
+    const dots = '•'.repeat(n).replace(/^(•{4})(?=•)/, '$1 ');
+    return `<span class="ct-beats" title="${label}" aria-label="${label}">${dots}</span>`;
+  }
+  return `<span class="ct-beats ct-beats-n" title="${label}" aria-label="${label}">${esc(String(n))}</span>`;
 }
 
 function isBlank(t: string): boolean {
@@ -112,7 +127,7 @@ function wrapWords(text: string, a: string | undefined): string {
 }
 
 /** Render one lyrics line with chords above the words. */
-function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: string): string {
+function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: string, texts?: RenderTexts): string {
   const hasChords = segments.some((s) => s.chord !== undefined);
   if (mode === 'lyrics' || !hasChords) {
     const text = segments.map((s) => s.text).join('');
@@ -121,7 +136,7 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
   }
   const chordOnly = segments.every((s) => isBlank(s.text));
   if (mode === 'chords' || chordOnly) {
-    const chords = segments.filter((s) => s.chord !== undefined).map((s, i) => `<span class="ct-ch"${anchorAttr(a, i)}>${esc(d.chord(s))}</span>`);
+    const chords = segments.filter((s) => s.chord !== undefined).map((s, i) => `<span class="ct-ch"${anchorAttr(a, i)}>${esc(d.chord(s))}${beatsHtml(s.beats, texts)}</span>`);
     return `<div class="ct-line ct-chordline">${chords.join('')}</div>`;
   }
   // Split segment texts into pieces at whitespace; only the first piece carries the chord.
@@ -129,11 +144,11 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
   for (const s of segments) {
     const chord = s.chord !== undefined ? d.chord(s) : undefined;
     if (s.text === '') {
-      pieces.push({ chord, text: '' });
+      pieces.push({ chord, beats: s.beats, text: '' });
       continue;
     }
     const parts = s.text.split(/(\s+)/).filter((p) => p !== '');
-    parts.forEach((p, i) => pieces.push(i === 0 ? { chord, text: p } : { text: p }));
+    parts.forEach((p, i) => pieces.push(i === 0 ? { chord, beats: s.beats, text: p } : { text: p }));
   }
   // Group pieces that belong to one word, so a word with a chord inside never breaks.
   let html = '';
@@ -144,7 +159,7 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
     const inner = word
       .map((p) =>
         p.chord !== undefined
-          ? `<span class="ct-c"><span class="ct-ch">${esc(p.chord) || '&nbsp;'}</span>${esc(p.text) || '&#8203;'}</span>`
+          ? `<span class="ct-c"><span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beatsHtml(p.beats, texts)}</span>${esc(p.text) || '&#8203;'}</span>`
           : esc(p.text),
       )
       .join('');
@@ -169,7 +184,7 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
   const mode = opts.mode ?? 'full';
   switch (l.kind) {
     case 'lyrics':
-      return renderLyrics(l.segments, d, mode, a);
+      return renderLyrics(l.segments, d, mode, a, texts);
     case 'comment': {
       if (l.selector && opts.instrument && opts.instrument !== l.selector) return '';
       return `<div class="ct-comment ct-comment-${l.style}"${anchorAttr(a, 0)}>${esc(l.text)}</div>`;

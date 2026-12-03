@@ -372,6 +372,10 @@ const en: Record<string, string> = {
   'editor.text': 'Text',
   'editor.preview': 'Preview',
   'editor.helpTitle': 'Cantio format quick reference',
+  'editor.help': 'Format help',
+  'ref.intro': 'What to write and what it does. + inserts an example at the cursor; replace the … with your own text.',
+  'ref.introRead': 'What to write and what it does.',
+  'ref.insert': 'Insert at the cursor',
 
   'diag.line': 'line {n}',
   'diag.unknown-chord': 'Unknown chord “{chord}”',

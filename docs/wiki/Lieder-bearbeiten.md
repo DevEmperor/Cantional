@@ -29,8 +29,13 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
 - **Quelle transponieren** (−/+) verschiebt jeden Akkord des Liedes um einen Halbton und ändert die
   Tonart des Liedes – für alle. Willst du nur für dich in einer anderen Tonart spielen, nimm stattdessen
   [Tonart und Capo](Tonart-und-Capo).
-- Die **Kurzreferenz Cantio-Format** ganz unten zeigt die wichtigsten Zeilen; *Ausführlich in der
-  Anleitung* öffnet [Das Cantio-Format](Das-Cantio-Format).
+- **Format-Hilfe** öffnet die Kurzreferenz: jede Art von Zeile mit einem Beispiel und dem, was sie
+  bewirkt, eingefärbt wie im Editor. **+** fügt das Beispiel an der Cursorposition ein; an die Stelle von
+  … kommt dein eigener Text. *Ausführlich in der Anleitung* öffnet [Das Cantio-Format](Das-Cantio-Format).
+
+<p align="center">
+  <img src="images/de/editor-reference.webp" width="760" alt="Das Fenster „Kurzreferenz Cantio-Format“ über dem Editor: Beispiele wie {tempo: 80} oder [C:2] [Am:2] [F:4] mit Erklärung und je einem Plus-Knopf">
+</p>
 
 Am Computer und auf Tablets im Querformat stehen Text und Vorschau nebeneinander. Auf dem Handy wechselst
 du zwischen **Text** und **Vorschau**.

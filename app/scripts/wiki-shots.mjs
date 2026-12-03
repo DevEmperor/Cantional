@@ -105,6 +105,8 @@ const SHOTS = [
   // Editing
   { name: 'editor', size: 'desktop', route: song('etgnBpaoajT2Piw2') + '/edit', run: `await __w.sleep(800)` },
   { name: 'editor-phone', size: 'phone', route: song('WikiStilleNacht0') + '/edit', run: `await __w.sleep(800)` },
+  { name: 'editor-reference', size: 'desktop', route: song('etgnBpaoajT2Piw2') + '/edit', run: `await __w.sleep(600); await __w.press('editor.help'); document.querySelector('dialog[open] .body')?.scrollTo(0, 260)` },
+  { name: 'editor-reference-phone', size: 'phone', route: song('etgnBpaoajT2Piw2') + '/edit', run: `await __w.sleep(600); await __w.press('editor.help')` },
 
   // Sets
   { name: 'sets', size: 'tablet', route: '/sets', run: `await __w.team()` },
@@ -345,10 +347,19 @@ async function startBrowser(locale) {
   await send('Page.navigate', { url: BASE + '/' });
   await sleep(4000);
 }
+// Every step has a time limit: a page that hangs costs one picture, not the whole run.
 const send = (method, params = {}) =>
   new Promise((resolve, reject) => {
     const i = ++id;
-    pending.set(i, (m) => (m.error ? reject(new Error(`${method}: ${m.error.message}`)) : resolve(m.result)));
+    const timer = setTimeout(() => {
+      pending.delete(i);
+      reject(new Error(`${method}: no answer within 30 s`));
+    }, 30000);
+    pending.set(i, (m) => {
+      clearTimeout(timer);
+      if (m.error) reject(new Error(`${method}: ${m.error.message}`));
+      else resolve(m.result);
+    });
     ws.send(JSON.stringify({ id: i, method, params }));
   });
 async function evaluate(expression) {

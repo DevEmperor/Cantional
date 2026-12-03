@@ -89,6 +89,19 @@ describe('notes', () => {
   });
 });
 
+describe('chord lengths', () => {
+  it('shows [C:2] as two beats, grouped by four, and long or uneven lengths as a number', () => {
+    const h = renderSong(parse('{title: T}\n{start_of_intro}\n[C:2] [Am] [G:6] [F:16] [D:1.5]\n{end_of_intro}\n{start_of_verse}\n[F:4]Herr aller [G]Zeit\n{end_of_verse}')).html;
+    expect(h).toContain('C<span class="ct-beats" title="2 beats" aria-label="2 beats">••</span>');
+    expect(h).toMatch(/>Am<\/span>/);
+    expect(h).toContain('>••••\u2002••</span>');
+    expect(h).toContain('class="ct-beats ct-beats-n" title="16 beats" aria-label="16 beats">16</span>');
+    expect(h).toContain('>1.5</span>');
+    // Above the lyrics as well.
+    expect(h).toContain('<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">••••</span></span>Herr');
+  });
+});
+
 describe('anchors', () => {
   const html = (src: string, mode?: 'lyrics' | 'chords') => renderSong(parse(src), { anchors: true, mode }).html;
 

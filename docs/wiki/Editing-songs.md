@@ -26,8 +26,13 @@ library: in your personal library always, in a team with the role Editor, Planne
   `[Em]`.
 - **Transpose source** (−/+) moves every chord of the song by a semitone and changes the song's key –
   for everyone. To play in another key just for yourself, use [Key and capo](Key-and-capo) instead.
-- The **Cantio format quick reference** at the bottom shows the most important lines; *Full description
-  in the guide* opens [The Cantio format](Cantio-format).
+- **Format help** opens the quick reference: every kind of line with an example and what it does, coloured
+  like the editor. **+** inserts the example at the cursor; replace the … with your own text. *Full
+  description in the guide* opens [The Cantio format](Cantio-format).
+
+<p align="center">
+  <img src="images/en/editor-reference.webp" width="760" alt="The window Cantio format quick reference over the editor: examples such as {tempo: 80} or [C:2] [Am:2] [F:4] with their explanation and a plus button each">
+</p>
 
 On a computer and on tablets in landscape the text and the preview sit side by side. On a phone you
 switch between **Text** and **Preview**.

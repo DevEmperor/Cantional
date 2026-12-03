@@ -320,6 +320,8 @@ export const BASE_CSS = `
 .ct-ch{font-family:var(--ct-ch-font);font-stretch:var(--ct-ch-stretch);font-size:var(--ct-ch-size);color:var(--ct-ch-color);background:var(--ct-ch-bg);font-weight:var(--ct-ch-weight);font-style:var(--ct-ch-style);white-space:pre}
 .ct-c .ct-ch{display:block;line-height:1.15;padding-right:.35em}
 .ct-chordline .ct-ch{display:inline-block;margin-right:.9em}
+.ct-beats{display:inline-block;margin-left:.55em;font-size:.95em;font-weight:700;letter-spacing:.2em;line-height:1;opacity:.85}
+.ct-beats-n{padding:.08em .38em;border:1px solid currentColor;border-radius:.7em;letter-spacing:0}
 .ct-comment{font-family:var(--ct-com-font);font-size:var(--ct-com-size);color:var(--ct-com-color);background:var(--ct-com-bg);font-weight:var(--ct-com-weight);font-style:var(--ct-com-style);display:var(--ct-com-display)}
 .ct-comment-box{display:inline-block;border:1px solid currentColor;padding:0 .35em;margin:.1em 0}
 .ct-comment-highlight{font-weight:700}

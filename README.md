@@ -144,7 +144,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{title: …}` `{artist: …}` `{key: G}` `{tempo: 84}` `{time: 3/4}` `{ccli: 1234567}` | Song details (as in ChordPro) |
 | `{meta: author …}` `{meta: scripture Ps 96,1-3}` `{meta: language de}` | Further details |
 | `[G]Amazing [C]grace` | A chord before the word it belongs to |
-| `[G:4]` | The chord lasts four beats |
+| `[G:4]` | The chord lasts four beats; the chart shows them as dots (G ••••) to count along |
 | `[(G)]` | Optional chord |
 | `[*Coda]` | Note in the chord row; never transposed |
 | `[N.C.]` `[%]` `[\|]` | No chord, repeat, bar line |
@@ -160,7 +160,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{meta: notation german}` | Chords in German notation (`H`, `B`, `Fis`) |
 | `# …` | A comment in the source, not shown |
 
-Ids are added automatically when you leave them out: verses become `V1`, `V2`, the chorus `C`, the bridge `B`, the intro `I`. The full description is in [spec/cantio.md](spec/cantio.md); the editor in the app has the same overview built in.
+Ids are added automatically when you leave them out: verses become `V1`, `V2`, the chorus `C`, the bridge `B`, the intro `I`. The full description is in [spec/cantio.md](spec/cantio.md); the editor in the app has the same overview built in (**Format help**), with examples to insert.
 
 </details>
 

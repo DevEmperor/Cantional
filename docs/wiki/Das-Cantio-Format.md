@@ -69,14 +69,14 @@ die [Suche](Lieder#suchen).
 | --- | --- |
 | `[G]Lobe den [D]Herren` | Ein Akkord vor der Silbe, zu der er gehört |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Akkorde mit Zusatz und Basston, wie in ChordPro |
-| `[G:4]` | Der Akkord dauert vier Schläge (für Intros und Instrumentalteile) |
+| `[G:4]` | Der Akkord dauert vier Schläge. Das Liedblatt zeigt die Länge als Punkte hinter dem Akkord (G ••••, in Vierergruppen), damit die Band mitzählen kann; lange oder krumme Längen wie `[G:16]` oder `[G:1.5]` erscheinen als kleine Zahl |
 | `[(G)]` | Optionaler Akkord, in Klammern angezeigt |
 | `[*Coda]` | Eine Notiz in der Akkordzeile; wird nie transponiert |
 | `[N.C.]` `[%]` `[\|]` `[x]` | Zeichen für „kein Akkord“, Wiederholung, Taktstrich und Ähnliches; werden nie transponiert |
 | `{meta: notation german}` | Das Lied ist in deutscher Schreibweise notiert (`H`, `B`, `Fis`, `Es`) |
 
-Eine Zeile nur aus Akkorden, zum Beispiel `[F:4] [C:4] [F:4]`, ist eine Akkordzeile für Intros und
-Zwischenspiele. Willst du die Klammern als Zeichen schreiben, setz einen Backslash davor: `\[`.
+Eine Zeile nur aus Akkorden, zum Beispiel `[|] [F:4] [|] [C:2] [Am:2] [|]`, ist eine Akkordzeile für Intros
+und Zwischenspiele; im Liedblatt steht dann `| F •••• | C •• Am •• |`. Willst du die Klammern als Zeichen schreiben, setz einen Backslash davor: `\[`.
 
 ## Abschnitte
 

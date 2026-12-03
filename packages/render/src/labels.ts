@@ -9,6 +9,8 @@ export interface RenderTexts {
   tempo: string;
   repeat: string;
   again: string;
+  /** How long a chord lasts ([G:4]), "{n}" is the number of beats. */
+  beats?: string;
   instruments: Record<string, string>;
 }
 
@@ -41,6 +43,7 @@ export const TEXTS_EN: RenderTexts = {
   tempo: 'BPM',
   repeat: '×',
   again: 'again',
+  beats: '{n} beats',
   instruments: {
     drums: 'Drums',
     bass: 'Bass',
@@ -72,6 +75,7 @@ export const TEXTS_DE: RenderTexts = {
   tempo: 'BPM',
   repeat: '×',
   again: 'Wdh.',
+  beats: '{n} Schläge',
   instruments: {
     drums: 'Schlagzeug',
     bass: 'Bass',
