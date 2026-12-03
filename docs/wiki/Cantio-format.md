@@ -70,14 +70,14 @@ The details appear under the title. Title, writers, CCLI number, tags and the ly
 | --- | --- |
 | `[G]Amazing [C]grace` | A chord before the syllable it belongs to |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Chords with quality and bass note, as in ChordPro |
-| `[G:4]` | The chord lasts four beats. The chord itself is the first beat and every further beat is a dot after it (G •••; `[G:2]` is G •), so the band can count along; after the first bar of four a new group starts. Long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
+| `[G:4]` | The chord lasts four beats. The chord itself is the first beat and every further beat is a dot after it, spaced like a chord of its own (G • • •; `[G:2]` is G •), so the band can count along; after the first bar of four a new group starts. Long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
 | `[(G)]` | Optional chord, shown in brackets |
 | `[*Coda]` | A note in the chord row; never transposed |
 | `[N.C.]` `[%]` `[\|]` `[x]` | Markers for no chord, repeat, bar line and the like; never transposed |
 | `{meta: notation german}` | The song is written in German notation (`H`, `B`, `Fis`, `Es`) |
 
 A line with only chords, for example `[|] [F:4] [|] [C:2] [Am:2] [|]`, is a chord line for intros and
-interludes; in the chart it reads `| F ••• | C • Am • |`.
+interludes; in the chart it reads `| F • • • | C • Am • |`.
 To write the brackets as characters, put a backslash before them: `\[`.
 
 ## Sections

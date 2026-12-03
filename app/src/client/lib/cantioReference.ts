@@ -32,7 +32,7 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     en: 'Chords',
     items: [
       { code: '[C]Wenn die [Am]Welt auch tobt', de: 'Akkord in eckigen Klammern direkt vor der Silbe, über der er steht', en: 'Chord in square brackets right before the syllable it stands above' },
-      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen; der Akkord ist der erste Schlag, jeder weitere ein Punkt (C •, F •••), zum Mitzählen', en: 'Length in beats; the chord is the first beat, every further one a dot (C •, F •••), for counting' },
+      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen; der Akkord ist der erste Schlag, jeder weitere ein Punkt (C •, F • • •), zum Mitzählen', en: 'Length in beats; the chord is the first beat, every further one a dot (C •, F • • •), for counting' },
       { code: '[|] [C] [Am] [|] [F] [G] [|]', de: 'Taktstriche in einer Akkordzeile (Intro, Zwischenspiel)', en: 'Bar lines in a chord line (intro, interlude)' },
       { code: '[(G)]', de: 'Optionaler Akkord, in Klammern angezeigt', en: 'Optional chord, shown in brackets' },
       { code: '[*Coda]', de: 'Hinweis in der Akkordzeile, wird nie transponiert', en: 'Note in the chord row, never transposed' },

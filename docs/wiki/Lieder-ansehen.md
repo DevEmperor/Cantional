@@ -20,7 +20,7 @@ Liedtext (etwa ein Hinweis vor der ersten Strophe) fehlen in der Karte.
 Zwischen den Zeilen zeigt das Liedblatt die Hinweise für die Band, jeden in seiner eigenen Farbe:
 Kommentare, Hinweise für einzelne Instrumente, wer singt, und die Dynamik mit kleiner Lautstärkeanzeige
 oder Gabel (siehe [Das Cantio-Format](Das-Cantio-Format#für-die-band)). Jeder Punkt hinter einem Akkord
-zählt einen weiteren Schlag: **G •••** dauert vier Schläge.
+zählt einen weiteren Schlag: **G • • •** dauert vier Schläge.
 
 In der Leiste oben findest du von links nach rechts:
 

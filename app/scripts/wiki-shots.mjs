@@ -400,7 +400,7 @@ async function evaluate(expression) {
 const host = new URL(BASE).hostname;
 const signIn = () => send('Network.setCookie', { name: 'cantional_session', value: cookie, domain: host, path: '/', httpOnly: true });
 
-const BASE_SETTINGS = { theme: 'system', profileId: 'auto', pageMode: 'pages', notation: 'english', tapZones: false, showNotes: true, uiScale: 1, accent: 'red', reduceMotion: false, setListPinned: false };
+const BASE_SETTINGS = { theme: 'system', profileId: 'auto', pageMode: 'pages', notation: 'english', tapZones: false, showNotes: true, uiScale: 1, accent: 'red', reduceMotion: false, setListPinned: false, setListShown: true };
 const failed = [];
 let seeded = false;
 for (const locale of LOCALES) {

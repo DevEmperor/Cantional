@@ -102,9 +102,10 @@ The song itself doesn't change, so next week's set can play it differently.
   highlighted. Tap a song to go there. ✕, Escape or a tap beside the panel closes it again, and *Open
   the set overview* at its bottom leads to the set's page.
 - **Pin the list** (tablets and computers): the pin at the top of the panel keeps it open as a column
-  beside the song, which moves over and becomes a little narrower. It then stays open from song to song
-  and the next time you play a set on this device; a tap on the title hides and shows it. The pin
-  again (crossed out) unpins it, and the list opens over the song as before.
+  beside the song, which moves over and becomes a little narrower. A tap on the title hides and shows
+  it; it stays the way you left it – from song to song, after editing a song and the next time you play
+  a set on this device. The pin again (crossed out) unpins it, and the list opens over the song as
+  before.
 - Swipe sideways through the pages; after the last page comes the next song.
 - **Previous** and **Next: Amazing Grace** at the bottom move between songs.
 - Pedals and the keyboard turn pages and songs as well (see [Reading songs](Reading-songs#turning-pages-and-songs)).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1 – 2026-12-03
+
+- Beat dots stand apart one by one: in chord lines every dot has the same space as a chord (`| C • • • | F • G • |`), above the lyrics a smaller one; the second bar of a long chord starts with a wider gap.
+- The pinned set list remembers whether it was showing: hidden with a tap on the title, it stays hidden after editing a song or opening a set again, and shown, it comes back shown.
+
 ## 0.15.0 – 2026-12-03
 
 - Playing a set on a tablet or computer, the list of its songs can be pinned: the pin at the top of the list keeps it open as a column beside the song, which moves over and becomes narrower. It stays open from song to song and is remembered on the device; a tap on the title hides and shows it, the pin unpins it. By default the list still opens over the song.

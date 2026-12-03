@@ -110,9 +110,10 @@ diesem Lied.
   aktuelle Lied ist hervorgehoben. Ein Tipp auf ein Lied springt dorthin. ✕, Escape oder ein Tipp
   daneben schließt die Leiste wieder, und *Zur Set-Übersicht* ganz unten führt zur Seite des Sets.
 - **Leiste anheften** (Tablet und Computer): Die Nadel oben in der Leiste hält sie als Spalte neben dem
-  Lied offen; das Lied rückt nach rechts und wird etwas schmaler. Sie bleibt dann von Lied zu Lied offen,
-  auch beim nächsten Set auf diesem Gerät; ein Tipp auf den Titel blendet sie aus und wieder ein. Die
-  (durchgestrichene) Nadel löst sie wieder, und die Leiste öffnet sich wie vorher über dem Lied.
+  Lied offen; das Lied rückt nach rechts und wird etwas schmaler. Ein Tipp auf den Titel blendet sie aus
+  und wieder ein; sie bleibt so, wie du sie verlassen hast – von Lied zu Lied, nach dem Bearbeiten eines
+  Liedes und beim nächsten Set auf diesem Gerät. Die (durchgestrichene) Nadel löst sie wieder, und die
+  Leiste öffnet sich wie vorher über dem Lied.
 - Wisch seitlich durch die Seiten; nach der letzten Seite kommt das nächste Lied.
 - **Vorheriges** und **Nächstes: Amazing Grace** unten wechseln zwischen den Liedern.
 - Auch Pedale und Tastatur blättern Seiten und Lieder um (siehe

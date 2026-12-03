@@ -102,8 +102,9 @@ export function beatsHtml(n: number | undefined, texts?: Pick<RenderTexts, 'beat
   const label = esc((texts?.beats ?? '{n} beats').replace('{n}', String(n)));
   if (Number.isInteger(n) && n <= 8) {
     if (n === 1) return '';
-    const rest = n - 1;
-    const dots = '•'.repeat(Math.min(rest, 3)) + (rest > 3 ? ' ' + '•'.repeat(rest - 3) : '');
+    // One element per dot, so each stands apart like a chord of its own; the first of the second bar
+    // (beat 5) gets more room.
+    const dots = Array.from({ length: n - 1 }, (_, i) => `<span class="ct-dot${i === 3 ? ' ct-dot-bar' : ''}">•</span>`).join('');
     return `<span class="ct-beats" title="${label}" aria-label="${label}">${dots}</span>`;
   }
   return `<span class="ct-beats ct-beats-n" title="${label}" aria-label="${label}">${esc(String(n))}</span>`;

@@ -17,7 +17,7 @@ same name, and parts without lyrics (a cue before the first verse, for example) 
 
 Between the lines the chart shows the hints for the band, each in its own colour: comments, cues for
 single instruments, who sings, and dynamics with a small volume display or a hairpin (see
-[The Cantio format](Cantio-format#for-the-band)). A dot after a chord counts one more beat: **G •••**
+[The Cantio format](Cantio-format#for-the-band)). A dot after a chord counts one more beat: **G • • •**
 lasts four beats.
 
 The bar at the top holds, from left to right:

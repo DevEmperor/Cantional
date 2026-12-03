@@ -31,6 +31,8 @@ export interface DeviceSettings {
   recentColors: string[];
   /** Playing a set on a wide screen: the list of its songs stays open beside the song instead of over it. */
   setListPinned: boolean;
+  /** Whether the pinned list was showing last time, so it comes back hidden or shown as it was left. */
+  setListShown: boolean;
   /** Version of the stored settings, for one-time adjustments. */
   v: number;
 }
@@ -60,6 +62,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   metroFlash: true,
   recentColors: [],
   setListPinned: false,
+  setListShown: true,
   v: 0,
 };
 

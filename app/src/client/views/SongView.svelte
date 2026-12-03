@@ -489,7 +489,8 @@
   let addOpen = $state(false);
   let deleteOpen = $state(false);
   // The list of the set's songs can be pinned beside the song on wide screens (tablets, computers);
-  // pinned, it is open from the start and does not block swiping or the keys.
+  // pinned, it does not block swiping or the keys, and it comes back shown or hidden as it was left
+  // (after editing a song, when opening a set again).
   const WIDE = '(min-width: 720px)';
   let wideScreen = $state(typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches);
   $effect(() => {
@@ -499,7 +500,10 @@
     return () => mq.removeEventListener('change', update);
   });
   const listPinned = $derived(settings.setListPinned && wideScreen);
-  let listOpen = $state(untrack(() => settings.setListPinned && wideScreen));
+  let listOpen = $state(untrack(() => settings.setListPinned && settings.setListShown && wideScreen));
+  $effect(() => {
+    if (listPinned) settings.setListShown = listOpen;
+  });
   const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen || (listOpen && !listPinned));
 
   const minor = $derived(parseKey(songKey)?.minor ?? false);

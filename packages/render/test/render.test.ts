@@ -141,14 +141,16 @@ describe('song map', () => {
 describe('chord lengths', () => {
   it('counts the chord as the first beat: [C:2] is C and one dot, a new group after the first bar', () => {
     const h = renderSong(parse('{title: T}\n{start_of_intro}\n[C:2] [Am] [G:6] [F:16] [D:1.5]\n{end_of_intro}\n{start_of_verse}\n[F:4]Herr aller [G]Zeit\n{end_of_verse}')).html;
-    expect(h).toContain('C<span class="ct-beats" title="2 beats" aria-label="2 beats">•</span>');
+    const dot = '<span class="ct-dot">•</span>';
+    expect(h).toContain(`C<span class="ct-beats" title="2 beats" aria-label="2 beats">${dot}</span>`);
     expect(beatsHtml(1)).toBe('');
     expect(h).toMatch(/>Am<\/span>/);
-    expect(h).toContain('>•••\u2002••</span>');
+    // Each dot on its own; the second bar starts with a wider gap.
+    expect(h).toContain(`aria-label="6 beats">${dot.repeat(3)}<span class="ct-dot ct-dot-bar">•</span>${dot}</span>`);
     expect(h).toContain('class="ct-beats ct-beats-n" title="16 beats" aria-label="16 beats">16</span>');
     expect(h).toContain('>1.5</span>');
     // Above the lyrics as well.
-    expect(h).toContain('<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">•••</span></span>Herr');
+    expect(h).toContain(`<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">${dot.repeat(3)}</span></span>Herr`);
   });
 });
 
