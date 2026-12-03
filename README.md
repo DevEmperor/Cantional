@@ -44,7 +44,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 **When planning**
 
 - Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
-- Build sets for services: order, headings, notes, the key for everyone and the song order (`V1 C V2 C B C`) per song.
+- Build sets for services: drag the songs into order with a finger, pen or mouse, add headings and notes, set the key for everyone and the song order (`V1 C V2 C B C`) per song.
 - One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Duplicate a song to keep a version of your own; move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus") once the editor is done, and each song keeps its history.
 - Past services move into an archive by themselves; anyone can also put a set away just for themselves.
@@ -60,7 +60,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/phone-song-dark.webp" alt="A song on a phone in dark mode, with the buttons for the previous and next song"><br><sub>Dark mode on a phone</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/phone-metronome.webp" alt="The metronome: 84 beats per minute, time signature 7/8 with the accents 2+2+3"><br><sub>Metronome in 7/8</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/phone-metronome.webp" alt="The metronome: 76 beats per minute, time signature 7/8 with the accents 2+2+3"><br><sub>Metronome in 7/8</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/phone-annotations.webp" alt="Annotating on a phone: tools for select, pen, highlighter, text and eraser, undo, redo, colours and the choice between own and team annotations; the same marks as on the iPad sit at the same words"><br><sub>Annotating on a phone</sub></td>
   </tr>
 </table>

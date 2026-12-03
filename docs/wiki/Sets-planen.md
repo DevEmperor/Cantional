@@ -56,8 +56,11 @@ Alles wird beim Tippen gespeichert und ist sofort beim Team. Das Set erscheint b
 - **Überschrift** fügt eine Zeile wie *Eröffnung*, *Lobpreis* oder *Abendmahl* ein, um den Gottesdienst
   zu gliedern.
 - **Notiz** fügt eine Zeile zwischen den Liedern ein, zum Beispiel *Gebet und Lesung*.
-- **↑** und **↓** verschieben einen Eintrag, der Mülleimer entfernt ihn aus dem Set (das Lied selbst
-  bleibt in der Bibliothek).
+- Um die Reihenfolge zu ändern, zieh einen Eintrag am Griff **⠿** an seinem linken Rand – mit dem Finger,
+  dem Stift oder der Maus – an seinen neuen Platz; am oberen oder unteren Bildschirmrand scrollt die Seite
+  mit. Mit der Tastatur: Griff auswählen und ↑ oder ↓ drücken. Die anderen sehen die neue Reihenfolge,
+  sobald du loslässt.
+- Der Mülleimer entfernt einen Eintrag aus dem Set (das Lied selbst bleibt in der Bibliothek).
 
 **Ein Lied aus deiner persönlichen Bibliothek:** Öffne es und wähle **⋯ Mehr → Zu einem Set hinzufügen**.
 Dort stehen alle Sets, die du bearbeiten darfst, auch die des Teams. Gehört das Set zu einem Team,

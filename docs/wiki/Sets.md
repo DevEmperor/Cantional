@@ -53,7 +53,10 @@ Everything is saved as you type and reaches the team right away. The set appears
   the end; you can add several in a row.
 - **Heading** adds a line such as *Opening*, *Worship* or *Communion* to divide the service.
 - **Note** adds a line between the songs, for example *Prayer and Bible reading*.
-- **↑** and **↓** move an entry, the bin removes it from the set (the song itself stays in the library).
+- To change the order, drag an entry by the grip **⠿** at its left edge – with a finger, the pen or the
+  mouse – to its new place; near the top or bottom of the screen the page scrolls along. With a keyboard,
+  focus the grip and press ↑ or ↓. The others see the new order as soon as you let go.
+- The bin removes an entry from the set (the song itself stays in the library).
 
 **A song from your personal library:** open it and choose **⋯ More → Add to a set**. All sets you may
 edit are listed, also the team's. When the set belongs to a team, the team gets the song itself, so

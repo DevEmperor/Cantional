@@ -3,6 +3,7 @@
 //
 //   node app/scripts/wiki-shots.mjs              all pictures in English and German
 //   node app/scripts/wiki-shots.mjs song-key …   only these pictures
+//   node app/scripts/wiki-shots.mjs readme       only the README pictures (docs/screenshots, English)
 //
 // Environment: BASE (default http://localhost:5180), LOCALES (default "en,de").
 //
@@ -130,7 +131,17 @@ const SHOTS = [
   // Settings
   { name: 'settings', size: 'desktop', route: '/settings', full: true },
   { name: 'settings-phone', size: 'phone', route: '/settings' },
+
+  // The README (readme: English only, saved as docs/screenshots/<name>.webp)
+  { name: 'song-ipad', readme: true, size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/1` },
+  { name: 'phone-song-dark', readme: true, size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/2`, theme: 'dark', settings: { profileId: 'dark', pageMode: 'scroll' } },
+  { name: 'phone-metronome', readme: true, size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/1`, theme: 'dark', settings: { profileId: 'dark' }, run: `await __w.metronome(); [...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent.trim() === '7/8')?.click(); await __w.sleep(400)` },
+  { name: 'phone-annotations', readme: true, size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/1`, settings: { pageMode: 'scroll' }, run: `await __w.notes()` },
+  { name: 'library', readme: true, size: 'desktop', route: '/library', run: `await __w.team()` },
+  { name: 'set-planning', readme: true, size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001` },
+  { name: 'home-dark', readme: true, size: 'desktop', route: '/', theme: 'dark', css: QUIET },
 ];
+const README_OUT = new URL('../../docs/screenshots/', import.meta.url).pathname;
 
 // ---------- Helpers available in the page as __w ----------
 const HELPERS = `
@@ -401,7 +412,8 @@ for (const locale of LOCALES) {
   }
   console.log(await localize(locale));
   for (const shot of SHOTS) {
-    if (only.length && !only.includes(shot.name)) continue;
+    if (only.length && !only.includes(shot.name) && !(shot.readme && only.includes('readme'))) continue;
+    if (shot.readme && locale !== 'en') continue;
     const [width, height, dpr, mobile] = SIZES[shot.size];
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
     await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
@@ -425,7 +437,7 @@ for (const locale of LOCALES) {
       const { data } = await send('Page.captureScreenshot', { format: 'png' });
       const png = join(work, 'shot.png');
       writeFileSync(png, Buffer.from(data, 'base64'));
-      const file = join(OUT, locale, `${shot.name}.webp`);
+      const file = shot.readme ? join(README_OUT, `${shot.name}.webp`) : join(OUT, locale, `${shot.name}.webp`);
       const r = spawnSync('cwebp', ['-quiet', '-q', '82', '-m', '6', png, '-o', file]);
       if (r.status !== 0) throw new Error('cwebp failed: ' + r.stderr);
       console.log(file);

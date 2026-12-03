@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 – 2026-12-03
+
+- Sets: drag songs, headings and notes into a new order by the grip at their left edge – with a finger, the Apple Pencil or the mouse, on phones, tablets and computers. The page scrolls along near the edge, the others get the new order once you let go. The arrow buttons are gone; with a keyboard, the grip moves with ↑ and ↓.
+- The README pictures are up to date again and are now taken by the same script as the guide's pictures.
+
 ## 0.13.0 – 2026-12-03
 
 - New look for the built-in styles: more room between sections, lines and hints, and every kind of hint in its own colour, so it can be told apart at a glance – comments amber, instrument cues blue, who sings teal, dynamics violet. The chorus stands on a light tint with a red bar, the bridge on cool grey, pre-chorus and tag get a bar of their own. Dark and Stage follow the same scheme, Print stays black and grey. Your own styles keep their colours.

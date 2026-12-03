@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { foldText, keyChoices, parse, parseKey } from '@cantional/cantio';
   import type { SetData, SetItem, SongData } from '@cantional/sync';
   import Sheet from '../components/Sheet.svelte';
   import { t, tn } from '../lib/i18n.svelte.ts';
   import { isHidden, isPast, setHidden } from '../lib/archive.ts';
-  import { IconArchive, IconBack, IconCopy, IconDown, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUnarchive, IconUp } from '../lib/icons.ts';
+  import { IconArchive, IconBack, IconCopy, IconGrip, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUnarchive } from '../lib/icons.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -61,13 +62,94 @@
     for (const it of items) for (const k of Object.keys(it) as (keyof SetItem)[]) if (it[k] === '' || it[k] === undefined) delete it[k];
     update({ items });
   }
-  function move(i: number, d: number) {
-    if (!data) return;
+  function reorder(from: number, to: number) {
+    if (!data || from === to || to < 0 || to >= data.items.length) return;
     const items = [...data.items];
-    const j = i + d;
-    if (j < 0 || j >= items.length) return;
-    [items[i], items[j]] = [items[j], items[i]];
+    const [it] = items.splice(from, 1);
+    items.splice(to, 0, it);
     update({ items });
+  }
+
+  // ---------- Reordering by dragging the grip ----------
+  // Pointer Events cover mouse, finger and pen alike (also Safari on old iPads). While dragging, the
+  // entries only move by transform; the new order is saved once, on release, so the others get one
+  // change and not one per entry passed.
+  let listEl: HTMLOListElement | undefined = $state();
+  let drag = $state<{ id: string; from: number; to: number; dy: number; shift: number } | null>(null);
+  let track: { pointer: number; startY: number; startScroll: number; tops: number[]; heights: number[]; lastY: number; frame: number } | null = null;
+
+  function shiftOf(j: number): number {
+    if (!drag || j === drag.from) return 0;
+    if (drag.from < drag.to && j > drag.from && j <= drag.to) return -drag.shift;
+    if (drag.from > drag.to && j >= drag.to && j < drag.from) return drag.shift;
+    return 0;
+  }
+
+  function startDrag(e: PointerEvent, i: number, id: string) {
+    if (!listEl || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    const rows = [...listEl.children] as HTMLElement[];
+    const rects = rows.map((r) => r.getBoundingClientRect());
+    const gap = parseFloat(getComputedStyle(listEl).rowGap) || 0;
+    track = { pointer: e.pointerId, startY: e.clientY, startScroll: window.scrollY, tops: rects.map((r) => r.top + window.scrollY), heights: rects.map((r) => r.height), lastY: e.clientY, frame: 0 };
+    drag = { id, from: i, to: i, dy: 0, shift: rects[i].height + gap };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    navigator.vibrate?.(8);
+    track.frame = requestAnimationFrame(autoScroll);
+  }
+
+  function follow() {
+    if (!drag || !track) return;
+    const dy = track.lastY - track.startY + (window.scrollY - track.startScroll);
+    const center = track.tops[drag.from] + track.heights[drag.from] / 2 + dy;
+    let to = 0;
+    track.tops.forEach((top, j) => {
+      if (j !== drag!.from && top + track!.heights[j] / 2 < center) to++;
+    });
+    drag.dy = dy;
+    drag.to = to;
+  }
+
+  function onDragMove(e: PointerEvent) {
+    if (!track || e.pointerId !== track.pointer) return;
+    track.lastY = e.clientY;
+    follow();
+  }
+
+  // Near the top or the bottom (above the tab bar on phones) the page scrolls along, faster the closer.
+  function autoScroll() {
+    if (!track) return;
+    const tabs = document.querySelector('nav.tabs');
+    const bottom = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect().top : window.innerHeight;
+    const zone = 72;
+    const y = track.lastY;
+    const speed = y < zone ? -(zone - y) / 4 : y > bottom - zone ? (y - (bottom - zone)) / 4 : 0;
+    if (speed) {
+      window.scrollBy(0, Math.max(-18, Math.min(18, speed)));
+      follow();
+    }
+    track.frame = requestAnimationFrame(autoScroll);
+  }
+
+  function endDrag(e: PointerEvent, save: boolean) {
+    if (!track || e.pointerId !== track.pointer) return;
+    cancelAnimationFrame(track.frame);
+    track = null;
+    const d = drag;
+    drag = null;
+    // Someone else may have changed the set meanwhile: find the entry again by its id.
+    const from = d && data ? data.items.findIndex((x) => x.id === d.id) : -1;
+    if (save && d && from >= 0) reorder(from, Math.min(d.to, data!.items.length - 1));
+  }
+
+  // Without a pointer: the arrow keys on the grip move the entry by one and keep the focus on it.
+  async function onGripKey(e: KeyboardEvent, i: number, id: string) {
+    const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    reorder(i, i + d);
+    await tick();
+    listEl?.querySelector<HTMLElement>(`[data-item="${id}"] .grip`)?.focus();
   }
   function removeItem(i: number) {
     if (!data) return;
@@ -256,10 +338,23 @@
 
     <h2 class="songs-h">{tn('sets.songs', songCount)}</h2>
     {#if canEdit && songCount}<p class="hint">{t('sets.keyHint')}</p>{/if}
-    <ol class="items">
+    <ol class="items" class:dragging={!!drag} bind:this={listEl}>
       {#each data.items as it, i (it.id)}
         {@const s = songOf(it)}
-        <li class="item {it.type}">
+        <li class="item {it.type}" class:lifted={drag?.id === it.id} data-item={it.id} style:transform={drag ? `translateY(${drag.id === it.id ? drag.dy : shiftOf(i)}px)` : undefined}>
+          {#if canEdit && data.items.length > 1}
+            <button
+              class="grip"
+              type="button"
+              aria-label={t('sets.reorder')}
+              title={t('sets.reorder')}
+              onpointerdown={(e) => startDrag(e, i, it.id)}
+              onpointermove={onDragMove}
+              onpointerup={(e) => endDrag(e, true)}
+              onpointercancel={(e) => endDrag(e, false)}
+              onlostpointercapture={(e) => endDrag(e, false)}
+              onkeydown={(e) => onGripKey(e, i, it.id)}><IconGrip size={18} /></button>
+          {/if}
           {#if it.type === 'song'}
             <div class="main">
               <a class="song-title" href={`/set/${room}/${id}/play/${playIndex(i)}`}>{s?.meta?.title ?? t('sets.missingSong')}</a>
@@ -290,9 +385,7 @@
           {/if}
           {#if canEdit}
             <div class="ctrl">
-              <button class="icon-btn" disabled={i === 0} onclick={() => move(i, -1)} aria-label={t('sets.up')}><IconUp size={18} /></button>
-              <button class="icon-btn" disabled={i === data.items.length - 1} onclick={() => move(i, 1)} aria-label={t('sets.down')}><IconDown size={18} /></button>
-              <button class="icon-btn" onclick={() => removeItem(i)} aria-label={t('common.remove')}><IconTrash size={18} /></button>
+              <button class="icon-btn" onclick={() => removeItem(i)} aria-label={t('common.remove')} title={t('common.remove')}><IconTrash size={18} /></button>
             </div>
           {/if}
         </li>
@@ -415,6 +508,51 @@
   }
   .item.heading {
     background: var(--surface-2);
+  }
+  /* The grip comes first, also before the song number (a ::before box). */
+  .grip {
+    order: -1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 40px;
+    margin: -4px -6px -4px -10px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .grip:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .dragging,
+  .dragging .grip {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dragging .item {
+    transition: transform 0.16s ease;
+  }
+  .dragging .item.lifted {
+    transition: none;
+    position: relative;
+    z-index: 2;
+    border-color: var(--accent);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dragging .item {
+      transition: none;
+    }
   }
   .main {
     flex: 1 1 12rem;
