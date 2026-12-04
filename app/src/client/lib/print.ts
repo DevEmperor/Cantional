@@ -11,6 +11,7 @@ import { t } from './i18n.svelte.ts';
 import { paperProfile } from './profiles.ts';
 import { settings } from './settings.svelte.ts';
 import { renderTexts } from './songs.ts';
+import { squeezeFoot } from './squeeze.ts';
 
 export interface PrintSong {
   text: string;
@@ -267,6 +268,8 @@ export async function layOut(host: HTMLElement, job: PrintJob, choice: PrintChoi
         }
       count = size(lo);
     }
+    // The source line never gets a page of its own: the song is set a little tighter instead.
+    if (squeezeFoot(flow, stride)) count = pageCount(flow);
     // On a single page the columns share the text evenly, instead of the first one filling up while the
     // others stay empty. (Longer runs fill page after page, column by column, like a book.)
     if (count === 1 && unit.cols > 1) {

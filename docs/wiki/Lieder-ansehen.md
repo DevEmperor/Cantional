@@ -51,7 +51,10 @@ in den [Einstellungen](Einstellungen-und-Konto):
 
 - **Seiten** (Voreinstellung auf Tablet und Computer): Das Lied wird in Seiten mit so vielen Spalten
   aufgeteilt, wie auf den Bildschirm passen, wie Blätter auf dem Notenständer. Ein Tablet im Querformat
-  zeigt meist das ganze Lied auf einmal. Gibt es mehr als eine Seite, steht unten die Seitenzahl.
+  zeigt meist das ganze Lied auf einmal. Gibt es mehr als eine Seite, steht unten die Seitenzahl. Die
+  Quellenangabe unter dem Lied (Autoren, Copyright, CCLI-Nummer) bekommt nie eine Seite für sich allein:
+  Würde sie nicht mehr auf die letzte Seite passen, setzt Cantional das Lied etwas enger, zuerst mit
+  weniger Abstand zwischen den Abschnitten und erst wenn nötig mit etwas kleinerer Schrift.
 - **Scrollen** (Voreinstellung auf dem Handy): Das Lied läuft in einer Spalte nach unten, und du scrollst
   wie gewohnt. Auf dem kleinen Bildschirm passt so mehr zusammen als auf einzelne Seiten.
 

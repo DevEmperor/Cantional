@@ -391,7 +391,7 @@ export const BASE_CSS = `
 .ct-gap{height:.8em}
 .ct-again{font-size:.85em;opacity:.7;font-style:italic}
 .ct-slide{display:none}
-.ct-foot{margin-top:1.4em;font-size:.65em;opacity:.7;display:flex;flex-wrap:wrap;gap:.2em 1.2em}
+.ct-foot{margin-top:1.4em;font-size:.65em;opacity:.7;display:flex;flex-wrap:wrap;gap:.2em 1.2em;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
 .ct-notes{margin:0 0 .8em}
 .ct-note{display:block;break-inside:avoid;-webkit-column-break-inside:avoid;margin:.3em 0 .45em;padding:.3em .6em .35em;border-left:4px solid var(--ct-note-c);border-radius:4px;background:var(--ct-note-bg);font-family:var(--ct-font);font-size:.78em;line-height:1.35;font-weight:400;font-style:normal;text-transform:none;white-space:normal;color:inherit;cursor:pointer;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ct-note-yellow{--ct-note-c:#d99a00;--ct-note-bg:rgba(240,180,0,.16)}

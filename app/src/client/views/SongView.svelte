@@ -35,6 +35,7 @@
   import { exportSong, flowText, renderTexts } from '../lib/songs.ts';
   import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
+  import { squeezeFoot, unsqueeze } from '../lib/squeeze.ts';
   import { store } from '../lib/store.svelte.ts';
   import { annotationLayers, renderNotesOf, teamRoomOf, textNotes, type NoteEntry } from '../lib/notes.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -142,6 +143,8 @@
   let vh = $state(0);
   let page = $state(0);
   let pages = $state(1);
+  /** How far the song is set tighter so its source line fits (see lib/squeeze.ts); 0 = as designed. */
+  let squeeze = $state(0);
   let chrome = $state(true);
   const paged = $derived(settings.pageMode === 'pages');
   const pad = $derived(profile.page.padding);
@@ -166,9 +169,13 @@
 
   function measure() {
     if (!chart || !paged) {
+      if (flow) unsqueeze(flow);
+      squeeze = 0;
       pages = 1;
       return;
     }
+    // The source line never gets a page of its own: the song is set a little tighter instead.
+    if (flow) squeeze = squeezeFoot(flow, step);
     // The end of the last section tells how many pages the columns need (scrollWidth can lag behind).
     const secs = chart.querySelectorAll<HTMLElement>('.ct-sec, .ct-foot');
     const last = secs[secs.length - 1];
@@ -950,7 +957,7 @@
               {editor}
               editing={noteMode}
               em={fontPx}
-              layoutKey={[result.html, vw, vh, cols, colW, paged]}
+              layoutKey={[result.html, vw, vh, cols, colW, paged, squeeze]}
               scrollMode={!paged}
               dark={isDarkColor(profile.page.background)}
               pageClip={paged ? { index: page, step, width: contentW, over: Math.max(0, gap - pad) } : null}

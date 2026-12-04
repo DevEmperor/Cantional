@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 – 2026-12-04
+
+- The source line under a song (authors, copyright, CCLI number) never gets a page to itself any more, on the screen or on paper. Where it would slip onto an extra page, the song is set a little tighter until it fits under the last section: first less space above the line, then less space between the sections and slightly closer lines, and only if that is not enough slightly smaller type. On a tablet this saved a turn to an almost empty page before the next song. A source line that wraps onto two lines is no longer split between two pages either.
+
 ## 0.20.0 – 2026-12-04
 
 - New print window: "Print or save as PDF" first opens Cantional's own window with a preview of the pages exactly as they come out on paper, and the number of pages. Every change shows at once. On a phone the preview stays pinned at the top while you scroll through the options, several pages side by side to swipe through.

@@ -37,6 +37,9 @@ The printout is the song as you play it:
 | **Margins** | **Narrow**, **Normal** or **Wide**. *Normal* leaves 14 mm at the top and bottom and 12 mm at the sides |
 | **Paper** | **A4** or **US Letter**. The default matches your browser's language |
 
+The source line under a song (authors, copyright, CCLI number) never stands alone on a page: if it would
+slip onto a new page, Cantional sets the song a little tighter so it still fits under the last section.
+
 Cantional remembers your choices on this device. Next time everything is set as you left it, for single
 songs and for sets.
 

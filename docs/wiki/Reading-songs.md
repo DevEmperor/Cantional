@@ -49,7 +49,10 @@ Cantional can show a song in two ways. You switch under **Display → Layout** o
 
 - **Pages** (the default on tablets and computers): the song is split into pages with as many columns as
   fit on the screen, like sheets on a music stand. A tablet in landscape usually shows the whole song at
-  once. The page number appears at the bottom when there is more than one page.
+  once. The page number appears at the bottom when there is more than one page. The source line under
+  the song (authors, copyright, CCLI number) never gets a page to itself: if it would no longer fit on the
+  last page, Cantional sets the song a little tighter, first with less space between the sections and
+  only if needed with slightly smaller type.
 - **Scroll** (the default on phones): the song runs down in one column and you scroll as usual. On the
   small screen this holds together more than single pages do.
 

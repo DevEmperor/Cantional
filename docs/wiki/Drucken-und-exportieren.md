@@ -38,6 +38,10 @@ Der Ausdruck zeigt das Lied so, wie du es spielst:
 | **Seitenränder** | **Schmal**, **Normal** oder **Breit**. *Normal* lässt oben und unten 14 mm, links und rechts 12 mm |
 | **Papier** | **A4** oder **US Letter**. Voreingestellt ist, was zur Sprache deines Browsers passt |
 
+Die Quellenangabe unter einem Lied (Autoren, Copyright, CCLI-Nummer) steht nie allein auf einer Seite:
+Würde sie auf eine neue Seite rutschen, setzt Cantional das Lied etwas enger, sodass sie noch unter den
+letzten Abschnitt passt.
+
 Cantional merkt sich deine Wahl auf diesem Gerät. Beim nächsten Mal ist alles so eingestellt wie zuletzt,
 für einzelne Lieder und für Sets.
 
