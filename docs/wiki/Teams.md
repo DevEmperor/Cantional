@@ -38,12 +38,12 @@ Whoever opens the link sees *"You are invited to join the team “Worship Team�
 | **Owner** | everything, including deleting the team and handing over ownership |
 | **Admin** | invite and manage members, edit songs and sets |
 | **Planner** | plan sets and edit songs |
-| **Editor** | edit and import songs, write team annotations |
+| **Editor** | edit and import songs, write notes for the team |
 | **Musician** | see everything, choose their own key, capo and display |
 | **Read only** | see everything |
 
 Everyone, whatever their role, has their own capo, notation, text size, style and personal
-[annotations](Annotations). These never change anything for the others. **What the roles may do** on the
+[notes](Notes). These never change anything for the others. **What the roles may do** on the
 team page shows this overview in short.
 
 ## Members
@@ -51,8 +51,8 @@ team page shows this overview in short.
 **Members** lists everyone in the team with their e-mail address and role. Owners and admins can:
 
 - change someone's role with the list next to their name,
-- remove someone with the bin; their personal annotations stay with them, the team's songs disappear
-  from their devices.
+- remove someone with the bin. Cantional asks first. Their personal notes stay with them, the team's
+  songs disappear from their devices. A new invitation brings them back.
 
 Admins can't make anyone an admin or owner, and they can't change owners. To **hand over ownership**,
 the owner gives another member the role *Owner*. A team can have several owners; it always needs at least
@@ -71,7 +71,8 @@ Managing members needs an internet connection.
 - **Leave team**: you leave the team; its songs and sets disappear from your devices. If you are the only
   owner, hand over ownership first.
 - **Delete team** (owners only): the team is deleted with all songs and sets, for all members. This
-  cannot be undone. Download a copy first under **Settings → Data** if you might need it again.
+  cannot be undone. That is why you have to type the name of the team to confirm, only then can **Delete
+  for everyone** be pressed. Download a copy first under **Settings → Data** if you might need it again.
 
 <p align="center">
   <img src="images/en/team-phone.webp" width="300" alt="The team page on a phone">

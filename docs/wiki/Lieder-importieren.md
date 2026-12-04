@@ -43,7 +43,8 @@ Liedtext.
 ## Text einfügen
 
 **Text einfügen** öffnet ein Feld für ein Lied, das du von einer Website, aus einer E-Mail oder aus einem
-Dokument kopiert hast. Füge den Text ein und drück **Prüfen**. Beide Arten von Liedblättern funktionieren:
+Dokument kopiert hast. Füge den Text ein und drück **Hinzufügen**. Beide Arten von Liedblättern
+funktionieren:
 
 - **ChordPro**, mit den Akkorden in eckigen Klammern: `[G]Amazing [C]grace`
 - **Akkorde über dem Text**, wie in den meisten Liederbüchern und auf vielen Websites:
@@ -64,19 +65,21 @@ Englisch „Verse 1“ und „Chorus“ werden zu Abschnitten.
 
 ## Prüfen und importieren
 
-<img src="images/de/import-paste.webp" width="760" alt="Die Vorschau nach „Prüfen“: das Lied Doxology, als Text erkannt und zum Import angehakt">
+<img src="images/de/import-paste.webp" width="760" alt="Oben im Importfenster die Liste „Gefundene Lieder“: das Lied Doxology, als Text erkannt und zum Import angehakt, darunter „Weitere hinzufügen“">
 
-Unter **Vorschau** steht jedes gefundene Lied mit einem Kästchen zum Abhaken:
+Sobald Cantional etwas gelesen hat, steht oben im Fenster die Liste **Gefundene Lieder**, jedes Lied mit
+einem Kästchen zum Abhaken. Darunter, bei **Weitere hinzufügen**, kannst du noch mehr Dateien oder Texte
+dazunehmen.
 
-- ein Etikett zeigt, welches Format erkannt wurde,
+- Ein Etikett zeigt, welches Format erkannt wurde, daneben steht der Name der Datei.
 - Hinweise nennen mit Zeilennummer, was Cantional raten musste oder nicht lesen konnte, zum Beispiel
-  *„Unbekannter Akkord“* oder *„Abschnitt am Dateiende nicht geschlossen“*,
-- **Schon in der Bibliothek** kennzeichnet Lieder, die es dort bereits gibt. Sie sind nicht angehakt,
-  damit du sie nicht doppelt bekommst.
+  *„Unbekannter Akkord“* oder *„Abschnitt am Dateiende nicht geschlossen“*.
+- *Gibt es schon in dieser Bibliothek* kennzeichnet Lieder, die es dort bereits gibt. Sie sind nicht
+  angehakt, damit du sie nicht doppelt bekommst. Willst du eines trotzdem importieren, setz den Haken.
 
-Nimm das Häkchen bei allem weg, was du nicht willst, und drück **1 Lied importieren** (oder wie viele
-eben angehakt sind). Die Lieder stehen sofort in der Bibliothek und sind einen Moment später bei deinem
-Team.
+Nimm das Häkchen bei allem weg, was du nicht willst, und drück unten **1 Lied importieren** (oder wie
+viele eben angehakt sind). Die Lieder stehen sofort in der Bibliothek und sind einen Moment später bei
+deinem Team.
 
 > **Tipp:** Schau dir ein importiertes Lied einmal im [Editor](Lieder-bearbeiten) an. Die Vorschau rechts
 > zeigt sofort, wenn ein Akkord über dem falschen Wort gelandet ist.

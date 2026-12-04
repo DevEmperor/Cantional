@@ -28,7 +28,7 @@ The bar at the top holds, from left to right:
 | **Key** | The key you play in, with the capo if you use one. Opens [Key and capo](Key-and-capo) |
 | **Display** | Text size, pages or scrolling, content, song order, language, cues: [Display and styles](Display-and-styles) |
 | **Edit** | Opens the [editor](Editing-songs) (only if you may change songs in this library) |
-| **Notes** | Draw and write on the chart: [Annotations](Annotations) |
+| **Notes** | Draw and write on the chart: [Notes](Notes) |
 | Metronome with the tempo | [Metronome](Metronome) |
 | **⛶** | Full screen |
 | **⋯ More** | Add to a set, duplicate, print, export, version history, delete |
@@ -38,7 +38,7 @@ On a phone the bar is shorter: **Notes**, **Metronome** and **Full screen** are 
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-phone.webp" width="300" alt="A song on a phone"><br><sub>A song on a phone</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, Duplicate, Print / PDF, Export as ChordPro, Export as Cantio, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, Duplicate, Print or save as PDF, Export as ChordPro, Export as Cantio, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
   </tr>
 </table>
 
@@ -47,10 +47,11 @@ On a phone the bar is shorter: **Notes**, **Metronome** and **Full screen** are 
 Cantional can show a song in two ways. You switch under **Display → Layout** or in
 [Settings](Settings-and-account):
 
-- **Pages** (the default): the song is split into pages with as many columns as fit on the screen, like
-  sheets on a music stand. A tablet in landscape usually shows the whole song at once. The page number
-  appears at the bottom when there is more than one page.
-- **Scroll**: the song runs down in one column and you scroll as usual.
+- **Pages** (the default on tablets and computers): the song is split into pages with as many columns as
+  fit on the screen, like sheets on a music stand. A tablet in landscape usually shows the whole song at
+  once. The page number appears at the bottom when there is more than one page.
+- **Scroll** (the default on phones): the song runs down in one column and you scroll as usual. On the
+  small screen this holds together more than single pages do.
 
 <p align="center">
   <img src="images/en/song-scroll.webp" width="300" alt="The same song scrolling in one column on a phone">

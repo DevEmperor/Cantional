@@ -169,23 +169,27 @@
     <button class="btn small primary" onclick={() => { finish(); back(`/song/${room}/${id}`); }}><IconCheck size={16} />{t('editor.done')}</button>
   </header>
 
+  <!-- One line of tools: the switch between text and preview keeps its place at the left, the rest
+       is a strip that scrolls sideways when the screen is narrow (and simply wraps when it is wide). -->
   <div class="tools">
-    <select class="input tool" onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; if (v) insertSection(v); (e.currentTarget as HTMLSelectElement).value = ''; }} aria-label={t('editor.insertSection')}>
-      <option value="">{t('editor.insertSection')}</option>
-      {#each SECTIONS as [type]}<option value={type}>{t('type.' + type)}</option>{/each}
-    </select>
-    <div class="chords" aria-label={t('editor.chords')}>
-      {#each palette as c}<button class="chip" onclick={() => view && insertAtCursor(view, `[${c}]`)}>{c}</button>{/each}
+    <div class="tabs-sm segmented">
+      <button aria-pressed={tab === 'text'} onclick={() => (tab = 'text')}>{t('editor.text')}</button>
+      <button aria-pressed={tab === 'preview'} onclick={() => (tab = 'preview')}>{t('editor.preview')}</button>
     </div>
-    <div class="row transpose">
-      <span class="muted small">{t('editor.transpose')}</span>
-      <button class="icon-btn" onclick={() => transposeSource(-1)} aria-label={t('song.down')}><IconMinus size={18} /></button>
-      <button class="icon-btn" onclick={() => transposeSource(1)} aria-label={t('song.up')}><IconPlus size={18} /></button>
-    </div>
-    <button class="btn small tool help-btn" onclick={() => (refOpen = true)} title={t('editor.helpTitle')}><IconHelp size={16} />{t('editor.help')}</button>
-    <div class="tabs-sm chips">
-      <button class="chip" aria-pressed={tab === 'text'} onclick={() => (tab = 'text')}>{t('editor.text')}</button>
-      <button class="chip" aria-pressed={tab === 'preview'} onclick={() => (tab = 'preview')}>{t('editor.preview')}</button>
+    <div class="strip">
+      <select class="input section-menu" onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; if (v) insertSection(v); (e.currentTarget as HTMLSelectElement).value = ''; }} aria-label={t('editor.insertSection')}>
+        <option value="">{t('editor.insertSection')}</option>
+        {#each SECTIONS as [type]}<option value={type}>{t('type.' + type)}</option>{/each}
+      </select>
+      <div class="chords" role="group" aria-label={t('editor.chords')}>
+        {#each palette as c}<button class="chip" onclick={() => view && insertAtCursor(view, `[${c}]`)}>{c}</button>{/each}
+      </div>
+      <div class="transpose" role="group" aria-label={t('editor.transpose')}>
+        <button class="icon-btn" onclick={() => transposeSource(-1)} aria-label={t('song.down')} title={t('song.down')}><IconMinus size={18} /></button>
+        <span class="muted small">{t('editor.transposeShort')}</span>
+        <button class="icon-btn" onclick={() => transposeSource(1)} aria-label={t('song.up')} title={t('song.up')}><IconPlus size={18} /></button>
+      </div>
+      <button class="btn small help-btn" onclick={() => (refOpen = true)} title={t('editor.helpTitle')}><IconHelp size={16} />{t('editor.help')}</button>
     </div>
   </div>
 
@@ -202,7 +206,7 @@
   {#if diagnostics.length}
     <ul class="diags">
       {#each diagnostics.slice(0, 5) as d}
-        <li class={d.severity}>{t('diag.' + d.code, d.params)}{d.line ? ` · ${t('diag.line', { n: d.line })}` : ''}</li>
+        <li class={d.severity}>{t('diag.' + d.code, d.params)}{d.line ? ` (${t('diag.line', { n: d.line })})` : ''}</li>
       {/each}
     </ul>
   {/if}
@@ -242,30 +246,59 @@
   }
   .tools {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.7rem;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
     border-bottom: 1px solid var(--border);
     background: var(--surface);
   }
-  .tool {
+  .tabs-sm {
+    flex: none;
+  }
+  .strip {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Room for the focus ring, which the scrolling box would cut off. */
+    padding: 3px;
+    margin: -3px;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .strip > * {
+    flex: none;
+  }
+  /* A menu, and it looks like one: the arrow of a dropdown stays. */
+  .section-menu {
     width: auto;
-    min-height: 36px;
-    padding: 0.2rem 0.6rem;
+    min-height: calc(40px * var(--ui));
+    padding-top: 0;
+    padding-bottom: 0;
+    font-weight: 700;
+    font-size: 0.9rem;
   }
   .chords {
     display: flex;
-    gap: 0.3rem;
-    flex-wrap: wrap;
+    gap: var(--s1);
   }
   .chords .chip {
-    min-height: 32px;
-    padding: 0 0.6rem;
+    min-height: calc(40px * var(--ui));
+    min-width: 40px;
+    justify-content: center;
+    padding: 0 var(--s2);
     color: var(--accent);
   }
   .transpose {
-    gap: 0;
+    display: flex;
+    align-items: center;
+  }
+  .help-btn {
+    min-height: calc(40px * var(--ui));
   }
   .linked {
     display: flex;
@@ -313,7 +346,8 @@
   .split[data-tab='preview'] .code {
     display: none;
   }
-  @media (min-width: 900px) {
+  /* From a tablet held upright: text and preview side by side, and room for the tools to wrap. */
+  @media (min-width: 760px) {
     .split {
       grid-template-columns: 1fr 1fr;
     }
@@ -324,8 +358,9 @@
     .tabs-sm {
       display: none;
     }
-  }
-  .help-btn {
-    gap: 6px;
+    .strip {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
   }
 </style>

@@ -1,31 +1,21 @@
 <script lang="ts">
-  import { store, LOCAL_ROOM } from '../lib/store.svelte.ts';
-  import { t } from '../lib/i18n.svelte.ts';
   import { IconCloud, IconOffline, IconSync } from '../lib/icons.ts';
+  import { syncState } from '../lib/syncState.ts';
 
+  /** Compact: the icon alone (the text stays as its name for screen readers and as tooltip). */
   let { compact = false }: { compact?: boolean } = $props();
 
-  const state = $derived.by(() => {
-    store.version;
-    if (!store.user) return { kind: 'local', text: t('sync.local') };
-    const rooms = store.rooms.filter((r) => r.id !== LOCAL_ROOM);
-    const pending = store.pendingCount();
-    if (rooms.some((r) => r.status === 'connecting' || r.status === 'syncing')) return { kind: 'busy', text: t('sync.syncing') };
-    if (rooms.some((r) => r.status === 'offline')) {
-      return { kind: 'offline', text: pending ? t('sync.offlinePending', { n: pending }) : t('sync.offline') };
-    }
-    if (pending) return { kind: 'busy', text: t('sync.sending') };
-    return { kind: 'ok', text: t('sync.synced') };
-  });
+  const state = $derived.by(() => syncState());
+  const size = $derived(compact ? 20 : 16);
 </script>
 
-<span class="sync {state.kind}" class:compact title={state.text} role="status">
+<span class="sync {state.kind}" class:compact title={state.text} role="status" aria-label={compact ? state.text : undefined}>
   {#if state.kind === 'offline' || state.kind === 'local'}
-    <IconOffline size={16} />
+    <IconOffline {size} />
   {:else if state.kind === 'busy'}
-    <span class="spin"><IconSync size={16} /></span>
+    <span class="spin"><IconSync {size} /></span>
   {:else}
-    <IconCloud size={16} />
+    <IconCloud {size} />
   {/if}
   {#if !compact}<span class="label">{state.text}</span>{/if}
 </span>

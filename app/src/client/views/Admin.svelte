@@ -262,11 +262,12 @@
 
     {#if tab === 'overview'}
       {#if stats}
-        <div class="stats">
+        <!-- Plain figures, one per line: this is a list to look something up in, not a dashboard. -->
+        <dl class="stats">
           {#each Object.entries(stats) as [k, v]}
-            <div class="card stat"><span class="n">{v}</span><span class="muted small">{t('admin.stat.' + k)}</span></div>
+            <div><dt>{t('admin.stat.' + k)}</dt><dd>{v}</dd></div>
           {/each}
-        </div>
+        </dl>
       {/if}
       <p class="muted small">{t('admin.hint')}</p>
     {:else if tab === 'users'}
@@ -339,7 +340,7 @@
     <section class="block">
       <h2>{t('nav.team')}</h2>
       {#if user.teams.length}
-        <ul class="list">{#each user.teams as tm}<li class="list-row"><span class="grow">{tm.name}</span><span class="badge">{t('role.' + tm.role)}</span><button class="btn small" onclick={() => { userOpen = false; void openOrg(tm.id); }}>{t('common.open')}</button></li>{/each}</ul>
+        <ul class="list">{#each user.teams as tm}<li class="list-row"><span class="grow">{tm.name}</span><span class="tag">{t('role.' + tm.role)}</span><button class="btn small" onclick={() => { userOpen = false; void openOrg(tm.id); }}>{t('common.open')}</button></li>{/each}</ul>
       {:else}<p class="muted">{t('admin.noTeam')}</p>{/if}
     </section>
 
@@ -422,7 +423,7 @@
       <li class="list-row">
         <button class="grow plain" onclick={() => openEntity(it)}>
           <span class="title" class:gone={it.deleted}>{it.title || it.id}</span>
-          <span class="sub">{t('admin.rev', { n: it.rev })} · {date(it.at)} · {it.by ?? '–'} · {Math.max(1, Math.round(it.size / 1024))} kB</span>
+          <span class="sub">{t('admin.rev', { n: it.rev })}, {date(it.at)}, {it.by ?? '–'}, {Math.max(1, Math.round(it.size / 1024))} kB</span>
         </button>
         <button class="icon-btn" onclick={() => toggleDeleted(it)} aria-label={it.deleted ? t('library.restore') : t('common.delete')}>
           {#if it.deleted}<IconRestore size={18} />{:else}<IconTrash size={18} />{/if}
@@ -461,19 +462,32 @@
     margin-bottom: var(--s5);
   }
   .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: var(--s3);
-    margin-bottom: var(--s4);
+    max-width: 34rem;
+    margin: 0 0 var(--s4);
+    padding: 0 var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
   }
-  .stat {
-    display: grid;
-    gap: var(--s1);
+  .stats > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding: var(--s3) 0;
   }
-  .n {
-    font-size: 1.8rem;
+  .stats > div + div {
+    border-top: 1px solid var(--border);
+  }
+  .stats dt {
+    color: var(--muted);
+  }
+  .stats dt::first-letter {
+    text-transform: uppercase;
+  }
+  .stats dd {
+    margin: 0;
     font-weight: 700;
-    line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .search {

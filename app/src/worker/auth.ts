@@ -88,7 +88,9 @@ export async function issueToken(env: Env, userId: string, kind: TokenKind, ttlM
   return token;
 }
 
-async function consumeToken(env: Env, token: string, kinds: TokenKind[]): Promise<{ userId: string; kind: TokenKind }> {
+async function consumeToken(env: Env, token: unknown, kinds: TokenKind[]): Promise<{ userId: string; kind: TokenKind }> {
+  // A cut-off or mangled link is an invalid link for the person who opened it, not a malformed request.
+  if (typeof token !== 'string' || token.length < 10 || token.length > 200) throw new HttpError(400, 'invalid-token', 'The link is invalid or has expired');
   const hash = await sha256(token);
   const row = await env.DB.prepare('DELETE FROM tokens WHERE token_hash = ? RETURNING user_id, kind, expires_at')
     .bind(hash)
@@ -204,7 +206,7 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
 
   if (path === 'verify' && method === 'POST') {
     const body = await readJson(req);
-    const { userId, kind } = await consumeToken(env, str(body.token, 'token', 10, 200), ['verify', 'email']);
+    const { userId, kind } = await consumeToken(env, body.token, ['verify', 'email']);
     if (kind === 'email') {
       // Confirmation of a new address: swap it in, unless someone registered it meanwhile.
       const row = await env.DB.prepare('SELECT pending_email FROM users WHERE id = ?').bind(userId).first<{ pending_email: string | null }>();
@@ -267,7 +269,7 @@ export async function handleAuth(req: Request, env: Env, path: string): Promise<
   if (path === 'reset' && method === 'POST') {
     const body = await readJson(req);
     const password = checkPassword(body.password);
-    const { userId } = await consumeToken(env, str(body.token, 'token', 10, 200), ['reset']);
+    const { userId } = await consumeToken(env, body.token, ['reset']);
     await env.DB.batch([
       env.DB.prepare('UPDATE users SET pw_hash = ?, email_verified = 1 WHERE id = ?').bind(await hashPassword(password), userId),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId),

@@ -29,7 +29,7 @@ Yes. All songs and sets of your libraries are stored on your device. Changes you
 as soon as you are online again. See [Sync and offline](Sync-and-offline).
 
 **I transposed a song. Do the others now play in my key?**
-No. Key, capo, notation, text size, style and personal annotations are only for you. Only the
+No. Key, capo, notation, text size, style and personal notes are only for you. Only the
 [editor](Editing-songs) and the *key for everyone* in a [set](Sets#key-for-everyone) change things for
 the band.
 
@@ -69,7 +69,8 @@ reloads by itself; if not, tap **Reload**. Nothing is lost. If you are offline, 
 you are online again.
 
 **A change doesn't arrive on the other device.**
-Check the sync state at the bottom of the sidebar (see [Sync and offline](Sync-and-offline#the-sync-state)).
+Check the sync state: at the bottom of the sidebar, on a phone at the top right of the start page (see
+[Sync and offline](Sync-and-offline#the-sync-state)).
 If it says *Offline*, the device has no connection; the change is sent as soon as it has. Reloading the
 page reconnects at once.
 

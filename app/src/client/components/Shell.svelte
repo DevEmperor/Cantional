@@ -87,24 +87,35 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    justify-content: center;
+    min-height: 48px;
     padding: 6px 0 4px;
-    font-size: 0.72rem;
+    /* Five names side by side: on phones their size follows the width of the screen (about that of
+       the system's own tab bars), also when the controls are set to "large", which would cut them off. */
+    font-size: min(0.72rem, 2.7vw);
     font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--muted);
     text-decoration: none;
     border-radius: var(--r);
-  }
-  @media (max-width: 400px) {
-    .tab {
-      font-size: 0.66rem;
-      letter-spacing: -0.01em;
-    }
   }
   .tab span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* On the narrowest phones even that does not fit: there the icons stand alone (the names stay
+     for screen readers), rather than cut off. */
+  @media (max-width: 359px) {
+    .tab span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
   }
   .tab[aria-current='page'] {
     color: var(--accent);

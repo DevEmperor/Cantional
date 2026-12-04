@@ -5,9 +5,11 @@ yours, and those of everyone in your team. You never press "save" or "sync".
 
 ## The sync state
 
-On a tablet or computer the bottom of the sidebar shows the state, on a phone the top right corner of the
-start page. In the song list a small dot beside a
-song means *"Change is being sent"*: your change to it hasn't reached the server yet.
+On a tablet or computer the bottom of the sidebar shows the state. On a phone an icon at the top right of
+the start page shows it: a cloud for *In sync*, circling arrows while something is on its way, and a
+crossed-out cloud without a connection. When you are offline, the state is also written out there under
+the greeting. In the song list a small dot beside a song means *"Change is being sent"*: your change to
+it hasn't reached the server yet.
 
 | State | Meaning |
 | --- | --- |
@@ -15,7 +17,7 @@ song means *"Change is being sent"*: your change to it hasn't reached the server
 | **Syncing …** | Cantional is fetching changes, for example right after opening |
 | **Sending changes …** | Your changes are on their way |
 | **Offline** | No connection. Everything still works |
-| **Offline · 3 changes waiting** | Three of your changes are kept on the device and are sent when you are online again |
+| **Offline, 3 changes waiting** | Three of your changes are kept on the device and are sent when you are online again |
 | **Only on this device** | You use Cantional without an account; nothing is synced |
 
 ## Changes reach everyone right away
@@ -41,7 +43,7 @@ changes and says *"Simultaneous changes were merged."* Nothing is lost; see
 All songs and sets of all your libraries are stored on the device after the first sync. Without a
 connection you can still:
 
-- open, read and play everything, transpose, annotate, use the metronome,
+- open, read and play everything, transpose, write notes, use the metronome,
 - edit songs, plan sets and import new songs.
 
 Your changes wait on the device and go out by themselves when the connection is back. A few things need
@@ -64,7 +66,7 @@ permanently, and how much space they use.
 
 ## Personal settings on all your devices
 
-Your capo, keys, notations, text sizes, own styles and personal annotations are stored in your account
+Your capo, keys, notations, text sizes, own styles and personal notes are stored in your account
 and follow you from the phone to the tablet. Device settings – the style in use, pages or scrolling,
 interface language, appearance – stay on each device, so the stage tablet can look different from your
 phone.

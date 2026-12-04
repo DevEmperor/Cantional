@@ -172,12 +172,15 @@ export function stageProfile(): StyleProfile {
   return p;
 }
 
-/** Paper: black and grey only, so it prints well in black and white; tighter to fit the page. */
+/**
+ * Paper: black and grey only, so it prints well in black and white; tighter to fit the page.
+ * 14 px is 10.5 pt on paper: readable from a music stand, and most lines still fit a column of an A4 page.
+ */
 export function printProfile(): StyleProfile {
   const p = lightProfile();
   p.id = 'print';
   p.name = 'Druck';
-  p.page.size = 12;
+  p.page.size = 14;
   p.page.padding = 0;
   p.page.columns = 2;
   p.page.lineHeight = 1.35;
@@ -342,8 +345,9 @@ export const BASE_CSS = `
 .ct-title{display:var(--ct-title-display);font-family:var(--ct-title-font);font-stretch:var(--ct-title-stretch);font-size:var(--ct-title-size);color:var(--ct-title-color);background:var(--ct-title-bg);font-weight:var(--ct-title-weight);font-style:var(--ct-title-style);text-transform:var(--ct-title-transform);margin:0;line-height:1.15}
 .ct-sub,.ct-meta{display:var(--ct-meta-display);font-family:var(--ct-meta-font);font-stretch:var(--ct-meta-stretch);font-size:var(--ct-meta-size);color:var(--ct-meta-color);background:var(--ct-meta-bg);font-weight:var(--ct-meta-weight);font-style:var(--ct-meta-style);text-transform:var(--ct-meta-transform);margin-top:.3em}
 .ct-meta{display:flex;flex-wrap:wrap;gap:.15em 1.1em}
-.ct-map{display:var(--ct-map-display);flex-wrap:wrap;gap:.4em;margin:0 0 1.4em}
-.ct-map-item{font-family:var(--ct-map-font);font-stretch:var(--ct-map-stretch);font-size:var(--ct-map-size);font-weight:var(--ct-map-weight);font-style:var(--ct-map-style);text-transform:var(--ct-map-transform);line-height:1.7;border-radius:5px;padding:0 .55em;min-width:2.2em;border:1px solid currentColor;background:var(--ct-map-bg);color:var(--ct-map-color);cursor:pointer;opacity:.85}
+.ct-map{display:var(--ct-map-display);flex-wrap:wrap;gap:.85em .45em;margin:0 0 1.4em}
+.ct-map-item{position:relative;font-family:var(--ct-map-font);font-stretch:var(--ct-map-stretch);font-size:var(--ct-map-size);font-weight:var(--ct-map-weight);font-style:var(--ct-map-style);text-transform:var(--ct-map-transform);line-height:1.7;border-radius:5px;padding:.15em .65em;min-width:2.7em;border:1px solid currentColor;background:var(--ct-map-bg);color:var(--ct-map-color);cursor:pointer;opacity:.85}
+.ct-map-item::after{content:"";position:absolute;inset:-.42em -.2em}
 .ct-map-item:hover{opacity:1}
 .ct-body{column-width:var(--ct-colw);column-count:var(--ct-cols);column-gap:2.75em;column-fill:balance}
 .ct-sec{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;margin:0 0 var(--ct-secgap);padding:var(--ct-sec-padv) .8em var(--ct-sec-padv) var(--ct-sec-indent);background:var(--ct-sec-bg);box-shadow:inset 3px 0 0 var(--ct-sec-accent);border-radius:0 6px 6px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}

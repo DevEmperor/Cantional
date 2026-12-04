@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { api, ApiError } from '../lib/api.ts';
+  import { api } from '../lib/api.ts';
+  import { errorText } from '../lib/errors.ts';
   import { t } from '../lib/i18n.svelte.ts';
   import { IconMail } from '../lib/icons.ts';
   import { store } from '../lib/store.svelte.ts';
@@ -12,10 +13,7 @@
   let checking = $state(false);
 
   function err(e: unknown) {
-    if (e instanceof ApiError) {
-      const k = 'error.' + e.code;
-      toast(t(k) === k ? e.message : t(k), 'error');
-    } else toast(t('error.unknown'), 'error');
+    toast(errorText(e), 'error');
   }
 
   async function resend() {
@@ -56,7 +54,7 @@
 
 <div class="gate">
   <div class="box">
-    <span class="icon"><IconMail size={28} strokeWidth={1.75} /></span>
+    <span class="icon" aria-hidden="true"><IconMail size={32} strokeWidth={1.5} /></span>
     <h1>{t('gate.title')}</h1>
     <p>{t('gate.text', { email: store.user?.email ?? '' })}</p>
     <p class="hint">{t('gate.spam')}</p>
@@ -76,11 +74,10 @@
         <button class="btn block" onclick={resend} disabled={busy}>{t('gate.resend')}</button>
       </div>
       <div class="links">
-        <button type="button" onclick={() => { changing = true; email = store.user?.email ?? ''; }}>{t('gate.change')}</button>
-        <button type="button" onclick={() => store.logout()}>{t('auth.logout')}</button>
+        <button type="button" class="text-link" onclick={() => { changing = true; email = store.user?.email ?? ''; }}>{t('gate.change')}</button>
+        <button type="button" class="text-link" onclick={() => store.logout()}>{t('auth.logout')}</button>
       </div>
     {/if}
-    <p class="hint offline">{t('gate.offline')}</p>
   </div>
 </div>
 
@@ -99,14 +96,10 @@
     padding: var(--s6) var(--s5);
   }
   .icon {
-    display: inline-grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: var(--accent-soft);
+    display: block;
     color: var(--accent);
-    margin-bottom: var(--s4);
+    margin-bottom: var(--s3);
+    line-height: 0;
   }
   h1 {
     margin-bottom: var(--s3);
@@ -127,19 +120,6 @@
     gap: 0 var(--s4);
     margin-top: var(--s2);
   }
-  .links button {
-    min-height: var(--tap);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .links button:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
   .change {
     margin-top: var(--s5);
   }
@@ -150,10 +130,5 @@
     .box {
       padding: var(--s5) var(--s4);
     }
-  }
-  .offline {
-    margin: var(--s5) 0 0;
-    padding-top: var(--s4);
-    border-top: 1px solid var(--border);
   }
 </style>

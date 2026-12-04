@@ -6,6 +6,8 @@ export interface DeviceSettings {
   accent: string;
   /** Style profile used on this device. */
   profileId: string;
+  /** Style profile for paper and PDF ("print" is the built-in black-and-white one). */
+  printProfileId: string;
   notation: Notation;
   unicode: boolean;
   locale: 'de' | 'en';
@@ -39,15 +41,23 @@ export interface DeviceSettings {
 
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
 
+/**
+ * A phone, by the short side of its screen (or a window just as narrow). There a page holds so little
+ * that a long verse leaves the page before it nearly empty, so songs scroll by default; tablets and
+ * computers turn pages.
+ */
+const phone = typeof screen !== 'undefined' && (Math.min(screen.width, screen.height) < 600 || (typeof innerWidth === 'number' && innerWidth < 600));
+
 export const DEFAULT_SETTINGS: DeviceSettings = {
   theme: 'system',
   accent: 'red',
   profileId: 'auto',
+  printProfileId: 'print',
   notation: 'english',
   unicode: true,
   locale: browserLocale,
   uiScale: 1,
-  pageMode: 'pages',
+  pageMode: phone ? 'scroll' : 'pages',
   leftHanded: false,
   startPage: 'home',
   keepAwake: true,
@@ -82,6 +92,12 @@ if (settings.v < 2) {
   if (settings.accent.startsWith('#') || settings.accent === 'green') settings.accent = 'red';
   settings.tapZones = false;
   settings.v = 2;
+}
+// 0.17: phones scroll by default. "Pages" was the default everywhere before, so a stored "pages" on a
+// phone says nothing about a choice; it is switched once and can be set back under Display.
+if (settings.v < 3) {
+  if (phone) settings.pageMode = 'scroll';
+  settings.v = 3;
 }
 
 /** Light or dark, after resolving "system". */

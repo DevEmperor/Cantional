@@ -1,4 +1,4 @@
-import { HEX_COLOR, mix, withContrast } from './color.ts';
+import { HEX_COLOR, contrast, mix, withContrast } from './color.ts';
 import { settings } from './settings.svelte.ts';
 
 /** Accent colours as [light, dark, soft light, soft dark]. Surfaces stay neutral grey. */
@@ -48,14 +48,27 @@ export function accentColor(): string {
   return isDark() ? dark : light;
 }
 
+/**
+ * Fill of main buttons and the text colour on it. The light tint of dark mode is meant for text and
+ * icons; as a fill it turns red into salmon. So buttons keep the strong colour in both modes, unless
+ * it would sink into the dark surface (graphite, a very dark own colour): then the tint fills them.
+ */
+export function accentFill(): [fill: string, ink: string] {
+  const [light, dark] = accentPalette();
+  if (!isDark() || contrast(light, '#1a1a1d') >= 2) return [light, '#ffffff'];
+  return [dark, '#111113'];
+}
+
 export function applyTheme() {
   const root = document.documentElement;
   if (settings.theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = settings.theme;
   const [light, dark, softLight, softDark] = accentPalette();
   const d = isDark();
+  const [fill, ink] = accentFill();
   root.style.setProperty('--accent', d ? dark : light);
-  root.style.setProperty('--accent-ink', d ? '#111113' : '#ffffff');
+  root.style.setProperty('--accent-fill', fill);
+  root.style.setProperty('--accent-ink', ink);
   root.style.setProperty('--accent-soft', d ? softDark : softLight);
   root.style.setProperty('--ui', String(settings.uiScale));
   root.classList.toggle('reduce-motion', settings.reduceMotion);

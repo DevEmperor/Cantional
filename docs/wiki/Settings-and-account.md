@@ -19,8 +19,8 @@ information about Cantional.
   borrowed iPad. They come back when you sign in again. Sign out while you are online, so changes that
   are still waiting on the device are sent first.
 
-**Delete account** is at the bottom, under *About Cantional*. Your account and your personal library are
-deleted, as are teams you own alone. Hand over teams you want to keep first (see [Teams](Teams#members)).
+**Delete account** is a link below these buttons. Your account and your personal library are deleted, as
+are teams you own alone. Hand over teams you want to keep first (see [Teams](Teams#members)).
 This needs your password and cannot be undone.
 
 ## Song display
@@ -29,11 +29,14 @@ These settings apply to this device. Styles themselves sync between your devices
 
 | Setting | What it does |
 | --- | --- |
-| **Style profile** | Which style this device uses; **Edit styles** opens the style editor. See [Display and styles](Display-and-styles#styles) |
-| **Layout** | **Pages** side by side or **Scroll** in one column. See [Reading songs](Reading-songs#pages-or-scrolling) |
+| **Style profile** | Which style this device uses. **Edit styles** opens the style editor. See [Display and styles](Display-and-styles#styles) |
+| **Style for print and PDF** | Which style goes on paper, by default the black-and-white style *Print*. See [Printing and exporting](Printing-and-exporting#the-style-for-paper) |
+| **Layout** | **Pages** side by side or **Scroll** in one column (the default on phones). See [Reading songs](Reading-songs#pages-or-scrolling) |
 | **Turn pages by tapping the left or right edge** | In addition to swiping: tap left to go back, right to go forward |
 | **Swap tap zones (left goes forward)** | For use with the left hand |
-| **Keep the screen on while playing** | The screen doesn't dim while a song is open. Bluetooth pedals work as arrow keys or page up/down |
+| **Keep the screen on while playing** | The screen doesn't dim while a song is open |
+
+Bluetooth pedals turn pages when they are set to send arrow keys or page up and page down.
 
 ## Music
 
@@ -48,16 +51,17 @@ These settings apply to this device. Styles themselves sync between your devices
 | --- | --- |
 | **Language** | Deutsch or English |
 | **Size of controls** | Small, Normal, Large or Extra large: buttons and texts of the interface, not the songs |
-| **Appearance** | **Same as system**, **Light** or **Dark** |
+| **Appearance** | **System** (the way the device is set), **Light** or **Dark** |
 | **Accent colour** | Red, Blue, Green, Violet, Orange or Graphite for buttons and highlights, or any own colour with the rainbow dot (see below) |
 | **Reduce motion** | Turns off transitions and animations, for example the sliding of pages |
 
 ### Own colours
 
-Wherever Cantional offers colours – the accent colour, annotations and every colour in the style editor –
-it uses the same colour window: a field for saturation and brightness, a bar for the hue, the colour code
+Wherever Cantional offers colours (the accent colour, notes and every colour in the style editor), it
+uses the same colour window: a field for saturation and brightness, a bar for the hue, the colour code
 to type in, and the colours you used last. An own accent colour is darkened or lightened just enough
-that buttons and links stay readable in light and dark mode.
+that buttons and links stay readable in light and dark mode. Main buttons keep the strong colour with
+white text in dark mode too.
 
 <p align="center">
   <img src="images/en/color-picker-accent.webp" width="760" alt="The colour window for the accent colour over the settings">
@@ -68,10 +72,10 @@ that buttons and links stay readable in light and dark mode.
 - How many songs and sets are stored on this device, whether the browser keeps them permanently, and
   how much space they use. **Request persistence** asks the browser to keep them (see
   [Sync and offline](Sync-and-offline#keep-the-songs-on-the-device)).
-- One download button per library for a complete copy (see
-  [Printing and exporting](Printing-and-exporting#a-copy-of-a-whole-library)).
 - **Install Cantional as an app**, as long as it isn't installed yet (see
   [Getting started](Getting-started#2-add-cantional-to-your-home-screen)).
+- **Backup copy**: one download button per library for a complete copy (see
+  [Printing and exporting](Printing-and-exporting#a-copy-of-a-whole-library)).
 
 ## Help
 

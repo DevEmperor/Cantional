@@ -130,7 +130,7 @@
     margin-left: auto;
   }
   .layer button {
-    min-height: calc(34px * var(--ui));
+    min-height: calc(36px * var(--ui));
   }
   .only-me {
     display: inline-flex;
@@ -183,6 +183,7 @@
     cursor: default;
   }
   .sw {
+    position: relative;
     width: 24px;
     height: 24px;
     border-radius: 50%;
@@ -191,6 +192,12 @@
     background: var(--c);
     cursor: pointer;
     padding: 0;
+  }
+  /* The dot stays small so eight fit a phone's row; what the finger hits is as tall as a button. */
+  .sw::after {
+    content: '';
+    position: absolute;
+    inset: -10px -3px;
   }
   .sw.ink {
     background: var(--text);
@@ -212,17 +219,20 @@
     }
     .tb {
       width: 34px;
-      height: 36px;
+      height: 40px;
     }
     .done {
       padding: 0 var(--s2);
     }
     .colors {
-      gap: 3px;
+      gap: 4px;
     }
     .sw {
       width: 22px;
       height: 22px;
+    }
+    .sw::after {
+      inset: -9px -2px;
     }
     .layer button {
       padding: 0 var(--s2);
@@ -233,9 +243,8 @@
     .colors {
       gap: 2px;
     }
-    .sw {
-      width: 20px;
-      height: 20px;
+    .sw::after {
+      inset: -9px -1px;
     }
     .tb.width {
       width: 28px;

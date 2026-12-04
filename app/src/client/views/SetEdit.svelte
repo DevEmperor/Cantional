@@ -3,9 +3,9 @@
   import { foldText, keyChoices, parse, parseKey } from '@cantional/cantio';
   import type { SetData, SetItem, SongData } from '@cantional/sync';
   import Sheet from '../components/Sheet.svelte';
-  import { t, tn } from '../lib/i18n.svelte.ts';
+  import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
   import { isHidden, isPast, setHidden } from '../lib/archive.ts';
-  import { IconArchive, IconBack, IconCopy, IconGrip, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUnarchive } from '../lib/icons.ts';
+  import { IconArchive, IconBack, IconCopy, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUnarchive } from '../lib/icons.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -156,6 +156,15 @@
     update({ items: data.items.filter((_, j) => j !== i) });
   }
 
+  // A song is one line (title, key). Its order, its note and "remove" open under it on demand, one
+  // song at a time, so the whole set stays readable at a glance.
+  let openItem = $state<string | null>(null);
+
+  /** Date, time and place in words, for those who only read the set. */
+  const when = $derived(
+    data ? [data.date && formatDate(data.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), data.time, data.place].filter(Boolean).join(', ') : '',
+  );
+
   function songOf(it: SetItem) {
     return it.songId ? store.findSong(it.songId, it.roomId) : undefined;
   }
@@ -250,6 +259,7 @@
     navigate(`/set/${target}/${newId}`, { replace: true });
   }
 
+  let moreOpen = $state(false);
   let deleteOpen = $state(false);
   function remove() {
     store.remove(room, 'set', id);
@@ -290,22 +300,18 @@
   <header class="head">
     <button class="icon-btn" onclick={() => back('/sets')} aria-label={t('common.back')}><IconBack size={22} /></button>
     <span class="grow"></span>
-    {#if songCount}<a class="btn primary" href={`/set/${room}/${id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>{/if}
-    <button class="icon-btn" onclick={print} aria-label={t('song.print')} title={t('song.print')}><IconPrint size={20} /></button>
-    {#if data && entity && !isPast(entity)}
-      <!-- Everyone, also without planning rights, can put a set away for themselves (past ones are archived anyway). -->
-      <button class="icon-btn" onclick={toggleHidden} aria-label={hidden ? t('sets.unhide') : t('sets.hide')} title={hidden ? t('sets.unhide') : t('sets.hide')} aria-pressed={hidden}>
-        {#if hidden}<IconUnarchive size={20} />{:else}<IconArchive size={20} />{/if}
-      </button>
-    {/if}
-    {#if canEdit}
-      <button class="icon-btn" onclick={duplicate} aria-label={t('sets.duplicate')} title={t('sets.duplicate')}><IconCopy size={20} /></button>
-      <button class="icon-btn" onclick={() => (deleteOpen = true)} aria-label={t('common.delete')} title={t('common.delete')}><IconTrash size={20} /></button>
+    {#if data}
+      {#if songCount}<a class="btn primary" href={`/set/${room}/${id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>{/if}
+      <!-- Everything else is rare and needs its name to be understood: a menu, not a row of icons. -->
+      <button class="icon-btn" onclick={() => (moreOpen = true)} aria-label={t('common.more')} title={t('common.more')}><IconMore size={22} /></button>
     {/if}
   </header>
 
   {#if !data}
-    <p class="empty">{t('sets.notFound')}</p>
+    <div class="empty">
+      <p>{t('sets.notFound')}</p>
+      <div class="row"><a class="btn" href="/sets">{t('sets.overview')}</a></div>
+    </div>
   {:else}
     {#if canEdit}
       <input class="title-input" bind:this={titleInput} value={data.title} onchange={(e) => update({ title: (e.currentTarget as HTMLInputElement).value || t('sets.newTitle') })} aria-label={t('sets.title')} />
@@ -332,8 +338,8 @@
       <label class="field"><span>{t('sets.notes')}</span><textarea class="input" rows="2" value={data.notes ?? ''} onchange={(e) => update({ notes: (e.currentTarget as HTMLTextAreaElement).value || undefined })}></textarea></label>
     {:else}
       <h1>{data.title}</h1>
-      <p class="muted">{[data.date, data.time, data.place].filter(Boolean).join(' · ')}</p>
-      {#if data.notes}<p>{data.notes}</p>{/if}
+      {#if when}<p class="muted when">{when}</p>{/if}
+      {#if data.notes}<p class="set-notes">{data.notes}</p>{/if}
     {/if}
 
     <h2 class="songs-h">{tn('sets.songs', songCount)}</h2>
@@ -341,7 +347,8 @@
     <ol class="items" class:dragging={!!drag} bind:this={listEl}>
       {#each data.items as it, i (it.id)}
         {@const s = songOf(it)}
-        <li class="item {it.type}" class:lifted={drag?.id === it.id} data-item={it.id} style:transform={drag ? `translateY(${drag.id === it.id ? drag.dy : shiftOf(i)}px)` : undefined}>
+        {@const open = openItem === it.id}
+        <li class="item {it.type}" class:lifted={drag?.id === it.id} class:open data-item={it.id} style:transform={drag ? `translateY(${drag.id === it.id ? drag.dy : shiftOf(i)}px)` : undefined}>
           {#if canEdit && data.items.length > 1}
             <button
               class="grip"
@@ -356,37 +363,53 @@
               onkeydown={(e) => onGripKey(e, i, it.id)}><IconGrip size={18} /></button>
           {/if}
           {#if it.type === 'song'}
+            {@const original = s?.meta?.key}
             <div class="main">
               <a class="song-title" href={`/set/${room}/${id}/play/${playIndex(i)}`}>{s?.meta?.title ?? t('sets.missingSong')}</a>
-              <span class="muted small">{t('song.original')}: {s?.meta?.key ?? '–'}</span>
+              <!-- What is special about this song today, in one quiet line: its order here, the note, and the original key if it is played in another one. -->
+              {#if it.flow || it.notes || (it.key && original && it.key !== original)}
+                <span class="about">
+                  {#if it.flow}<span class="flow">{it.flow}</span>{/if}
+                  {#if it.notes}<span>{it.notes}</span>{/if}
+                  {#if it.key && original && it.key !== original}<span>{t('song.original')}: {original}</span>{/if}
+                </span>
+              {/if}
             </div>
+            <!-- The key has its fixed place at the right edge. Planners choose it right there where the
+                 line is long enough; on a phone the line shows it as a field like for readers, and the
+                 choice sits with the other details, so the title keeps its room. -->
             {#if canEdit}
-              <div class="opts">
-                <label class="opt"><span>{t('sets.keyForAll')}</span>
-                  <select class="input" value={it.key ?? ''} onchange={(e) => updateItem(i, { key: (e.currentTarget as HTMLSelectElement).value || undefined })}>
-                    <option value="">{s?.meta?.key ?? '–'}</option>
-                    {#each keysFor(it) as k}<option value={k}>{k}</option>{/each}
-                  </select>
-                </label>
-                <label class="opt grow"><span>{t('sets.flow')}</span>
-                  <input class="input" value={it.flow ?? ''} placeholder={s?.data ? flowPlaceholder(s.data.text) : ''} onchange={(e) => updateItem(i, { flow: (e.currentTarget as HTMLInputElement).value.trim() || undefined })} />
-                </label>
-                <label class="opt grow"><span>{t('sets.itemNotes')}</span>
-                  <input class="input" value={it.notes ?? ''} onchange={(e) => updateItem(i, { notes: (e.currentTarget as HTMLInputElement).value || undefined })} />
-                </label>
-              </div>
-            {:else}
-              <div class="muted small">{[it.key && `${t('song.key')} ${it.key}`, it.flow, it.notes].filter(Boolean).join(' · ')}</div>
+              <select class="input key-select wide-only" value={it.key ?? ''} aria-label={t('sets.keyForAll')} title={t('sets.keyForAll')} onchange={(e) => updateItem(i, { key: (e.currentTarget as HTMLSelectElement).value || undefined })}>
+                <option value="">{original ?? '–'}</option>
+                {#each keysFor(it) as k}<option value={k}>{k}</option>{/each}
+              </select>
+              {#if it.key || original}<span class="key phone-only">{it.key || original}</span>{/if}
+              <button class="icon-btn fold" onclick={() => (openItem = open ? null : it.id)} aria-expanded={open} aria-label={t('sets.details')} title={t('sets.details')}><IconExpand size={20} /></button>
+              {#if open}
+                <div class="opts">
+                  <label class="field phone-only"><span>{t('sets.keyForAll')}</span>
+                    <select class="input" value={it.key ?? ''} onchange={(e) => updateItem(i, { key: (e.currentTarget as HTMLSelectElement).value || undefined })}>
+                      <option value="">{original ?? '–'}</option>
+                      {#each keysFor(it) as k}<option value={k}>{k}</option>{/each}
+                    </select>
+                  </label>
+                  <label class="field"><span>{t('sets.flow')}</span>
+                    <input class="input" value={it.flow ?? ''} placeholder={s?.data ? flowPlaceholder(s.data.text) : ''} onchange={(e) => updateItem(i, { flow: (e.currentTarget as HTMLInputElement).value.trim() || undefined })} />
+                  </label>
+                  <label class="field"><span>{t('sets.itemNotes')}</span>
+                    <input class="input" value={it.notes ?? ''} onchange={(e) => updateItem(i, { notes: (e.currentTarget as HTMLInputElement).value || undefined })} />
+                  </label>
+                  <button class="btn small danger" onclick={() => removeItem(i)}><IconTrash size={16} />{t('sets.removeSong')}</button>
+                </div>
+              {/if}
+            {:else if it.key || original}
+              <span class="key">{it.key || original}</span>
             {/if}
           {:else if canEdit}
-            <input class="input {it.type}-input" value={it.title ?? ''} placeholder={it.type === 'heading' ? t('sets.heading') : t('sets.note')} onchange={(e) => updateItem(i, { title: (e.currentTarget as HTMLInputElement).value })} />
+            <input class="input {it.type}-input" value={it.title ?? ''} placeholder={it.type === 'heading' ? t('sets.heading') : t('sets.note')} aria-label={it.type === 'heading' ? t('sets.heading') : t('sets.note')} onchange={(e) => updateItem(i, { title: (e.currentTarget as HTMLInputElement).value })} />
+            <button class="icon-btn" onclick={() => removeItem(i)} aria-label={t('common.remove')} title={t('common.remove')}><IconTrash size={18} /></button>
           {:else}
             <div class={it.type === 'heading' ? 'heading-text' : 'note-text'}>{it.title}</div>
-          {/if}
-          {#if canEdit}
-            <div class="ctrl">
-              <button class="icon-btn" onclick={() => removeItem(i)} aria-label={t('common.remove')} title={t('common.remove')}><IconTrash size={18} /></button>
-            </div>
           {/if}
         </li>
       {/each}
@@ -394,7 +417,7 @@
 
     {#if canEdit}
       <div class="row add">
-        <button class="btn primary" onclick={() => (pickOpen = true)}><IconPlus size={18} />{t('sets.addSong')}</button>
+        <button class="btn" class:primary={!songCount} onclick={() => (pickOpen = true)}><IconPlus size={18} />{t('sets.addSong')}</button>
         <button class="btn" onclick={() => addText('heading')}><IconPlus size={18} />{t('sets.heading')}</button>
         <button class="btn" onclick={() => addText('note')}><IconPlus size={18} />{t('sets.note')}</button>
       </div>
@@ -412,13 +435,32 @@
       <li>
         <button class="list-row pick" onclick={() => addSong(c.id)}>
           <span class="grow"><span class="title">{c.meta?.title}</span><span class="sub">{c.meta?.artist || c.meta?.firstLine}</span></span>
-          {#if c.meta?.key}<span class="badge">{c.meta.key}</span>{/if}
+          {#if c.meta?.key}<span class="key">{c.meta.key}</span>{/if}
           <IconPlus size={18} />
         </button>
       </li>
     {:else}
       <li class="muted">{t('library.noMatch')}</li>
     {/each}
+  </ul>
+</Sheet>
+
+<Sheet bind:open={moreOpen} title={data?.title ?? t('common.more')}>
+  <ul class="list menu">
+    <li><button class="list-row" onclick={() => { moreOpen = false; print(); }}><IconPrint size={18} />{t('song.print')}</button></li>
+    {#if data && entity && !isPast(entity)}
+      <!-- Everyone, also without planning rights, can put a set away for themselves (past ones are archived anyway). -->
+      <li>
+        <button class="list-row" onclick={() => { moreOpen = false; toggleHidden(); }}>
+          {#if hidden}<IconUnarchive size={18} />{:else}<IconArchive size={18} />{/if}
+          <span class="grow"><span class="title">{hidden ? t('sets.unhide') : t('sets.hide')}</span>{#if !hidden}<span class="sub">{t('sets.hideHint')}</span>{/if}</span>
+        </button>
+      </li>
+    {/if}
+    {#if canEdit}
+      <li><button class="list-row" onclick={() => { moreOpen = false; duplicate(); }}><IconCopy size={18} />{t('sets.duplicate')}</button></li>
+      <li><button class="list-row danger" onclick={() => { moreOpen = false; deleteOpen = true; }}><IconTrash size={18} />{t('sets.delete')}</button></li>
+    {/if}
   </ul>
 </Sheet>
 
@@ -469,41 +511,56 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 0 var(--s4);
   }
+  .when {
+    margin: var(--s1) 0 0;
+  }
+  .set-notes {
+    margin: var(--s3) 0 0;
+    white-space: pre-wrap;
+  }
   .songs-h {
     margin: var(--s6) 0 var(--s2);
   }
+  /* The set as one list on one surface: a line per entry, like a printed order of service. */
   .items {
     list-style: none;
     margin: var(--s4) 0 0;
     padding: 0;
     counter-reset: n;
-    display: grid;
-    gap: var(--s2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
   }
   .item {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s2) var(--s3);
-    padding: var(--s3) var(--s4);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    min-height: calc(60px * var(--ui));
+    padding: var(--s2) var(--s3) var(--s2) var(--s4);
     background: var(--surface);
+  }
+  .item + .item {
+    border-top: 1px solid var(--border);
+  }
+  .item:first-child {
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .item:last-child {
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  .item:only-child {
+    border-radius: var(--r-lg);
   }
   .item.song {
     counter-increment: n;
   }
   .item.song::before {
     content: counter(n);
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--accent-soft);
+    width: 1.4em;
     font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--accent);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
     flex: none;
   }
   .item.heading {
@@ -516,8 +573,8 @@
     display: grid;
     place-items: center;
     width: 32px;
-    height: 40px;
-    margin: -4px -6px -4px -10px;
+    height: 44px;
+    margin: 0 -4px 0 -10px;
     padding: 0;
     border: 0;
     border-radius: var(--r);
@@ -546,7 +603,8 @@
     transition: none;
     position: relative;
     z-index: 2;
-    border-color: var(--accent);
+    border-radius: var(--r);
+    outline: 1px solid var(--accent);
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -555,34 +613,91 @@
     }
   }
   .main {
-    flex: 1 1 12rem;
+    flex: 1 1 0;
+    min-width: 0;
     display: grid;
+    gap: 1px;
   }
+  /* The padding makes the title as tall to tap as a button; the margin takes it out of the layout again. */
   .song-title {
+    padding: 9px 0;
+    margin: -9px 0;
     font-family: var(--font-title);
     font-weight: 600;
     font-size: 1.08rem;
+    line-height: 1.3;
     text-decoration: none;
+  }
+  .song-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s3);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .about .flow {
+    font-weight: 700;
+  }
+  .key-select {
+    flex: none;
+    width: auto;
+    min-width: 4.6rem;
+    font-weight: 700;
+  }
+  .phone-only {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .wide-only {
+      display: none;
+    }
+    .key.phone-only {
+      display: inline-flex;
+    }
+    .field.phone-only {
+      display: grid;
+    }
+    /* Every pixel of the line goes to the title. */
+    .item {
+      gap: var(--s2);
+      padding-left: var(--s3);
+      padding-right: var(--s1);
+    }
+    .item.song::before {
+      width: 1.2em;
+    }
+    .grip {
+      width: 28px;
+      margin-left: -8px;
+    }
+    .item.heading,
+    .item.note {
+      padding-right: var(--s1);
+    }
+  }
+  .fold :global(svg) {
+    transition: transform var(--fast);
+  }
+  .fold[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
+  }
+  .item.open {
+    background: var(--surface-2);
   }
   .opts {
     flex: 1 1 100%;
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .opt {
     display: grid;
-    gap: 0.15rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-    font-weight: 600;
-    min-width: 6rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0 var(--s4);
+    padding: var(--s2) 0 var(--s2);
   }
-  .opt .input {
-    min-height: 36px;
-    padding: 0.3rem 0.5rem;
-    font-size: 0.9rem;
-    color: var(--text);
+  .opts .btn {
+    justify-self: start;
+    grid-column: 1 / -1;
   }
   .heading-input {
     flex: 1;
@@ -597,33 +712,40 @@
   }
   .note-text {
     flex: 1;
-    font-style: italic;
-  }
-  .ctrl {
-    display: flex;
-    margin-left: auto;
+    color: var(--muted);
   }
   .add {
-    margin-top: 1rem;
+    margin-top: var(--s4);
   }
   .search {
     position: relative;
     display: flex;
     align-items: center;
-    margin-bottom: 0.6rem;
+    margin-bottom: var(--s3);
   }
   .search :global(svg) {
     position: absolute;
-    left: 0.75rem;
+    left: 12px;
     color: var(--muted);
+    pointer-events: none;
   }
   .search .input {
-    padding-left: 2.4rem;
+    padding-left: 40px;
   }
   .pick {
     width: 100%;
     border: 0;
     cursor: pointer;
     text-align: left;
+  }
+  /* Background stays with the global button.list-row rules, so hovering shows the row. */
+  .menu .list-row {
+    font-weight: 600;
+  }
+  .menu .list-row .title {
+    font-weight: 600;
+  }
+  .menu .danger {
+    color: var(--danger);
   }
 </style>

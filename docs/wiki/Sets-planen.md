@@ -20,16 +20,16 @@ können sie spielen (siehe [Teams und Rollen](Teams-und-Rollen#rollen)).
 
 ## Das Archiv
 
-Ist das Datum eines Sets vorbei, wandert es ins **Archiv** unten in der Liste, durchgestrichen wie auf
-einer abgehakten Liste. Ein Tipp auf **Archiv** klappt es auf und zu; das neueste Set steht oben.
+Ist das Datum eines Sets vorbei, wandert es ins **Archiv** unten in der Liste und tritt dort in Grau
+zurück. Ein Tipp auf **Archiv** klappt es auf und zu, das neueste Set steht oben.
 
 **Für mich ausblenden:** Jeder, auch Musiker ohne Planungsrechte, kann ein Set für sich selbst
-wegräumen. Öffne das Set und tippe oben auf den Archiv-Knopf. Das Set landet in deinem Archiv, markiert
-mit *für dich ausgeblendet*; für alle anderen ändert sich nichts. **Wieder einblenden** (derselbe Knopf)
-holt es zurück. Ausgeblendete Sets verschwinden auch von deiner Startseite.
+wegräumen. Öffne das Set und wähle **⋯ Mehr** und dann **Für mich ausblenden**. Das Set landet in deinem
+Archiv, markiert mit *für dich ausgeblendet*. Für alle anderen ändert sich nichts. **Wieder einblenden**
+an derselben Stelle holt es zurück. Ausgeblendete Sets verschwinden auch von deiner Startseite.
 
 <p align="center">
-  <img src="images/de/sets-archive.webp" width="300" alt="Das aufgeklappte Archiv auf dem Handy: ein vergangenes Set durchgestrichen">
+  <img src="images/de/sets-archive.webp" width="300" alt="Das aufgeklappte Archiv auf dem Handy: ein vergangenes Set in Grau">
 </p>
 
 ## Ein Set planen
@@ -44,7 +44,17 @@ Alles wird beim Tippen gespeichert und ist sofort beim Team. Das Set erscheint b
 [Startseite](Erste-Schritte#3-die-startseite), sobald es das nächste ist.
 
 <p align="center">
-  <img src="images/de/set-edit.webp" width="760" alt="Das Set Sonntagsgottesdienst planen: Datum, Uhrzeit, Ort, Gehört zu und Notizen; die Überschrift Eröffnung, Lieder mit Tonart für alle und Ablauf, die Notiz Gebet und Lesung und unten die Knöpfe Lied hinzufügen, Überschrift und Notiz">
+  <img src="images/de/set-edit.webp" width="760" alt="Das Set Sonntagsgottesdienst planen: Datum, Uhrzeit, Ort, Gehört zu und Notizen, darunter die Liste mit der Überschrift Eröffnung, den Liedern mit ihrer Tonart am rechten Rand, der Notiz Gebet und Lesung und unten den Knöpfen Lied hinzufügen, Überschrift und Notiz">
+</p>
+
+Die Lieder stehen als Liste untereinander, ein Lied pro Zeile: links der Griff zum Verschieben und die
+Nummer, dann der Titel, rechts die Tonart. Unter dem Titel steht in Grau, was an diesem Lied heute
+besonders ist: der Ablauf, die Notiz und die Originaltonart, wenn ihr in einer anderen spielt. Der Pfeil
+**⌄** am rechten Rand klappt **Ablauf**, **Notiz** und **Aus dem Set entfernen** für dieses Lied auf. Auf
+dem Handy steht dort auch die Auswahl **Tonart für alle**, damit in der Zeile Platz für den Titel bleibt.
+
+<p align="center">
+  <img src="images/de/set-phone.webp" width="300" alt="Ein Set auf dem Handy: jedes Lied eine Zeile mit Nummer, Titel und Tonart, ein Lied ist aufgeklappt und zeigt Ablauf, Notiz und Aus dem Set entfernen">
 </p>
 
 ## Lieder hinzufügen
@@ -56,11 +66,12 @@ Alles wird beim Tippen gespeichert und ist sofort beim Team. Das Set erscheint b
 - **Überschrift** fügt eine Zeile wie *Eröffnung*, *Lobpreis* oder *Abendmahl* ein, um den Gottesdienst
   zu gliedern.
 - **Notiz** fügt eine Zeile zwischen den Liedern ein, zum Beispiel *Gebet und Lesung*.
-- Um die Reihenfolge zu ändern, zieh einen Eintrag am Griff **⠿** an seinem linken Rand – mit dem Finger,
-  dem Stift oder der Maus – an seinen neuen Platz; am oberen oder unteren Bildschirmrand scrollt die Seite
+- Um die Reihenfolge zu ändern, zieh einen Eintrag am Griff **⠿** an seinem linken Rand an seinen neuen
+  Platz, mit dem Finger, dem Stift oder der Maus. Am oberen oder unteren Bildschirmrand scrollt die Seite
   mit. Mit der Tastatur: Griff auswählen und ↑ oder ↓ drücken. Die anderen sehen die neue Reihenfolge,
   sobald du loslässt.
-- Der Mülleimer entfernt einen Eintrag aus dem Set (das Lied selbst bleibt in der Bibliothek).
+- Ein Lied nimmst du mit **⌄** und **Aus dem Set entfernen** wieder heraus (das Lied selbst bleibt in der
+  Bibliothek). Bei Überschriften und Notizen steht dafür der Mülleimer am rechten Rand.
 
 **Ein Lied aus deiner persönlichen Bibliothek:** Öffne es und wähle **⋯ Mehr → Zu einem Set hinzufügen**.
 Dort stehen alle Sets, die du bearbeiten darfst, auch die des Teams. Gehört das Set zu einem Team,
@@ -72,8 +83,11 @@ bekommt das Team das Lied selbst, damit alle in der Band es öffnen können. Es 
 
 ## Tonart für alle
 
-Jedes Lied zeigt seine Originaltonart und ein Feld **Tonart für alle**. Die Tonart, die du dort wählst,
-gilt für die ganze Band, wenn sie das Set spielt: Das Lied öffnet sich auf jedem Gerät in dieser Tonart.
+Rechts in der Zeile jedes Liedes steht die **Tonart für alle**, zunächst die Originaltonart. Am Computer
+und auf dem Tablet wählst du sie direkt dort, auf dem Handy nach einem Tipp auf **⌄**. Die gewählte
+Tonart gilt für die ganze Band, wenn sie das Set spielt: Das Lied öffnet sich auf jedem Gerät in dieser
+Tonart, und unter dem Titel steht dann zusätzlich *Original: G*. Wer das Set nur liest, sieht an
+derselben Stelle die Tonart als Feld.
 **Capo** und **Akkordschreibweise** wählt trotzdem jeder Musiker selbst (siehe
 [Tonart und Capo](Tonart-und-Capo)). So lesen die Gitarristin mit Capo im 2. Bund und der Keyboarder,
 der in der klingenden Tonart spielt, dasselbe Set.
@@ -82,8 +96,9 @@ Außerhalb des Sets bleibt das Lied in seiner Originaltonart.
 
 ## Ablauf
 
-**Ablauf** legt die Reihenfolge der Liedteile nur für dieses Set fest, zum Beispiel `S1 R S2 R B R R`.
-Bleibt das Feld leer, wird der übliche Ablauf des Liedes gespielt; das Feld zeigt ihn grau an. Verwende
+**Ablauf** (hinter dem Pfeil **⌄** eines Liedes) legt die Reihenfolge der Liedteile nur für dieses Set
+fest, zum Beispiel `S1 R S2 R B R R`. Bleibt das Feld leer, wird der übliche Ablauf des Liedes gespielt,
+das Feld zeigt ihn grau an. Verwende
 die Kürzel aus der Ablaufkarte des Liedes (S = Strophe, R = Refrain, B = Bridge …; die englischen
 Kennungen `V1`, `C` gehen genauso, siehe [Das Cantio-Format](Das-Cantio-Format#ablauf)). `R*2` spielt den
 Refrain zweimal.
@@ -92,8 +107,9 @@ Das Lied selbst ändert sich dabei nicht, im Set der nächsten Woche kann es als
 
 ## Notiz pro Lied
 
-**Notiz** neben jedem Lied ist für kurze Bemerkungen, die die Band im Set sieht: *„a cappella
-beginnen“*, *„Strophe 1 nur Klavier“*, *„Tonartwechsel vor dem letzten Refrain“*.
+**Notiz**, ebenfalls hinter dem Pfeil **⌄**, ist für kurze Bemerkungen, die die Band im Set unter dem
+Titel sieht: *„a cappella beginnen“*, *„Strophe 1 nur Klavier“*, *„Tonartwechsel vor dem letzten
+Refrain“*.
 
 ## Ein Set spielen
 
@@ -101,10 +117,11 @@ beginnen“*, *„Strophe 1 nur Klavier“*, *„Tonartwechsel vor dem letzten R
 diesem Lied.
 
 <p align="center">
-  <img src="images/de/play.webp" width="760" alt="Das Set spielen: Blessed Assurance in E♭, der Tonart für alle, oben 3 / 4 · Sonntagsgottesdienst, unten Vorheriges und Nächstes: Amazing Grace">
+  <img src="images/de/play.webp" width="760" alt="Das Set spielen: Blessed Assurance in E♭, der Tonart für alle, oben 3 / 4 und Sonntagsgottesdienst, unten Vorheriges und Nächstes: Amazing Grace">
 </p>
 
-- Die Leiste zeigt die Position, zum Beispiel *3 / 4 · Sonntagsgottesdienst*.
+- Die Leiste zeigt die Position im Set, zum Beispiel *3 / 4*, und daneben den Namen des Sets. Auf dem
+  Handy steht dort nur *3 / 4*, der Titel des Liedes steht ja direkt darunter im Liedblatt.
 - **Alle Lieder auf einen Blick:** Tippe oben links auf den Titel. Am linken Rand öffnet sich eine Leiste
   mit allen Liedern des Sets in ihrer Reihenfolge, mit Tonart, dazu die Überschriften und Notizen; das
   aktuelle Lied ist hervorgehoben. Ein Tipp auf ein Lied springt dorthin. ✕, Escape oder ein Tipp
@@ -135,14 +152,14 @@ auf jedem Gerät.
 
 ## Duplizieren, verschieben, löschen, drucken
 
-Die Knöpfe oben in einem Set:
+Oben in einem Set steht neben **Spielen** der Knopf **⋯ Mehr**. Er öffnet ein Menü:
 
-- **Drucken / PDF** druckt alle Lieder des Sets in Tonart und Ablauf des Sets, jedes auf einer eigenen
-  Seite (siehe [Drucken und exportieren](Drucken-und-exportieren)).
-- Der **Archiv-Knopf** blendet das Set nur für dich aus (siehe [Das Archiv](#das-archiv)); ihn kann
+- **Drucken oder als PDF speichern** druckt alle Lieder des Sets in Tonart und Ablauf des Sets, jedes auf
+  einer eigenen Seite (siehe [Drucken und exportieren](Drucken-und-exportieren)).
+- **Für mich ausblenden** legt das Set nur für dich ins Archiv (siehe [Das Archiv](#das-archiv)). Das kann
   jeder benutzen.
 - **Set duplizieren** legt eine Kopie an, zum Beispiel als Ausgangspunkt für den nächsten Sonntag.
-- Der **Mülleimer** löscht das Set. Es verschwindet für alle im Team; die Lieder bleiben.
+- **Set löschen** löscht das Set. Es verschwindet für alle im Team, die Lieder bleiben.
 
 **Gehört zu** verschiebt das Set in eine andere Bibliothek, zum Beispiel aus deinen persönlichen Sets ins
 Team, sobald es fertig ist. Lieder, die die Zielbibliothek noch nicht hat, werden dorthin kopiert;

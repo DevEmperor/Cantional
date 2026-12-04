@@ -30,6 +30,11 @@ export function formatDate(iso: string | undefined, opts: Intl.DateTimeFormatOpt
   return d.toLocaleDateString(settings.locale === 'de' ? 'de-DE' : 'en-GB', opts);
 }
 
+/** A point in time as its day only ("13. Dez. 2026"). */
+export function formatDay(ts: number): string {
+  return new Date(ts).toLocaleDateString(settings.locale === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium' });
+}
+
 export function formatTime(ts: number): string {
   return new Date(ts).toLocaleString(settings.locale === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 }

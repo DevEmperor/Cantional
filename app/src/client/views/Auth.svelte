@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api, ApiError } from '../lib/api.ts';
+  import { api } from '../lib/api.ts';
+  import { errorText } from '../lib/errors.ts';
   import { t } from '../lib/i18n.svelte.ts';
   import { navigate, route } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -18,15 +19,6 @@
 
   // After sign-in, go back to where the user came from (e.g. an invitation).
   const next = $derived(route.search.get('next') ?? '/');
-
-  function message(e: unknown): string {
-    if (e instanceof ApiError) {
-      const key = 'error.' + e.code;
-      const tr = t(key);
-      return tr === key ? e.message : tr;
-    }
-    return t('error.unknown');
-  }
 
   async function submit(ev: SubmitEvent) {
     ev.preventDefault();
@@ -49,7 +41,7 @@
         navigate('/login', { replace: true });
       }
     } catch (e) {
-      error = message(e);
+      error = errorText(e);
     }
     busy = false;
   }
@@ -61,16 +53,19 @@
         done = true;
         await store.refreshSession();
       } catch (e) {
-        error = message(e);
+        error = errorText(e);
       }
     }
   });
 
   const titles = { login: 'auth.login', register: 'auth.register', forgot: 'auth.forgot', reset: 'auth.reset', verify: 'auth.verifyTitle' };
+  // The button says what happens, which is not always the page title ("Forgot password" sends a link).
+  const actions = { login: 'auth.login', register: 'auth.register', forgot: 'auth.sendLink', reset: 'settings.savePassword', verify: 'common.continue' };
 </script>
 
 <div class="page narrow">
   <div class="panel">
+    <!-- From tablets on the sidebar shows the logo already. -->
     <a href="/" class="brand"><img src="/icon.svg" alt="" width="36" height="36" /><span>Cantional</span></a>
     <h1>{t(titles[mode])}</h1>
 
@@ -79,7 +74,8 @@
         <p>{t('auth.verified')}</p>
         <a class="btn primary" href="/">{t('common.continue')}</a>
       {:else if error}
-        <p class="error">{error}</p>
+        <p class="error" role="alert">{error}</p>
+        <a class="btn" href="/">{t('common.toHome')}</a>
       {:else}
         <p class="muted">{t('common.loading')}</p>
       {/if}
@@ -88,6 +84,7 @@
       <a class="btn" href="/login">{t('auth.login')}</a>
     {:else}
       {#if mode === 'register'}<p class="muted small">{t('auth.registerHint')}</p>{/if}
+      {#if mode === 'forgot'}<p class="muted small">{t('auth.forgotHint')}</p>{/if}
       <form onsubmit={submit}>
         {#if mode === 'register'}
           <label class="field"><span>{t('auth.name')}</span><input class="input" bind:value={name} autocomplete="name" required maxlength="80" /></label>
@@ -103,20 +100,20 @@
           </label>
         {/if}
         {#if error}<p class="error" role="alert">{error}</p>{/if}
-        <button class="btn primary wide" disabled={busy}>{busy ? t('common.loading') : t(titles[mode])}</button>
+        <button class="btn primary wide" disabled={busy}>{busy ? t('common.loading') : t(actions[mode])}</button>
       </form>
+      {#if mode === 'register'}<p class="muted small fine">{t('auth.privacyNote')}</p>{/if}
 
-      <div class="links small">
+      <div class="links">
         {#if mode === 'login'}
-          <a href={`/register${next !== '/' ? '?next=' + encodeURIComponent(next) : ''}`}>{t('auth.noAccount')}</a>
-          <a href="/forgot">{t('auth.forgotLink')}</a>
+          <a class="text-link" href={`/register${next !== '/' ? '?next=' + encodeURIComponent(next) : ''}`}>{t('auth.noAccount')}</a>
+          <a class="text-link" href="/forgot">{t('auth.forgotLink')}</a>
         {:else if mode === 'register'}
-          <a href={`/login${next !== '/' ? '?next=' + encodeURIComponent(next) : ''}`}>{t('auth.haveAccount')}</a>
+          <a class="text-link" href={`/login${next !== '/' ? '?next=' + encodeURIComponent(next) : ''}`}>{t('auth.haveAccount')}</a>
         {:else}
-          <a href="/login">{t('auth.login')}</a>
+          <a class="text-link" href="/login">{t('auth.backToLogin')}</a>
         {/if}
       </div>
-      {#if mode === 'register'}<p class="muted small">{t('auth.privacyNote')}</p>{/if}
     {/if}
   </div>
 </div>
@@ -136,6 +133,11 @@
     font-weight: 600;
     font-size: 1.25rem;
   }
+  @media (min-width: 720px) {
+    .brand {
+      display: none;
+    }
+  }
   h1 {
     margin-bottom: var(--s3);
   }
@@ -146,16 +148,15 @@
     width: 100%;
     margin-top: var(--s2);
   }
+  .fine {
+    margin: var(--s3) 0 0;
+  }
   .links {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--s3);
-    margin-top: var(--s4);
-  }
-  .links a {
-    color: var(--accent);
-    font-weight: 700;
+    gap: 0 var(--s4);
+    margin-top: var(--s3);
   }
   .error {
     color: var(--danger);

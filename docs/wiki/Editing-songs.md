@@ -5,7 +5,7 @@ You write the text with the chords in square brackets, and the preview shows the
 you type.
 
 Changes in the editor apply to **everyone** who has the song. Things that are only for you – key, capo,
-text size, annotations – are set in the song itself, not here.
+text size, notes – are set in the song itself, not here.
 
 ## Open the editor
 
@@ -27,8 +27,8 @@ library: in your personal library always, in a team with the role Editor, Planne
   empty line between. If the section already has its end further down, nothing is added.
 - The chips next to it are the **Chords of the key**: tap one to insert it at the cursor, for example
   `[Em]`.
-- **Transpose source** (−/+) moves every chord of the song by a semitone and changes the song's key –
-  for everyone. To play in another key just for yourself, use [Key and capo](Key-and-capo) instead.
+- **− Transpose +** moves every chord in the song's source by a semitone and changes the song's key, for
+  everyone. To play in another key just for yourself, use [Key and capo](Key-and-capo) instead.
 - **Format help** opens the quick reference: every kind of line with an example and what it does, coloured
   like the editor. **+** inserts the example at the cursor; replace the … with your own text. *Full
   description in the guide* opens [The Cantio format](Cantio-format).
@@ -37,11 +37,13 @@ library: in your personal library always, in a team with the role Editor, Planne
   <img src="images/en/editor-reference.webp" width="760" alt="The window Cantio format quick reference over the editor: examples such as {tempo: 80} or [C:2] [Am:2] [F:4] with their explanation and a plus button each">
 </p>
 
-On a computer and on tablets in landscape the text and the preview sit side by side. On a phone you
-switch between **Text** and **Preview**.
+On a computer and on tablets, also held upright, the text and the preview sit side by side. On a phone
+you switch between **Text** and **Preview** at the left of the tool row. The other tools stand beside
+them in one row that you swipe sideways: insert section, the chords of the key, transpose and the format
+help.
 
 <p align="center">
-  <img src="images/en/editor-phone.webp" width="300" alt="The editor on a phone, showing the text of Stille Nacht with its English translation">
+  <img src="images/en/editor-phone.webp" width="300" alt="The editor on a phone: one tool row with the switch Text and Preview and the tools beside it, below it the text of Stille Nacht with its English translation">
 </p>
 
 ## Saving
@@ -89,8 +91,10 @@ personal library.
 ## Versions
 
 **⋯ More → Version history** lists every saved version of the song with date and author (this needs an
-internet connection). Tap one to see it, then **Restore this version** to go back to it. Restoring is a
-change like any other: everyone gets it, and the current version stays in the history.
+internet connection). Tap one to see it: it is shown as a chart, the way it looked when played, not as
+source text. **Restore this version** at the bottom of the window goes back to it, **Back** returns to
+the list. Restoring is a change like any other: everyone gets it, and the current version stays in the
+history.
 
 **⋯ More → Restore the imported original** goes back to the song exactly as it was imported (see
 [Importing songs](Importing-songs)).

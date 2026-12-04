@@ -53,6 +53,8 @@ const RECENT = ['#0f766e', '#be185d', '#7c3aed', '#ca8a04', '#334155'];
 // The headless browser never gets persistent storage and is always offered the install; these notices
 // would crowd most pictures (the phone start page and "install-ipad" show them).
 const QUIET = '.notice.warn, .notice.install { display: none !important; }';
+// An own style of the test account (see localize), for the pictures of the style editor with its controls.
+const OWN_STYLE = 'WikiOwnStyle0001';
 const SHOTS = [
   // Getting started
   { name: 'register', size: 'phone', route: '/register', loggedOut: true },
@@ -71,7 +73,7 @@ const SHOTS = [
     route: '/library?import=1',
     run: `await __w.team(); await __w.press('import.paste'); await __w.type('textarea', ${JSON.stringify(
       'Doxology\nKey - G | Tempo - 80 | Time - 4/4\n\nVerse\nG          D      Em       C   D\nPraise God, from whom all blessings flow;\nG          C       D        G\nPraise Him, all creatures here below;\n',
-    )}); await __w.press('import.check'); await __w.sleep(600); __w.scrollSheet(9999)`,
+    )}); await __w.press('import.check'); await __w.sleep(600)`,
   },
 
   // Reading a song
@@ -94,7 +96,7 @@ const SHOTS = [
   { name: 'song-display', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('song.display')` },
   { name: 'song-display-more', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('song.display'); __w.scrollSheet(9999)` },
   { name: 'styles', size: 'desktop', route: '/settings/style' },
-  { name: 'styles-phone', size: 'phone', route: '/settings/style' },
+  { name: 'styles-phone', size: 'phone', route: `/settings/style/${OWN_STYLE}` },
 
   // Annotations
   { name: 'annotations', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
@@ -120,7 +122,7 @@ const SHOTS = [
   { name: 'set-drawer-pinned', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/1`, settings: { setListPinned: true } },
   { name: 'install-ipad', size: 'tablet', route: '/', ua: IPAD },
   { name: 'set-edit', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, full: true },
-  { name: 'set-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001` },
+  { name: 'set-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.details'); document.querySelector('.item.open')?.scrollIntoView({ block: 'center' })` },
   { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong')` },
   { name: 'play', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2` },
   { name: 'play-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/0` },
@@ -241,7 +243,7 @@ const SEED = `(async () => {
     const date = year + '-12-24';
     if (xmas.data.date !== date || items.length !== xmas.data.items.length) store.put(team, 'set', 'DemoChristmasSet', { ...xmas.data, date, items });
   }
-  // A set from last week: struck through in the archive.
+  // A set from last week: in the archive.
   const past = new Date(now); past.setDate(now.getDate() - 8);
   const old = store.get(team, 'set', 'WikiPastSet00001');
   if (!old?.data || old.data.date !== day(past)) {
@@ -255,8 +257,8 @@ const SEED = `(async () => {
 // Demo texts in the language of the pictures: team name, the Sunday set, and two annotations. The note
 // beside "Verse 1" hangs at the end of the section name (anchor "~Le"), as one placed there in the app.
 const DEMO = {
-  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', past: 'Youth Service', piano: 'Piano only, band from verse 2', softer: 'softer' },
-  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', past: 'Jugendgottesdienst', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser' },
+  en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', past: 'Youth Service', piano: 'Piano only, band from verse 2', softer: 'softer', style: 'My style' },
+  de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', past: 'Jugendgottesdienst', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser', style: 'Mein Stil' },
 };
 // The hints in "It Is Well" (pictures song-hints*), English as in wiki-seed.json and German.
 const HINTS = [
@@ -299,6 +301,14 @@ async function localize(locale) {
       let text = well.data.text;
       for (const [en, ger] of ${JSON.stringify(HINTS)}) text = de ? text.replace(en, ger) : text.replace(ger, en);
       if (text !== well.data.text) store.put(well.room, 'song', well.id, { ...well.data, text });
+    }
+    // An own style, named in the language of the pictures: the light one with blue chords and larger type.
+    const { allProfiles } = await __w.mod('profiles.ts');
+    const light = allProfiles().find((p) => p.id === 'light');
+    if (light) {
+      const { builtin, ...own } = JSON.parse(JSON.stringify(light));
+      const id = ${JSON.stringify(OWN_STYLE)};
+      store.put(me, 'profile', id, { ...own, id, name: d.style, page: { ...own.page, size: 20 }, chord: { ...own.chord, color: '#1f5fbf' } });
     }
     await __w.sleep(2500);
     return 'demo texts: ' + ${JSON.stringify(locale)};
@@ -419,7 +429,9 @@ for (const locale of LOCALES) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
     await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: shot.theme ?? 'light' }] });
-    await send('Emulation.setUserAgentOverride', { userAgent: shot.ua ?? defaultUa });    const settings = { ...BASE_SETTINGS, ...shot.settings, locale };
+    await send('Emulation.setUserAgentOverride', { userAgent: shot.ua ?? defaultUa });
+    // Phones scroll by default, as a fresh installation there does ("v" keeps the app from adjusting old settings).
+    const settings = { ...BASE_SETTINGS, ...(shot.size === 'phone' ? { pageMode: 'scroll' } : {}), ...shot.settings, locale, v: 3 };
     await evaluate(`localStorage.setItem('cantional.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('cantional.settings') || '{}'), ...${JSON.stringify(settings)} }))`);
     if (shot.loggedOut) await send('Network.deleteCookies', { name: 'cantional_session', domain: host });
     try {

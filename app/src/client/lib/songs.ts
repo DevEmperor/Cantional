@@ -1,8 +1,9 @@
 import { importText, parse, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/cantio';
-import { BASE_CSS, TEXTS_DE, TEXTS_EN, printProfile, profileCss, renderSong, shortLabel, type RenderOptions } from '@cantional/render';
+import { BASE_CSS, TEXTS_DE, TEXTS_EN, profileCss, renderSong, shortLabel, type RenderOptions } from '@cantional/render';
 import type { Annotation, SetData, SongData } from '@cantional/sync';
 import { paintAnnotations } from './annotations.svelte.ts';
 import { i18n } from './i18n.svelte.ts';
+import { paperProfile } from './profiles.ts';
 import { store, type LocalEntity, type SongMeta } from './store.svelte.ts';
 import { downloadFile, fileSafe, uid } from './util.ts';
 
@@ -139,7 +140,7 @@ export function printSongs(items: Array<{ text: string; opts?: RenderOptions; an
     root.id = 'print-root';
     document.body.appendChild(root);
   }
-  const css = BASE_CSS + profileCss(printProfile(), '.ct-print');
+  const css = BASE_CSS + profileCss(paperProfile(), '.ct-print');
   root.innerHTML =
     `<style>${css}</style>` +
     items

@@ -7,7 +7,7 @@
   import { AnnotationEditor, isDarkColor, type Layer } from '../lib/annotations.svelte.ts';
   import { onMount, untrack } from 'svelte';
   import Sheet from '../components/Sheet.svelte';
-  import { formatTime, t } from '../lib/i18n.svelte.ts';
+  import { formatDate, formatTime, t } from '../lib/i18n.svelte.ts';
   import {
     IconBack,
     IconCopy,
@@ -467,7 +467,7 @@
           if (e.summary.flow) parts.push(t('change.flow'));
           if (e.summary.key) parts.push(t('change.key', { to: e.summary.key.to ?? '–' }));
           if (e.summary.meta && !parts.length) parts.push(t('change.details'));
-          toast(t('change.songBy', { who, what: parts.join(' · ') || t('change.details') }), 'change');
+          toast(t('change.songBy', { who, what: parts.join(', ') || t('change.details') }), 'change');
           setTimeout(() => (changed = new Set()), 5000);
         }
       }
@@ -517,6 +517,11 @@
 
   let history = $state<Array<{ rev: number; by: { name: string } | null; at: number }>>([]);
   let preview = $state<{ rev: number; text: string } | null>(null);
+  const previewOf = $derived(preview ? history.find((h) => h.rev === preview!.rev) : undefined);
+  /** An earlier version, shown the way the song looks (not as its source text). */
+  const previewHtml = $derived(
+    preview ? renderSong(parse(preview.text), { notation: (pref.notation as Notation) || settings.notation, unicode: settings.unicode, texts: renderTexts(), map: false }).html : '',
+  );
   async function openHistory() {
     moreOpen = false;
     historyOpen = true;
@@ -721,19 +726,25 @@
   <header class="bar" hidden={!chrome}>
       <button class="icon-btn" onclick={() => back(backHref)} aria-label={t('common.back')}><IconBack size={22} /></button>
       {#if set?.data}
-        <!-- In a set the title opens the list of all its songs at the left edge. -->
+        <!-- In a set the title opens the list of all its songs at the left edge. On phones there is
+             no room for names beside the tools: the place in the set ("2 / 4") says enough there, the
+             song's title heads the chart right below. -->
         <button class="title grow set-list" onclick={() => (listOpen = listPinned ? !listOpen : true)} aria-label={t('sets.list')} aria-expanded={listOpen}>
           <IconSets size={18} />
           <span class="title-text">
-            <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
-            <span class="muted small">{index + 1} / {setSongs.length} · {set.data.title}</span>
+            <strong>{entity ? (song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')) : t('sets.missingSong')}</strong>
+            <span class="place"><span class="count">{index + 1} / {setSongs.length}</span><span class="muted small set-name">{set.data.title}</span></span>
           </span>
         </button>
-      {:else}
+      {:else if entity}
         <div class="title grow">
           <strong>{song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')}</strong>
         </div>
+      {:else}
+        <span class="grow"></span>
       {/if}
+      <!-- A song that is gone has nothing to transpose, show or print: only the way back stays. -->
+      {#if entity}
       <button class="tool key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')}>
         <span class="tool-label">{t('song.key')}</span>
         <strong>{sounding || '–'}</strong>
@@ -764,13 +775,17 @@
         {#if fullscreen}<IconExitFullscreen size={20} />{:else}<IconFullscreen size={20} />{/if}
       </button>
       <button class="tool" onclick={() => (moreOpen = true)} aria-label={t('common.more')}><IconMore size={20} /></button>
+      {/if}
   </header>
   {#if noteMode && entity}
     <AnnotationBar {editor} teamName={canTeamNote && teamRoom ? roomLabel(teamRoom.id) : undefined} ondone={toggleNoteMode} />
   {/if}
 
   {#if !entity}
-    <div class="empty">{store.ready ? t('song.notFound') : t('common.loading')}</div>
+    <div class="missing">
+      <p>{t('song.notFound')}</p>
+      {#if !set}<a class="btn" href="/library">{t('library.backToSongs')}</a>{/if}
+    </div>
   {:else}
     <div
       class="viewer"
@@ -823,6 +838,7 @@
               layoutKey={[result.html, vw, vh, cols, colW, paged]}
               scrollMode={!paged}
               dark={isDarkColor(profile.page.background)}
+              pageClip={paged ? { index: page, step, width: contentW, over: Math.max(0, gap - pad) } : null}
             />
           {/if}
         </div>
@@ -881,7 +897,7 @@
   <div class="field">
     <span>{t('song.notation')}</span>
     <select class="input" value={pref.notation ?? ''} onchange={(e) => setPref({ notation: (e.currentTarget as HTMLSelectElement).value || undefined })}>
-      <option value="">{t('song.notationDefault', { name: t('notation.' + settings.notation) })}</option>
+      <option value="">{t('song.notationDefault', { name: t('notation.short.' + settings.notation) })}</option>
       {#each ['english', 'german', 'nashville', 'roman', 'solfege'] as n}<option value={n}>{t('notation.' + n)}</option>{/each}
     </select>
   </div>
@@ -1048,7 +1064,7 @@
   {#if writableSets.length}
     <ul class="list">
       {#each writableSets as s (s.room + s.e.id)}
-        <li><button class="list-row" onclick={() => addToSet(s.room, s.e.id)}><span class="grow title">{s.e.data?.title}</span><span class="muted small">{s.e.data?.date ?? ''}</span></button></li>
+        <li><button class="list-row" onclick={() => addToSet(s.room, s.e.id)}><span class="grow title">{s.e.data?.title}</span><span class="muted small">{s.e.data?.date ? formatDate(s.e.data.date, { weekday: 'short', day: 'numeric', month: 'short' }) : t('sets.noDate')}</span></button></li>
       {/each}
     </ul>
   {:else}
@@ -1056,13 +1072,14 @@
   {/if}
 </Sheet>
 
-<Sheet bind:open={historyOpen} title={t('song.history')} wide>
+{#snippet historyFoot()}
+  <button class="btn" onclick={() => (preview = null)}>{t('common.back')}</button>
+  {#if canEdit}<button class="btn primary" onclick={restoreRevision}>{t('song.restoreThis')}</button>{/if}
+{/snippet}
+<Sheet bind:open={historyOpen} title={t('song.history')} wide footer={preview ? historyFoot : undefined}>
   {#if preview}
-    <pre class="rev">{preview.text}</pre>
-    <div class="row">
-      <button class="btn" onclick={() => (preview = null)}>{t('common.back')}</button>
-      {#if canEdit}<button class="btn primary" onclick={restoreRevision}>{t('song.restoreThis')}</button>{/if}
-    </div>
+    {#if previewOf}<p class="muted small">{previewOf.by?.name ? t('song.versionBy', { when: formatTime(previewOf.at), who: previewOf.by.name }) : formatTime(previewOf.at)}</p>{/if}
+    <div class="rev ct ct-view" style:--ct-size="16px" style:--ct-cols="1" style:--ct-colw="auto">{@html previewHtml}</div>
   {:else if history.length}
     <ul class="list">
       {#each history as h (h.rev)}
@@ -1156,6 +1173,44 @@
     flex-direction: column;
     min-width: 0;
   }
+  .place {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+    min-width: 0;
+  }
+  .count {
+    flex: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .set-name {
+    min-width: 0;
+  }
+  @media (max-width: 520px) {
+    .set-list strong,
+    .set-name {
+      display: none;
+    }
+    .count {
+      font-size: 1rem;
+      color: var(--text);
+    }
+  }
+  .missing {
+    display: grid;
+    justify-items: center;
+    gap: var(--s3);
+    margin: var(--s7) auto;
+    padding: 0 var(--s4);
+    color: var(--muted);
+    text-align: center;
+  }
+  .missing p {
+    margin: 0;
+  }
   /* Global inside the bar: the metronome component renders its own tool button. */
   .bar :global(.tool) {
     display: inline-flex;
@@ -1198,7 +1253,6 @@
   .note-read {
     white-space: pre-wrap;
     padding: var(--s3) var(--s4);
-    border-left: 4px solid var(--accent);
     background: var(--surface-2);
     border-radius: var(--r-sm);
   }
@@ -1373,13 +1427,12 @@
     text-align: center;
     font-weight: 700;
   }
-  .rev {
-    max-height: 50vh;
-    overflow: auto;
-    font-size: 0.8rem;
-    background: var(--surface-2);
-    padding: 0.8rem;
-    border-radius: var(--radius-sm);
-    white-space: pre-wrap;
+  /* An earlier version in the history: the chart itself, small, in a frame. */
+  .rev.ct-view {
+    min-height: 0;
+    padding: var(--s4);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow-x: auto;
   }
 </style>

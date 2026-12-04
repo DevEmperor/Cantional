@@ -1,8 +1,9 @@
 <script lang="ts">
   import { ROLES, canManageMembers, type Role } from '@cantional/sync';
   import Sheet from '../components/Sheet.svelte';
-  import { api, ApiError } from '../lib/api.ts';
-  import { formatTime, t } from '../lib/i18n.svelte.ts';
+  import { api } from '../lib/api.ts';
+  import { errorText } from '../lib/errors.ts';
+  import { formatDay, t } from '../lib/i18n.svelte.ts';
   import { IconBack, IconCopy, IconLink, IconNext, IconPlus, IconTrash } from '../lib/icons.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
@@ -19,10 +20,7 @@
   let newName = $state('');
 
   function err(e: unknown) {
-    if (e instanceof ApiError) {
-      const k = 'error.' + e.code;
-      toast(t(k) === k ? e.message : t(k), 'error');
-    } else toast(t('error.unknown'), 'error');
+    toast(errorText(e), 'error');
   }
 
   async function create(ev: SubmitEvent) {
@@ -49,6 +47,11 @@
   let inviteRole = $state<Role>('musician');
   let leaveOpen = $state(false);
   let deleteOpen = $state(false);
+  // Deleting a team takes its songs and sets from everyone and cannot be undone: the name has to be
+  // typed first, so it never happens by a slip of the finger.
+  let deleteName = $state('');
+  const deleteSure = $derived(!!team && deleteName.trim().toLowerCase() === team.name.trim().toLowerCase());
+  let removing = $state<Member | null>(null);
 
   async function load() {
     if (!orgId || !store.online) return;
@@ -112,7 +115,10 @@
       void load();
     }
   }
-  async function removeMember(m: Member) {
+  async function removeMember() {
+    const m = removing;
+    removing = null;
+    if (!m) return;
     try {
       await api(`orgs/${orgId}/members/${m.id}`, { method: 'DELETE' });
       void load();
@@ -139,7 +145,9 @@
       err(e);
     }
   }
-  async function destroy() {
+  async function destroy(ev?: SubmitEvent) {
+    ev?.preventDefault();
+    if (!deleteSure) return;
     try {
       const r = await api<{ rooms: any[] }>(`orgs/${orgId}`, { method: 'DELETE' });
       store.setRooms(r.rooms);
@@ -172,7 +180,7 @@
           <li>
             <a class="team-card" href={`/team/${r.id}`}>
               <span class="grow title">{r.name}</span>
-              <span class="badge">{t('role.' + r.role)}</span>
+              <span class="tag">{t('role.' + r.role)}</span>
               <IconNext size={18} />
             </a>
           </li>
@@ -183,12 +191,15 @@
     {/if}
     <p class="muted small after-hint">{t('team.explain')}</p>
   {:else if !team}
-    <p class="empty">{t('team.notFound')}</p>
+    <div class="empty">
+      <p>{t('team.notFound')}</p>
+      <div class="row"><a class="btn" href="/team">{t('team.all')}</a></div>
+    </div>
   {:else}
     <header class="head">
       <button class="icon-btn" onclick={() => back('/team')} aria-label={t('common.back')}><IconBack size={22} /></button>
       <h1 class="grow">{team.name}</h1>
-      <span class="badge">{t('role.' + team.role)}</span>
+      <span class="tag">{t('role.' + team.role)}</span>
     </header>
     {#if !store.online}<p class="notice">{t('team.offline')}</p>{/if}
 
@@ -217,7 +228,10 @@
           <ul class="list">
             {#each invites as inv (inv.id)}
               <li class="list-row">
-                <span class="grow">{t('role.' + inv.role)} · {t('team.inviteUses', { used: inv.uses, max: inv.max_uses })} · {t('team.until', { date: formatTime(inv.expires_at) })}</span>
+                <span class="grow">
+                  <span class="title">{t('role.' + inv.role)}</span>
+                  <span class="sub wrap">{t('team.inviteState', { used: inv.uses, max: inv.max_uses, date: formatDay(inv.expires_at) })}</span>
+                </span>
                 <button class="btn small" onclick={() => revoke(inv.id)}>{t('team.revoke')}</button>
               </li>
             {/each}
@@ -236,14 +250,14 @@
               <select class="input role" value={m.role} onchange={(e) => setRole(m, (e.currentTarget as HTMLSelectElement).value as Role)} aria-label={t('team.role')}>
                 {#each ROLES.filter((r) => team.role === 'owner' || (r !== 'owner' && r !== 'admin') || r === m.role) as r}<option value={r}>{t('role.' + r)}</option>{/each}
               </select>
-              <button class="icon-btn" onclick={() => removeMember(m)} aria-label={t('team.remove')}><IconTrash size={18} /></button>
+              <button class="icon-btn" onclick={() => (removing = m)} aria-label={t('team.remove')} title={t('team.remove')}><IconTrash size={18} /></button>
             {:else}
-              <span class="badge">{t('role.' + m.role)}</span>
+              <span class="tag">{t('role.' + m.role)}</span>
             {/if}
           </li>
         {/each}
       </ul>
-      <details class="roles small">
+      <details class="roles small fold">
         <summary>{t('team.rolesTitle')}</summary>
         <ul>{#each ROLES as r}<li><strong>{t('role.' + r)}:</strong> {t('role.' + r + '.desc')}</li>{/each}</ul>
       </details>
@@ -254,26 +268,37 @@
         <h2>{t('team.settings')}</h2>
         <label class="field"><span>{t('team.name')}</span><input class="input" bind:value={teamName} maxlength="80" /></label>
         <label class="field"><span>{t('team.ccli')}</span><input class="input" bind:value={ccli} inputmode="numeric" maxlength="12" /><span class="muted small">{t('team.ccliHint')}</span></label>
-        <button class="btn primary" onclick={saveSettings}>{t('common.save')}</button>
+        <button class="btn" onclick={saveSettings}>{t('common.save')}</button>
       </section>
     {/if}
 
     <section class="row danger-zone">
       <button class="btn" onclick={() => (leaveOpen = true)}>{t('team.leave')}</button>
-      {#if team.role === 'owner'}<button class="btn danger" onclick={() => (deleteOpen = true)}>{t('team.delete')}</button>{/if}
+      {#if team.role === 'owner'}<button class="btn danger" onclick={() => { deleteName = ''; deleteOpen = true; }}>{t('team.delete')}</button>{/if}
     </section>
   {/if}
 </div>
 
-<Sheet bind:open={createOpen} title={t('team.create')}>
+{#snippet createFoot()}
+  <button class="btn" onclick={() => (createOpen = false)}>{t('common.cancel')}</button>
+  <button class="btn primary" type="submit" form="team-form">{t('team.create')}</button>
+{/snippet}
+<Sheet bind:open={createOpen} title={t('team.create')} footer={store.user?.emailVerified ? createFoot : undefined}>
   {#if store.user && !store.user.emailVerified}
     <p class="notice warn">{t('team.verifyFirst')}</p>
   {:else}
-    <form onsubmit={create}>
+    <form id="team-form" onsubmit={create}>
       <label class="field"><span>{t('team.name')}</span><input class="input" bind:value={newName} required maxlength="80" placeholder={t('team.namePlaceholder')} autofocus /></label>
-      <button class="btn primary">{t('team.create')}</button>
     </form>
   {/if}
+</Sheet>
+
+<Sheet open={!!removing} title={t('team.removeTitle')} onclose={() => (removing = null)}>
+  <p>{t('team.removeText', { name: removing?.name ?? '', team: team?.name ?? '' })}</p>
+  {#snippet footer()}
+    <button class="btn" autofocus onclick={() => (removing = null)}>{t('common.cancel')}</button>
+    <button class="btn danger" onclick={removeMember}>{t('common.remove')}</button>
+  {/snippet}
 </Sheet>
 
 <Sheet bind:open={leaveOpen} title={t('team.leave')}>
@@ -284,11 +309,14 @@
   {/snippet}
 </Sheet>
 
-<Sheet bind:open={deleteOpen} title={t('team.delete')}>
-  <p>{t('team.deleteText', { team: team?.name ?? '' })}</p>
+<Sheet bind:open={deleteOpen} title={t('team.deleteTitle')}>
+  <form id="team-delete" onsubmit={destroy}>
+    <p>{t('team.deleteText', { team: team?.name ?? '' })}</p>
+    <label class="field"><span>{t('team.deleteConfirm', { team: team?.name ?? '' })}</span><input class="input" bind:value={deleteName} autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
+  </form>
   {#snippet footer()}
-    <button class="btn" autofocus onclick={() => (deleteOpen = false)}>{t('common.cancel')}</button>
-    <button class="btn danger" onclick={destroy}>{t('team.delete')}</button>
+    <button class="btn" onclick={() => (deleteOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn danger solid" type="submit" form="team-delete" disabled={!deleteSure}>{t('team.deleteForAll')}</button>
   {/snippet}
 </Sheet>
 
@@ -373,17 +401,15 @@
     word-break: break-all;
     font-size: 0.85rem;
   }
-  .roles {
-    margin-top: var(--s3);
+  /* Several facts in one line may take a second line on a phone instead of being cut off. */
+  .sub.wrap {
+    white-space: normal;
   }
-  .roles summary {
-    cursor: pointer;
-    color: var(--accent);
-    font-weight: 700;
-    padding: var(--s2) 0;
+  .roles {
+    margin-top: var(--s2);
   }
   .roles ul {
-    margin: 0;
+    margin: 0 0 var(--s2);
     padding-left: var(--s5);
   }
   .roles li + li {

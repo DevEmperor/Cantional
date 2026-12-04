@@ -40,7 +40,7 @@ details automatically, so it appears under the title and on printouts instead of
 ## Paste text
 
 **Paste text** opens a box for a song copied from a website, an e-mail or a document. Paste the text and
-press **Check**. Both kinds of charts work:
+press **Add**. Both kinds of charts work:
 
 - **ChordPro**, with the chords in square brackets: `[G]Amazing [C]grace`
 - **Chords above the lyrics**, as in most songbooks and on many websites:
@@ -61,18 +61,19 @@ so do German ones such as "Strophe 1", "Refrain" or "Kehrvers".
 
 ## Check and import
 
-<img src="images/en/import-paste.webp" width="760" alt="The preview after pressing Check: the song Doxology, recognised as text, ticked for import">
+<img src="images/en/import-paste.webp" width="760" alt="At the top of the import window the list Songs found: the song Doxology, recognised as text, ticked for import, and Add more below it">
 
-Under **Preview** every song found is listed with a tick box:
+As soon as Cantional has read something, the list **Songs found** stands at the top of the window, every
+song with a tick box. Below it, under **Add more**, you can add further files or texts.
 
-- a label shows which format was recognised,
-- notes point out what Cantional had to guess or could not read, with the line number, for example
-  *"Unknown chord"* or *"Section not closed at the end of the file"*,
-- **Already in the library** marks songs that are there already. They are not ticked, so you don't get
-  them twice.
+- A label shows which format was recognised, the name of the file stands beside it.
+- Notes point out what Cantional had to guess or could not read, with the line number, for example
+  *"Unknown chord"* or *"Section not closed at the end of the file"*.
+- *Already in this library* marks songs that are there already. They are not ticked, so you don't get
+  them twice. Tick one to import it anyway.
 
-Untick what you don't want and press **Import 1 song** (or however many are ticked). The songs are in the
-library right away and reach your team within a moment.
+Untick what you don't want and press **Import 1 song** at the bottom (or however many are ticked). The
+songs are in the library right away and reach your team within a moment.
 
 > **Tip:** Check an imported song once in the [editor](Editing-songs). The preview on the right shows
 > straight away if a chord ended up over the wrong word.

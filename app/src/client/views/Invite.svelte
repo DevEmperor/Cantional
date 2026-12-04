@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api, ApiError } from '../lib/api.ts';
+  import { api } from '../lib/api.ts';
+  import { errorText } from '../lib/errors.ts';
   import { t } from '../lib/i18n.svelte.ts';
   import { navigate, route } from '../lib/router.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
@@ -28,7 +29,7 @@
       toast(t('invite.joined', { team: info?.orgName ?? '' }), 'success');
       navigate('/library', { replace: true });
     } catch (e) {
-      error = e instanceof ApiError ? e.message : t('error.unknown');
+      error = errorText(e);
     }
     busy = false;
   }
@@ -40,11 +41,13 @@
   <div class="panel">
     <h1>{t('invite.title')}</h1>
     {#if error}
-      <p class="error">{error}</p>
+      <p class="error" role="alert">{error}</p>
+      <a class="btn" href="/">{t('common.toHome')}</a>
     {:else if !info}
       <p class="muted">{t('common.loading')}</p>
     {:else if !info.valid}
       <p>{t('invite.expired', { team: info.orgName })}</p>
+      <a class="btn" href="/">{t('common.toHome')}</a>
     {:else}
       <p>{t('invite.text', { team: info.orgName, role: t('role.' + info.role) })}</p>
       {#if store.user}
@@ -63,9 +66,13 @@
 <style>
   .narrow {
     max-width: 480px;
-    padding-top: 3rem;
+    padding-top: var(--s7);
+  }
+  h1 {
+    margin-bottom: var(--s3);
   }
   .error {
     color: var(--danger);
+    font-weight: 600;
   }
 </style>

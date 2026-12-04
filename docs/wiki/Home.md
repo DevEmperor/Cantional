@@ -33,7 +33,7 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 | [Reading songs](Reading-songs) | The song screen, turning pages, swiping, pedals, full screen, the song map |
 | [Key and capo](Key-and-capo) | Transposing, capo with suggestion, chord notations, simplified chords |
 | [Display and styles](Display-and-styles) | Text size, pages or scrolling, lyrics only, song order, translations, instrument cues, styles |
-| [Annotations](Annotations) | Drawing, highlighting and writing on the chart, for you or for the team |
+| [Notes](Notes) | Drawing, highlighting and writing on the chart, for you or for the team |
 | [Metronome](Metronome) | Tempo, tap tempo, time signatures, count-in, silent mode |
 | [Editing songs](Editing-songs) | The editor, sections, chords, transposing the source, versions, duplicating, deleting |
 | [The Cantio format](Cantio-format) | How songs are written: chords, sections, song order, translations, cues |
@@ -49,8 +49,8 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 - **Worship leaders and planners** import songs, plan sets, set the key for everyone and arrange the
   song order: [Importing songs](Importing-songs), [Sets](Sets), [Teams](Teams).
 - **Musicians and singers** open the set on Sunday, choose their capo and notation, make the chart
-  readable for themselves and add their own annotations: [Reading songs](Reading-songs),
-  [Key and capo](Key-and-capo), [Display and styles](Display-and-styles), [Annotations](Annotations).
+  readable for themselves and write their own notes on it: [Reading songs](Reading-songs),
+  [Key and capo](Key-and-capo), [Display and styles](Display-and-styles), [Notes](Notes).
 - **Technicians** see instrument cues for "tech" and the song order at a glance:
   [Display and styles](Display-and-styles).
 

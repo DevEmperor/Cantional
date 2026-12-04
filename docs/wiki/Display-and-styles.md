@@ -11,7 +11,7 @@ Tap **Display** in the bar of a song.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-display.webp" width="300" alt="The Display window: style profile, text size, layout, content, order, language, instrument cues"><br><sub>Top of the window</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: language, instrument cues, show notes and annotations, print annotations"><br><sub>Further down</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: language, instrument cues, show notes, print notes"><br><sub>Further down</sub></td>
   </tr>
 </table>
 
@@ -24,8 +24,8 @@ Tap **Display** in the bar of a song.
 | **Order** | Which song order is played, see below | this song |
 | **Language** | **Original**, a translation, or **Original and** the translation below it | this song |
 | **Instrument cues** | **Show all**, **Show none**, or only the cues for your instrument | this device |
-| **Show notes and annotations** | Your own and the team's [annotations](Annotations) in the song | this device |
-| **Print annotations** | Annotations on printouts and PDFs, see [Printing](Printing-and-exporting) | this device |
+| **Show notes** | Your own and the team's [notes](Notes) in the song | this device |
+| **Print notes** | Notes on printouts and PDFs, see [Printing](Printing-and-exporting) | this device |
 
 "This song" settings are remembered per song and follow you to all your devices; "this device" settings
 stay on the device you set them on.
@@ -69,7 +69,7 @@ names and cues are shown. Cantional comes with four:
 | **Light** | Daylight, the default |
 | **Dark** | Dark rooms, evening services |
 | **Stage** | The stage: large, bold, yellow chords on black |
-| **Print** | Paper, also used for printing |
+| **Print** | Paper: black and white, two columns. The default for printing, see [Printing](Printing-and-exporting#the-style-for-paper) |
 
 **Automatic (light/dark)** follows the appearance of the device: Light by day, Dark when the device is in
 dark mode.
@@ -100,13 +100,14 @@ to black and grey.
 Open **Settings → Song display → Edit styles**, or **Display → Customize** in a song.
 
 <p align="center">
-  <img src="images/en/styles.webp" width="760" alt="The style editor: the style Light with Copy as my own style, settings for the page, and a preview of a song on the right">
+  <img src="images/en/styles.webp" width="760" alt="The style editor: at the left the built-in style Light with the button Customize my own copy, at the right the preview of a song">
 </p>
 
-1. Choose a built-in style at the top and press **Copy as my own style**. Built-in styles can't be
-   changed, your copies can.
+1. Choose a built-in style at the top and press **Customize my own copy**. Built-in styles stay as they
+   are. The copy is yours, and only it shows the controls.
 2. Give it a **Name** and switch on **Use on this device**.
-3. Change what you like. The preview on the right (on a phone, below) shows a real song right away.
+3. Change what you like. The preview shows a real song right away: on a computer and a tablet beside the
+   controls, on a phone pinned to the top while the controls scroll below it.
 
 What you can set:
 
@@ -128,9 +129,12 @@ Fonts to choose from include Atkinson Hyperlegible (very legible), Literata (ser
 humanist, serif, rounded, condensed and monospace fonts.
 
 Your styles sync between your devices. Each device decides which style it uses, so the tablet on the
-stage can use *Stage* while your phone uses *Light*. **Export** saves a style as a file to share with
-others; **Import** reads one.
+stage can use *Stage* while your phone uses *Light*.
+
+**⋯ More** beside the choice of the style opens a menu: **Copy as my own style** makes another copy,
+**Export** saves the style as a file to share with others, **Import** reads such a file, and **Delete
+style** removes a style of your own. After deleting, the notice at the bottom offers **Undo**.
 
 <p align="center">
-  <img src="images/en/styles-phone.webp" width="300" alt="The style editor on a phone">
+  <img src="images/en/styles-phone.webp" width="300" alt="The style editor on a phone: the preview pinned at the top, the controls of an own style below">
 </p>

@@ -20,7 +20,8 @@
   </div>
   <div class="row">
     {#if dismissible}<button class="btn small" onclick={dismissInstall}>{t('install.later')}</button>{/if}
-    {#if install.prompt}<button class="btn small primary" onclick={promptInstall}>{t('install.button')}</button>{/if}
+    <!-- Not a main button: the page it sits on has its own main action. -->
+    {#if install.prompt}<button class="btn small" onclick={promptInstall}>{t('install.button')}</button>{/if}
   </div>
 </div>
 
@@ -34,12 +35,8 @@
   }
   .icon {
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--r);
-    background: var(--accent-soft);
+    display: flex;
+    padding-top: 1px;
     color: var(--accent);
   }
   p {

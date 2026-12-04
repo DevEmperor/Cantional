@@ -1,4 +1,4 @@
-import { BUILTIN_PROFILES, darkProfile, lightProfile, sanitizeProfile, type StyleProfile } from '@cantional/render';
+import { BUILTIN_PROFILES, darkProfile, lightProfile, printProfile, sanitizeProfile, type StyleProfile } from '@cantional/render';
 import { settings } from './settings.svelte.ts';
 import { store } from './store.svelte.ts';
 import { accentColor, isDark } from './theme.svelte.ts';
@@ -23,4 +23,13 @@ export function currentProfile(): StyleProfile {
   const id = settings.profileId;
   if (id === 'auto') return autoProfile();
   return allProfiles().find((p) => p.id === id) ?? autoProfile();
+}
+
+/**
+ * The profile for paper and PDF: the one chosen for printing (the built-in "Print" unless changed),
+ * without its page padding, because on paper the margin of the sheet is the padding.
+ */
+export function paperProfile(): StyleProfile {
+  const p = allProfiles().find((x) => x.id === settings.printProfileId) ?? printProfile();
+  return { ...p, page: { ...p.page, padding: 0 } };
 }

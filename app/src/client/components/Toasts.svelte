@@ -1,12 +1,16 @@
 <script lang="ts">
   import { dismiss, toasts } from '../lib/toasts.svelte.ts';
-  import { IconClose } from '../lib/icons.ts';
+  import { IconAlert, IconCheck, IconClose, IconTeam } from '../lib/icons.ts';
   import { t } from '../lib/i18n.svelte.ts';
 </script>
 
 <div class="toasts" role="status" aria-live="polite">
   {#each toasts as item (item.id)}
     <div class="toast {item.kind}">
+      <!-- What kind of message it is shows as a small sign in front, not as a coloured edge. -->
+      {#if item.kind === 'success'}<span class="sign"><IconCheck size={18} /></span>
+      {:else if item.kind === 'error'}<span class="sign"><IconAlert size={18} /></span>
+      {:else if item.kind === 'change'}<span class="sign"><IconTeam size={18} /></span>{/if}
       <span class="text">{item.text}</span>
       {#if item.action}
         <button
@@ -18,7 +22,7 @@
           }}>{item.action.label}</button
         >
       {/if}
-      <button type="button" class="x" aria-label={t('common.close')} onclick={() => dismiss(item.id)}><IconClose size={16} /></button>
+      <button type="button" class="x" aria-label={t('common.close')} onclick={() => dismiss(item.id)}><IconClose size={18} /></button>
     </div>
   {/each}
 </div>
@@ -45,27 +49,32 @@
     display: flex;
     align-items: center;
     gap: var(--s3);
-    padding: 12px 10px 12px 16px;
+    padding: 4px 4px 4px 16px;
     border-radius: var(--r);
     background: #232327;
     color: #f1f1f3;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     font-size: 0.95rem;
     line-height: 1.35;
-    border-left: 4px solid #76767f;
     animation: in var(--mid) ease-out;
   }
-  .toast.change {
-    border-left-color: #e8b04a;
+  .sign {
+    flex: none;
+    display: flex;
+    color: #a1a1aa;
   }
-  .toast.error {
-    border-left-color: #f07467;
+  .toast.change .sign {
+    color: #e8b04a;
   }
-  .toast.success {
-    border-left-color: #4cb48b;
+  .toast.error .sign {
+    color: #f58a7e;
+  }
+  .toast.success .sign {
+    color: #5cc79b;
   }
   .text {
     flex: 1;
+    padding: 8px 0;
   }
   .act {
     border: 0;
@@ -75,17 +84,27 @@
     text-underline-offset: 3px;
     font-weight: 700;
     cursor: pointer;
-    padding: 6px 8px;
+    min-height: 40px;
+    padding: 0 8px;
     border-radius: 6px;
   }
+  /* As large as a finger needs, though the cross itself stays small. */
   .x {
+    flex: none;
     border: 0;
+    border-radius: var(--r-sm);
     background: transparent;
     color: inherit;
-    opacity: 0.6;
+    opacity: 0.7;
     cursor: pointer;
-    display: inline-flex;
-    padding: 0.3rem;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+  .x:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
   }
   @keyframes in {
     from {

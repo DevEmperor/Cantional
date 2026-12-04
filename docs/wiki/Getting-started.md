@@ -16,12 +16,12 @@ Until you have confirmed your address, Cantional shows the page **Confirm your e
 
 - **I have confirmed it** checks again after you have opened the link.
 - **Send e-mail again** sends a new link. Look in your spam folder too.
-- **Address misspelled?** lets you correct the address; the link then goes to the new one.
+- **Address misspelled?** lets you correct the address, the link then goes to the new one.
 
-Anything you create on this device in the meantime is synced as soon as your address is confirmed.
+As soon as the address is confirmed, you continue on the start page.
 
-**Forgot your password?** On the sign-in page choose **Forgot password?**. You receive a link that is
-valid for one hour.
+**Forgot your password?** On the sign-in page choose **Forgot password?**, enter your e-mail address and
+press **Send link**. You receive a link that is valid for one hour and lets you set a new password.
 
 <br clear="right">
 
@@ -61,11 +61,15 @@ Cantional to the home screen does the same. You find the state at any time under
 - how many songs and sets are stored on this device,
 - **Next service**: the next set with date, time, place and its songs. **Play** starts it straight away,
   a tap on the set opens it for planning. **New set** creates one.
-- further upcoming sets below it,
+- under **After that**, the further upcoming sets,
 - **Recently changed**: the songs that were changed last, with **Import** and **New song**.
 
-When you are new, the start page shows three steps instead: **Import songs**, **Create a set for the
-service** and **Invite your team**, with a link to this guide.
+When Cantional has something to tell you (install the app, move items from this device into your
+account, create a team), a notice on the start page says so, always one at a time.
+
+When you are new, the start page instead explains in one sentence what Cantional is for and names three
+steps: **Import songs**, **Create a set for the service** and **Invite your team**, with a link to this
+guide.
 
 <br clear="right">
 
@@ -73,7 +77,7 @@ service** and **Invite your team**, with a link to this guide.
 
 | On a phone | On a tablet or computer |
 | --- | --- |
-| The tab bar at the bottom: **Home**, **Songs**, **Sets**, **Team**, **Settings** | The same in the sidebar on the left, plus **Help** (this guide) and the sync state at the bottom |
+| The tab bar at the bottom: **Home**, **Songs**, **Sets**, **Team**, **Settings** (on very narrow phones the icons alone). The cloud at the right of the greeting on the start page shows the sync state | The same in the sidebar on the left, plus **Help** (this guide) and the sync state at the bottom |
 
 <p align="center">
   <img src="images/en/home.webp" width="760" alt="The start page on a tablet with the sidebar: Home, Songs, Sets, Team, Settings, Help and In sync">

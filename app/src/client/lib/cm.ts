@@ -103,7 +103,7 @@ const theme = EditorView.theme({
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': { backgroundColor: 'rgba(217, 58, 58, 0.22) !important' },
   '.cm-chord': { color: 'var(--accent)', fontWeight: '700' },
   '.cm-directive': { color: 'var(--muted)' },
-  '.cm-dname': { color: '#2f6fe4', fontWeight: '600' },
+  '.cm-dname': { color: 'var(--code-name)', fontWeight: '600' },
   '.cm-remark': { color: 'var(--muted)', fontStyle: 'italic' },
   '.cm-section': { backgroundColor: 'var(--surface-2)' },
 });

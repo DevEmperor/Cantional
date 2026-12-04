@@ -34,7 +34,7 @@ funktioniert alles auch dann, wenn das WLAN in der Kirche streikt.
 | [Lieder ansehen](Lieder-ansehen) | Die Liedansicht, Blättern, Wischen, Pedale, Vollbild, die Ablaufkarte |
 | [Tonart und Capo](Tonart-und-Capo) | Transponieren, Capo mit Vorschlag, Akkordschreibweisen, vereinfachte Akkorde |
 | [Darstellung und Stile](Darstellung-und-Stile) | Schriftgröße, Seiten oder Scrollen, nur Text, Ablauf, Übersetzungen, Hinweise für Instrumente, Stile |
-| [Anmerkungen](Anmerkungen) | Zeichnen, markieren und schreiben im Lied, für dich oder fürs Team |
+| [Notizen](Notizen) | Zeichnen, markieren und schreiben im Lied, für dich oder fürs Team |
 | [Metronom](Metronom) | Tempo, Tempo tippen, Taktarten, Einzählen, lautloser Modus |
 | [Lieder bearbeiten](Lieder-bearbeiten) | Der Editor, Abschnitte, Akkorde, Quelle transponieren, Versionen, Duplizieren, Löschen |
 | [Das Cantio-Format](Das-Cantio-Format) | Wie Lieder geschrieben werden: Akkorde, Abschnitte, Ablauf, Übersetzungen, Hinweise |
@@ -51,9 +51,9 @@ funktioniert alles auch dann, wenn das WLAN in der Kirche streikt.
   bestimmen den Ablauf: [Lieder importieren](Lieder-importieren), [Sets planen](Sets-planen),
   [Teams und Rollen](Teams-und-Rollen).
 - **Musiker und Sänger** öffnen am Sonntag das Set, wählen Capo und Schreibweise, machen sich das Lied
-  gut lesbar und schreiben eigene Anmerkungen hinein: [Lieder ansehen](Lieder-ansehen),
+  gut lesbar und schreiben eigene Notizen hinein: [Lieder ansehen](Lieder-ansehen),
   [Tonart und Capo](Tonart-und-Capo), [Darstellung und Stile](Darstellung-und-Stile),
-  [Anmerkungen](Anmerkungen).
+  [Notizen](Notizen).
 - **Technik** sieht die Hinweise für „Technik“ und den Ablauf auf einen Blick:
   [Darstellung und Stile](Darstellung-und-Stile).
 

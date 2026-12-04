@@ -2,8 +2,10 @@
   import { foldText } from '@cantional/cantio';
   import type { SongData } from '@cantional/sync';
   import { t, tn } from '../lib/i18n.svelte.ts';
-  import { IconPlus, IconRestore, IconSearch, IconTrash, IconUpload } from '../lib/icons.ts';
+  import { IconBack, IconCheck, IconDisplay, IconPlus, IconRestore, IconSearch, IconTrash, IconUpload } from '../lib/icons.ts';
+  import Sheet from '../components/Sheet.svelte';
   import { navigate, route } from '../lib/router.svelte.ts';
+  import { settings } from '../lib/settings.svelte.ts';
   import { createSong, newSongText } from '../lib/songs.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { ALL_ROOMS, LOCAL_ROOM, store, type LocalEntity } from '../lib/store.svelte.ts';
@@ -13,6 +15,13 @@
   let query = $state('');
   let sort = $state<'title' | 'recent' | 'key'>('title');
   let showTrash = $state(false);
+  /** Phones: sorting and the trash sit in a small menu beside the search, not in a row of their own. */
+  let menuOpen = $state(false);
+  const SORTS = [
+    ['title', 'library.sortTitle'],
+    ['recent', 'library.sortRecent'],
+    ['key', 'library.sortKey'],
+  ] as const;
   let importOpen = $state(route.search.get('import') === '1');
   let dropped = $state<File[] | null>(null);
   let dragging = $state(false);
@@ -60,11 +69,19 @@
     else list.sort((a, b) => title(a).localeCompare(title(b), undefined, { sensitivity: 'base' }));
     return list;
   });
+  /** Nothing in this library at all (not merely nothing found): then there is nothing to search or sort. */
+  const blank = $derived(!songs.length && !query && !showTrash);
+  /** Deleted songs of the libraries shown, so an empty library can still say that its trash is not. */
+  const trashCount = $derived.by(() => {
+    store.version;
+    return all ? new Set(store.rooms.flatMap((r) => store.list<SongData>(r.id, 'song', { deleted: true }).map((e) => e.id))).size : store.list<SongData>(room, 'song', { deleted: true }).length;
+  });
 
   // Rows of the index: letter headings (like the register of a hymnal) between songs.
   type Row = { kind: 'head'; label: string } | { kind: 'song'; e: LocalEntity<SongData> };
-  const HEAD = 44;
-  const SONG = 64;
+  // Row heights grow with the size chosen for the controls, like the text in them.
+  const HEAD = $derived(Math.round(44 * settings.uiScale));
+  const SONG = $derived(Math.round(64 * settings.uiScale));
   const rows = $derived.by((): Row[] => {
     if (showTrash || query || sort === 'recent') return songs.map((e) => ({ kind: 'song', e }));
     const out: Row[] = [];
@@ -109,6 +126,13 @@
   function newSong() {
     navigate(`/song/${target}/${createSong(target, newSongText(), undefined, true)}/edit`);
   }
+
+  function openTrash() {
+    menuOpen = false;
+    // The trash has no search field: a search left over from the list would filter it unseen.
+    query = '';
+    showTrash = true;
+  }
 </script>
 
 <svelte:window bind:scrollY bind:innerHeight={viewH} />
@@ -133,7 +157,8 @@
   }}
 >
   <header class="page-head">
-    <h1>{showTrash ? t('library.trash') : t('nav.songs')}</h1>
+    <!-- The number of songs beside the title, so it needs no line of its own above the list. -->
+    <h1>{showTrash ? t('library.trash') : t('nav.songs')}{#if songs.length || query}<span class="total" aria-label={tn('library.count', songs.length)}>{songs.length}</span>{/if}</h1>
     {#if canWrite && !showTrash}
       <div class="actions">
         <!-- On phones only the icon, so the title and both buttons share one line on every list. -->
@@ -143,44 +168,52 @@
     {/if}
   </header>
 
-  <RoomChips bind:value={store.activeRoom} all />
+  {#if showTrash}
+    <button class="text-link" onclick={() => (showTrash = false)}><IconBack size={18} />{t('library.backToSongs')}</button>
+    {#if songs.length}<p class="hint trash-hint">{t('library.trashHint')}</p>{/if}
+  {:else}
+    <RoomChips bind:value={store.activeRoom} all />
 
-  <div class="tools">
-    <label class="search">
-      <IconSearch size={18} />
-      <input type="search" class="input" bind:value={query} placeholder={t('library.search')} aria-label={t('library.search')} />
-    </label>
-    <select class="input sort" bind:value={sort} aria-label={t('library.sort')}>
-      <option value="title">{t('library.sortTitle')}</option>
-      <option value="recent">{t('library.sortRecent')}</option>
-      <option value="key">{t('library.sortKey')}</option>
-    </select>
-    <button class="btn trash" class:on={showTrash} onclick={() => (showTrash = !showTrash)} aria-pressed={showTrash}>
-      <IconTrash size={18} /><span>{showTrash ? t('library.backToSongs') : t('library.trash')}</span>
-    </button>
-  </div>
-
-  <p class="count muted small">
-    {tn('library.count', songs.length)}{#if room === LOCAL_ROOM}<span class="tag">{t('library.deviceHint')}</span>{/if}
-  </p>
+    <!-- An empty library has nothing to search or sort: its trash, if there is something in it, is linked under the empty box. -->
+    {#if !blank}
+      <div class="tools">
+        <label class="search">
+          <IconSearch size={18} />
+          <input type="search" class="input" bind:value={query} placeholder={t('library.search')} aria-label={t('library.search')} />
+        </label>
+        <select class="input sort wide-only" bind:value={sort} aria-label={t('library.sort')}>
+          {#each SORTS as [id, label]}<option value={id}>{t(label)}</option>{/each}
+        </select>
+        <button class="btn wide-only" onclick={openTrash}><IconTrash size={18} />{t('library.trash')}</button>
+        <button class="icon-btn phone-only" onclick={() => (menuOpen = true)} aria-label={t('library.sortAndTrash')} title={t('library.sortAndTrash')}><IconDisplay size={20} /></button>
+      </div>
+    {:else}
+      <div class="tools-gap"></div>
+    {/if}
+    {#if room === LOCAL_ROOM && store.user}<p class="hint device-hint">{t('library.deviceNote')}</p>{/if}
+  {/if}
 
   {#if rows.length}
-    <ul class="index" bind:this={listEl} style:height="{offsets[rows.length]}px">
+    <ul class="index" class:all bind:this={listEl} style:height="{offsets[rows.length]}px" style:--row="{SONG}px" style:--head="{HEAD}px">
       {#each rows.slice(first, last) as r, i (r.kind === 'head' ? 'h' + r.label : r.e.id)}
         <li style:top="{offsets[first + i]}px" class={r.kind}>
           {#if r.kind === 'head'}
             <span class="letter">{r.label}</span>
           {:else if showTrash}
             <div class="list-row">
-              <span class="grow"><span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span></span>
-              {#if all}<span class="lib">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
+              <span class="grow">
+                <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
+                {#if all}<span class="sub">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
+              </span>
               <button class="btn small" onclick={() => store.restore(r.e.room, 'song', r.e.id)}><IconRestore size={16} />{t('library.restore')}</button>
             </div>
           {:else}
+            {@const who = r.e.meta?.artist || r.e.meta?.firstLine || ''}
             <a class="list-row" href={`/song/${r.e.room}/${r.e.id}`}>
               <span class="grow">
                 <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
-                <span class="sub">{r.e.meta?.artist || r.e.meta?.firstLine || ''}</span>
+                <!-- With "All" on a phone the library stands here instead of beside the title, which it would squeeze. -->
+                <span class="sub"><span class="who">{who}</span>{#if all}<span class="lib-under">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}</span>
               </span>
               {#if all}<span class="lib">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
               {#if r.e.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}
@@ -196,32 +229,64 @@
         <h2>{t('library.noMatch')}</h2>
         <p>{t('library.noMatchHint')}</p>
       {:else if showTrash}
-        <h2>{t('library.trashEmptyTitle')}</h2>
         <p>{t('library.trashEmpty')}</p>
-      {:else}
+      {:else if canWrite}
         <h2>{t('library.emptyTitle')}</h2>
+        <p>{t('library.emptyHint')}</p>
+        <div class="row"><button class="btn" onclick={() => (importOpen = true)}><IconUpload size={18} />{t('library.import')}</button></div>
+      {:else}
         <p>{t('library.empty')}</p>
-        {#if canWrite}
-          <div class="row">
-            <button class="btn primary" onclick={() => (importOpen = true)}><IconUpload size={18} />{t('library.import')}</button>
-            <button class="btn" onclick={newSong}><IconPlus size={18} />{t('library.newSong')}</button>
-          </div>
-        {/if}
       {/if}
     </div>
+    {#if blank && trashCount}<button class="text-link" onclick={openTrash}><IconTrash size={18} />{t('library.trashWith', { n: trashCount })}</button>{/if}
   {/if}
 
   {#if dragging}<div class="dropmask">{t('import.dropHere')}</div>{/if}
 </div>
 
+<Sheet bind:open={menuOpen} title={t('library.sort')}>
+  <ul class="list menu">
+    {#each SORTS as [id, label]}
+      <li>
+        <button class="list-row" aria-pressed={sort === id} onclick={() => { sort = id; menuOpen = false; }}>
+          <span class="grow">{t(label)}</span>{#if sort === id}<IconCheck size={18} />{/if}
+        </button>
+      </li>
+    {/each}
+    <li class="apart"><button class="list-row" onclick={openTrash}><IconTrash size={18} />{t('library.trash')}</button></li>
+  </ul>
+</Sheet>
+
 <ImportSheet bind:open={importOpen} room={target} bind:files={dropped} />
 
 <style>
+  .total {
+    margin-left: 0.45em;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
   .tools {
     display: flex;
     gap: var(--s2);
     align-items: center;
-    margin: var(--s4) 0 var(--s2);
+    margin: var(--s4) 0 var(--s3);
+  }
+  .tools-gap {
+    height: var(--s4);
+  }
+  .empty + .text-link {
+    margin-top: var(--s2);
+  }
+  .trash-hint,
+  .device-hint {
+    margin: 0 0 var(--s3);
+  }
+  .phone-only {
+    display: none;
   }
   .search {
     position: relative;
@@ -243,17 +308,6 @@
     width: auto;
     flex: none;
   }
-  .trash.on {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .count {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    margin: var(--s3) 0 var(--s2);
-  }
   .index {
     list-style: none;
     margin: 0;
@@ -267,11 +321,11 @@
   }
   /* A little air above and below, so the highlight of a row never touches the letter line. */
   .index > li.song {
-    height: 64px;
+    height: var(--row);
     padding: 3px 0;
   }
   .index > li.head {
-    height: 44px;
+    height: var(--head);
     display: flex;
     align-items: flex-end;
     padding: 0 var(--s3) 6px;
@@ -310,6 +364,21 @@
     color: var(--muted);
     font-size: 0.8rem;
   }
+  .lib-under {
+    display: none;
+  }
+  /* Background stays with the global button.list-row rules, so hovering shows the row. */
+  .menu .list-row {
+    font-weight: 600;
+  }
+  .menu .list-row[aria-pressed='true'] {
+    color: var(--accent);
+  }
+  .menu .apart {
+    margin-top: var(--s2);
+    padding-top: var(--s2);
+    border-top: 1px solid var(--border);
+  }
   .dropmask {
     position: fixed;
     inset: 0;
@@ -323,17 +392,18 @@
     pointer-events: none;
   }
   @media (max-width: 600px) {
-    .tools {
-      flex-wrap: wrap;
-    }
-    .search {
-      flex-basis: 100%;
-    }
-    .sort {
-      flex: 1;
-    }
-    .trash span {
+    .wide-only {
       display: none;
+    }
+    .phone-only {
+      display: inline-flex;
+    }
+    .all .lib,
+    .all .who {
+      display: none;
+    }
+    .all .lib-under {
+      display: inline;
     }
   }
 </style>

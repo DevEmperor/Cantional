@@ -13,8 +13,9 @@
   } from '@cantional/render';
   import sample from '../../../../spec/examples/grosser-gott.cantio?raw';
   import ColorPicker from '../components/ColorPicker.svelte';
+  import Sheet from '../components/Sheet.svelte';
   import { t } from '../lib/i18n.svelte.ts';
-  import { IconBack, IconCopy, IconDownload, IconTrash, IconUpload } from '../lib/icons.ts';
+  import { IconBack, IconCopy, IconDownload, IconMore, IconTrash, IconUpload } from '../lib/icons.ts';
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -59,10 +60,30 @@
 
   function remove() {
     if (p.builtin) return;
-    store.remove(store.prefRoom, 'profile', p.id);
-    if (settings.profileId === p.id) settings.profileId = 'auto';
+    persist.flush();
+    const { id, name } = p;
+    const used = settings.profileId === id;
+    const printed = settings.printProfileId === id;
+    store.remove(store.prefRoom, 'profile', id);
+    if (used) settings.profileId = 'auto';
+    if (printed) settings.printProfileId = 'print';
     select('light');
+    // A style is hours of fiddling: like songs and notes, it can be brought back right away.
+    toast(t('style.deleted', { name }), 'info', {
+      ms: 8000,
+      action: {
+        label: t('common.undo'),
+        run: () => {
+          store.restore(store.prefRoom, 'profile', id);
+          if (used) settings.profileId = id;
+          if (printed) settings.printProfileId = id;
+          select(id);
+        },
+      },
+    });
   }
+
+  let menuOpen = $state(false);
 
   function exportProfile() {
     const { builtin: _, ...data } = $state.snapshot(p) as StyleProfile;
@@ -124,17 +145,18 @@
 {#snippet elementEditor(el: ElementStyle)}
   <label class="switch"><span class="text">{t('style.visible')}</span><input type="checkbox" bind:checked={el.visible} disabled={!editable} /></label>
   <div class="el-grid">
-    <label class="field"><span>{t('style.font')}</span>
+    <!-- Font names are long: the choice takes the full width, so none is cut off. -->
+    <label class="field full"><span>{t('style.font')}</span>
       <select class="input" bind:value={el.font} disabled={!editable}>
         {#each Object.keys(FONTS) as f}<option value={f}>{t('font.' + f)}</option>{/each}
       </select>
     </label>
-    <label class="field"><span>{t('style.weight')}</span>
+    <label class="range"><span class="range-head"><span>{t('style.size')}</span><span class="val">{Math.round(el.size * 100)} %</span></span><input type="range" min="0.5" max="2.2" step="0.05" bind:value={el.size} disabled={!editable} /></label>
+    <label class="field full"><span>{t('style.weight')}</span>
       <select class="input" bind:value={el.weight} disabled={!editable}>
         <option value={400}>{t('style.normal')}</option><option value={600}>{t('style.semibold')}</option><option value={700}>{t('style.bold')}</option><option value={800}>{t('style.heavy')}</option>
       </select>
     </label>
-    <label class="range"><span class="range-head"><span>{t('style.size')}</span><span class="val">{Math.round(el.size * 100)} %</span></span><input type="range" min="0.5" max="2.2" step="0.05" bind:value={el.size} disabled={!editable} /></label>
     {@render colorField(t('style.color'), el.color, (v) => (el.color = v), p.page.color)}
     {@render colorField(t('style.background'), el.background, (v) => (el.background = v), '#ffee99')}
   </div>
@@ -145,42 +167,42 @@
 {/snippet}
 
 <div class="wrap">
-  <div class="controls">
-    <header class="head">
-      <button class="icon-btn" onclick={() => back('/settings')} aria-label={t('common.back')}><IconBack size={22} /></button>
-      <h1 class="grow">{t('style.title')}</h1>
-    </header>
+  <header class="head">
+    <button class="icon-btn" onclick={() => back('/settings')} aria-label={t('common.back')}><IconBack size={22} /></button>
+    <h1 class="grow">{t('style.title')}</h1>
+  </header>
 
+  <!-- Before the controls: on phones the preview stays pinned at the top while the controls scroll under it. -->
+  <div class="preview ct ct-style-prev" aria-label={t('style.preview')}>{@html preview}</div>
+
+  <div class="controls">
     <div class="row picker">
       <select class="input grow" value={p.id} onchange={(e) => select((e.currentTarget as HTMLSelectElement).value)} aria-label={t('display.profile')}>
         {#each profiles as x (x.id)}<option value={x.id}>{x.builtin ? t('profile.' + x.id) : x.name}</option>{/each}
       </select>
-      <button class="icon-btn" onclick={copy} title={t('style.duplicate')} aria-label={t('style.duplicate')}><IconCopy size={18} /></button>
-      <button class="icon-btn" onclick={exportProfile} title={t('style.export')} aria-label={t('style.export')}><IconDownload size={18} /></button>
-      <button class="icon-btn" onclick={() => fileInput?.click()} title={t('style.import')} aria-label={t('style.import')}><IconUpload size={18} /></button>
-      {#if editable}<button class="icon-btn" onclick={remove} title={t('common.delete')} aria-label={t('common.delete')}><IconTrash size={18} /></button>{/if}
+      <button class="icon-btn" onclick={() => (menuOpen = true)} title={t('common.more')} aria-label={t('common.more')}><IconMore size={22} /></button>
       <input type="file" accept=".json,application/json" hidden bind:this={fileInput} onchange={(e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; if (f) void importProfile(f); }} />
     </div>
-
-    {#if !editable}
-      <div class="notice builtin">
-        <p>{t('style.builtinHint')}</p>
-        <button class="btn small primary" onclick={copy}>{t('style.duplicate')}</button>
-      </div>
-    {:else}
-      <label class="field"><span>{t('style.name')}</span><input class="input" bind:value={p.name} maxlength="60" /></label>
-    {/if}
     <label class="switch use"><span class="text">{t('style.useOnDevice')}</span><input type="checkbox" checked={settings.profileId === p.id} onchange={(e) => (settings.profileId = (e.currentTarget as HTMLInputElement).checked ? p.id : 'auto')} /></label>
 
-    <details open>
+    {#if !editable}
+      <!-- A built-in style has nothing to set: instead of a long list of greyed-out controls, one way on. -->
+      <div class="builtin">
+        <p>{t('style.builtinHint')}</p>
+        <button class="btn primary" onclick={copy}><IconCopy size={18} />{t('style.customize')}</button>
+      </div>
+    {:else}
+    <label class="field name"><span>{t('style.name')}</span><input class="input" bind:value={p.name} maxlength="60" /></label>
+
+    <details class="fold" open>
       <summary>{t('style.page')}</summary>
       <div class="el-grid">
         {@render colorField(t('style.background'), p.page.background, (v) => (p.page.background = v || '#ffffff'), '#ffffff')}
         {@render colorField(t('style.color'), p.page.color, (v) => (p.page.color = v || '#1d1a1f'), '#1d1a1f')}
-        <label class="field"><span>{t('style.font')}</span>
+        <label class="field full"><span>{t('style.font')}</span>
           <select class="input" bind:value={p.page.font} disabled={!editable}>{#each Object.keys(FONTS) as f}<option value={f as FontId}>{t('font.' + f)}</option>{/each}</select>
         </label>
-        <label class="field"><span>{t('style.columns')}</span>
+        <label class="field full"><span>{t('style.columns')}</span>
           <select class="input" bind:value={p.page.columns} disabled={!editable}>
             <option value={0}>{t('style.columnsAuto')}</option><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
           </select>
@@ -196,7 +218,7 @@
     </details>
 
     {#each elements as [k, label]}
-      <details>
+      <details class="fold">
         <summary>{t(label)}</summary>
         {#if k === 'label'}
           <label class="field"><span>{t('style.labelMode')}</span>
@@ -212,7 +234,7 @@
       </details>
     {/each}
 
-    <details>
+    <details class="fold">
       <summary>{t('style.sections')}</summary>
       {#each STYLED_SECTIONS as s}
         <div class="sec-row">
@@ -225,10 +247,18 @@
         </div>
       {/each}
     </details>
+    {/if}
   </div>
-
-  <div class="preview ct ct-style-prev" aria-label={t('style.preview')}>{@html preview}</div>
 </div>
+
+<Sheet bind:open={menuOpen} title={p.builtin ? t('profile.' + p.id) : p.name}>
+  <ul class="list menu">
+    <li><button class="list-row" onclick={() => { menuOpen = false; copy(); }}><IconCopy size={18} />{t('style.duplicate')}</button></li>
+    <li><button class="list-row" onclick={() => { menuOpen = false; exportProfile(); }}><IconDownload size={18} />{t('style.export')}</button></li>
+    <li><button class="list-row" onclick={() => { menuOpen = false; fileInput?.click(); }}><IconUpload size={18} />{t('style.import')}</button></li>
+    {#if editable}<li><button class="list-row danger" onclick={() => { menuOpen = false; remove(); }}><IconTrash size={18} />{t('style.delete')}</button></li>{/if}
+  </ul>
+</Sheet>
 
 <ColorPicker
   bind:open={() => !!picking, (o) => { if (!o) picking = null; }}
@@ -238,67 +268,90 @@
 />
 
 <style>
+  /* Phones: title, then the preview pinned to the top edge, then the controls, which scroll under it. */
   .wrap {
-    display: grid;
-    grid-template-columns: 1fr;
     min-height: 100vh;
-  }
-  @media (min-width: 720px) {
-    .wrap {
-      grid-template-columns: minmax(300px, 400px) 1fr;
-    }
-    .controls {
-      height: 100vh;
-      overflow-y: auto;
-      position: sticky;
-      top: 0;
-    }
-    .preview {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow: auto;
-    }
-  }
-  .controls {
-    padding: var(--s4) var(--s4) var(--s7);
-    border-right: 1px solid var(--border);
     background: var(--surface);
-  }
-  @media (min-width: 720px) {
-    .controls {
-      padding: var(--s5) var(--s5) var(--s7);
-    }
   }
   .head {
     display: flex;
     align-items: center;
     gap: var(--s2);
-    margin: calc(-1 * var(--s2)) 0 var(--s4) calc(-1 * var(--s2));
+    padding: var(--s2) var(--s4) var(--s2) var(--s2);
   }
   .head h1 {
     margin: 0;
     font-size: 1.4rem;
   }
+  .preview {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 38vh;
+    overflow: auto;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .controls {
+    padding: var(--s4) var(--s4) var(--s7);
+  }
+  /* Wider screens: the controls in a column of their own at the left, the preview fills the rest. */
+  @media (min-width: 720px) {
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(300px, 400px) 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100vh;
+    }
+    .head {
+      grid-column: 1;
+      grid-row: 1;
+      padding: var(--s4) var(--s5) var(--s2) var(--s3);
+      border-right: 1px solid var(--border);
+    }
+    .controls {
+      grid-column: 1;
+      grid-row: 2;
+      overflow-y: auto;
+      padding: var(--s3) var(--s5) var(--s7);
+      border-right: 1px solid var(--border);
+    }
+    .preview {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      position: static;
+      height: auto;
+      border: 0;
+    }
+  }
   .picker {
     flex-wrap: nowrap;
     gap: var(--s1);
-    margin-bottom: var(--s4);
-  }
-  .picker select {
-    margin-right: var(--s1);
   }
   .builtin {
     display: grid;
     justify-items: start;
     gap: var(--s3);
-    padding: var(--s4);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
   }
   .builtin p {
     margin: 0;
+    color: var(--muted);
   }
   .use {
     margin-bottom: var(--s2);
+  }
+  .name {
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
+  }
+  /* Background stays with the global button.list-row rules, so hovering shows the row. */
+  .menu .list-row {
+    font-weight: 600;
+  }
+  .menu .danger {
+    color: var(--danger);
   }
   details {
     border-top: 1px solid var(--border);
@@ -307,9 +360,7 @@
     padding-bottom: var(--s4);
   }
   summary {
-    cursor: pointer;
-    font-weight: 700;
-    padding: var(--s4) 0;
+    padding: var(--s1) 0;
   }
   details > .field {
     margin-top: var(--s1);
@@ -322,6 +373,9 @@
   }
   .el-grid .field {
     margin: 0;
+  }
+  .el-grid .full {
+    grid-column: 1 / -1;
   }
   details > .switch {
     margin-top: var(--s2);
@@ -423,8 +477,5 @@
   }
   .sec-row h3 {
     margin-bottom: var(--s3);
-  }
-  .preview {
-    min-height: 60vh;
   }
 </style>

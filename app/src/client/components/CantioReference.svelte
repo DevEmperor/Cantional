@@ -82,7 +82,7 @@
   }
   /* The same colours as in the editor. */
   .directive {
-    color: #2f6fe4;
+    color: var(--code-name);
     font-weight: 600;
   }
   .chord {

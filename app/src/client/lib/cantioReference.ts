@@ -19,12 +19,12 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     en: 'Song details',
     items: [
       { code: '{title: Herr aller Zeit}', de: 'Titel des Liedes', en: 'Title of the song' },
-      { code: '{artist: …}', de: 'Interpret; ebenso {composer: …}, {lyricist: …}, {copyright: …}', en: 'Performer; likewise {composer: …}, {lyricist: …}, {copyright: …}' },
-      { code: '{key: C}', de: 'Originaltonart, nötig zum Transponieren; Moll als Am', en: 'Original key, needed for transposing; minor as Am' },
+      { code: '{artist: …}', de: 'Interpret. Ebenso {composer: …}, {lyricist: …}, {copyright: …}', en: 'Performer. Likewise {composer: …}, {lyricist: …}, {copyright: …}' },
+      { code: '{key: C}', de: 'Originaltonart, nötig zum Transponieren. Moll schreibst du als Am', en: 'Original key, needed for transposing. Write minor as Am' },
       { code: '{tempo: 80}', de: 'Tempo in Schlägen pro Minute, für das Metronom', en: 'Tempo in beats per minute, for the metronome' },
-      { code: '{time: 3/4}', de: 'Taktart; {time: 7/8:2+2+3} legt auch die Betonung fest', en: 'Time signature; {time: 7/8:2+2+3} also sets the accents' },
+      { code: '{time: 3/4}', de: 'Taktart. {time: 7/8:2+2+3} legt auch die Betonung fest', en: 'Time signature. {time: 7/8:2+2+3} also sets the accents' },
       { code: '{ccli: 7191478}', de: 'CCLI-Liednummer', en: 'CCLI song number' },
-      { code: '{meta: scripture Ps 96,1-3}', de: 'Bibelstelle; ebenso {meta: theme …}, {meta: language de}', en: 'Bible reference; likewise {meta: theme …}, {meta: language de}' },
+      { code: '{meta: scripture Ps 96,1-3}', de: 'Bibelstelle. Ebenso {meta: theme …}, {meta: language de}', en: 'Bible reference. Likewise {meta: theme …}, {meta: language de}' },
     ],
   },
   {
@@ -32,7 +32,7 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     en: 'Chords',
     items: [
       { code: '[C]Wenn die [Am]Welt auch tobt', de: 'Akkord in eckigen Klammern direkt vor der Silbe, über der er steht', en: 'Chord in square brackets right before the syllable it stands above' },
-      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen; der Akkord ist der erste Schlag, jeder weitere ein Punkt (C •, F • • •), zum Mitzählen', en: 'Length in beats; the chord is the first beat, every further one a dot (C •, F • • •), for counting' },
+      { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen. Der Akkord ist der erste Schlag, jeder weitere ein Punkt (C •, F • • •), zum Mitzählen', en: 'Length in beats. The chord is the first beat, every further one a dot (C •, F • • •), for counting' },
       { code: '[|] [C] [Am] [|] [F] [G] [|]', de: 'Taktstriche in einer Akkordzeile (Intro, Zwischenspiel)', en: 'Bar lines in a chord line (intro, interlude)' },
       { code: '[(G)]', de: 'Optionaler Akkord, in Klammern angezeigt', en: 'Optional chord, shown in brackets' },
       { code: '[*Coda]', de: 'Hinweis in der Akkordzeile, wird nie transponiert', en: 'Note in the chord row, never transposed' },
@@ -44,7 +44,7 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     de: 'Abschnitte',
     en: 'Sections',
     items: [
-      { code: '{start_of_verse: Strophe 1}\n…\n{end_of_verse}', de: 'Eine Strophe; ebenso intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp', en: 'A verse; likewise intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp' },
+      { code: '{start_of_verse: Strophe 1}\n…\n{end_of_verse}', de: 'Eine Strophe. Ebenso intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp', en: 'A verse. Likewise intro, prechorus, chorus, bridge, interlude, instrumental, outro, tag, vamp' },
       { code: '{start_of_chorus}\n…\n{end_of_chorus}', de: 'Der Refrain', en: 'The chorus' },
       { code: '{chorus}', de: 'Den letzten Refrain hier wiederholen', en: 'Repeat the last chorus here' },
       { code: '{start_of_verse id=V2 label="Strophe 2" energy=4}', de: 'Eigene Kennung, Beschriftung und Stärke (1 leise bis 5 volle Band, als Balken hinter dem Namen)', en: 'Own id, label and strength (1 quiet to 5 full band, shown as bars after the name)' },
@@ -56,15 +56,15 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     de: 'Ablauf',
     en: 'Song order',
     items: [
-      { code: '{flow: I V1 C V2 C B C*2}', de: 'Der übliche Ablauf aus den Kennungen der Abschnitte; *2 wiederholt. Die deutschen Kürzel der Ablaufkarte gehen auch: {flow: I S1 R S2 R B R*2}', en: 'The usual order, from the ids of the sections; *2 repeats' },
-      { code: '{flow-kurz: V1 C B C}', de: 'Ein benannter anderer Ablauf, wählbar unter Darstellung → Ablauf', en: 'A named alternative order, chosen under Display → Order' },
+      { code: '{flow: I V1 C V2 C B C*2}', de: 'Der übliche Ablauf aus den Kennungen der Abschnitte, *2 wiederholt. Die deutschen Kürzel der Ablaufkarte gehen auch: {flow: I S1 R S2 R B R*2}', en: 'The usual order, from the ids of the sections, *2 repeats' },
+      { code: '{flow-kurz: V1 C B C}', de: 'Ein benannter anderer Ablauf, wählbar in der Darstellung unter „Ablauf“', en: 'A named alternative order, chosen in Display under “Order”' },
     ],
   },
   {
     de: 'Übersetzungen',
     en: 'Translations',
     items: [
-      { code: '{start_of_verse-en id=V1}\n…\n{end_of_verse-en}', de: 'Englische Übersetzung von Strophe V1; wählbar unter Darstellung → Sprache', en: 'English translation of verse V1; chosen under Display → Language' },
+      { code: '{start_of_verse-en id=V1}\n…\n{end_of_verse-en}', de: 'Englische Übersetzung von Strophe V1, wählbar in der Darstellung unter „Sprache“', en: 'English translation of verse V1, chosen in Display under “Language”' },
     ],
   },
   {
@@ -73,8 +73,8 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     items: [
       { code: '{cue-drums: nur Becken}', de: 'Hinweis für ein Instrument: drums, bass, guitar, keys, vocals, tech', en: 'Cue for one instrument: drums, bass, guitar, keys, vocals, tech' },
       { code: '{voice: Frauen}', de: 'Wer die nächsten Zeilen singt, bis {voice}', en: 'Who sings the next lines, until {voice}' },
-      { code: '{dynamics: p nur Klavier}', de: 'Dynamik ab hier: ppp bis fff mit kleinen Balken, dahinter ein Hinweis; kurz {dyn: …}', en: 'Dynamics from here on: ppp to fff with small bars, then a note; short {dyn: …}' },
-      { code: '{dynamics: mf < ff Band baut auf}', de: 'Lauter werden (< oder cresc.) bis ff, als Gabel wie in Noten; leiser mit > oder dim.', en: 'Getting louder (< or cresc.) up to ff, drawn as a hairpin; softer with > or dim.' },
+      { code: '{dynamics: p nur Klavier}', de: 'Dynamik ab hier: ppp bis fff mit kleinen Balken, dahinter ein Hinweis. Kurz {dyn: …}', en: 'Dynamics from here on: ppp to fff with small bars, then a note. Short {dyn: …}' },
+      { code: '{dynamics: mf < ff Band baut auf}', de: 'Lauter werden (< oder cresc.) bis ff, als Gabel wie in Noten. Leiser mit > oder dim.', en: 'Getting louder (< or cresc.) up to ff, drawn as a hairpin. Softer with > or dim.' },
     ],
   },
 ];

@@ -69,13 +69,13 @@ const COPY: Record<MailKind, Record<Locale, { subject: string; intro: string; bu
   email: {
     de: {
       subject: 'Neue E-Mail-Adresse bestätigen',
-      intro: 'du möchtest für {app} diese neue E-Mail-Adresse verwenden. Bitte bestätige sie; bis dahin bleibt deine bisherige Adresse gültig.',
+      intro: 'du möchtest für {app} diese neue E-Mail-Adresse verwenden. Bitte bestätige sie. Bis dahin bleibt deine bisherige Adresse gültig.',
       button: 'Neue Adresse bestätigen',
       outro: 'Der Link ist 48 Stunden gültig. Wenn du das nicht warst, ignoriere diese Nachricht.',
     },
     en: {
       subject: 'Confirm your new e-mail address',
-      intro: 'you want to use this new e-mail address for {app}. Please confirm it; until then your previous address stays active.',
+      intro: 'you want to use this new e-mail address for {app}. Please confirm it. Until then your previous address stays active.',
       button: 'Confirm new address',
       outro: 'The link is valid for 48 hours. If this was not you, ignore this message.',
     },
@@ -85,13 +85,13 @@ const COPY: Record<MailKind, Record<Locale, { subject: string; intro: string; bu
       subject: 'Neues Passwort festlegen',
       intro: 'über den folgenden Link kannst du ein neues Passwort für {app} festlegen.',
       button: 'Neues Passwort festlegen',
-      outro: 'Der Link ist eine Stunde gültig. Wenn du das nicht angefordert hast, ignoriere diese Nachricht; dein Passwort bleibt unverändert.',
+      outro: 'Der Link ist eine Stunde gültig. Wenn du das nicht angefordert hast, ignoriere diese Nachricht. Dein Passwort bleibt dann unverändert.',
     },
     en: {
       subject: 'Set a new password',
       intro: 'use the following link to set a new password for {app}.',
       button: 'Set new password',
-      outro: 'The link is valid for one hour. If you did not ask for this, ignore this message; your password stays the same.',
+      outro: 'The link is valid for one hour. If you did not ask for this, ignore this message. Your password then stays the same.',
     },
   },
 };

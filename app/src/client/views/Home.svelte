@@ -10,6 +10,7 @@
   import { navigate } from '../lib/router.svelte.ts';
   import { createSet, createSong, newSongText } from '../lib/songs.ts';
   import { LOCAL_ROOM, store } from '../lib/store.svelte.ts';
+  import { syncState } from '../lib/syncState.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { todayIso } from '../lib/util.ts';
 
@@ -61,6 +62,17 @@
     return store.user ? store.list(LOCAL_ROOM, 'song').length + store.list(LOCAL_ROOM, 'set').length : 0;
   });
   const newUser = $derived(counts.songs === 0);
+  const sync = $derived.by(() => syncState());
+
+  // One hint at a time, the most pressing first; the others wait their turn.
+  const notice = $derived.by(() => {
+    if (localCount > 0) return 'local';
+    if (!store.user && !newUser) return 'account';
+    if (canInstall() && !install.dismissed) return 'install';
+    if (store.persisted === false && counts.songs > 0) return 'persist';
+    if (store.user && !hasTeam && !newUser) return 'team';
+    return '';
+  });
 
   function roomName(id: string): string {
     const r = store.room(id);
@@ -90,7 +102,7 @@
   const greeting = $derived.by(() => {
     const h = new Date().getHours();
     const part = h < 11 ? 'morning' : h < 17 ? 'day' : 'evening';
-    return store.user ? t('home.greet.' + part, { name: store.user.name.split(' ')[0] }) : 'Cantional';
+    return store.user ? t('home.greet.' + part, { name: store.user.name.split(' ')[0] }) : t('home.welcome');
   });
 </script>
 
@@ -98,33 +110,35 @@
   <header class="intro">
     <div class="intro-top">
       <h1>{greeting}</h1>
-      <!-- Phones have no sidebar, so the sync state shows here. -->
-      {#if store.user}<span class="phone-sync"><SyncBadge /></span>{/if}
+      <!-- Phones have no sidebar, so the sync state shows here: the icon alone, so the greeting keeps its line. -->
+      {#if store.user}<span class="phone-sync"><SyncBadge compact /></span>{/if}
     </div>
-    {#if counts.songs}
+    {#if store.user && sync.kind === 'offline'}<p class="phone-offline small">{sync.text}</p>{/if}
+    {#if newUser}
+      <p class="lead">{t('home.tagline')}</p>
+      {#if !store.user}<p class="muted">{t('home.guest')} <a class="link" href="/login">{t('auth.login')}</a></p>{/if}
+    {:else}
       <p class="muted">{t('home.offline', { songs: tn('count.songs', counts.songs), sets: tn('count.sets', counts.sets) })}</p>
     {/if}
   </header>
 
-  {#if !store.user}
+  {#if notice === 'local'}
+    <div class="notice">
+      <span class="grow">{tn('home.localItems', localCount)}</span>
+      <button class="btn small" onclick={moveLocal}>{t('home.moveLocal')}</button>
+    </div>
+  {:else if notice === 'account'}
     <div class="notice">
       <span class="grow">{t('home.noAccount')}</span>
       <div class="row">
         <a class="btn small" href="/login">{t('auth.login')}</a>
-        <a class="btn small primary" href="/register">{t('auth.register')}</a>
+        <a class="btn small" href="/register">{t('auth.register')}</a>
       </div>
     </div>
-  {/if}
-  {#if localCount > 0}
-    <div class="notice">
-      <span class="grow">{tn('home.localItems', localCount)}</span>
-      <button class="btn small primary" onclick={moveLocal}>{t('home.moveLocal')}</button>
-    </div>
-  {/if}
-  {#if canInstall() && !install.dismissed}
-    <!-- Installed, the app is kept for good as well: one notice is enough. -->
+  {:else if notice === 'install'}
+    <!-- Installed, the app is kept for good as well, so this comes before the storage hint. -->
     <InstallHint dismissible />
-  {:else if store.persisted === false && counts.songs > 0}
+  {:else if notice === 'persist'}
     <div class="notice warn">
       <span class="grow">{t('home.persist')}</span>
       <button class="btn small" onclick={() => store.ensurePersistentStorage()}>{t('home.persistButton')}</button>
@@ -136,24 +150,21 @@
       <h2>{t('home.startTitle')}</h2>
       <ol class="steps">
         <li>
-          <span class="n">1</span>
-          <div class="grow">
+          <div class="what">
             <strong>{t('home.step1')}</strong>
             <p class="muted small">{t('home.step1Text')}</p>
           </div>
           <a class="btn primary" href="/library?import=1"><IconUpload size={18} />{t('library.import')}</a>
         </li>
         <li>
-          <span class="n">2</span>
-          <div class="grow">
+          <div class="what">
             <strong>{t('home.step2')}</strong>
             <p class="muted small">{t('home.step2Text')}</p>
           </div>
           <button class="btn" onclick={newSet}><IconPlus size={18} />{t('sets.new')}</button>
         </li>
         <li>
-          <span class="n">3</span>
-          <div class="grow">
+          <div class="what">
             <strong>{t('home.step3')}</strong>
             <p class="muted small">{t('home.step3Text')}</p>
           </div>
@@ -185,7 +196,7 @@
         {#if nextSongs.length}
           <ol class="setlist">
             {#each nextSongs as s, i}
-              <li><span class="pos">{i + 1}</span><span class="grow">{s.title}</span>{#if s.key}<span class="key">{s.key}</span>{/if}</li>
+              <li><span class="pos">{i + 1}</span><span class="grow song-title">{s.title}</span>{#if s.key}<span class="key">{s.key}</span>{/if}</li>
             {/each}
           </ol>
           <a class="btn primary play" href={`/set/${next.room}/${next.id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>
@@ -196,11 +207,12 @@
         <p class="muted">{t('home.noUpcoming')}</p>
       {/if}
       {#if later.length}
+        <h3 class="later-h">{t('home.later')}</h3>
         <ul class="list later">
           {#each later as s (s.room + s.id)}
             <li>
               <a class="list-row" href={`/set/${s.room}/${s.id}`}>
-                <span class="grow"><span class="title">{s.data.title}</span><span class="sub">{formatDate(s.data.date)}</span></span>
+                <span class="grow"><span class="title song-title">{s.data.title}</span><span class="sub">{formatDate(s.data.date)}</span></span>
                 <span class="muted small">{tn('sets.songs', s.data.items.filter((i) => i.type === 'song').length)}</span>
               </a>
             </li>
@@ -229,7 +241,7 @@
       </ul>
     </section>
 
-    {#if store.user && !hasTeam}
+    {#if notice === 'team'}
       <div class="notice section">
         <span class="grow">{t('home.teamHint')}</span>
         <a class="btn small" href="/team">{t('team.create')}</a>
@@ -251,65 +263,83 @@
     margin: -3px 0 var(--s1);
   }
   .phone-sync {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 50%;
+    flex: none;
     display: flex;
   }
-  .phone-sync :global(.sync) {
-    min-width: 0;
+  /* Offline with changes waiting: said in words too, the icon alone would be easy to miss. */
+  .phone-offline {
+    color: var(--warn);
+    font-weight: 700;
   }
   @media (min-width: 720px) {
-    .phone-sync {
+    .phone-sync,
+    .phone-offline {
       display: none;
+    }
+  }
+  @media (max-width: 400px) {
+    h1 {
+      font-size: 1.5rem;
     }
   }
   .intro p {
     margin: 0;
   }
-  .start h2 {
-    margin-bottom: var(--s4);
+  .intro .lead {
+    color: var(--text);
+    font-size: 1.05rem;
   }
+  .intro .lead + p {
+    margin-top: var(--s2);
+  }
+  .start h2 {
+    margin-bottom: var(--s2);
+  }
+  /* The first steps as a plain numbered list: one line between the entries, the action beside each. */
   .steps {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: var(--s3);
+    counter-reset: step;
+    border-bottom: 1px solid var(--border);
   }
   .steps li {
-    display: flex;
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--s4);
-    flex-wrap: wrap;
-    padding: var(--s4) var(--s5);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    gap: var(--s2) var(--s3);
+    padding: var(--s4) 0;
+    border-top: 1px solid var(--border);
+  }
+  .steps li::before {
+    content: counter(step) '.';
+    align-self: start;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.5rem;
+    color: var(--muted);
   }
   .steps p {
     margin: 2px 0 0;
+  }
+  @media (max-width: 560px) {
+    .steps li {
+      grid-template-columns: 1.75rem minmax(0, 1fr);
+    }
+    .steps .btn {
+      grid-column: 2;
+      justify-self: start;
+    }
   }
   .guide {
     display: inline-flex;
     align-items: center;
     gap: var(--s2);
-    margin-top: var(--s4);
+    min-height: var(--tap);
+    margin-top: var(--s2);
     font-weight: 600;
-  }
-  .steps .grow {
-    min-width: min(100%, 15rem);
-  }
-  .n {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 700;
-    flex: none;
   }
   .next {
     background: var(--surface);
@@ -351,7 +381,7 @@
     width: 64px;
     height: 64px;
     border-radius: var(--r);
-    background: var(--accent);
+    background: var(--accent-fill);
     color: var(--accent-ink);
     line-height: 1;
     flex: none;
@@ -385,17 +415,23 @@
   }
   .pos {
     width: 1.6em;
-    color: var(--faint);
+    color: var(--muted);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .play {
     margin-bottom: var(--s2);
   }
-  .later {
-    margin-top: var(--s4);
+  /* The sets after the next one, under their own small heading. */
+  .later-h {
+    margin-top: var(--s5);
+    padding-top: var(--s4);
     border-top: 1px solid var(--border);
-    padding-top: var(--s2);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .later {
+    margin: var(--s1) calc(-1 * var(--s3)) 0;
   }
   .song-title {
     font-family: var(--font-title);

@@ -30,7 +30,7 @@ In der Leiste oben findest du von links nach rechts:
 | **Tonart** | Die Tonart, in der du spielst, und dein Capo, falls du einen nutzt. Öffnet [Tonart und Capo](Tonart-und-Capo) |
 | **Darstellung** | Schriftgröße, Seiten oder Scrollen, Inhalt, Ablauf, Sprache, Hinweise: [Darstellung und Stile](Darstellung-und-Stile) |
 | **Bearbeiten** | Öffnet den [Editor](Lieder-bearbeiten) (nur wenn du in dieser Bibliothek Lieder ändern darfst) |
-| **Notizen** | Auf dem Liedblatt zeichnen und schreiben: [Anmerkungen](Anmerkungen) |
+| **Notizen** | Auf dem Liedblatt zeichnen und schreiben: [Notizen](Notizen) |
 | Metronom mit dem Tempo | [Metronom](Metronom) |
 | **⛶** | Vollbild |
 | **⋯ Mehr** | Zu einem Set hinzufügen, duplizieren, drucken, exportieren, Versionsverlauf, löschen |
@@ -40,7 +40,7 @@ Auf dem Handy ist die Leiste kürzer: **Notizen**, **Metronom** und **Vollbild**
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/de/song-phone.webp" width="300" alt="Ein Lied auf dem Handy"><br><sub>Ein Lied auf dem Handy</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, Drucken / PDF, Als ChordPro exportieren, Als Cantio exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
+    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Cantio exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
   </tr>
 </table>
 
@@ -49,10 +49,11 @@ Auf dem Handy ist die Leiste kürzer: **Notizen**, **Metronom** und **Vollbild**
 Cantional kann ein Lied auf zwei Arten zeigen. Umschalten kannst du unter **Darstellung → Anordnung** oder
 in den [Einstellungen](Einstellungen-und-Konto):
 
-- **Seiten** (Voreinstellung): Das Lied wird in Seiten mit so vielen Spalten aufgeteilt, wie auf den
-  Bildschirm passen, wie Blätter auf dem Notenständer. Ein Tablet im Querformat zeigt meist das ganze Lied
-  auf einmal. Gibt es mehr als eine Seite, steht unten die Seitenzahl.
-- **Scrollen**: Das Lied läuft in einer Spalte nach unten, und du scrollst wie gewohnt.
+- **Seiten** (Voreinstellung auf Tablet und Computer): Das Lied wird in Seiten mit so vielen Spalten
+  aufgeteilt, wie auf den Bildschirm passen, wie Blätter auf dem Notenständer. Ein Tablet im Querformat
+  zeigt meist das ganze Lied auf einmal. Gibt es mehr als eine Seite, steht unten die Seitenzahl.
+- **Scrollen** (Voreinstellung auf dem Handy): Das Lied läuft in einer Spalte nach unten, und du scrollst
+  wie gewohnt. Auf dem kleinen Bildschirm passt so mehr zusammen als auf einzelne Seiten.
 
 <p align="center">
   <img src="images/de/song-scroll.webp" width="300" alt="Dasselbe Lied auf dem Handy, in einer Spalte zum Scrollen">

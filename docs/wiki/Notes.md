@@ -1,7 +1,7 @@
-*Deutsch: [Anmerkungen](Anmerkungen)*
+*Deutsch: [Notizen](Notizen)*
 
-Annotate a chart like a sheet of paper on the stand: circle a word, highlight a line, write *"softer"*
-beside the second verse. Annotations are for you alone or for the whole team, and they stick to the
+Write on a chart like on a sheet of paper on the stand: circle a word, highlight a line, write *"softer"*
+beside the second verse. Such notes are for you alone or for the whole team, and they stick to the
 words they belong to.
 
 <p align="center">
@@ -41,7 +41,7 @@ again under **Used recently**; once chosen, the dot shows your colour.
 
 ## Select several marks
 
-<img src="images/en/annotations-select.webp" width="760" alt="Several annotations selected at once, each with a dashed frame">
+<img src="images/en/annotations-select.webp" width="760" alt="Several marks selected at once, each with a dashed frame">
 
 - With **Select**, draw a loop around the marks you want. Everything inside is selected.
 - Tap a single mark to select only that one; tap an empty spot to clear the selection.
@@ -58,9 +58,9 @@ The right end of the toolbar shows who sees what you draw:
 - **Only for you**: in your personal library, or when you may not edit the team's songs, you always
   draw on your personal layer.
 
-Both layers are shown on top of each other. Your personal annotations follow you to all your devices,
-and nobody else ever sees them. When two people annotate the same song at the same time, both keep
-their marks.
+Both layers are shown on top of each other. Your personal notes follow you to all your devices, and
+nobody else ever sees them. When two people write on the same song at the same time, both keep their
+marks.
 
 ## Marks stay at their word
 
@@ -99,11 +99,11 @@ Move it a little in that case.
 
 ## Show, hide and print
 
-Under **Display**, **Show notes and annotations** hides or shows all annotations, for example for a clean
-look at the song. **Print annotations** decides whether they appear on printouts and PDFs, also when a
-whole set is printed (see [Printing and exporting](Printing-and-exporting)).
+Under **Display**, **Show notes** hides or shows all notes, for example for a clean look at the song.
+**Print notes** decides whether they appear on printouts and PDFs, also when a whole set is printed (see
+[Printing and exporting](Printing-and-exporting)).
 
-## Notes from earlier versions
+## Pinned notes from earlier versions
 
 Before version 0.5, Cantional had pinned text notes ("Piano only here") attached to a line or section.
 They are still shown in the song in their colour. Tap one to read or change it.

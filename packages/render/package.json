@@ -1,6 +1,6 @@
 {
   "name": "@cantional/render",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Renders Cantio songs to HTML and turns style profiles into CSS",
   "license": "MIT",
   "type": "module",
@@ -9,6 +9,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@cantional/cantio": "0.16.0"
+    "@cantional/cantio": "0.17.0"
   }
 }

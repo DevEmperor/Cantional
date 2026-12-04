@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Sheet from '../components/Sheet.svelte';
-  import { api, ApiError } from '../lib/api.ts';
+  import { api } from '../lib/api.ts';
+  import { errorText } from '../lib/errors.ts';
   import { t, tn } from '../lib/i18n.svelte.ts';
   import { helpUrl } from '../lib/help.ts';
   import { IconDownload, IconExternal, IconHelp, IconLogout, IconPalette } from '../lib/icons.ts';
@@ -34,10 +35,7 @@
   });
 
   function err(e: unknown) {
-    if (e instanceof ApiError) {
-      const k = 'error.' + e.code;
-      toast(t(k) === k ? e.message : t(k), 'error');
-    } else toast(t('error.unknown'), 'error');
+    toast(errorText(e), 'error');
   }
 
   async function saveName() {
@@ -154,6 +152,7 @@
           <button class="btn" onclick={() => store.logout()}><IconLogout size={18} />{t('auth.logout')}</button>
           {#if store.user.admin}<a class="btn" href="/admin">{t('nav.admin')}</a>{/if}
         </div>
+        <button class="text-link delete" onclick={() => { delPw = ''; delOpen = true; }}>{t('settings.deleteAccount')}</button>
       {:else}
         <p class="hint">{t('settings.noAccount')}</p>
         <div class="row gap"><a class="btn primary" href="/register">{t('auth.register')}</a><a class="btn" href="/login">{t('auth.login')}</a></div>
@@ -165,13 +164,20 @@
       <p class="hint">{t('settings.displayHint')}</p>
       <label class="field">
         <span>{t('display.profile')}</span>
-        <div class="row">
+        <div class="row profile-row">
           <select class="input grow" bind:value={settings.profileId}>
             <option value="auto">{t('display.auto')}</option>
             {#each allProfiles() as p (p.id)}<option value={p.id}>{p.builtin ? t('profile.' + p.id) : p.name}</option>{/each}
           </select>
           <a class="btn" href="/settings/style"><IconPalette size={18} />{t('settings.editStyles')}</a>
         </div>
+      </label>
+      <label class="field">
+        <span>{t('settings.printProfile')}</span>
+        <select class="input" bind:value={settings.printProfileId}>
+          {#each allProfiles() as p (p.id)}<option value={p.id}>{p.builtin ? t('profile.' + p.id) : p.name}</option>{/each}
+        </select>
+        <span class="hint">{t('settings.printProfileHint')}</span>
       </label>
       <div class="field">
         <span>{t('settings.layout')}</span>
@@ -183,7 +189,8 @@
       </div>
       <label class="switch"><span class="text">{t('settings.tapZones')}<small>{t('settings.tapZonesHint')}</small></span><input type="checkbox" bind:checked={settings.tapZones} /></label>
       <label class="switch"><span class="text">{t('settings.leftHanded')}<small>{t('settings.leftHandedHint')}</small></span><input type="checkbox" bind:checked={settings.leftHanded} /></label>
-      <label class="switch"><span class="text">{t('settings.keepAwake')}<small>{t('settings.pedalHint')}</small></span><input type="checkbox" bind:checked={settings.keepAwake} /></label>
+      <label class="switch"><span class="text">{t('settings.keepAwake')}<small>{t('settings.keepAwakeHint')}</small></span><input type="checkbox" bind:checked={settings.keepAwake} /></label>
+      <p class="hint after-hint">{t('settings.pedalHint')}</p>
     </section>
 
     <section class="panel" aria-labelledby="s-music">
@@ -255,10 +262,11 @@
         {#if store.persisted === false}<button class="btn small" onclick={() => store.ensurePersistentStorage()}>{t('settings.persist')}</button>{/if}
       </div>
       {#if canInstall()}<InstallHint />{/if}
+      <h3>{t('settings.export')}</h3>
       <p class="hint">{t('settings.exportHint')}</p>
       <div class="row">
         {#each store.rooms as r (r.id)}
-          <button class="btn small" onclick={() => exportRoom(r.id)}><IconDownload size={16} />{roomLabel(r.id)}</button>
+          <button class="btn small" onclick={() => exportRoom(r.id)}><IconDownload size={16} />{store.rooms.length > 1 ? t('settings.exportRoom', { name: roomLabel(r.id) }) : t('settings.exportOne')}</button>
         {/each}
       </div>
     </section>
@@ -277,43 +285,47 @@
         <a class="btn small" href="https://github.com/DevEmperor/Cantional" target="_blank" rel="noopener">{t('settings.sourceCode')}<IconExternal size={14} /></a>
         <a class="btn small" href="https://github.com/DevEmperor/Cantional/blob/main/CHANGELOG.md" target="_blank" rel="noopener">{t('settings.whatsNew')}<IconExternal size={14} /></a>
       </div>
-      {#if store.user}
-        <button class="btn danger small" onclick={() => (delOpen = true)}>{t('settings.deleteAccount')}</button>
-      {/if}
     </section>
   </div>
 </div>
 
+<!-- In every dialog the action sits at the bottom right and "Cancel" to its left. -->
 <Sheet bind:open={pwOpen} title={t('settings.changePassword')}>
-  <form onsubmit={changePassword}>
+  <form id="pw-form" onsubmit={changePassword}>
     <label class="field"><span>{t('settings.currentPassword')}</span><input class="input" type="password" bind:value={current} autocomplete="current-password" required /></label>
     <label class="field"><span>{t('auth.newPassword')}</span><input class="input" type="password" bind:value={next} autocomplete="new-password" minlength="8" required /><span class="hint">{t('auth.passwordRule')}</span></label>
-    <button class="btn primary">{t('settings.savePassword')}</button>
   </form>
   <div class="alt">
     <p class="hint">{t('settings.forgotCurrent')}</p>
     <button class="btn small" onclick={resetByMail}>{t('settings.sendResetMail')}</button>
   </div>
+  {#snippet footer()}
+    <button class="btn" onclick={() => (pwOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn primary" type="submit" form="pw-form">{t('settings.savePassword')}</button>
+  {/snippet}
 </Sheet>
 
-<Sheet bind:open={mailOpen} title={t('settings.changeEmail')}>
-  <form onsubmit={changeEmail}>
+<Sheet bind:open={mailOpen} title={t('settings.changeEmailTitle')}>
+  <form id="mail-form" onsubmit={changeEmail}>
     <p class="hint">{t('settings.changeEmailHint')}</p>
     <label class="field"><span>{t('settings.newEmail')}</span><input class="input" type="email" bind:value={newEmail} autocomplete="email" required /></label>
     <label class="field"><span>{t('auth.password')}</span><input class="input" type="password" bind:value={mailPw} autocomplete="current-password" required /></label>
-    <button class="btn primary">{t('settings.sendConfirmation')}</button>
   </form>
+  {#snippet footer()}
+    <button class="btn" onclick={() => (mailOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn primary" type="submit" form="mail-form">{t('settings.sendConfirmation')}</button>
+  {/snippet}
 </Sheet>
 
 <Sheet bind:open={delOpen} title={t('settings.deleteAccount')}>
-  <form onsubmit={deleteAccount}>
+  <form id="del-form" onsubmit={deleteAccount}>
     <p>{t('settings.deleteText')}</p>
     <label class="field"><span>{t('auth.password')}</span><input class="input" type="password" bind:value={delPw} autocomplete="current-password" required /></label>
-    <div class="row gap">
-      <button class="btn danger solid">{t('settings.deleteAccount')}</button>
-      <button type="button" class="btn" onclick={() => (delOpen = false)}>{t('common.cancel')}</button>
-    </div>
   </form>
+  {#snippet footer()}
+    <button class="btn" onclick={() => (delOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn danger solid" type="submit" form="del-form">{t('settings.deleteAccount')}</button>
+  {/snippet}
 </Sheet>
 
 <style>
@@ -323,13 +335,34 @@
     grid-template-columns: 1fr;
     align-items: start;
   }
+  /* Wide screens: two columns that each stack their boxes, so a short box beside a tall one leaves no hole. */
   @media (min-width: 1000px) {
     .layout {
-      grid-template-columns: 1fr 1fr;
+      display: block;
+      columns: 2;
+      column-gap: var(--s4);
+    }
+    .layout > .panel {
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+      margin-bottom: var(--s4);
     }
   }
   .panel h2 {
     margin-bottom: var(--s4);
+  }
+  .panel h3 {
+    margin-bottom: var(--s1);
+  }
+  /* The style choice keeps its full name; the button moves under it when the line gets tight.
+     (As specific as the general rule for a field that shares its row, which it has to beat.) */
+  .profile-row > select.input.grow {
+    flex-basis: 14rem;
+  }
+  .delete {
+    margin-top: var(--s3);
+    color: var(--danger);
+    font-weight: 600;
   }
   /* Explanation right under a panel heading sits close to it. */
   .panel > h2 + .hint {
@@ -363,7 +396,7 @@
     padding: var(--s4);
     margin-bottom: var(--s5);
     border-radius: var(--r);
-    background: var(--accent-soft);
+    background: var(--surface-2);
   }
   .offline strong {
     display: block;
@@ -371,9 +404,6 @@
   }
   .offline p {
     margin: var(--s1) 0 0;
-  }
-  .links {
-    margin-bottom: var(--s5);
   }
   .links :global(svg),
   #s-help ~ .btn :global(svg:last-child) {

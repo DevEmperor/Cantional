@@ -66,17 +66,14 @@
     {#if upcoming.length}
       <ul class="list divided">{#each upcoming as s (s.room + s.id)}{@render row(s)}{/each}</ul>
     {:else}
-      <div class="empty">
-        <h2>{t('sets.noneTitle')}</h2>
-        <p>{t('sets.none')}</p>
-        {#if canWrite}<div class="row"><button class="btn primary" onclick={add}><IconPlus size={18} />{t('sets.new')}</button></div>{/if}
-      </div>
+      <!-- The button for a new set is right above; here one sentence says what is missing. -->
+      <p class="empty">{canWrite ? t('sets.noneHint') : t('sets.none')}</p>
     {/if}
   </section>
 
   {#if archive.length}
-    <details class="section archive">
-      <summary><span class="archive-title">{t('sets.archive')}</span><span class="muted small">{tn('count.sets', archive.length)}</span></summary>
+    <details class="section archive fold">
+      <summary><span class="archive-title">{t('sets.archive')}</span><span class="muted small count-all">{tn('count.sets', archive.length)}</span></summary>
       <p class="hint">{t('sets.archiveHint')}</p>
       <ul class="list divided">{#each archive as s (s.room + s.id)}{@render row(s, true)}{/each}</ul>
     </details>
@@ -120,10 +117,8 @@
     font-weight: 600;
     font-size: 1.08rem;
   }
-  /* A set whose date is over: struck through, like a ticked-off list. */
+  /* A set whose date is over steps back in grey (struck through, it would read as called off). */
   .set-title.done {
-    text-decoration: line-through;
-    text-decoration-thickness: 1.5px;
     color: var(--muted);
   }
   .lib {
@@ -138,34 +133,13 @@
     white-space: nowrap;
   }
   .archive {
-    margin-top: var(--s6, 2.5rem);
-  }
-  .archive summary {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s3);
-    padding: var(--s3) 0;
-    cursor: pointer;
-    list-style: none;
-  }
-  .archive summary::-webkit-details-marker {
-    display: none;
-  }
-  .archive summary::before {
-    content: '';
-    width: 0.5em;
-    height: 0.5em;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: translateY(-0.15em) rotate(-45deg);
-    transition: transform 0.15s;
-  }
-  .archive[open] summary::before {
-    transform: translateY(-0.25em) rotate(45deg);
+    margin-top: var(--s6);
   }
   .archive-title {
-    font-weight: 700;
     font-size: 1.05rem;
+  }
+  .count-all {
+    font-weight: 400;
   }
   .archive .hint {
     margin: 0 0 var(--s2);

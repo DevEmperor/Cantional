@@ -19,16 +19,16 @@ and can play them (see [Teams](Teams#roles)).
 
 ## The archive
 
-Once the date of a set is over, it moves into the **Archive** at the bottom of the list, struck through
-like a ticked-off list. Tap **Archive** to open or close it; the newest set comes first.
+Once the date of a set is over, it moves into the **Archive** at the bottom of the list and steps back
+in grey there. Tap **Archive** to open or close it, the newest set comes first.
 
 **Hide for me:** everyone, also a musician who cannot plan sets, can put a set away for themselves.
-Open the set and tap the archive button at the top. The set moves into your archive, marked *hidden for
-you*; for everyone else nothing changes. **Show again** (the same button) brings it back. Hidden sets
+Open the set and choose **⋯ More**, then **Hide for me**. The set moves into your archive, marked *hidden
+for you*. For everyone else nothing changes. **Show again** in the same place brings it back. Hidden sets
 also disappear from your start page.
 
 <p align="center">
-  <img src="images/en/sets-archive.webp" width="300" alt="The open archive on a phone: a past set struck through">
+  <img src="images/en/sets-archive.webp" width="300" alt="The open archive on a phone: a past set in grey">
 </p>
 
 ## Plan a set
@@ -42,7 +42,17 @@ Everything is saved as you type and reaches the team right away. The set appears
 [start page](Getting-started#3-the-start-page) as soon as it is the next one.
 
 <p align="center">
-  <img src="images/en/set-edit.webp" width="760" alt="Planning the set Sunday Service: date, time, place, Belongs to, notes; the heading Opening, songs with key for everyone and order, a note Prayer and Bible reading, and the buttons Add song, Heading and Note">
+  <img src="images/en/set-edit.webp" width="760" alt="Planning the set Sunday Service: date, time, place, Belongs to and notes, below them the list with the heading Opening, the songs with their key at the right edge, a note Prayer and Bible reading, and the buttons Add song, Heading and Note">
+</p>
+
+The songs stand as a list, one song per line: at the left the grip for moving and the number, then the
+title, at the right the key. Under the title, in grey, is what is special about this song today: its
+order, the note, and the original key if you play it in another one. The arrow **⌄** at the right edge
+opens **Order**, **Note** and **Remove from the set** for that song. On a phone the choice **Key for
+everyone** is there too, so the line has room for the title.
+
+<p align="center">
+  <img src="images/en/set-phone.webp" width="300" alt="A set on a phone: each song one line with number, title and key, one song is open and shows Order, Note and Remove from the set">
 </p>
 
 ## Adding songs
@@ -53,10 +63,11 @@ Everything is saved as you type and reaches the team right away. The set appears
   the end; you can add several in a row.
 - **Heading** adds a line such as *Opening*, *Worship* or *Communion* to divide the service.
 - **Note** adds a line between the songs, for example *Prayer and Bible reading*.
-- To change the order, drag an entry by the grip **⠿** at its left edge – with a finger, the pen or the
-  mouse – to its new place; near the top or bottom of the screen the page scrolls along. With a keyboard,
+- To change the order, drag an entry by the grip **⠿** at its left edge to its new place, with a finger,
+  the pen or the mouse. Near the top or bottom of the screen the page scrolls along. With a keyboard,
   focus the grip and press ↑ or ↓. The others see the new order as soon as you let go.
-- The bin removes an entry from the set (the song itself stays in the library).
+- Take a song out again with **⌄** and **Remove from the set** (the song itself stays in the library).
+  Headings and notes have the bin at their right edge for that.
 
 **A song from your personal library:** open it and choose **⋯ More → Add to a set**. All sets you may
 edit are listed, also the team's. When the set belongs to a team, the team gets the song itself, so
@@ -67,8 +78,11 @@ or in the team, both have the new version (see [Editing songs](Editing-songs#one
 
 ## Key for everyone
 
-Each song shows its original key and a field **Key for everyone**. The key you choose there applies to
-the whole band when they play the set: the song opens in that key on every device. Each musician still
+At the right of each song's line stands the **key for everyone**, the original key to begin with. On a
+computer and a tablet you choose it right there, on a phone after a tap on **⌄**. The key you choose
+applies to the whole band when they play the set: the song opens in that key on every device, and
+*Original: G* is added under the title. Those who only read the set see the key as a
+field in the same place. Each musician still
 chooses their own **capo** and **notation** (see [Key and capo](Key-and-capo)), so the guitarist with
 the capo on the 2nd fret and the keyboarder playing in the real key read the same set.
 
@@ -76,8 +90,9 @@ Outside the set, the song stays in its original key.
 
 ## Order
 
-**Order** sets the song order for this set only, for example `V1 C V2 C B C C`. Leave it empty and the
-song's usual order is played; the field shows it in grey. Use the names in the song's map (V = verse,
+**Order** (behind the arrow **⌄** of a song) sets the song order for this set only, for example
+`V1 C V2 C B C C`. Leave it empty and the song's usual order is played, the field shows it in grey. Use
+the names in the song's map (V = verse,
 C = chorus, B = bridge …, see [The Cantio format](Cantio-format#song-order)). `C*2` plays the chorus
 twice.
 
@@ -85,8 +100,8 @@ The song itself doesn't change, so next week's set can play it differently.
 
 ## Note per song
 
-**Note** beside each song is for short remarks the band sees in the set: *"start a cappella"*,
-*"only piano in verse 1"*, *"key change before the last chorus"*.
+**Note**, also behind the arrow **⌄**, is for short remarks the band sees under the title in the set:
+*"start a cappella"*, *"only piano in verse 1"*, *"key change before the last chorus"*.
 
 ## Playing a set
 
@@ -96,7 +111,8 @@ The song itself doesn't change, so next week's set can play it differently.
   <img src="images/en/play.webp" width="760" alt="Playing the set: Blessed Assurance in E flat, the key set for everyone, 3 of 4 in Sunday Service, Previous and Next: Amazing Grace at the bottom">
 </p>
 
-- The bar shows the position, for example *3 / 4 · Sunday Service*.
+- The bar shows the position in the set, for example *3 / 4*, and the name of the set beside it. On a
+  phone it shows *3 / 4* alone, the song's title heads the chart right below anyway.
 - **All songs at a glance:** tap the title at the top left. A panel opens at the left edge with every
   song of the set in order, with its key, and the headings and notes between them; the current song is
   highlighted. Tap a song to go there. ✕, Escape or a tap beside the panel closes it again, and *Open
@@ -126,14 +142,14 @@ device at once.
 
 ## Duplicate, move, delete, print
 
-The buttons at the top of a set:
+At the top of a set, beside **Play**, is the button **⋯ More**. It opens a menu:
 
-- **Print / PDF** prints all songs of the set in the key and order of the set, each on its own page (see
-  [Printing and exporting](Printing-and-exporting)).
+- **Print or save as PDF** prints all songs of the set in the key and order of the set, each on its own
+  page (see [Printing and exporting](Printing-and-exporting)).
+- **Hide for me** puts the set into the archive for you alone (see [The archive](#the-archive)). Everyone
+  can use it.
 - **Duplicate set** makes a copy, for example as the starting point for next Sunday.
-- The **archive button** hides the set for you alone (see [The archive](#the-archive)); everyone can use
-  it.
-- The **bin** deletes the set. It disappears for everyone in the team; the songs stay.
+- **Delete set** deletes the set. It disappears for everyone in the team, the songs stay.
 
 **Belongs to** moves the set into another library, for example from your personal sets into the team
 once it is ready. Songs the target library doesn't have yet are copied there; Cantional says how many

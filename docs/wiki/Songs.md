@@ -1,6 +1,7 @@
 *Deutsch: [Lieder](Lieder)*
 
-**Songs** shows the songs of one library, sorted like the index of a hymnal.
+**Songs** shows the songs of one library, sorted like the index of a hymnal. The number beside the
+heading says how many there are (or how many the search has found).
 
 <p align="center">
   <img src="images/en/library.webp" width="760" alt="The songs of the library Worship Team, sorted by letter, each with author and key">
@@ -16,12 +17,13 @@ Every song lives in a library:
 - **On this device** appears when you use Cantional without an account. It is not synced.
 
 When you have more than one library, the buttons above the search choose which one you see. **All**
-shows the songs of every library at once; each row then says which library the song is in (a song that
-lives in several is listed once). **New song** and **Import** then put the songs into your personal
-library. The same buttons appear under [Sets](Sets).
+shows the songs of every library at once. Each row then says which library the song is in: on a computer
+and a tablet beside the title, on a phone under the title (a song that lives in several is listed once).
+**New song** and **Import** then put the songs into your personal library. The same buttons appear under
+[Sets](Sets).
 
 <p align="center">
-  <img src="images/en/library-all.webp" width="300" alt="The song list with All chosen: every song with the name of its library">
+  <img src="images/en/library-all.webp" width="300" alt="The song list with All chosen on a phone: under every title the name of its library">
 </p>
 
 A song can live in several libraries at once, for example in your personal library and in a team. It is
@@ -40,11 +42,12 @@ and "Stille Nacht" by *"Silent night, holy night"*.
 
 ## Sort
 
+The sorting stands beside the search. On a phone, the button with the sliders at the right of the search
+field opens it.
+
 - **Title A–Z** groups the songs under their first letter.
 - **Recently changed** puts the newest changes on top.
 - **Key** sorts by key.
-
-The number below shows how many songs the library holds.
 
 <br clear="right">
 
@@ -59,9 +62,10 @@ The number below shows how many songs the library holds.
 
 ## Trash
 
-**Trash** shows the deleted songs of this library. Deleted songs stay there for 30 days; **Restore**
-brings one back for everyone in the team. **Back to songs** returns to the list.
+**Trash** beside the sorting (on a phone in the same menu as the sorting) shows the deleted songs of this
+library. Deleted songs stay there for 30 days, **Restore** brings one back for everyone in the team.
+**Back to songs** at the top returns to the list.
 
 <p align="center">
-  <img src="images/en/library-phone.webp" width="300" alt="The song list on a phone">
+  <img src="images/en/library-phone.webp" width="300" alt="The song list on a phone: the heading with the number of songs, the libraries, the search with the button for sorting and trash, and the songs right below">
 </p>

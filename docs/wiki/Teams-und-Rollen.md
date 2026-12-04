@@ -40,12 +40,12 @@ drückt auf **Beitreten**. Wer noch kein Konto hat, legt zuerst eins an; die Ein
 | **Besitzer** | alles, auch das Team löschen und den Besitz übertragen |
 | **Admin** | Mitglieder einladen und verwalten, Lieder und Sets bearbeiten |
 | **Planer** | Sets planen und Lieder bearbeiten |
-| **Bearbeiter** | Lieder bearbeiten und importieren, Anmerkungen fürs Team schreiben |
+| **Bearbeiter** | Lieder bearbeiten und importieren, Notizen fürs Team schreiben |
 | **Musiker** | alles sehen, eigene Tonart, Capo und Darstellung wählen |
 | **Nur lesen** | alles sehen |
 
 Egal in welcher Rolle: Jeder hat sein eigenes Capo, seine eigene Akkordschreibweise, Schriftgröße und
-seinen eigenen Stil und persönliche [Anmerkungen](Anmerkungen). Das ändert nie etwas für die anderen.
+seinen eigenen Stil und persönliche [Notizen](Notizen). Das ändert nie etwas für die anderen.
 **Was die Rollen dürfen** auf der Team-Seite zeigt diese Übersicht in Kurzform.
 
 ## Mitglieder
@@ -53,8 +53,9 @@ seinen eigenen Stil und persönliche [Anmerkungen](Anmerkungen). Das ändert nie
 **Mitglieder** listet alle im Team mit ihrer E-Mail-Adresse und Rolle. Besitzer und Admins können:
 
 - die Rolle von jemandem über die Liste neben dem Namen ändern,
-- jemanden mit dem Mülleimer entfernen; die persönlichen Anmerkungen bleiben bei der Person, die Lieder
-  des Teams verschwinden von ihren Geräten.
+- jemanden mit dem Mülleimer entfernen. Cantional fragt vorher nach. Die persönlichen Notizen bleiben bei
+  der Person, die Lieder des Teams verschwinden von ihren Geräten. Mit einer neuen Einladung kommt sie
+  wieder dazu.
 
 Admins können niemanden zum Admin oder Besitzer machen und Besitzer nicht ändern. Um den
 **Besitz zu übertragen**, gibt der Besitzer einem anderen Mitglied die Rolle *Besitzer*. Ein Team kann
@@ -73,8 +74,9 @@ Zum Verwalten der Mitglieder brauchst du eine Internetverbindung.
 - **Team verlassen**: Du verlässt das Team; seine Lieder und Sets verschwinden von deinen Geräten. Bist
   du der einzige Besitzer, übertrag vorher den Besitz.
 - **Team löschen** (nur Besitzer): Das Team wird mit allen Liedern und Sets gelöscht, für alle
-  Mitglieder. Das lässt sich nicht rückgängig machen. Lade vorher unter **Einstellungen → Daten** eine
-  Kopie herunter, falls du sie noch einmal brauchen könntest.
+  Mitglieder. Das lässt sich nicht rückgängig machen. Deshalb musst du zur Bestätigung den Namen des
+  Teams eintippen, erst dann lässt sich **Für alle löschen** drücken. Lade vorher unter
+  **Einstellungen → Daten** eine Kopie herunter, falls du sie noch einmal brauchen könntest.
 
 <p align="center">
   <img src="images/de/team-phone.webp" width="300" alt="Die Team-Seite auf dem Handy: Einladen, offene Einladungen, Mitglieder und Team-Einstellungen">

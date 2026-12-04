@@ -33,7 +33,7 @@ werden gesendet, sobald du wieder online bist. Siehe
 [Synchronisierung und offline](Synchronisierung-und-offline).
 
 **Ich habe ein Lied transponiert. Spielen die anderen jetzt in meiner Tonart?**
-Nein. Tonart, Capo, Akkordschreibweise, Schriftgröße, Stil und persönliche Anmerkungen gelten nur für
+Nein. Tonart, Capo, Akkordschreibweise, Schriftgröße, Stil und persönliche Notizen gelten nur für
 dich. Nur der [Editor](Lieder-bearbeiten) und die *Tonart für alle* in einem
 [Set](Sets-planen#tonart-für-alle) ändern etwas für die Band.
 
@@ -76,8 +76,8 @@ nachladen. Normalerweise lädt Cantional dann von selbst neu; sonst tippe auf **
 nichts verloren. Bist du offline, kommt der Teil, sobald du wieder online bist.
 
 **Eine Änderung kommt auf dem anderen Gerät nicht an.**
-Sieh dir den Sync-Status unten in der Seitenleiste an (siehe
-[Synchronisierung und offline](Synchronisierung-und-offline#der-sync-status)). Steht dort *Offline*, hat
+Sieh dir den Sync-Status an: unten in der Seitenleiste, auf dem Handy oben rechts auf der Startseite
+(siehe [Synchronisierung und offline](Synchronisierung-und-offline#der-sync-status)). Steht dort *Offline*, hat
 das Gerät keine Verbindung; die Änderung wird gesendet, sobald es wieder eine hat. Lädst du die Seite
 neu, verbindet es sich sofort wieder.
 

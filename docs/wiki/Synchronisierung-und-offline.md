@@ -6,10 +6,11 @@ auf demselben Stand: deine und die aller in deinem Team. Du drückst nie auf „
 
 ## Der Sync-Status
 
-Auf Tablet und Computer steht der Status unten in der Seitenleiste, auf dem Handy oben rechts auf der
-Startseite. In der Liedliste bedeutet ein kleiner
-Punkt neben einem Lied *„Änderung wird gesendet“*: Deine Änderung daran ist noch nicht beim Server
-angekommen.
+Auf Tablet und Computer steht der Status unten in der Seitenleiste. Auf dem Handy zeigt ihn ein Symbol
+oben rechts auf der Startseite: eine Wolke für *Synchron*, kreisende Pfeile, solange etwas unterwegs ist,
+und eine durchgestrichene Wolke ohne Verbindung. Bist du offline, steht der Status dort zusätzlich in
+Worten unter der Begrüßung. In der Liedliste bedeutet ein kleiner Punkt neben einem Lied *„Änderung wird
+gesendet“*: Deine Änderung daran ist noch nicht beim Server angekommen.
 
 | Status | Bedeutung |
 | --- | --- |
@@ -17,7 +18,7 @@ angekommen.
 | **Synchronisiere …** | Cantional holt Änderungen, zum Beispiel direkt nach dem Öffnen |
 | **Sende Änderungen …** | Deine Änderungen sind unterwegs |
 | **Offline** | Keine Verbindung. Alles funktioniert trotzdem |
-| **Offline · 3 Änderungen warten** | Drei deiner Änderungen liegen auf dem Gerät und werden gesendet, sobald du wieder online bist |
+| **Offline, 3 Änderungen warten** | Drei deiner Änderungen liegen auf dem Gerät und werden gesendet, sobald du wieder online bist |
 | **Nur auf diesem Gerät** | Du nutzt Cantional ohne Konto; nichts wird synchronisiert |
 
 ## Änderungen sind sofort bei allen
@@ -45,7 +46,7 @@ Nichts geht verloren; siehe [Lieder bearbeiten](Lieder-bearbeiten#speichern).
 Nach der ersten Synchronisierung liegen alle Lieder und Sets all deiner Bibliotheken auf dem Gerät. Ohne
 Verbindung kannst du trotzdem:
 
-- alles öffnen, lesen und spielen, transponieren, Anmerkungen machen, das Metronom benutzen,
+- alles öffnen, lesen und spielen, transponieren, Notizen machen, das Metronom benutzen,
 - Lieder bearbeiten, Sets planen und neue Lieder importieren.
 
 Deine Änderungen warten auf dem Gerät und gehen von selbst hinaus, sobald die Verbindung wieder da ist.
@@ -72,7 +73,7 @@ dauerhaft speichert und wie viel Platz sie belegen.
 ## Persönliche Einstellungen auf allen Geräten
 
 Dein Capo, deine Tonarten, Akkordschreibweisen, Schriftgrößen, eigenen Stile und persönlichen
-Anmerkungen werden in deinem Konto gespeichert und begleiten dich vom Handy aufs Tablet. Einstellungen
+Notizen werden in deinem Konto gespeichert und begleiten dich vom Handy aufs Tablet. Einstellungen
 des Geräts – der verwendete Stil, Seiten oder Scrollen, die Sprache der Oberfläche, das
 Erscheinungsbild – bleiben auf dem jeweiligen Gerät. So kann das Tablet auf der Bühne anders aussehen als
 dein Handy.

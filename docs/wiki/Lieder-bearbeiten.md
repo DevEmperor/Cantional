@@ -5,7 +5,7 @@ ChordPro. Du schreibst den Text mit den Akkorden in eckigen Klammern, und die Vo
 Tippen das fertige Liedblatt.
 
 Änderungen im Editor gelten für **alle**, die das Lied haben. Was nur für dich ist – Tonart, Capo,
-Schriftgröße, Anmerkungen –, stellst du im Lied selbst ein, nicht hier.
+Schriftgröße, Notizen –, stellst du im Lied selbst ein, nicht hier.
 
 ## Den Editor öffnen
 
@@ -29,9 +29,9 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
   nichts dazu.
 - Die Knöpfe daneben sind die **Akkorde der Tonart**: Tippe einen an, und er wird an der Cursorstelle
   eingefügt, zum Beispiel `[Em]`.
-- **Quelle transponieren** (−/+) verschiebt jeden Akkord des Liedes um einen Halbton und ändert die
-  Tonart des Liedes – für alle. Willst du nur für dich in einer anderen Tonart spielen, nimm stattdessen
-  [Tonart und Capo](Tonart-und-Capo).
+- **− Transponieren +** verschiebt jeden Akkord im Quelltext des Liedes um einen Halbton und ändert die
+  Tonart des Liedes, und zwar für alle. Willst du nur für dich in einer anderen Tonart spielen, nimm
+  stattdessen [Tonart und Capo](Tonart-und-Capo).
 - **Format-Hilfe** öffnet die Kurzreferenz: jede Art von Zeile mit einem Beispiel und dem, was sie
   bewirkt, eingefärbt wie im Editor. **+** fügt das Beispiel an der Cursorposition ein; an die Stelle von
   … kommt dein eigener Text. *Ausführlich in der Anleitung* öffnet [Das Cantio-Format](Das-Cantio-Format).
@@ -40,11 +40,13 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
   <img src="images/de/editor-reference.webp" width="760" alt="Das Fenster „Kurzreferenz Cantio-Format“ über dem Editor: Beispiele wie {tempo: 80} oder [C:2] [Am:2] [F:4] mit Erklärung und je einem Plus-Knopf">
 </p>
 
-Am Computer und auf Tablets im Querformat stehen Text und Vorschau nebeneinander. Auf dem Handy wechselst
-du zwischen **Text** und **Vorschau**.
+Am Computer und auf Tablets, auch hochkant, stehen Text und Vorschau nebeneinander. Auf dem Handy
+wechselst du links in der Werkzeugzeile zwischen **Text** und **Vorschau**. Die übrigen Werkzeuge stehen
+dort in einer Zeile daneben, die du seitlich wischst: Abschnitt einfügen, die Akkorde der Tonart,
+Transponieren und die Format-Hilfe.
 
 <p align="center">
-  <img src="images/de/editor-phone.webp" width="300" alt="Der Editor auf dem Handy mit den Knöpfen Text und Vorschau: der Text von Stille Nacht mit seiner englischen Übersetzung">
+  <img src="images/de/editor-phone.webp" width="300" alt="Der Editor auf dem Handy: eine Werkzeugzeile mit dem Schalter Text und Vorschau und den Werkzeugen daneben, darunter der Text von Stille Nacht mit seiner englischen Übersetzung">
 </p>
 
 ## Speichern
@@ -97,8 +99,9 @@ keine Lieder anlegen, landet die Kopie in deiner persönlichen Bibliothek.
 ## Versionen
 
 **⋯ Mehr → Versionsverlauf** listet jede gespeicherte Fassung des Liedes mit Datum und Namen (dafür
-brauchst du eine Internetverbindung). Tippe eine an, um sie anzusehen, und dann auf **Diese Fassung
-wiederherstellen**, um zu ihr zurückzukehren. Wiederherstellen ist eine Änderung wie jede andere: Alle
+brauchst du eine Internetverbindung). Tippe eine an, um sie anzusehen: Du siehst sie als Liedblatt, so
+wie sie gespielt aussah, nicht als Quelltext. **Diese Fassung wiederherstellen** unten im Fenster kehrt
+zu ihr zurück, **Zurück** führt wieder zur Liste. Wiederherstellen ist eine Änderung wie jede andere: Alle
 bekommen sie, und die aktuelle Fassung bleibt im Verlauf.
 
 **⋯ Mehr → Importierte Originalfassung wiederherstellen** holt das Lied genau so zurück, wie es

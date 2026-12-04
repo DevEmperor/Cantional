@@ -97,7 +97,8 @@
     <div class="head">
       <div class="grow">
         <strong class="set-title">{set.title}</strong>
-        {#if set.date}<span class="muted small">{formatDate(set.date, { weekday: 'long', day: 'numeric', month: 'long' })}{set.time ? `, ${set.time}` : ''}</span>{/if}
+        <!-- The short weekday, so date and time stay on one line of this narrow column. -->
+        {#if set.date}<span class="muted small">{formatDate(set.date, { weekday: 'short', day: 'numeric', month: 'long' })}{set.time ? `, ${set.time}` : ''}</span>{/if}
       </div>
       {#if canPin || pinned}
         <button class="icon-btn" class:on={pinned} onclick={togglePin} aria-pressed={pinned} aria-label={pinned ? t('sets.unpin') : t('sets.pin')} title={pinned ? t('sets.unpin') : t('sets.pin')}>
@@ -237,11 +238,15 @@
   .song[aria-current='true'] .n {
     color: inherit;
   }
+  /* A long title takes a second line instead of being cut off after a few words. */
   .title {
     min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
   }
   .key {
     flex: none;

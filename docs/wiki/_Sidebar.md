@@ -9,7 +9,7 @@
 - [Reading songs](Reading-songs)
 - [Key and capo](Key-and-capo)
 - [Display and styles](Display-and-styles)
-- [Annotations](Annotations)
+- [Notes](Notes)
 - [Metronome](Metronome)
 
 **Preparing**
@@ -37,7 +37,7 @@
 - [Lieder ansehen](Lieder-ansehen)
 - [Tonart und Capo](Tonart-und-Capo)
 - [Darstellung und Stile](Darstellung-und-Stile)
-- [Anmerkungen](Anmerkungen)
+- [Notizen](Notizen)
 - [Metronom](Metronom)
 
 **Vorbereiten**

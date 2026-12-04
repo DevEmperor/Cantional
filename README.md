@@ -36,7 +36,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 - Read chords above the lyrics, already in the key of the set – with your own capo and your own notation (letters, German H/B, Nashville numbers, Roman numerals, solfège).
 - Swipe through the set like a stack of cards; long songs turn page by page. A tap on the title shows every song of the set at the left edge.
-- **Annotate** the chart like paper: pen, highlighter and text in seven colours, eraser, select several marks and move them, undo and redo. Every mark sticks to the word or chord it belongs to, so it stays in place when you change the size, the style or turn the tablet, and it is printed with the song. Annotate just for you, or for the whole team.
+- **Write on** the chart like on paper: pen, highlighter and text in seven colours, eraser, select several marks and move them, undo and redo. Every mark sticks to the word or chord it belongs to, so it stays in place when you change the size, the style or turn the tablet, and it is printed with the song. Such notes are just for you, or for the whole team.
 - Use the **metronome**: tap the tempo, choose any time signature from 2/4 to 12/8 (7/8 as 2+2+3 or 3+2+2), count in one bar, or switch the click off and let the beat flash silently.
 - Make it yours: fonts, sizes and colours for every part of the chart (any colour you like), light and dark mode.
 - The screen stays on, and everything works offline – also on old iPads (iPadOS 15).
@@ -98,11 +98,11 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
 
-**Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs and team annotations, musicians read and keep their own settings and annotations, viewers only read. Personal choices such as capo or annotations "only me" never change anything for others.
+**Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs and the team's notes, musicians read and keep their own settings and notes, viewers only read. Personal choices such as capo or notes for "only me" never change anything for others.
 
 **I use a song in my personal library and in two teams. Do I have to change it three times?** No. When you add a song to a team's set, the team gets the same song, not a copy that goes its own way. A change in any of these libraries reaches all the others where you may edit songs, and so every set that uses it. The editor shows where else the song lives. If you want a version that stays apart (another arrangement, another occasion), use **Duplicate**.
 
-**How do annotations work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase marks with the eraser, and undo anything. With the select tool, tap a mark or draw a loop around several to move, recolour or delete them together. The right end of the toolbar shows who sees what you draw: "Only for you", or a switch between you and the team if you may edit the team's songs. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes, on paper too. Under **Display** you can choose whether annotations are printed.
+**How do notes on the chart work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase marks with the eraser, and undo anything. With the select tool, tap a mark or draw a loop around several to move, recolour or delete them together. The right end of the toolbar shows who sees what you draw: "Only for you", or a switch between you and the team if you may edit the team's songs. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes, on paper too. Under **Display** you can choose whether annotations are printed.
 
 </details>
 

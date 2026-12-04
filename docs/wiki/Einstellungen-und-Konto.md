@@ -19,8 +19,8 @@ Oberfläche, deine Daten, Hilfe und Informationen über Cantional.
   einem geliehenen iPad. Sie kommen zurück, wenn du dich wieder anmeldest. Melde dich ab, solange du
   online bist, damit Änderungen, die noch auf dem Gerät warten, vorher gesendet werden.
 
-**Konto löschen** steht ganz unten, unter *Über Cantional*. Dein Konto und deine persönliche Bibliothek
-werden gelöscht, ebenso Teams, die du allein besitzt. Übergib vorher die Teams, die bleiben sollen (siehe
+**Konto löschen** steht als Link unter diesen Knöpfen. Dein Konto und deine persönliche Bibliothek werden
+gelöscht, ebenso Teams, die du allein besitzt. Übergib vorher die Teams, die bleiben sollen (siehe
 [Teams und Rollen](Teams-und-Rollen#mitglieder)). Dafür brauchst du dein Passwort, und es lässt sich
 nicht rückgängig machen.
 
@@ -31,11 +31,14 @@ synchronisiert.
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
-| **Stilprofil** | Welchen Stil dieses Gerät verwendet; **Stile bearbeiten** öffnet den Stil-Editor. Siehe [Darstellung und Stile](Darstellung-und-Stile#stile) |
-| **Anordnung** | **Seiten** nebeneinander oder **Scrollen** in einer Spalte. Siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) |
+| **Stilprofil** | Welchen Stil dieses Gerät verwendet. **Stile bearbeiten** öffnet den Stil-Editor. Siehe [Darstellung und Stile](Darstellung-und-Stile#stile) |
+| **Stil für Druck und PDF** | Welcher Stil aufs Papier kommt, voreingestellt der schwarz-weiße Stil *Druck*. Siehe [Drucken und exportieren](Drucken-und-exportieren#der-stil-fürs-papier) |
+| **Anordnung** | **Seiten** nebeneinander oder **Scrollen** in einer Spalte (auf dem Handy voreingestellt). Siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) |
 | **Blättern durch Tippen auf den linken oder rechten Rand** | Zusätzlich zum Wischen: links tippen blättert zurück, rechts vor |
 | **Tippzonen tauschen (links weiter)** | Für Bedienung mit der linken Hand |
-| **Bildschirm beim Spielen anlassen** | Der Bildschirm wird nicht dunkel, solange ein Lied offen ist. Bluetooth-Pedale funktionieren als Pfeiltasten oder Bild auf/ab |
+| **Bildschirm beim Spielen anlassen** | Der Bildschirm wird nicht dunkel, solange ein Lied offen ist |
+
+Bluetooth-Pedale blättern, wenn sie als Pfeiltasten oder als Bild auf und Bild ab eingestellt sind.
 
 ## Musik
 
@@ -50,16 +53,17 @@ synchronisiert.
 | --- | --- |
 | **Sprache** | Deutsch oder English |
 | **Größe der Bedienelemente** | Klein, Normal, Groß oder Sehr groß: Knöpfe und Texte der Oberfläche, nicht die Lieder |
-| **Erscheinungsbild** | **Wie das System**, **Hell** oder **Dunkel** |
+| **Erscheinungsbild** | **System** (wie das Gerät eingestellt ist), **Hell** oder **Dunkel** |
 | **Akzentfarbe** | Rot, Blau, Grün, Violett, Orange oder Graphit für Knöpfe und Hervorhebungen, oder jede eigene Farbe über den Regenbogen-Punkt (siehe unten) |
 | **Bewegungen reduzieren** | Schaltet Übergänge und Animationen aus, zum Beispiel das Gleiten der Seiten |
 
 ### Eigene Farben
 
-Überall, wo Cantional Farben anbietet – Akzentfarbe, Anmerkungen und jede Farbe im Stil-Editor –, öffnet
+Überall, wo Cantional Farben anbietet (Akzentfarbe, Notizen und jede Farbe im Stil-Editor), öffnet
 sich dasselbe Farbfenster: ein Feld für Sättigung und Helligkeit, ein Balken für den Farbton, der
 Farbcode zum Eintippen und deine zuletzt verwendeten Farben. Eine eigene Akzentfarbe wird gerade so weit
 abgedunkelt oder aufgehellt, dass Knöpfe und Links im hellen und im dunklen Modus gut lesbar bleiben.
+Die Hauptknöpfe behalten auch im dunklen Modus die kräftige Farbe mit weißer Schrift.
 
 <p align="center">
   <img src="images/de/color-picker-accent.webp" width="760" alt="Das Farbfenster für die Akzentfarbe über den Einstellungen">
@@ -70,10 +74,10 @@ abgedunkelt oder aufgehellt, dass Knöpfe und Links im hellen und im dunklen Mod
 - Wie viele Lieder und Sets auf diesem Gerät liegen, ob der Browser sie dauerhaft speichert und wie viel
   Platz sie belegen. **Dauerhaft anfordern** bittet den Browser, sie zu behalten (siehe
   [Synchronisierung und offline](Synchronisierung-und-offline#lieder-auf-dem-gerät-behalten)).
-- Ein Knopf zum Herunterladen pro Bibliothek, für eine vollständige Kopie (siehe
-  [Drucken und exportieren](Drucken-und-exportieren#eine-kopie-einer-ganzen-bibliothek)).
 - **Cantional als App installieren**, solange es noch nicht installiert ist (siehe
   [Erste Schritte](Erste-Schritte#2-cantional-zum-home-bildschirm-hinzufügen)).
+- **Sicherungskopie**: ein Knopf zum Herunterladen pro Bibliothek, für eine vollständige Kopie (siehe
+  [Drucken und exportieren](Drucken-und-exportieren#eine-kopie-einer-ganzen-bibliothek)).
 
 ## Hilfe
 

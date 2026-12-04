@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.17.0 – 2026-12-04
+
+A pass over the whole interface, page by page, on phones, tablets and computers.
+
+- Sets: a set is one list with a line per song (grip, number, title, key). Order, note and "Remove from the set" open with the arrow at the right of a song, on a phone the key choice too. Readers see the key as a field in the same place, and the date written out. Print, "Hide for me", duplicate and delete moved from four icons into a "More" menu.
+- Songs on a phone: the number of songs stands beside the heading, sorting and trash are in one menu beside the search, so the list starts right under the search. With "All", the library stands under the title instead of squeezing it. The trash has a visible way back and says how long songs stay.
+- Start page: for new users one sentence on what Cantional is and the first steps as a plain list. Only one notice shows at a time. On a phone the sync state is an icon beside the greeting (written out while offline), the sets after the next one stand under "After that".
+- Dark mode: main buttons and the date tile keep the strong accent colour with white text instead of a pale tint.
+- Notices and messages lost their coloured edge; messages show a small sign for their kind. Icons no longer sit on tinted tiles.
+- Printing: the paper stays white also with "background graphics" switched on, the built-in Print style is larger (10.5 pt), and "Style for print and PDF" in the settings chooses another style, also one of your own.
+- Style editor: on a phone the preview is pinned to the top while the controls scroll. Built-in styles show one button, "Customize my own copy", instead of a list of greyed-out controls. Copy, export, import and delete are in a "More" menu, and a deleted style can be brought back with "Undo".
+- Import: the songs found stand at the top of the window and the window scrolls to them, the button reads "Import" until something is ticked, and a song that exists already says so and how to import it anyway.
+- Editor: one row of tools that scrolls sideways on a phone, with the switch between text and preview fixed at its left. Text and preview stand side by side from tablet width, also upright.
+- Playing a set on a phone: the bar shows "2 / 4" instead of two cut-off names. A long title in the set list takes a second line.
+- Phones scroll songs by default instead of turning pages (a long verse left the page before it nearly empty). Stored settings on phones are switched once, "Pages" can be chosen again under Display.
+- Version history shows an earlier version as a chart instead of source text, with the buttons at the bottom of the window.
+- Deleting a team asks for the team's name and has a red button, removing a member asks first. In every dialog the action is at the bottom right with "Cancel" to its left.
+- Settings: two columns without holes on wide screens, the storage box is neutral instead of pink, the download buttons say what they download, "Delete account" stands with the account, and the pedal hint is no longer attached to the wrong switch.
+- One word, "notes", for everything written or drawn on a chart (it was "notes" in one place and "annotations" in another). The guide page is now called Notes.
+- Texts: dates are written out, chains joined with middle dots, arrows and semicolons are gone, buttons say what they do ("Send link", "Save password").
+- Sizes and contrast: larger tap areas for closing a message, the colour dots, the song map and text links; text fields have a visible outline, directive names in the editor and the position numbers are darker; on phones under 360 px the tab bar shows icons only.
+- Fixed: a broken confirmation link showed "token length" instead of a sentence; a song or set that no longer exists still showed its tools; a mark from the next page could show at the edge of the current one; the sync state now follows the device going offline at once; the e-mail dialog was titled only "Change".
+
 ## 0.16.0 – 2026-12-03
 
 - Editor: typing the `}` of a section start, such as `{start_of_chorus: Chorus}` or `{soc}`, adds the matching end below (`{end_of_chorus}`, `{eoc}`) and puts the cursor on the empty line between, as a code editor closes a tag. Nothing is added when the section is already closed further down.

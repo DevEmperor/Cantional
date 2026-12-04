@@ -26,6 +26,7 @@
     layoutKey,
     scrollMode,
     dark = false,
+    pageClip = null,
   }: {
     /** The element that holds the chart (and moves with the pages). */
     flow: HTMLElement | undefined;
@@ -41,6 +42,11 @@
     scrollMode: boolean;
     /** Dark page: the highlighter needs more colour to show. */
     dark?: boolean;
+    /**
+     * Pages mode: the page on screen, the distance from one page to the next, the width of a page's
+     * columns, and how far a mark may reach beyond them without showing on the neighbouring page.
+     */
+    pageClip?: { index: number; step: number; width: number; over: number } | null;
   } = $props();
   const markerOpacity = $derived(dark ? 0.5 : 0.36);
 
@@ -58,7 +64,25 @@
 
   let size = $state({ w: 0, h: 0 });
   let placed = $state<Placed[]>([]);
-  let texts: Record<string, HTMLElement> = {};
+  // State, so that binding the text boxes into it is a tracked write (elements themselves are not proxied).
+  let texts = $state<Record<string, HTMLElement>>({});
+
+  // A mark hangs on a word, but it may reach beyond its page: a circle around the first word of the
+  // next page would show at the edge of this one. So marks of the pages not on screen are cut off
+  // where the neighbouring page begins; those of the page on screen stay whole.
+  const pageOf = (p: Placed) => (pageClip ? Math.floor((p.ax + 1) / pageClip.step) : 0);
+  const clipPages = $derived(pageClip ? [...new Set(placed.map(pageOf))].filter((n) => n !== pageClip!.index) : []);
+  const clipId = (n: number) => `ann-page-${n}`;
+  const clipOf = (p: Placed) => (pageClip && pageOf(p) !== pageClip.index ? `url(#${clipId(pageOf(p))})` : undefined);
+  /** The same cut for a text box, as CSS (texts are elements, not part of the drawing). */
+  function textClip(p: Placed): string | undefined {
+    if (!pageClip || pageOf(p) === pageClip.index) return undefined;
+    const from = pageOf(p) * pageClip.step - pageClip.over;
+    const to = from + pageClip.width + 2 * pageClip.over;
+    const left = Math.max(0, from - p.box.x);
+    const right = Math.max(0, p.box.x + p.box.w - to);
+    return left || right ? `inset(0 ${right}px 0 ${left}px)` : undefined;
+  }
 
   // ---------- Layout ----------
   function layout() {
@@ -399,6 +423,15 @@
   onpointercancel={onCancel}
 >
   <svg width={size.w} height={size.h} aria-hidden="true">
+    {#if pageClip && clipPages.length}
+      <defs>
+        {#each clipPages as n (n)}
+          <clipPath id={clipId(n)} clipPathUnits="userSpaceOnUse">
+            <rect x={n * pageClip.step - pageClip.over} y="-50" width={pageClip.width + 2 * pageClip.over} height={size.h + 100} />
+          </clipPath>
+        {/each}
+      </defs>
+    {/if}
     {#each placed as p (p.key)}
       {#if p.d && p.item.type === 'ink'}
         <path
@@ -410,6 +443,7 @@
           stroke-width={p.item.width * em}
           opacity={erasing.has(p.key) ? 0.15 : p.item.tool === 'marker' ? markerOpacity : 1}
           transform={moving(p.key) ? `translate(${drag!.dx} ${drag!.dy})` : undefined}
+          clip-path={clipOf(p)}
         />
       {/if}
     {/each}
@@ -454,6 +488,7 @@
         style:font-size="{(p.item.size ?? 0.8) * em}px"
         style:opacity={erasing.has(p.key) ? 0.15 : undefined}
         style:transform={moving(p.key) ? `translate(${drag!.dx}px, ${drag!.dy}px)` : undefined}
+        style:clip-path={textClip(p)}
       >
         {p.item.text}
       </div>

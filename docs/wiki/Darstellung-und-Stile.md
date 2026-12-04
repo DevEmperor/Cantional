@@ -10,8 +10,8 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="images/de/song-display.webp" width="300" alt="Das Fenster „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen und Anmerkungen anzeigen"><br><sub>Oberer Teil des Fensters</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen und Anmerkungen anzeigen, Anmerkungen mitdrucken"><br><sub>Weiter unten</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-display.webp" width="300" alt="Das Fenster „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen"><br><sub>Oberer Teil des Fensters</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen, Notizen mitdrucken"><br><sub>Weiter unten</sub></td>
   </tr>
 </table>
 
@@ -24,8 +24,8 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 | **Ablauf** | Welcher Ablauf gespielt wird, siehe unten | dieses Lied |
 | **Sprache** | **Original**, eine Übersetzung oder **Original und** die Übersetzung darunter | dieses Lied |
 | **Hinweise für Instrumente** | **Alle zeigen**, **Keine zeigen** oder nur die Hinweise für dein Instrument | dieses Gerät |
-| **Notizen und Anmerkungen anzeigen** | Deine eigenen [Anmerkungen](Anmerkungen) und die des Teams im Lied | dieses Gerät |
-| **Anmerkungen mitdrucken** | Anmerkungen auf Ausdrucken und PDFs, siehe [Drucken](Drucken-und-exportieren) | dieses Gerät |
+| **Notizen anzeigen** | Deine eigenen [Notizen](Notizen) und die des Teams im Lied | dieses Gerät |
+| **Notizen mitdrucken** | Notizen auf Ausdrucken und PDFs, siehe [Drucken](Drucken-und-exportieren) | dieses Gerät |
 
 Einstellungen für „dieses Lied“ merkt sich Cantional für jedes Lied einzeln, und sie folgen dir auf alle
 deine Geräte. Einstellungen für „dieses Gerät“ bleiben auf dem Gerät, auf dem du sie gewählt hast.
@@ -72,7 +72,7 @@ Akkorde, Abschnittsnamen und Hinweise dargestellt werden. Cantional bringt vier 
 | **Hell** | Tageslicht, die Voreinstellung |
 | **Dunkel** | Dunkle Räume, Abendgottesdienste |
 | **Bühne** | Die Bühne: groß, fett, gelbe Akkorde auf Schwarz |
-| **Druck** | Papier, wird auch beim Drucken verwendet |
+| **Druck** | Papier: schwarz-weiß, zwei Spalten. Die Voreinstellung fürs Drucken, siehe [Drucken](Drucken-und-exportieren#der-stil-fürs-papier) |
 
 **Automatisch (hell/dunkel)** richtet sich nach dem Erscheinungsbild des Geräts: *Hell* bei Tag, *Dunkel*,
 wenn das Gerät auf den dunklen Modus gestellt ist.
@@ -104,13 +104,14 @@ Tag haben einen eigenen schmalen Strich. *Druck* bleibt bei Schwarz und Grau.
 **Darstellung → Anpassen**.
 
 <p align="center">
-  <img src="images/de/styles.webp" width="760" alt="Der Stil-Editor: der Stil „Hell“ mit „Als eigenen Stil kopieren“, Einstellungen für die Seite und rechts die Vorschau eines Liedes">
+  <img src="images/de/styles.webp" width="760" alt="Der Stil-Editor: links der mitgelieferte Stil „Hell“ mit dem Knopf „Eigene Kopie anpassen“, rechts die Vorschau eines Liedes">
 </p>
 
-1. Wähle oben einen mitgelieferten Stil und drück **Als eigenen Stil kopieren**. Mitgelieferte Stile
-   lassen sich nicht ändern, deine Kopien schon.
+1. Wähle oben einen mitgelieferten Stil und drück **Eigene Kopie anpassen**. Mitgelieferte Stile bleiben,
+   wie sie sind. Die Kopie gehört dir, und erst sie zeigt die Regler.
 2. Trag unter **Name** einen Namen ein und schalte **Auf diesem Gerät verwenden** ein.
-3. Ändere, was du möchtest. Die Vorschau rechts (auf dem Handy darunter) zeigt sofort ein echtes Lied.
+3. Ändere, was du möchtest. Die Vorschau zeigt sofort ein echtes Lied: am Computer und auf dem Tablet
+   rechts neben den Reglern, auf dem Handy oben angeheftet, während die Regler darunter scrollen.
 
 Was du einstellen kannst:
 
@@ -136,9 +137,12 @@ Systemschriften Humanistisch, Serif, Abgerundet, Schmal und Festbreite.
 
 Deine Stile werden zwischen deinen Geräten synchronisiert. Jedes Gerät entscheidet selbst, welchen Stil es
 verwendet. So kann das Tablet auf der Bühne *Bühne* nutzen, während dein Handy *Hell* nutzt.
-**Exportieren** speichert einen Stil als Datei, die du mit anderen teilen kannst; **Importieren** liest
-eine solche Datei ein.
+
+**⋯ Mehr** neben der Auswahl des Stils öffnet ein Menü: **Als eigenen Stil kopieren** legt eine weitere
+Kopie an, **Exportieren** speichert den Stil als Datei, die du mit anderen teilen kannst, **Importieren**
+liest eine solche Datei ein, und **Stil löschen** entfernt einen eigenen Stil. Nach dem Löschen bietet
+der Hinweis unten **Rückgängig** an.
 
 <p align="center">
-  <img src="images/de/styles-phone.webp" width="300" alt="Der Stil-Editor auf dem Handy">
+  <img src="images/de/styles-phone.webp" width="300" alt="Der Stil-Editor auf dem Handy: oben die angeheftete Vorschau, darunter die Regler eines eigenen Stils">
 </p>

@@ -1,6 +1,7 @@
 *English: [Songs](Songs)*
 
-**Lieder** zeigt die Lieder einer Bibliothek, sortiert wie das Register eines Gesangbuchs.
+**Lieder** zeigt die Lieder einer Bibliothek, sortiert wie das Register eines Gesangbuchs. Die Zahl neben
+der Überschrift sagt, wie viele es sind (oder wie viele die Suche gefunden hat).
 
 <p align="center">
   <img src="images/de/library.webp" width="760" alt="Die Lieder der Bibliothek „Lobpreisteam“, nach Anfangsbuchstaben geordnet, jeweils mit Autor und Tonart">
@@ -17,12 +18,13 @@ Jedes Lied liegt in einer Bibliothek:
   synchronisiert.
 
 Hast du mehr als eine Bibliothek, wählst du mit den Knöpfen über der Suche, welche du siehst. **Alle**
-zeigt die Lieder aller Bibliotheken auf einmal; jede Zeile sagt dann, in welcher Bibliothek das Lied liegt
-(ein Lied, das in mehreren liegt, steht nur einmal da). **Neues Lied** und **Importieren** legen die
-Lieder dann in deiner persönlichen Bibliothek an. Dieselben Knöpfe gibt es unter [Sets](Sets-planen).
+zeigt die Lieder aller Bibliotheken auf einmal. Jede Zeile sagt dann, in welcher Bibliothek das Lied
+liegt: am Computer und auf dem Tablet rechts neben dem Titel, auf dem Handy unter dem Titel (ein Lied, das
+in mehreren liegt, steht nur einmal da). **Neues Lied** und **Importieren** legen die Lieder dann in
+deiner persönlichen Bibliothek an. Dieselben Knöpfe gibt es unter [Sets](Sets-planen).
 
 <p align="center">
-  <img src="images/de/library-all.webp" width="300" alt="Die Liederliste mit „Alle“: jedes Lied mit dem Namen seiner Bibliothek">
+  <img src="images/de/library-all.webp" width="300" alt="Die Liederliste mit „Alle“ auf dem Handy: unter jedem Titel der Name seiner Bibliothek">
 </p>
 
 Ein Lied kann in mehreren Bibliotheken zugleich liegen, zum Beispiel in deiner persönlichen Bibliothek und
@@ -42,11 +44,12 @@ die Zeile *„Heilig, heilig, heilig“* in seinem Text.
 
 ## Sortieren
 
+Die Sortierung steht neben der Suche. Auf dem Handy öffnet sie der Knopf mit den Reglern rechts neben
+dem Suchfeld.
+
 - **Titel A–Z** ordnet die Lieder unter ihrem Anfangsbuchstaben.
 - **Zuletzt geändert** stellt die neuesten Änderungen nach oben.
 - **Tonart** sortiert nach Tonart.
-
-Die Zahl darunter zeigt, wie viele Lieder die Bibliothek enthält.
 
 <br clear="right">
 
@@ -61,9 +64,10 @@ Die Zahl darunter zeigt, wie viele Lieder die Bibliothek enthält.
 
 ## Papierkorb
 
-**Papierkorb** zeigt die gelöschten Lieder dieser Bibliothek. Gelöschte Lieder bleiben dort 30 Tage;
-**Wiederherstellen** holt eines für alle im Team zurück. **Zurück zu den Liedern** führt wieder zur Liste.
+**Papierkorb** neben der Sortierung (auf dem Handy im selben Menü wie die Sortierung) zeigt die
+gelöschten Lieder dieser Bibliothek. Gelöschte Lieder bleiben dort 30 Tage, **Wiederherstellen** holt
+eines für alle im Team zurück. **Zurück zu den Liedern** oben führt wieder zur Liste.
 
 <p align="center">
-  <img src="images/de/library-phone.webp" width="300" alt="Die Liederliste auf dem Handy">
+  <img src="images/de/library-phone.webp" width="300" alt="Die Liederliste auf dem Handy: Überschrift mit der Zahl der Lieder, die Bibliotheken, die Suche mit dem Knopf für Sortierung und Papierkorb und direkt darunter die Lieder">
 </p>
