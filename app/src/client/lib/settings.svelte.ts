@@ -18,6 +18,8 @@ export interface DeviceSettings {
   startPage: 'home' | 'library' | 'sets';
   keepAwake: boolean;
   tapZones: boolean;
+  /** Two-finger swipes on a trackpad turn the other way round. */
+  trackpadInvert: boolean;
   /** Show cues for this instrument only ('' = all, 'none' = none). */
   instrument: string;
   reduceMotion: boolean;
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   keepAwake: true,
   // Pages and songs are turned by swiping; tapping the edges is optional.
   tapZones: false,
+  trackpadInvert: true,
   instrument: '',
   reduceMotion: false,
   toolbar: 'top',

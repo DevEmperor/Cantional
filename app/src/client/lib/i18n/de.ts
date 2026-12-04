@@ -716,6 +716,8 @@ const de: Record<string, string> = {
   'settings.scrollHint': 'Das Lied läuft in einer Spalte nach unten.',
   'settings.tapZonesHint': 'Zusätzlich zum Wischen: links tippen blättert zurück, rechts vor.',
   'settings.leftHandedHint': 'Für Bedienung mit der linken Hand.',
+  'settings.trackpadInvert': 'Trackpad-Wischen umkehren',
+  'settings.trackpadInvertHint': 'Dreht die Richtung um, in die zwei Finger auf dem Trackpad blättern.',
   'settings.notationHint': 'Gilt für alle Lieder. Für einzelne Lieder kannst du sie beim Spielen ändern.',
   'settings.unicodeHint': 'F♯ statt F#, B♭ statt Bb.',
   'settings.sizeSmall': 'Klein',

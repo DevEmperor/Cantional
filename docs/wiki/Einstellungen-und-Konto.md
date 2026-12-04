@@ -36,6 +36,7 @@ synchronisiert.
 | **Anordnung** | **Seiten** nebeneinander oder **Scrollen** in einer Spalte (auf dem Handy voreingestellt). Siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) |
 | **Blättern durch Tippen auf den linken oder rechten Rand** | Zusätzlich zum Wischen: links tippen blättert zurück, rechts vor |
 | **Tippzonen tauschen (links weiter)** | Für Bedienung mit der linken Hand |
+| **Trackpad-Wischen umkehren** | Dreht die Richtung um, in die zwei Finger auf dem Trackpad blättern. Zu Beginn eingeschaltet |
 | **Bildschirm beim Spielen anlassen** | Der Bildschirm wird nicht dunkel, solange ein Lied offen ist |
 
 Bluetooth-Pedale blättern, wenn sie als Pfeiltasten oder als Bild auf und Bild ab eingestellt sind.

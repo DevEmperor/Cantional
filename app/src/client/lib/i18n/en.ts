@@ -716,6 +716,8 @@ const en: Record<string, string> = {
   'settings.scrollHint': 'The song runs down in one column.',
   'settings.tapZonesHint': 'In addition to swiping: tap left to go back, right to go forward.',
   'settings.leftHandedHint': 'For use with the left hand.',
+  'settings.trackpadInvert': 'Reverse trackpad swipes',
+  'settings.trackpadInvertHint': 'Turns around the direction in which two fingers on the trackpad turn the pages.',
   'settings.notationHint': 'Applies to all songs. You can change it for single songs while playing.',
   'settings.unicodeHint': 'F♯ instead of F#, B♭ instead of Bb.',
   'settings.sizeSmall': 'Small',

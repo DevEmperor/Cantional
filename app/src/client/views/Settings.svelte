@@ -189,6 +189,7 @@
       </div>
       <label class="switch"><span class="text">{t('settings.tapZones')}<small>{t('settings.tapZonesHint')}</small></span><input type="checkbox" bind:checked={settings.tapZones} /></label>
       <label class="switch"><span class="text">{t('settings.leftHanded')}<small>{t('settings.leftHandedHint')}</small></span><input type="checkbox" bind:checked={settings.leftHanded} /></label>
+      <label class="switch"><span class="text">{t('settings.trackpadInvert')}<small>{t('settings.trackpadInvertHint')}</small></span><input type="checkbox" bind:checked={settings.trackpadInvert} /></label>
       <label class="switch"><span class="text">{t('settings.keepAwake')}<small>{t('settings.keepAwakeHint')}</small></span><input type="checkbox" bind:checked={settings.keepAwake} /></label>
       <p class="hint after-hint">{t('settings.pedalHint')}</p>
     </section>

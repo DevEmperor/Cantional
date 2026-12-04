@@ -34,6 +34,7 @@ These settings apply to this device. Styles themselves sync between your devices
 | **Layout** | **Pages** side by side or **Scroll** in one column (the default on phones). See [Reading songs](Reading-songs#pages-or-scrolling) |
 | **Turn pages by tapping the left or right edge** | In addition to swiping: tap left to go back, right to go forward |
 | **Swap tap zones (left goes forward)** | For use with the left hand |
+| **Reverse trackpad swipes** | Turns around the direction in which two fingers on the trackpad turn the pages. Switched on at the start |
 | **Keep the screen on while playing** | The screen doesn't dim while a song is open |
 
 Bluetooth pedals turn pages when they are set to send arrow keys or page up and page down.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0 – 2026-12-04
+
+- Fixed: in the page layout the last page of a song could be missing, so its last section never showed (the page count said "2 / 2" where three pages were needed). It happened whenever the last section began at the top of a new page or ran over into one, which on tablets was often the case. Tapping the song map jumped one page too early in the same situation.
+- Quick presses play their transitions one after the other instead of jumping without one: every press of an arrow key, a pedal, a tap zone or the buttons at the bottom turns, the waiting ones a little faster, so you always see where you land. A held key keeps turning the same way.
+- New setting "Reverse trackpad swipes", switched on by default: turns around the direction in which two fingers on the trackpad turn the pages.
+
 ## 0.18.0 – 2026-12-04
 
 - Trackpad: a swipe with two fingers to the left or right turns the page, and after the last page the song, like a swipe with a finger. Each swipe turns once, also with the trackpad's coasting, and the browser no longer takes the gesture for "back" or "forward".

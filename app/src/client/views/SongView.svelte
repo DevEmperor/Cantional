@@ -150,16 +150,27 @@
   const colW = $derived((contentW - (cols - 1) * gap) / cols);
   const step = $derived(contentW + gap);
 
+  /**
+   * The page a part of the song stands on: its first piece, or with `end` its last one (a section can
+   * run over into the next column or page). Measured from the flow itself, whose left edge is where the
+   * first page begins; both move together with the pages, so the shift cancels out.
+   */
+  function pageOf(el: HTMLElement, end = false): number {
+    if (!flow) return 0;
+    const rects = el.getClientRects();
+    const r = rects.length ? rects[end ? rects.length - 1 : 0] : el.getBoundingClientRect();
+    return Math.max(0, Math.floor((r.left - flow.getBoundingClientRect().left + 1) / step));
+  }
+
   function measure() {
     if (!chart || !paged) {
       pages = 1;
       return;
     }
-    // The last section tells how many pages the columns need (scrollWidth can lag behind).
-    // The last section tells how many pages the columns need.
+    // The end of the last section tells how many pages the columns need (scrollWidth can lag behind).
     const secs = chart.querySelectorAll<HTMLElement>('.ct-sec, .ct-foot');
     const last = secs[secs.length - 1];
-    pages = Math.max(1, last ? Math.floor((last.offsetLeft - pad + 1) / step) + 1 : 1);
+    pages = last ? pageOf(last, true) + 1 : 1;
     if (page > pages - 1) page = pages - 1;
   }
 
@@ -197,7 +208,7 @@
         chart.querySelector<HTMLElement>(`.ct-sec[data-step="${anchor.step}"][data-sid="${CSS.escape(anchor.sid)}"]`) ??
         chart.querySelector<HTMLElement>(`.ct-sec[data-sid="${CSS.escape(anchor.sid)}"]`);
       if (el) {
-        if (paged) goPage(Math.floor((el.offsetLeft - pad) / step));
+        if (paged) goPage(pageOf(el));
         else window.scrollBy(0, el.getBoundingClientRect().top - anchor.top);
       }
       anchor = null;
@@ -215,30 +226,57 @@
   });
 
   // ---------- Navigation ----------
-  // `quick`: a held key or a press that comes before the last turn has finished. Then the page or song
-  // changes at once, without sliding, so fast presses are never swallowed.
-  function next(quick = false) {
-    measure();
-    if (paged && page < pages - 1) return goPage(page + 1);
-    if (!paged && innerHeight + scrollY < document.documentElement.scrollHeight - 8) {
-      window.scrollBy({ top: innerHeight * 0.8, behavior: motion && !quick ? 'smooth' : 'auto' });
-      return;
-    }
-    void changeSong(1, quick);
+  // Keys, pedals, tap zones and the trackpad line their turns up. A press that comes while a page or song
+  // is still moving waits for it, then plays its own turn, a little faster. So every press is seen moving,
+  // and none is lost; a held key keeps turning the same way.
+  // 'next'/'prev': reading order (in scroll mode first down the song); 'right'/'left': sideways, as a
+  // swipe turns (pages, then songs); 'song+'/'song-': straight to the next or previous song.
+  type Turn = 'next' | 'prev' | 'right' | 'left' | 'song+' | 'song-';
+  const turns: Array<{ turn: Turn; waited: boolean }> = [];
+  let turning = false;
+  /** Length of a page turn and of the song slide; shorter while presses are waiting. */
+  let turnMs = $state(280);
+  let slideMs = $state(240);
+
+  function press(turn: Turn) {
+    // A held key repeats about 30 times a second: a few waiting turns keep it going without overrunning.
+    if (turns.length >= 3) return;
+    turns.push({ turn, waited: turning });
+    if (!turning) void playTurns();
   }
-  function prev(quick = false) {
-    if (paged && page > 0) return goPage(page - 1);
-    if (!paged && scrollY > 4) {
-      window.scrollBy({ top: -innerHeight * 0.8, behavior: motion && !quick ? 'smooth' : 'auto' });
-      return;
+
+  async function playTurns() {
+    turning = true;
+    while (turns.length) {
+      const next = turns.shift()!;
+      await play(next.turn, next.waited || turns.length > 0);
     }
-    void changeSong(-1, quick);
+    turning = false;
+    turnMs = 280;
+    slideMs = 240;
   }
-  /** Sideways, as a swipe turns: the pages of this song first, then the next or previous song. */
-  function sideways(d: 1 | -1, quick = false) {
+
+  /** One turn. Resolves once it has been seen through. `hurry`: other presses wait, so it moves faster. */
+  async function play(turn: Turn, hurry: boolean) {
+    const d: 1 | -1 = turn === 'next' || turn === 'right' || turn === 'song+' ? 1 : -1;
     measure();
-    if (paged && ((d > 0 && page < pages - 1) || (d < 0 && page > 0))) return goPage(page + d);
-    void changeSong(d, quick);
+    if (turn !== 'song+' && turn !== 'song-') {
+      if (paged && (d > 0 ? page < pages - 1 : page > 0)) {
+        turnMs = hurry ? 160 : 280;
+        goPage(page + d);
+        if (motion) await wait(turnMs);
+        return;
+      }
+      if (!paged && (turn === 'next' || turn === 'prev')) {
+        const room = d > 0 ? innerHeight + scrollY < document.documentElement.scrollHeight - 8 : scrollY > 4;
+        if (room) {
+          window.scrollBy({ top: d * innerHeight * 0.8, behavior: motion ? 'smooth' : 'auto' });
+          if (motion) await wait(hurry ? 180 : 320);
+          return;
+        }
+      }
+    }
+    await changeSong(d, hurry);
   }
 
   // ---------- Moving between songs and pages (slide, like turning cards) ----------
@@ -253,58 +291,50 @@
   let songAnim = $state(false);
   let swapping = $state(false);
   let busy = false;
-  /** Where the running slide is going, so a press during it counts on from there. */
-  let heading = 0;
-  /** Counts the song changes: a slide that a newer change has overtaken stops where it is. */
-  let turn = 0;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  /** Two frames, so a change without transition is drawn before the next one animates. A hidden page
+   *  draws no frames: then it goes on after a moment anyway, or waiting turns would never be played. */
+  const frame = () =>
+    new Promise<void>((r) => {
+      let done = false;
+      const go = () => {
+        if (!done) {
+          done = true;
+          r();
+        }
+      };
+      requestAnimationFrame(() => requestAnimationFrame(go));
+      setTimeout(go, 50);
+    });
 
-  /** Back to rest: no slide running, the song in its place. */
-  function settle() {
-    turn++;
-    busy = false;
-    songAnim = false;
-    swapping = false;
-    songX = 0;
-    songOpacity = 1;
-  }
-
-  async function changeSong(d: 1 | -1, quick = false) {
-    const to = (busy ? heading : index) + d;
-    if (!set || to < 0 || to >= setSongs.length) {
-      if (!busy) songX = 0;
+  async function changeSong(d: 1 | -1, hurry = false) {
+    if (busy || !canSong(d)) {
+      songX = 0;
       return;
     }
-    const url = `/set/${setRoom}/${setId}/play/${to}`;
-    // A press while the songs still slide (or a held key) skips the slide: no press is lost.
-    if (quick || busy || !motion) {
-      settle();
+    const url = `/set/${setRoom}/${setId}/play/${index + d}`;
+    if (!motion) {
       navigate(url, { replace: true });
       return;
     }
-    const mine = ++turn;
     busy = true;
-    heading = to;
+    slideMs = hurry ? 150 : 240;
     // Out: the song leaves towards the side the finger went.
     songAnim = true;
     songX = -d * Math.max(vw, 320);
     songOpacity = 0;
-    await wait(170);
-    if (mine !== turn) return;
+    await wait(hurry ? 100 : 170);
     // Swap without animation, then the next one comes in from the other side.
     songAnim = false;
     swapping = true;
     navigate(url, { replace: true });
     songX = d * Math.min(vw * 0.35, 180);
     await frame();
-    if (mine !== turn) return;
     swapping = false;
     songAnim = true;
     songX = 0;
     songOpacity = 1;
-    await wait(240);
-    if (mine !== turn) return;
+    await wait(slideMs);
     songAnim = false;
     busy = false;
   }
@@ -336,11 +366,12 @@
     if (wheel.sum && Math.sign(dx) !== Math.sign(wheel.sum)) wheel.sum = 0;
     wheel.sum += dx;
     if (Math.abs(wheel.sum) < 50) return;
-    const d = wheel.sum > 0 ? 1 : -1;
+    // Which way is "forward" depends on the system's scrolling direction, so it can be turned around.
+    const forward = wheel.sum > 0 !== settings.trackpadInvert;
     wheel.locked = true;
     wheel.lockedAt = e.timeStamp;
     wheel.sum = 0;
-    sideways(d);
+    press(forward ? 'right' : 'left');
   }
 
   let swipe: { x: number; y: number; t: number; id: number; axis: 'x' | 'y' | null } | null = null;
@@ -415,18 +446,16 @@
   function onKey(e: KeyboardEvent) {
     if (anyOpen || (e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
     if (noteMode && noteKey(e)) return;
-    // Held down, a key repeats: then the pages and songs follow at once instead of sliding.
-    const quick = e.repeat;
     if (e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       // Shift with ← or → goes straight to the previous or next song, past the remaining pages.
       e.preventDefault();
-      void changeSong(e.key === 'ArrowRight' ? 1 : -1, quick);
+      press(e.key === 'ArrowRight' ? 'song+' : 'song-');
     } else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
       e.preventDefault();
-      next(quick);
+      press('next');
     } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) {
       e.preventDefault();
-      prev(quick);
+      press('prev');
     } else if (e.key === 'Escape' && !chrome) chrome = true;
   }
 
@@ -450,7 +479,7 @@
     if (mapBtn) {
       const el = chart?.querySelector<HTMLElement>(`.ct-sec[data-step="${mapBtn.dataset.step}"]`);
       if (el) {
-        if (paged) goPage(Math.floor((el.offsetLeft - pad) / step));
+        if (paged) goPage(pageOf(el));
         else el.scrollIntoView({ behavior: settings.reduceMotion ? 'auto' : 'smooth', block: 'start' });
       }
       return;
@@ -482,8 +511,8 @@
     const x = box ? (e.clientX - box.left) / box.width : e.clientX / innerWidth;
     const left = settings.leftHanded ? x > 0.7 : x < 0.3;
     const right = settings.leftHanded ? x < 0.3 : x > 0.7;
-    if (left) prev();
-    else if (right) next();
+    if (left) press('prev');
+    else if (right) press('next');
   }
 
   // ---------- Keep the screen on ----------
@@ -882,6 +911,7 @@
         class="ct ct-view"
         class:pages-mode={paged}
         class:song-anim={songAnim}
+        style:--slide="{slideMs}ms"
         style:--ct-size="{fontPx}px"
         style:--ct-cols={paged ? undefined : String(profile.page.columns || 1)}
         style:--ct-colw={paged ? undefined : 'auto'}
@@ -898,6 +928,7 @@
           bind:this={flow}
           class="ct-flow"
           class:still={dragging || swapping || !motion}
+          style:--turn="{turnMs}ms"
           style:height={paged ? `${Math.max(100, vh - 2 * pad)}px` : undefined}
           style:column-width={paged ? `${colW}px` : undefined}
           style:column-gap={paged ? `${gap}px` : undefined}
@@ -935,8 +966,8 @@
 
   {#if set && chrome}
     <nav class="setnav">
-      <button class="btn small" disabled={index === 0} onclick={() => changeSong(-1)}><IconBack size={16} />{t('song.prev')}</button>
-      <button class="btn small" disabled={index >= setSongs.length - 1} onclick={() => changeSong(1)}>
+      <button class="btn small" disabled={index === 0} onclick={() => press('song-')}><IconBack size={16} />{t('song.prev')}</button>
+      <button class="btn small" disabled={index >= setSongs.length - 1} onclick={() => press('song+')}>
         <span class="next-title">{nextTitle ? t('song.nextIs', { title: nextTitle }) : t('song.next')}</span><IconNext size={16} />
       </button>
     </nav>
@@ -1402,10 +1433,11 @@
     /* A song sliding out must not widen the page. */
     contain: paint;
   }
+  /* --slide and --turn are shorter while presses queue up (see play). */
   .ct-view.song-anim {
     transition:
-      transform 240ms cubic-bezier(0.22, 0.8, 0.3, 1),
-      opacity 200ms ease-out;
+      transform var(--slide, 240ms) cubic-bezier(0.22, 0.8, 0.3, 1),
+      opacity calc(var(--slide, 240ms) * 0.83) ease-out;
   }
   .paged .viewer {
     overflow: hidden;
@@ -1419,7 +1451,7 @@
   }
   .pages-mode .ct-flow {
     column-fill: auto;
-    transition: transform 280ms cubic-bezier(0.22, 0.8, 0.3, 1);
+    transition: transform var(--turn, 280ms) cubic-bezier(0.22, 0.8, 0.3, 1);
     will-change: transform;
   }
   .pages-mode .ct-flow.still {
