@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.2 – 2026-12-04
+
+- Sets on a phone, for everyone who reads a set without planning it: the keys at the right no longer stick to the edge of the list. Their line has as much space on the right as on the left (it was only meant to be narrow beside the details button that planners have there). The same on wide screens.
+- The keys in a set's list all have the same width, so they stand as one column ("Gm" was wider than "A").
+
 ## 0.20.1 – 2026-12-04
 
 - The source line under a song (authors, copyright, CCLI number) never gets a page to itself any more, on the screen or on paper. Where it would slip onto an extra page, the song is set a little tighter until it fits under the last section: first less space above the line, then less space between the sections and slightly closer lines, and only if that is not enough slightly smaller type. On a tablet this saved a turn to an almost empty page before the next song. A source line that wraps onto two lines is no longer split between two pages either.

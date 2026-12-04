@@ -359,7 +359,7 @@
       {#each data.items as it, i (it.id)}
         {@const s = songOf(it)}
         {@const open = openItem === it.id}
-        <li class="item {it.type}" class:lifted={drag?.id === it.id} class:open data-item={it.id} style:transform={drag ? `translateY(${drag.id === it.id ? drag.dy : shiftOf(i)}px)` : undefined}>
+        <li class="item {it.type}" class:editable={canEdit} class:lifted={drag?.id === it.id} class:open data-item={it.id} style:transform={drag ? `translateY(${drag.id === it.id ? drag.dy : shiftOf(i)}px)` : undefined}>
           {#if canEdit && data.items.length > 1}
             <button
               class="grip"
@@ -550,8 +550,12 @@
     align-items: center;
     gap: var(--s2) var(--s3);
     min-height: calc(60px * var(--ui));
-    padding: var(--s2) var(--s3) var(--s2) var(--s4);
+    padding: var(--s2) var(--s4);
     background: var(--surface);
+  }
+  /* A planner's line ends in a button, whose own space adds to the margin. */
+  .item.editable {
+    padding-right: var(--s3);
   }
   .item + .item {
     border-top: 1px solid var(--border);
@@ -655,6 +659,12 @@
   .about .flow {
     font-weight: 700;
   }
+  /* Every key in the list as wide as a two-letter one (Gm), so they stand as one column; only the rare
+     three-letter keys (C#m) are a little wider. */
+  .items .key {
+    flex: none;
+    min-width: 2.8em;
+  }
   .key-select {
     flex: none;
     width: auto;
@@ -674,10 +684,15 @@
     .field.phone-only {
       display: grid;
     }
-    /* Every pixel of the line goes to the title. */
+    /* Every pixel of the line goes to the title. Planners' lines end in the details button, whose own
+       space is the margin at the right; readers' lines end in the key, which needs the same margin as
+       the number at the left. */
     .item {
       gap: var(--s2);
       padding-left: var(--s3);
+      padding-right: var(--s3);
+    }
+    .item.editable {
       padding-right: var(--s1);
     }
     .item.song::before {
@@ -686,10 +701,6 @@
     .grip {
       width: 28px;
       margin-left: -8px;
-    }
-    .item.heading,
-    .item.note {
-      padding-right: var(--s1);
     }
   }
   .fold :global(svg) {
