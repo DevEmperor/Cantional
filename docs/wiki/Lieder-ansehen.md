@@ -63,9 +63,13 @@ in den [Einstellungen](Einstellungen-und-Konto):
 
 - **Wischen** zur Seite: Die Seiten folgen deinem Finger. Wischst du auf der letzten Seite weiter, kommt
   das nächste Lied des Sets, auf der ersten Seite das vorige.
-- **Tastatur und Pedale:** →, ↓, Bild ab, Leertaste und Enter blättern vor; ←, ↑, Bild auf und die
+- **Trackpad:** Wisch mit zwei Fingern nach links oder rechts. Jede Wischbewegung blättert eine Seite
+  weiter oder zurück, nach der letzten Seite kommt das nächste Lied, genau wie mit dem Finger.
+- **Tastatur und Pedale:** →, ↓, Bild ab, Leertaste und Enter blättern vor. ←, ↑, Bild auf und die
   Rücktaste blättern zurück. Bluetooth-Pedale zum Umblättern senden genau diese Tasten. Sie funktionieren
-  also ohne Einrichtung.
+  also ohne Einrichtung. Drückst du schnell hintereinander oder hältst die Taste gedrückt, folgen Seiten
+  und Lieder sofort, ohne den Übergang abzuwarten. **Umschalt+→** und **Umschalt+←** springen direkt
+  zum nächsten oder vorigen Lied des Sets, auch wenn das Lied noch weitere Seiten hat.
 - **Tippzonen** (optional, in den Einstellungen): Ein Tipp auf den linken oder rechten Rand blättert um.
   **Tippzonen tauschen** dreht das für die linke Hand um.
 - In einem Set wechseln **Vorheriges** und **Nächstes** unten zwischen den Liedern; *Nächstes:* zeigt den

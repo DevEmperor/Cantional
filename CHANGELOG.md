@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0 – 2026-12-04
+
+- Trackpad: a swipe with two fingers to the left or right turns the page, and after the last page the song, like a swipe with a finger. Each swipe turns once, also with the trackpad's coasting, and the browser no longer takes the gesture for "back" or "forward".
+- Arrow keys and pedals no longer lose a press: pressed quickly in a row or held down, pages and songs follow at once instead of waiting for the slide to finish. Shift+→ and Shift+← jump straight to the next or previous song of a set, past the remaining pages.
+- Style editor: the colour sample in a colour field sits evenly in its box (it took the minimum height of the filter buttons and stuck out at the bottom), and the field has the same outline as the others.
+
 ## 0.17.0 – 2026-12-04
 
 A pass over the whole interface, page by page, on phones, tablets and computers.

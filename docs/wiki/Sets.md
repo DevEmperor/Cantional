@@ -124,7 +124,8 @@ The song itself doesn't change, so next week's set can play it differently.
   before.
 - Swipe sideways through the pages; after the last page comes the next song.
 - **Previous** and **Next: Amazing Grace** at the bottom move between songs.
-- Pedals and the keyboard turn pages and songs as well (see [Reading songs](Reading-songs#turning-pages-and-songs)).
+- Pedals, the keyboard and the trackpad (swipe sideways with two fingers) turn pages and songs as well.
+  **Shift+→** jumps straight to the next song (see [Reading songs](Reading-songs#turning-pages-and-songs)).
 
 When the worship leader changes the order of the set or a key during the rehearsal, it reaches every
 device at once.

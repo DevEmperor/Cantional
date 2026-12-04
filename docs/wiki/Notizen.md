@@ -14,7 +14,8 @@ Tippe in der Leiste des Liedes auf **Notizen** (auf dem Handy: **⋯ Mehr → No
 erscheint unter der Leiste, und das Liedblatt reagiert jetzt auf deinen Stift oder Finger, statt
 umzublättern. **Fertig** beendet den Zeichenmodus.
 
-Beim Zeichnen blättert Wischen nicht um. Nimm stattdessen die Pfeile neben der Seitenzahl unten.
+Beim Zeichnen blättert Wischen mit dem Finger nicht um. Nimm stattdessen die Pfeile neben der Seitenzahl
+unten, die Pfeiltasten oder zwei Finger auf dem Trackpad.
 
 ## Die Werkzeuge
 

@@ -133,7 +133,8 @@ diesem Lied.
   Leiste öffnet sich wie vorher über dem Lied.
 - Wisch seitlich durch die Seiten; nach der letzten Seite kommt das nächste Lied.
 - **Vorheriges** und **Nächstes: Amazing Grace** unten wechseln zwischen den Liedern.
-- Auch Pedale und Tastatur blättern Seiten und Lieder um (siehe
+- Auch Pedale, Tastatur und das Trackpad (mit zwei Fingern zur Seite wischen) blättern Seiten und Lieder
+  um. **Umschalt+→** springt direkt zum nächsten Lied (siehe
   [Lieder ansehen](Lieder-ansehen#seiten-und-lieder-wechseln)).
 
 Ändert die Lobpreisleitung während der Probe die Reihenfolge des Sets oder eine Tonart, ist das sofort

@@ -35,7 +35,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 **On stage**
 
 - Read chords above the lyrics, already in the key of the set – with your own capo and your own notation (letters, German H/B, Nashville numbers, Roman numerals, solfège).
-- Swipe through the set like a stack of cards; long songs turn page by page. A tap on the title shows every song of the set at the left edge.
+- Swipe through the set like a stack of cards (with a finger, two fingers on the trackpad, the arrow keys or a pedal); long songs turn page by page. A tap on the title shows every song of the set at the left edge.
 - **Write on** the chart like on paper: pen, highlighter and text in seven colours, eraser, select several marks and move them, undo and redo. Every mark sticks to the word or chord it belongs to, so it stays in place when you change the size, the style or turn the tablet, and it is printed with the song. Such notes are just for you, or for the whole team.
 - Use the **metronome**: tap the tempo, choose any time signature from 2/4 to 12/8 (7/8 as 2+2+3 or 3+2+2), count in one bar, or switch the click off and let the beat flash silently.
 - Make it yours: fonts, sizes and colours for every part of the chart (any colour you like), light and dark mode.

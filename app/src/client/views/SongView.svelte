@@ -215,22 +215,30 @@
   });
 
   // ---------- Navigation ----------
-  function next() {
+  // `quick`: a held key or a press that comes before the last turn has finished. Then the page or song
+  // changes at once, without sliding, so fast presses are never swallowed.
+  function next(quick = false) {
     measure();
     if (paged && page < pages - 1) return goPage(page + 1);
     if (!paged && innerHeight + scrollY < document.documentElement.scrollHeight - 8) {
-      window.scrollBy({ top: innerHeight * 0.8, behavior: motion ? 'smooth' : 'auto' });
+      window.scrollBy({ top: innerHeight * 0.8, behavior: motion && !quick ? 'smooth' : 'auto' });
       return;
     }
-    void changeSong(1);
+    void changeSong(1, quick);
   }
-  function prev() {
+  function prev(quick = false) {
     if (paged && page > 0) return goPage(page - 1);
     if (!paged && scrollY > 4) {
-      window.scrollBy({ top: -innerHeight * 0.8, behavior: motion ? 'smooth' : 'auto' });
+      window.scrollBy({ top: -innerHeight * 0.8, behavior: motion && !quick ? 'smooth' : 'auto' });
       return;
     }
-    void changeSong(-1);
+    void changeSong(-1, quick);
+  }
+  /** Sideways, as a swipe turns: the pages of this song first, then the next or previous song. */
+  function sideways(d: 1 | -1, quick = false) {
+    measure();
+    if (paged && ((d > 0 && page < pages - 1) || (d < 0 && page > 0))) return goPage(page + d);
+    void changeSong(d, quick);
   }
 
   // ---------- Moving between songs and pages (slide, like turning cards) ----------
@@ -245,38 +253,94 @@
   let songAnim = $state(false);
   let swapping = $state(false);
   let busy = false;
+  /** Where the running slide is going, so a press during it counts on from there. */
+  let heading = 0;
+  /** Counts the song changes: a slide that a newer change has overtaken stops where it is. */
+  let turn = 0;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-  async function changeSong(d: 1 | -1) {
-    if (busy || !canSong(d)) {
-      songX = 0;
+  /** Back to rest: no slide running, the song in its place. */
+  function settle() {
+    turn++;
+    busy = false;
+    songAnim = false;
+    swapping = false;
+    songX = 0;
+    songOpacity = 1;
+  }
+
+  async function changeSong(d: 1 | -1, quick = false) {
+    const to = (busy ? heading : index) + d;
+    if (!set || to < 0 || to >= setSongs.length) {
+      if (!busy) songX = 0;
       return;
     }
-    const url = `/set/${setRoom}/${setId}/play/${index + d}`;
-    if (!motion) {
+    const url = `/set/${setRoom}/${setId}/play/${to}`;
+    // A press while the songs still slide (or a held key) skips the slide: no press is lost.
+    if (quick || busy || !motion) {
+      settle();
       navigate(url, { replace: true });
       return;
     }
+    const mine = ++turn;
     busy = true;
+    heading = to;
     // Out: the song leaves towards the side the finger went.
     songAnim = true;
     songX = -d * Math.max(vw, 320);
     songOpacity = 0;
     await wait(170);
+    if (mine !== turn) return;
     // Swap without animation, then the next one comes in from the other side.
     songAnim = false;
     swapping = true;
     navigate(url, { replace: true });
     songX = d * Math.min(vw * 0.35, 180);
     await frame();
+    if (mine !== turn) return;
     swapping = false;
     songAnim = true;
     songX = 0;
     songOpacity = 1;
     await wait(240);
+    if (mine !== turn) return;
     songAnim = false;
     busy = false;
+  }
+
+  // ---------- Two-finger swipes on a trackpad ----------
+  // A sideways swipe arrives as a stream of wheel events with deltaX, followed by a tail of ever smaller
+  // ones (inertia). The first swipe far enough turns once, and the rest of that stream is ignored. A new
+  // swipe shows itself by a pause or by deltas that grow again.
+  const wheel = { sum: 0, locked: false, lockedAt: 0, at: 0, last: 0, before: 0 };
+  function onWheel(e: WheelEvent) {
+    // Ctrl with the wheel is a pinch (zoom); open windows and the pinned list keep their own scrolling.
+    if (e.ctrlKey || anyOpen || (e.target as Element | null)?.closest?.('dialog, aside')) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerWidth : 1;
+    const dx = e.deltaX * unit;
+    if (Math.abs(dx) <= Math.abs(e.deltaY * unit)) return;
+    // Sideways is ours: not the browser's back and forward gesture, nor a shift of the hidden columns.
+    e.preventDefault();
+    const size = Math.abs(dx);
+    const pause = e.timeStamp - wheel.at > 160;
+    const growing = wheel.locked && e.timeStamp - wheel.lockedAt > 300 && size > wheel.last && wheel.last > wheel.before && size >= 4;
+    if (pause || growing) {
+      wheel.locked = false;
+      wheel.sum = 0;
+    }
+    wheel.before = wheel.last;
+    wheel.last = size;
+    wheel.at = e.timeStamp;
+    if (wheel.locked) return;
+    if (wheel.sum && Math.sign(dx) !== Math.sign(wheel.sum)) wheel.sum = 0;
+    wheel.sum += dx;
+    if (Math.abs(wheel.sum) < 50) return;
+    const d = wheel.sum > 0 ? 1 : -1;
+    wheel.locked = true;
+    wheel.lockedAt = e.timeStamp;
+    wheel.sum = 0;
+    sideways(d);
   }
 
   let swipe: { x: number; y: number; t: number; id: number; axis: 'x' | 'y' | null } | null = null;
@@ -351,12 +415,18 @@
   function onKey(e: KeyboardEvent) {
     if (anyOpen || (e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
     if (noteMode && noteKey(e)) return;
-    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
+    // Held down, a key repeats: then the pages and songs follow at once instead of sliding.
+    const quick = e.repeat;
+    if (e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      // Shift with ← or → goes straight to the previous or next song, past the remaining pages.
       e.preventDefault();
-      next();
+      void changeSong(e.key === 'ArrowRight' ? 1 : -1, quick);
+    } else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      next(quick);
     } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) {
       e.preventDefault();
-      prev();
+      prev(quick);
     } else if (e.key === 'Escape' && !chrome) chrome = true;
   }
 
@@ -446,6 +516,11 @@
     document.addEventListener('visibilitychange', vis);
     document.addEventListener('fullscreenchange', fs);
     document.addEventListener('webkitfullscreenchange', fs);
+    // Not passive: a sideways swipe on the trackpad must not reach the browser as "back" or "forward".
+    addEventListener('wheel', onWheel, { passive: false });
+    const root = document.documentElement;
+    const overscroll = root.style.overscrollBehaviorX;
+    root.style.overscrollBehaviorX = 'none';
     const off = store.on((e) => {
       // Annotations of others simply appear in the song; no notice, which would also pop up while drawing.
       if (e.kind !== 'song' || e.id !== songId) return;
@@ -476,6 +551,8 @@
       document.removeEventListener('visibilitychange', vis);
       document.removeEventListener('fullscreenchange', fs);
       document.removeEventListener('webkitfullscreenchange', fs);
+      removeEventListener('wheel', onWheel);
+      root.style.overscrollBehaviorX = overscroll;
       off();
       lock?.release?.();
     };

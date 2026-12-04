@@ -13,7 +13,8 @@ words they belong to.
 Tap **Notes** in the bar of the song (on a phone: **⋯ More → Notes**). The toolbar appears under the bar
 and the chart now reacts to your pen or finger instead of turning pages. **Done** ends drawing mode.
 
-While drawing, pages don't turn by swiping. Use the arrows beside the page number at the bottom instead.
+While drawing, pages don't turn by swiping with a finger. Use the arrows beside the page number at the
+bottom instead, the arrow keys, or two fingers on the trackpad.
 
 ## The tools
 

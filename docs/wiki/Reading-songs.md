@@ -61,8 +61,13 @@ Cantional can show a song in two ways. You switch under **Display → Layout** o
 
 - **Swipe** sideways: the pages follow your finger. Swiping on the last page goes on to the next song of
   the set, on the first page back to the previous one.
-- **Keyboard and pedals:** → ↓ Page Down, Space and Enter go forward; ← ↑ Page Up and Backspace go back.
-  Bluetooth page-turner pedals send exactly these keys, so they work without any setup.
+- **Trackpad:** swipe left or right with two fingers. Each swipe turns one page forward or back, and
+  after the last page comes the next song, just as with a finger.
+- **Keyboard and pedals:** → ↓ Page Down, Space and Enter go forward. ← ↑ Page Up and Backspace go back.
+  Bluetooth page-turner pedals send exactly these keys, so they work without any setup. When you press
+  quickly in a row or hold a key down, pages and songs follow at once, without waiting for the
+  transition. **Shift+→** and **Shift+←** jump straight to the next or previous song of the set, even if
+  the song has more pages.
 - **Tap zones** (optional, under Settings): tapping the left or right edge turns the page. **Swap tap
   zones** turns this around for the left hand.
 - In a set, **Previous** and **Next** at the bottom move between songs; *Next:* shows the title of the

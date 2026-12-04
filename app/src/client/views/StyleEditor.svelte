@@ -136,7 +136,7 @@
       <label class="own"><input type="checkbox" checked={!!value} disabled={!editable} onchange={(e) => set((e.currentTarget as HTMLInputElement).checked ? hex(value, fallback) : '')} />{t('style.own')}</label>
     </div>
     <button type="button" class="color-btn" disabled={!editable || !value} onclick={() => (picking = { label, value: hex(value, fallback), set })} aria-label={label}>
-      <span class="chip" style:background={hex(value, fallback)}></span>
+      <span class="sample" style:background={hex(value, fallback)}></span>
       <span class="code">{hex(value, fallback)}</span>
     </button>
   </div>
@@ -427,7 +427,7 @@
     gap: var(--s2);
     width: 100%;
     height: var(--tap);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--field-border);
     border-radius: var(--r);
     background: var(--surface);
     color: var(--text);
@@ -443,12 +443,15 @@
     opacity: 0.45;
     cursor: default;
   }
-  .chip {
+  /* The colour itself, inset evenly on all sides. Not ".chip": that global class (the filter buttons)
+     would add its minimum height and border. The corner follows the button's (radius minus inset), and
+     an edge in the border colour keeps a colour visible that is close to the surface. */
+  .sample {
     flex: none;
     align-self: stretch;
-    width: 44px;
-    border-radius: calc(var(--r) - 3px);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    width: 40px;
+    border-radius: calc(var(--r) - 6px);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
   .code {
     min-width: 0;
