@@ -48,6 +48,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 - One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Duplicate a song to keep a version of your own; move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus") once the editor is done, and each song keeps its history.
 - Past services move into an archive by themselves; anyone can also put a set away just for themselves.
+- Print or save as PDF with a live preview: chords and lyrics, lyrics only or chords only, text size, columns, margins, A4 or Letter, each song fitted on one page or the songs one after another, page numbers, and a running order of the set as the first page or on its own.
 
 **As a team**
 
@@ -102,7 +103,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **I use a song in my personal library and in two teams. Do I have to change it three times?** No. When you add a song to a team's set, the team gets the same song, not a copy that goes its own way. A change in any of these libraries reaches all the others where you may edit songs, and so every set that uses it. The editor shows where else the song lives. If you want a version that stays apart (another arrangement, another occasion), use **Duplicate**.
 
-**How do notes on the chart work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase marks with the eraser, and undo anything. With the select tool, tap a mark or draw a loop around several to move, recolour or delete them together. The right end of the toolbar shows who sees what you draw: "Only for you", or a switch between you and the team if you may edit the team's songs. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes, on paper too. Under **Display** you can choose whether annotations are printed.
+**How do notes on the chart work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase marks with the eraser, and undo anything. With the select tool, tap a mark or draw a loop around several to move, recolour or delete them together. The right end of the toolbar shows who sees what you draw: "Only for you", or a switch between you and the team if you may edit the team's songs. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes, on paper too. In the print window you can choose whether notes are printed.
 
 </details>
 

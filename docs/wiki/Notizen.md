@@ -104,9 +104,9 @@ dort länger sein, sodass der Text sie überdeckt. Verschieb ihn dann ein kleine
 ## Anzeigen, ausblenden und drucken
 
 Unter **Darstellung** blendet **Notizen anzeigen** alle Notizen ein oder aus, zum Beispiel für einen
-ungestörten Blick aufs Lied. **Notizen mitdrucken** legt fest, ob sie auf Ausdrucken und PDFs
-erscheinen, auch wenn ein ganzes Set gedruckt wird (siehe
-[Drucken und exportieren](Drucken-und-exportieren)).
+ungestörten Blick aufs Lied. Ob sie auf Ausdrucken und PDFs erscheinen, legt **Notizen mitdrucken** im
+Druckfenster fest, für einzelne Lieder und für ganze Sets (siehe
+[Drucken und exportieren](Drucken-und-exportieren#notizen-auf-papier)).
 
 ## Angeheftete Notizen aus früheren Versionen
 

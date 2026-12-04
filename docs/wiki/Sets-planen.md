@@ -155,8 +155,10 @@ auf jedem Gerät.
 
 Oben in einem Set steht neben **Spielen** der Knopf **⋯ Mehr**. Er öffnet ein Menü:
 
-- **Drucken oder als PDF speichern** druckt alle Lieder des Sets in Tonart und Ablauf des Sets, jedes auf
-  einer eigenen Seite (siehe [Drucken und exportieren](Drucken-und-exportieren)).
+- **Drucken oder als PDF speichern** öffnet das Druckfenster mit Vorschau. Gedruckt werden der Ablaufplan
+  (eine Seite mit Reihenfolge, Tonarten und Notizen) und alle Lieder in Tonart und Ablauf des Sets, jedes
+  auf einer eigenen Seite oder fortlaufend. Den Ablaufplan kannst du auch allein drucken (siehe
+  [Drucken und exportieren](Drucken-und-exportieren#ein-ganzes-set-drucken)).
 - **Für mich ausblenden** legt das Set nur für dich ins Archiv (siehe [Das Archiv](#das-archiv)). Das kann
   jeder benutzen.
 - **Set duplizieren** legt eine Kopie an, zum Beispiel als Ausgangspunkt für den nächsten Sonntag.

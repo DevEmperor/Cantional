@@ -30,7 +30,7 @@ These settings apply to this device. Styles themselves sync between your devices
 | Setting | What it does |
 | --- | --- |
 | **Style profile** | Which style this device uses. **Edit styles** opens the style editor. See [Display and styles](Display-and-styles#styles) |
-| **Style for print and PDF** | Which style goes on paper, by default the black-and-white style *Print*. See [Printing and exporting](Printing-and-exporting#the-style-for-paper) |
+| **Style for print and PDF** | Which style goes on paper, by default the black-and-white style *Print*. Columns, margins, the running order and more are chosen in the print window when you print. See [Printing and exporting](Printing-and-exporting#the-style-for-paper) |
 | **Layout** | **Pages** side by side or **Scroll** in one column (the default on phones). See [Reading songs](Reading-songs#pages-or-scrolling) |
 | **Turn pages by tapping the left or right edge** | In addition to swiping: tap left to go back, right to go forward |
 | **Swap tap zones (left goes forward)** | For use with the left hand |

@@ -1,9 +1,7 @@
-import { importText, parse, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/cantio';
-import { BASE_CSS, TEXTS_DE, TEXTS_EN, profileCss, renderSong, shortLabel, type RenderOptions } from '@cantional/render';
-import type { Annotation, SetData, SongData } from '@cantional/sync';
-import { paintAnnotations } from './annotations.svelte.ts';
+import { importText, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/cantio';
+import { TEXTS_DE, TEXTS_EN, shortLabel } from '@cantional/render';
+import type { SetData, SongData } from '@cantional/sync';
 import { i18n } from './i18n.svelte.ts';
-import { paperProfile } from './profiles.ts';
 import { store, type LocalEntity, type SongMeta } from './store.svelte.ts';
 import { downloadFile, fileSafe, uid } from './util.ts';
 
@@ -125,39 +123,10 @@ export function commitImport(room: string, items: ImportItem[]): string[] {
   return ids;
 }
 
-// ---------- Export and print ----------
+// ---------- Export (printing: lib/print.ts) ----------
 
 export function exportSong(meta: SongMeta | undefined, text: string, format: 'cantio' | 'chordpro') {
   const name = fileSafe(meta?.title ?? 'song');
   if (format === 'chordpro') downloadFile(`${name}.cho`, toChordPro(text));
   else downloadFile(`${name}.cantio`, text);
-}
-
-export function printSongs(items: Array<{ text: string; opts?: RenderOptions; annotations?: Annotation[] }>) {
-  let root = document.getElementById('print-root');
-  if (!root) {
-    root = document.createElement('div');
-    root.id = 'print-root';
-    document.body.appendChild(root);
-  }
-  const css = BASE_CSS + profileCss(paperProfile(), '.ct-print');
-  root.innerHTML =
-    `<style>${css}</style>` +
-    items
-      .map((it) => {
-        const opts: RenderOptions = { texts: renderTexts(), map: false, ...it.opts, anchors: !!it.annotations?.length };
-        return `<div class="print-song ct ct-print">${renderSong(parse(it.text), opts).html}</div>`;
-      })
-      .join('');
-  // Annotations hang on their words, so they land in the right place on paper as well.
-  const songs = root.querySelectorAll<HTMLElement>('.print-song');
-  items.forEach((it, i) => {
-    if (it.annotations?.length && songs[i]) paintAnnotations(songs[i], it.annotations);
-  });
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      if (root) root.innerHTML = '';
-    }, 500);
-  }, 50);
 }

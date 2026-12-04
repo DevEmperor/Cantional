@@ -9,7 +9,9 @@
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
-  import { flowText, printSongs } from '../lib/songs.ts';
+  import { flowText } from '../lib/songs.ts';
+  import type { OverviewRow, PrintJob, PrintSong } from '../lib/print.ts';
+  import PrintSheet from '../components/PrintSheet.svelte';
   import { annotationLayers, renderNotesOf, teamRoomOf, textNotes } from '../lib/notes.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -268,29 +270,38 @@
     back('/sets');
   }
 
+  // Everything the print window needs: the songs in the key and order of the set, and the set itself
+  // for the running order and the head of the pages.
+  let printOpen = $state(false);
+  let printJob = $state<PrintJob | null>(null);
   function print() {
     if (!data) return;
-    const withNotes = settings.printNotes;
-    const items = data.items
-      .filter((i) => i.type === 'song')
-      .map((i) => ({ i, s: songOf(i) }))
-      .filter((x) => x.s?.data)
-      .map(({ i, s }) => {
-        const team = teamRoomOf(s!.room)?.id;
-        const layers = withNotes ? annotationLayers(s!.id, team) : undefined;
-        return {
-          text: s!.data!.text,
-          opts: {
-            targetKey: i.key,
-            flow: i.flow ?? null,
-            notation: settings.notation,
-            unicode: settings.unicode,
-            notes: withNotes ? renderNotesOf(textNotes(s!.id, team)) : [],
-          },
-          annotations: layers ? [...layers.team, ...layers.me] : undefined,
-        };
+    const songs: PrintSong[] = [];
+    const rows: OverviewRow[] = [];
+    let n = 0;
+    for (const i of data.items) {
+      if (i.type === 'heading') {
+        if (i.title) rows.push({ kind: 'heading', text: i.title });
+        continue;
+      }
+      if (i.type === 'note') {
+        if (i.title) rows.push({ kind: 'note', text: i.title });
+        continue;
+      }
+      const s = songOf(i);
+      const original = s?.meta?.key;
+      rows.push({ kind: 'song', n: ++n, title: s?.meta?.title ?? t('sets.missingSong'), key: i.key || original, original, flow: i.flow, notes: i.notes });
+      if (!s?.data) continue;
+      const team = teamRoomOf(s.room)?.id;
+      const layers = annotationLayers(s.id, team);
+      songs.push({
+        text: s.data.text,
+        opts: { targetKey: i.key, flow: i.flow ?? null, notation: settings.notation, unicode: settings.unicode, notes: renderNotesOf(textNotes(s.id, team)) },
+        annotations: [...layers.team, ...layers.me],
       });
-    if (items.length) printSongs(items);
+    }
+    printJob = { songs, set: { title: data.title, when, notes: data.notes, rows } };
+    printOpen = true;
   }
 
   const songCount = $derived(data?.items.filter((i) => i.type === 'song').length ?? 0);
@@ -474,6 +485,8 @@
     <button class="btn primary" onclick={moveSet}>{t('sets.moveConfirm')}</button>
   {/snippet}
 </Sheet>
+
+<PrintSheet bind:open={printOpen} job={printJob} team={room} />
 
 <Sheet bind:open={deleteOpen} title={t('sets.deleteTitle')}>
   <p>{t('sets.deleteText')}</p>

@@ -32,7 +32,9 @@
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
-  import { exportSong, flowText, printSongs, renderTexts } from '../lib/songs.ts';
+  import { exportSong, flowText, renderTexts } from '../lib/songs.ts';
+  import type { PrintJob } from '../lib/print.ts';
+  import PrintSheet from '../components/PrintSheet.svelte';
   import { store } from '../lib/store.svelte.ts';
   import { annotationLayers, renderNotesOf, teamRoomOf, textNotes, type NoteEntry } from '../lib/notes.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -594,6 +596,7 @@
   let historyOpen = $state(false);
   let addOpen = $state(false);
   let deleteOpen = $state(false);
+  let printOpen = $state(false);
   // The list of the set's songs can be pinned beside the song on wide screens (tablets, computers);
   // pinned, it does not block swiping or the keys, and it comes back shown or hidden as it was left
   // (after editing a song, when opening a set again).
@@ -610,7 +613,7 @@
   $effect(() => {
     if (listPinned) settings.setListShown = listOpen;
   });
-  const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen || (listOpen && !listPinned));
+  const anyOpen = $derived(keyOpen || displayOpen || moreOpen || historyOpen || addOpen || deleteOpen || printOpen || (listOpen && !listPinned));
 
   const minor = $derived(parseKey(songKey)?.minor ?? false);
   const keys = $derived(keyChoices(minor));
@@ -711,25 +714,29 @@
     back('/library');
   }
 
+  // The print window gets the song as it is played here; whether notes go on paper is chosen there.
+  let printJob = $state<PrintJob | null>(null);
   function print() {
     moreOpen = false;
-    const withNotes = settings.printNotes;
-    printSongs([
-      {
-        text,
-        opts: {
-          targetKey,
-          semitones: targetKey ? 0 : pref.semitones,
-          capo: pref.capo,
-          notation: (pref.notation as Notation) || settings.notation,
-          unicode: settings.unicode,
-          flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? ''),
-          notes: withNotes ? renderNotesOf(notes) : [],
+    printJob = {
+      songs: [
+        {
+          text,
+          opts: {
+            targetKey,
+            semitones: targetKey ? 0 : pref.semitones,
+            capo: pref.capo,
+            notation: (pref.notation as Notation) || settings.notation,
+            unicode: settings.unicode,
+            flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? ''),
+            notes: renderNotesOf(notes),
+          },
+          // The team's marks first, your own on top.
+          annotations: [...annLayers.team, ...annLayers.me],
         },
-        // The team's marks first, your own on top.
-        annotations: withNotes ? [...annLayers.team, ...annLayers.me] : undefined,
-      },
-    ]);
+      ],
+    };
+    printOpen = true;
   }
 
   // ---------- Metronome ----------
@@ -1087,7 +1094,6 @@
     </select>
   </div>
   <label class="switch"><span class="text">{t('notes.show')}<small>{t('notes.showHint')}</small></span><input type="checkbox" bind:checked={settings.showNotes} /></label>
-  <label class="switch"><span class="text">{t('notes.print')}<small>{t('notes.printHint')}</small></span><input type="checkbox" bind:checked={settings.printNotes} /></label>
 </Sheet>
 
 <Sheet bind:open={noteOpen} title={noteReadonly ? t('notes.teamNote') : noteEdit ? t('notes.edit') : t('notes.new')}>
@@ -1198,6 +1204,8 @@
     <p class="muted">{t('common.loading')}</p>
   {/if}
 </Sheet>
+
+<PrintSheet bind:open={printOpen} job={printJob} team={entity?.room} />
 
 <Sheet bind:open={deleteOpen} title={t('song.deleteTitle')}>
   <p>{t('song.deleteText')}</p>

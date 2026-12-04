@@ -145,8 +145,10 @@ device at once.
 
 At the top of a set, beside **Play**, is the button **⋯ More**. It opens a menu:
 
-- **Print or save as PDF** prints all songs of the set in the key and order of the set, each on its own
-  page (see [Printing and exporting](Printing-and-exporting)).
+- **Print or save as PDF** opens the print window with a preview. It prints the running order (one page
+  with the order, keys and notes) and all songs in the key and order of the set, each on its own page or
+  one after another. The running order can also be printed on its own (see
+  [Printing and exporting](Printing-and-exporting#print-a-whole-set)).
 - **Hide for me** puts the set into the archive for you alone (see [The archive](#the-archive)). Everyone
   can use it.
 - **Duplicate set** makes a copy, for example as the starting point for next Sunday.

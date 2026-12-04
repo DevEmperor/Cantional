@@ -11,7 +11,7 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/de/song-display.webp" width="300" alt="Das Fenster „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen"><br><sub>Oberer Teil des Fensters</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen, Notizen mitdrucken"><br><sub>Weiter unten</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen"><br><sub>Weiter unten</sub></td>
   </tr>
 </table>
 
@@ -25,7 +25,9 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 | **Sprache** | **Original**, eine Übersetzung oder **Original und** die Übersetzung darunter | dieses Lied |
 | **Hinweise für Instrumente** | **Alle zeigen**, **Keine zeigen** oder nur die Hinweise für dein Instrument | dieses Gerät |
 | **Notizen anzeigen** | Deine eigenen [Notizen](Notizen) und die des Teams im Lied | dieses Gerät |
-| **Notizen mitdrucken** | Notizen auf Ausdrucken und PDFs, siehe [Drucken](Drucken-und-exportieren) | dieses Gerät |
+
+Wie ein Lied auf Papier aussieht, also Inhalt, Spalten, Notizen, Ränder und mehr, stellst du beim Drucken
+im Druckfenster ein, siehe [Drucken und exportieren](Drucken-und-exportieren#die-einstellungen-im-druckfenster).
 
 Einstellungen für „dieses Lied“ merkt sich Cantional für jedes Lied einzeln, und sie folgen dir auf alle
 deine Geräte. Einstellungen für „dieses Gerät“ bleiben auf dem Gerät, auf dem du sie gewählt hast.

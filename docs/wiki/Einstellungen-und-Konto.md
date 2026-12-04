@@ -32,7 +32,7 @@ synchronisiert.
 | Einstellung | Was sie bewirkt |
 | --- | --- |
 | **Stilprofil** | Welchen Stil dieses Gerät verwendet. **Stile bearbeiten** öffnet den Stil-Editor. Siehe [Darstellung und Stile](Darstellung-und-Stile#stile) |
-| **Stil für Druck und PDF** | Welcher Stil aufs Papier kommt, voreingestellt der schwarz-weiße Stil *Druck*. Siehe [Drucken und exportieren](Drucken-und-exportieren#der-stil-fürs-papier) |
+| **Stil für Druck und PDF** | Welcher Stil aufs Papier kommt, voreingestellt der schwarz-weiße Stil *Druck*. Spalten, Ränder, Ablaufplan und mehr wählst du beim Drucken im Druckfenster. Siehe [Drucken und exportieren](Drucken-und-exportieren#der-stil-fürs-papier) |
 | **Anordnung** | **Seiten** nebeneinander oder **Scrollen** in einer Spalte (auf dem Handy voreingestellt). Siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) |
 | **Blättern durch Tippen auf den linken oder rechten Rand** | Zusätzlich zum Wischen: links tippen blättert zurück, rechts vor |
 | **Tippzonen tauschen (links weiter)** | Für Bedienung mit der linken Hand |

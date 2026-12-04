@@ -11,7 +11,7 @@ Tap **Display** in the bar of a song.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-display.webp" width="300" alt="The Display window: style profile, text size, layout, content, order, language, instrument cues"><br><sub>Top of the window</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: language, instrument cues, show notes, print notes"><br><sub>Further down</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: style profile, text size, layout, content, order, language, instrument cues, show notes"><br><sub>Further down</sub></td>
   </tr>
 </table>
 
@@ -25,7 +25,9 @@ Tap **Display** in the bar of a song.
 | **Language** | **Original**, a translation, or **Original and** the translation below it | this song |
 | **Instrument cues** | **Show all**, **Show none**, or only the cues for your instrument | this device |
 | **Show notes** | Your own and the team's [notes](Notes) in the song | this device |
-| **Print notes** | Notes on printouts and PDFs, see [Printing](Printing-and-exporting) | this device |
+
+How a song looks on paper, that is content, columns, notes, margins and more, is chosen in the print window
+when you print, see [Printing and exporting](Printing-and-exporting#the-settings-in-the-print-window).
 
 "This song" settings are remembered per song and follow you to all your devices; "this device" settings
 stay on the device you set them on.

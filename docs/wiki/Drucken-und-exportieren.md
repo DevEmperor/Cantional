@@ -2,41 +2,81 @@
 
 ## Ein Lied drucken oder als PDF speichern
 
-Öffne das Lied und wähle **⋯ Mehr** und dann **Drucken oder als PDF speichern**. Das Druckfenster deines
-Browsers öffnet sich: Wähle einen Drucker oder **Als PDF speichern**, um eine Datei zu behalten oder sie
-jemandem zu schicken.
+Öffne das Lied und wähle **⋯ Mehr** und dann **Drucken oder als PDF speichern**. Es öffnet sich das
+Druckfenster von Cantional: links die Einstellungen, rechts die Vorschau der Seiten genau so, wie sie aufs
+Papier kommen. Jede Änderung zeigt die Vorschau sofort, darunter steht, wie viele Seiten es werden.
+
+<p align="center">
+  <img src="images/de/print.webp" width="760" alt="Das Fenster Drucken oder als PDF speichern für ein Set: links Was gedruckt wird, Inhalt, Stil, Schriftgröße, Spalten pro Seite und Jedes Lied auf eine Seite einpassen, rechts die Vorschau der ersten Seite mit dem Ablaufplan des Sonntagsgottesdienstes, darunter 5 Seiten und unten die Knöpfe Abbrechen und Drucken">
+</p>
+
+Mit **Drucken** öffnet sich das Druckfenster deines Browsers: Wähle einen Drucker oder **Als PDF
+speichern**, um eine Datei zu behalten oder sie jemandem zu schicken. Nimm dort dasselbe Papier wie in
+Cantional und 100 % Größe, dann passen die Seiten genau.
 
 Der Ausdruck zeigt das Lied so, wie du es spielst:
 
 - in deiner Tonart, mit deinem Capo und deiner Akkordschreibweise (siehe [Tonart und Capo](Tonart-und-Capo)),
 - im Ablauf, den du in der **Darstellung** unter **Ablauf** gewählt hast,
-- im Stil fürs Papier, siehe unten,
 - mit deinen Notizen und denen des Teams, verankert an ihren Wörtern (siehe unten),
-- mit den Angaben zum Lied und, bei Liedern eines Teams, der CCLI-Lizenznummer des Teams.
+- mit den Angaben zum Lied und, bei Liedern eines Teams, unten links der CCLI-Lizenznummer des Teams
+  (siehe [Teams und Rollen](Teams-und-Rollen)).
 
-Das Papier bleibt weiß, auch wenn im Druckfenster „Hintergrundgrafiken“ eingeschaltet ist.
+## Die Einstellungen im Druckfenster
+
+| Einstellung | Was sie macht |
+|---|---|
+| **Was gedruckt wird** | Nur bei Sets: **Ablaufplan und Lieder**, **Nur die Lieder** oder **Nur der Ablaufplan** (siehe unten) |
+| **Inhalt** | **Akkorde und Text**, **Nur Text** (zum Beispiel für den Chor) oder **Nur Akkorde** |
+| **Stil** | Schrift, Farben und Abstände auf dem Papier, siehe [Der Stil fürs Papier](#der-stil-fürs-papier) |
+| **Schriftgröße** | Größer oder kleiner als im Stil, von 60 bis 160 % |
+| **Spalten pro Seite** | **Wie im Stil**, oder fest 1, 2 oder 3 Spalten. Ein Lied, das auf eine Seite passt, verteilt sich gleichmäßig auf die Spalten |
+| **Jedes Lied auf eine Seite einpassen** | Längere Lieder werden verkleinert, bis sie auf eine Seite passen, höchstens auf 70 %. Passt ein Lied auch dann nicht, geht es auf der nächsten Seite weiter |
+| **Lieder fortlaufend drucken** | Nur bei Sets mit mehreren Liedern: Ein Lied beginnt direkt nach dem vorigen statt auf einer neuen Seite. Das spart Papier. Titel und erste Strophe bleiben dabei zusammen. Geht nicht zusammen mit **Einpassen** |
+| **Kopf- und Fußzeile** | Unten die Seitenzahl („Seite 2 von 5“), wenn es mehr als eine Seite ist. Bei Sets oben Name und Datum des Sets und die Nummer des Liedes („Lied 2 von 4“) |
+| **Notizen mitdrucken** | Deine Notizen und die des Teams, siehe [Notizen auf Papier](#notizen-auf-papier) |
+| **Seitenränder** | **Schmal**, **Normal** oder **Breit**. *Normal* lässt oben und unten 14 mm, links und rechts 12 mm |
+| **Papier** | **A4** oder **US Letter**. Voreingestellt ist, was zur Sprache deines Browsers passt |
+
+Cantional merkt sich deine Wahl auf diesem Gerät. Beim nächsten Mal ist alles so eingestellt wie zuletzt,
+für einzelne Lieder und für Sets.
+
+<p align="center">
+  <img src="images/de/print-phone.webp" width="300" alt="Das Druckfenster auf dem Handy: oben die Vorschau einer Seite mit 1 Seite darunter, darunter die Schalter Jedes Lied auf eine Seite einpassen, Kopf- und Fußzeile und Notizen mitdrucken sowie Seitenränder und Papier">
+</p>
+
+Auf dem Handy steht die Vorschau oben und bleibt beim Blättern durch die Einstellungen stehen. Mehrere
+Seiten liegen nebeneinander, du wischst seitwärts durch sie hindurch.
 
 ## Der Stil fürs Papier
 
-Gedruckt wird im mitgelieferten Stil **Druck**: schwarz auf weiß, in zwei Spalten, mit einer Schrift von
-10,5 Punkt, die sich vom Notenständer aus lesen lässt. Soll der Ausdruck anders aussehen, zum Beispiel
-größer, einspaltig oder mit farbigen Akkorden, wähle unter **Einstellungen**, **Darstellung der Lieder**
-bei **Stil für Druck und PDF** einen anderen Stil. Das kann ein mitgelieferter sein oder ein eigener
-(siehe [Darstellung und Stile](Darstellung-und-Stile#eigener-stil)). Die Wahl gilt für dieses Gerät, für
-einzelne Lieder und für ganze Sets. Den Rand um den Text bestimmt das Papier, nicht der Stil.
+Voreingestellt ist der mitgelieferte Stil **Druck**: schwarz auf weiß, in zwei Spalten, mit einer Schrift
+von 10,5 Punkt, die sich vom Notenständer aus lesen lässt. Im Druckfenster wählst du bei **Stil** einen
+anderen, zum Beispiel mit farbigen Akkorden. Das kann ein mitgelieferter sein oder ein eigener (siehe
+[Darstellung und Stile](Darstellung-und-Stile#eigener-stil)). Derselbe Stil steht unter **Einstellungen**,
+**Darstellung der Lieder** bei **Stil für Druck und PDF**.
+
+Das Papier bekommt die Hintergrundfarbe des Stils. Beim Stil *Druck* bleibt es weiß, auch wenn im
+Druckfenster des Browsers „Hintergrundgrafiken“ eingeschaltet ist. Ein dunkler Stil ergibt dunkle Seiten:
+Das kann für eine PDF auf dem Tablet passen, braucht auf Papier aber viel Tinte.
 
 ## Ein ganzes Set drucken
 
-Öffne das Set und wähle **⋯ Mehr** und dann **Drucken oder als PDF speichern**. Alle Lieder des Sets
-werden nacheinander gedruckt, jedes auf einer neuen Seite, in Tonart und Ablauf des Sets. Überschriften
-und Notizen des Sets werden nicht gedruckt. Siehe [Sets planen](Sets-planen).
+Öffne das Set und wähle **⋯ Mehr** und dann **Drucken oder als PDF speichern**. Gedruckt werden alle
+Lieder des Sets in Tonart und Ablauf des Sets, jedes auf einer neuen Seite oder, mit **Lieder fortlaufend
+drucken**, direkt hintereinander.
+
+Davor steht der **Ablaufplan**: eine Seite mit Name, Datum, Uhrzeit, Ort und Notizen des Sets und darunter
+der Reihenfolge mit Überschriften, Notizen, den Liedern mit ihrer Tonart und dem Ablauf, wenn er für das
+Set geändert wurde. Weicht die Tonart vom Original ab, steht das Original darunter. Mit **Was gedruckt
+wird** druckst du auch nur den Ablaufplan, zum Beispiel für die Technik, oder nur die Lieder. Siehe
+[Sets planen](Sets-planen).
 
 ## Notizen auf Papier
 
 Notizen werden mit dem Lied gedruckt: Kreise, Markierungen und Texte in Handschrift-Optik sitzen auf
-denselben Wörtern wie auf dem Bildschirm. Ausschalten kannst du das in jedem Lied in der **Darstellung**
-mit **Notizen mitdrucken**, zum Beispiel für eine saubere Kopie für einen Gastmusiker. Die Einstellung
-gilt auf diesem Gerät für einzelne Lieder und für ganze Sets. Mehr dazu unter
+denselben Wörtern wie auf dem Bildschirm. Für eine saubere Kopie, zum Beispiel für einen Gastmusiker,
+schaltest du im Druckfenster **Notizen mitdrucken** aus. Mehr dazu unter
 [Notizen](Notizen#anzeigen-ausblenden-und-drucken).
 
 ## Ein Lied als Datei exportieren

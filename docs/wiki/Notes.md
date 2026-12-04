@@ -101,8 +101,8 @@ Move it a little in that case.
 ## Show, hide and print
 
 Under **Display**, **Show notes** hides or shows all notes, for example for a clean look at the song.
-**Print notes** decides whether they appear on printouts and PDFs, also when a whole set is printed (see
-[Printing and exporting](Printing-and-exporting)).
+Whether they appear on printouts and PDFs is decided by **Print notes** in the print window, for single
+songs and for whole sets (see [Printing and exporting](Printing-and-exporting#notes-on-paper)).
 
 ## Pinned notes from earlier versions
 

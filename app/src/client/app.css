@@ -816,6 +816,7 @@ dialog.sheet::backdrop {
   letter-spacing: normal;
   text-align: left;
 }
+/* The pages themselves (size, margins, page breaks) come with their own styles, see lib/print.ts. */
 @media print {
   /* Paper is white: with "background graphics" on, the page grey would print as a grey block. */
   html,
@@ -828,16 +829,5 @@ dialog.sheet::backdrop {
   }
   #print-root {
     display: block;
-  }
-  .print-song {
-    break-after: page;
-    page-break-after: always;
-  }
-  .print-song:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
-  @page {
-    margin: 14mm 12mm;
   }
 }

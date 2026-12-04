@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.20.0 – 2026-12-04
+
+- New print window: "Print or save as PDF" first opens Cantional's own window with a preview of the pages exactly as they come out on paper, and the number of pages. Every change shows at once. On a phone the preview stays pinned at the top while you scroll through the options, several pages side by side to swipe through.
+- Content: chords and lyrics, lyrics only (for the choir) or chords only, independent of what the screen shows.
+- Style, text size (60 to 160 %) and columns per page (as in the style, or 1, 2 or 3) for paper. A song that fits on one page is spread evenly over its columns instead of filling the first one.
+- "Fit each song on one page": longer songs are made smaller until they fit, down to 70 % so they stay readable from a music stand.
+- Margins narrow, normal or wide, and paper A4 or US Letter (the default follows the browser's language).
+- Sets: a running order as the first page, with the set's name, date, place and notes, then headings, notes and the songs with their key, changed song order and original key. It can also be printed on its own, or left out.
+- Sets: "Print songs one after another" starts a song right after the previous one instead of on a new page, and keeps each title with its first verse.
+- Header and footer: page numbers ("Page 2 of 5"), and for sets the set's name and date and "Song 2 of 4" at the top.
+- The team's CCLI licence number is printed at the bottom left of every page from a team. It is remembered on the device, so it is also printed without a connection.
+- All choices are remembered on the device. "Print notes" moved from the Display window into the print window.
+- The paper takes the style's background colour: white with the Print style, dark pages only when a dark style is chosen.
+
 ## 0.19.0 – 2026-12-04
 
 - Fixed: in the page layout the last page of a song could be missing, so its last section never showed (the page count said "2 / 2" where three pages were needed). It happened whenever the last section began at the top of a new page or ran over into one, which on tablets was often the case. Tapping the song map jumped one page too early in the same situation.

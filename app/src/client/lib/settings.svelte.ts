@@ -28,6 +28,21 @@ export interface DeviceSettings {
   showNotes: boolean;
   /** Print notes and annotations with the songs. */
   printNotes: boolean;
+  /** The print window (see lib/print.ts): for a set, the running order, the songs or both. */
+  printWhat: 'all' | 'songs' | 'overview';
+  printMode: 'full' | 'lyrics' | 'chords';
+  /** Shrink a song that is longer than a page until it fits one. */
+  printFit: boolean;
+  /** Text size on paper, relative to the style. */
+  printScale: number;
+  /** Columns per page; 0 = as the style says. */
+  printColumns: number;
+  printMargin: 'narrow' | 'normal' | 'wide';
+  printPaper: 'a4' | 'letter';
+  /** Songs one after another instead of each on a new page. */
+  printContinuous: boolean;
+  /** Set name and date at the top, page numbers at the bottom. */
+  printHeader: boolean;
   /** Metronome: audible click and flashing beat. */
   metroSound: boolean;
   metroFlash: boolean;
@@ -42,6 +57,8 @@ export interface DeviceSettings {
 }
 
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
+/** US Letter where it is the usual paper (USA, Canada, Mexico, the Philippines), A4 everywhere else. */
+const letter = typeof navigator !== 'undefined' && /^(en-(us|ca|ph)|es-(us|mx)|fr-ca|fil)\b/i.test(navigator.language ?? '');
 
 /**
  * A phone, by the short side of its screen (or a window just as narrow). There a page holds so little
@@ -71,6 +88,15 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   toolbar: 'top',
   showNotes: true,
   printNotes: true,
+  printWhat: 'all',
+  printMode: 'full',
+  printFit: false,
+  printScale: 1,
+  printColumns: 0,
+  printMargin: 'normal',
+  printPaper: letter ? 'letter' : 'a4',
+  printContinuous: false,
+  printHeader: true,
   metroSound: true,
   metroFlash: true,
   recentColors: [],

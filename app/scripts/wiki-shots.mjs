@@ -55,6 +55,8 @@ const RECENT = ['#0f766e', '#be185d', '#7c3aed', '#ca8a04', '#334155'];
 const QUIET = '.notice.warn, .notice.install { display: none !important; }';
 // An own style of the test account (see localize), for the pictures of the style editor with its controls.
 const OWN_STYLE = 'WikiOwnStyle0001';
+// The print window as a first-time user sees it.
+const PRINT = { printProfileId: 'print', printNotes: true, printWhat: 'all', printMode: 'full', printFit: false, printScale: 1, printColumns: 0, printMargin: 'normal', printPaper: 'a4', printContinuous: false, printHeader: true };
 const SHOTS = [
   // Getting started
   { name: 'register', size: 'phone', route: '/register', loggedOut: true },
@@ -97,6 +99,10 @@ const SHOTS = [
   { name: 'song-display-more', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.press('song.display'); __w.scrollSheet(9999)` },
   { name: 'styles', size: 'desktop', route: '/settings/style' },
   { name: 'styles-phone', size: 'phone', route: `/settings/style/${OWN_STYLE}` },
+
+  // Printing (the choices are remembered on the device, so each picture starts from the defaults)
+  { name: 'print', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, settings: PRINT, run: `await __w.press('common.more'); await __w.press('song.print'); await __w.sleep(1800)` },
+  { name: 'print-phone', size: 'phone', route: song('etgnBpaoajT2Piw2'), settings: PRINT, run: `await __w.press('common.more'); await __w.press('song.print'); await __w.sleep(1500); const b = document.querySelector('dialog[open] .body'); b.scrollTop += b.querySelector('.switch').getBoundingClientRect().top - b.querySelector('.preview-wrap').getBoundingClientRect().bottom - 4; await __w.sleep(300)` },
 
   // Annotations
   { name: 'annotations', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
