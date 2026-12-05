@@ -151,9 +151,16 @@
   const gap = 32;
   const fontPx = $derived(profile.page.size * fontScale);
   const contentW = $derived(Math.max(100, vw - 2 * pad));
-  const cols = $derived(profile.page.columns || Math.max(1, Math.floor((contentW + gap) / (profile.page.columnWidth * fontPx + gap))));
-  const colW = $derived((contentW - (cols - 1) * gap) / cols);
+  /** As many columns as the style's column width allows on the screen. */
+  const fitCols = $derived(profile.page.columns || Math.max(1, Math.floor((contentW + gap) / (profile.page.columnWidth * fontPx + gap))));
+  /** Fewer, wider columns when the whole song fits on one page with columns to spare (see measure). */
+  let fewerCols = $state<number | null>(null);
+  const cols = $derived(fewerCols && fewerCols < fitCols ? fewerCols : fitCols);
+  const widthOf = (n: number) => (contentW - (n - 1) * gap) / n;
+  const colW = $derived(widthOf(cols));
   const step = $derived(contentW + gap);
+  /** Columns get at most this much wider than the style's column width when there are fewer of them. */
+  const WIDEST = 1.6;
 
   /**
    * The page a part of the song stands on: its first piece, or with `end` its last one (a section can
@@ -167,19 +174,65 @@
     return Math.max(0, Math.floor((r.left - flow.getBoundingClientRect().left + 1) / step));
   }
 
+  /** The last part of the song: the end of the last section, or the source line under it. */
+  function lastPart(): HTMLElement | undefined {
+    const secs = chart?.querySelectorAll<HTMLElement>('.ct-sec, .ct-foot');
+    return secs?.[secs.length - 1];
+  }
+
+  /** How many pages the columns need, from where the song ends (scrollWidth can lag behind). */
+  function countPages(): number {
+    const last = lastPart();
+    return last ? pageOf(last, true) + 1 : 1;
+  }
+
+  /**
+   * How many columns of the first page the song reaches, with columns `width` wide. Measured from its
+   * last text: a section that runs over can leave just its bottom padding in the next column.
+   */
+  function usedColumns(width: number): number {
+    const last = lastPart();
+    if (!flow || !last) return 1;
+    const range = document.createRange();
+    range.selectNodeContents(last);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    const r = rects[rects.length - 1] ?? last.getBoundingClientRect();
+    return Math.floor((r.left - flow.getBoundingClientRect().left + 1) / (width + gap)) + 1;
+  }
+
+  /**
+   * Tries the song with `n` columns, set right on the flow so it can be measured at once; Svelte sets the
+   * same width afterwards through `cols`. Returns the number of pages.
+   */
+  function tryCols(n: number): number {
+    if (!flow) return 1;
+    flow.style.columnWidth = `${widthOf(n)}px`;
+    squeezeFoot(flow, step);
+    return countPages();
+  }
+
   function measure() {
     if (!chart || !paged) {
       if (flow) unsqueeze(flow);
       squeeze = 0;
+      fewerCols = null;
       pages = 1;
       return;
     }
+    // A song that fits on one page and leaves whole columns empty gets fewer, wider columns instead
+    // (a wider window, full screen, must not make it more cramped). Not wider than WIDEST times the
+    // style's column width, so a short song does not run across the whole screen.
+    let fewer: number | null = null;
+    if (flow && !profile.page.columns && fitCols > 1 && tryCols(fitCols) === 1) {
+      const widest = profile.page.columnWidth * fontPx * WIDEST;
+      const n = Math.max(usedColumns(widthOf(fitCols)), Math.ceil((contentW + gap) / (widest + gap)));
+      if (n < fitCols && tryCols(n) === 1) fewer = n;
+      flow.style.columnWidth = `${widthOf(fewer ?? fitCols)}px`;
+    }
+    fewerCols = fewer;
     // The source line never gets a page of its own: the song is set a little tighter instead.
     if (flow) squeeze = squeezeFoot(flow, step);
-    // The end of the last section tells how many pages the columns need (scrollWidth can lag behind).
-    const secs = chart.querySelectorAll<HTMLElement>('.ct-sec, .ct-foot');
-    const last = secs[secs.length - 1];
-    pages = last ? pageOf(last, true) + 1 : 1;
+    pages = countPages();
     if (page > pages - 1) page = pages - 1;
   }
 
@@ -209,6 +262,9 @@
     vw;
     vh;
     cols;
+    // Size and style change the layout without changing the HTML.
+    fontPx;
+    profile;
     untrack(() => {
       measure();
       requestAnimationFrame(() => measure());

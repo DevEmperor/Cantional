@@ -401,6 +401,12 @@ select.input option {
   width: auto;
   flex: 1 1 8rem;
 }
+/* A button beside a field is as tall as the field, also a small one ("Customize", "Suggest capo"). */
+.row > .input.grow ~ .btn,
+.row > select.grow ~ .btn {
+  min-height: var(--tap);
+  align-self: stretch;
+}
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.3 – 2026-12-05
+
+- Full screen and wide windows: a song that fits on one page no longer gets an extra, empty column that makes every other column narrower. When columns would stay empty, the song uses fewer, wider ones (at most 1.6 times the style's column width), so full screen has more room instead of less.
+- The page count follows a change of text size or style at once (it waited for the next page turn when the number of columns stayed the same).
+- A button beside a field is as tall as the field: "Customize" beside the style in the Display window, "Suggest" beside the capo.
+
 ## 0.20.2 – 2026-12-04
 
 - Sets on a phone, for everyone who reads a set without planning it: the keys at the right no longer stick to the edge of the list. Their line has as much space on the right as on the left (it was only meant to be narrow beside the details button that planners have there). The same on wide screens.
