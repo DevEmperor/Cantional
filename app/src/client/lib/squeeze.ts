@@ -1,8 +1,8 @@
 /**
- * The source line under a song (authors, copyright, CCLI number) never stands alone on a page of its own.
- * When it would, the song is set a little tighter, step by step, until the line fits under the last
- * section: first only the space above the line, then the gaps between sections, then the line spacing,
- * and only at the end the type. Used by the pages of the song view and by printing.
+ * The source line under a song (authors, copyright, CCLI number) never stands alone in a column, so never
+ * alone on a page either. When it would, the song is set a little tighter, step by step, until the line
+ * fits under the last section: first only the space above the line, then the gaps between sections, then
+ * the line spacing, and only at the end the type. Used by the pages of the song view and by printing.
  */
 
 interface Step {
@@ -56,20 +56,20 @@ function parts(root: HTMLElement) {
 }
 
 /**
- * Whether the last source line in `root` ends on a later page than the last line of the song above it
+ * Whether the last source line in `root` ends in a later column than the last line of the song above it
  * (its end: a long line wraps, and its second half could otherwise slip over alone). `root` is the element
- * the columns flow in; its left edge is where the first page begins, and each page is `step` wide (page
- * width plus the gap to the next).
+ * the columns flow in; its left edge is where the first column begins, and each column is `column` wide
+ * with the gap to the next. Pages are whole numbers of columns, so this counts across pages too.
  */
-export function footAlone(root: HTMLElement, step: number): boolean {
+export function footAlone(root: HTMLElement, column: number): boolean {
   const { foot, last } = parts(root);
   if (!foot || !last) return false;
   const a = lastTextRect(foot);
   const b = lastTextRect(last);
   if (!a || !b) return false;
   const left = root.getBoundingClientRect().left;
-  const page = (r: DOMRect) => Math.floor((r.left - left + 1) / step);
-  return page(a) > page(b);
+  const index = (r: DOMRect) => Math.floor((r.left - left + 1) / column);
+  return index(a) > index(b);
 }
 
 /** An element whose type and spacing a step changes, with its values as designed. */
@@ -118,18 +118,18 @@ export function unsqueeze(root: HTMLElement) {
 }
 
 /**
- * Tightens the song in `root` as far as needed so its source line shares a page with the song, and returns
- * the step used (0: nothing changed). Starts from the song as designed, so it can be called after every
- * change of size or text. Works synchronously: each step is measured before the next, without a frame
- * in between, so nothing flickers.
+ * Tightens the song in `root` as far as needed so its source line shares a column with the song, and
+ * returns the step used (0: nothing changed). `column` is the width of a column plus the gap after it.
+ * Starts from the song as designed, so it can be called after every change of size or text. Works
+ * synchronously: each step is measured before the next, without a frame in between, so nothing flickers.
  */
-export function squeezeFoot(root: HTMLElement, step: number): number {
+export function squeezeFoot(root: HTMLElement, column: number): number {
   unsqueeze(root);
-  if (!footAlone(root, step)) return 0;
+  if (!footAlone(root, column)) return 0;
   const list = measured(root);
   for (let k = 1; k < STEPS.length; k++) {
     apply(root, k, list);
-    if (!footAlone(root, step)) return k;
+    if (!footAlone(root, column)) return k;
   }
   return STEPS.length - 1;
 }

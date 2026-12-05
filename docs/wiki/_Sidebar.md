@@ -22,6 +22,7 @@
 - [Sync and offline](Sync-and-offline)
 - [Printing and exporting](Printing-and-exporting)
 - [Settings and account](Settings-and-account)
+- [Keyboard](Keyboard)
 - [FAQ](FAQ)
 
 ---
@@ -50,4 +51,5 @@
 - [Synchronisierung und offline](Synchronisierung-und-offline)
 - [Drucken und exportieren](Drucken-und-exportieren)
 - [Einstellungen und Konto](Einstellungen-und-Konto)
+- [Tastatur](Tastatur)
 - [Fragen und Antworten](Fragen-und-Antworten)

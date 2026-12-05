@@ -77,7 +77,8 @@ in den [Einstellungen](Einstellungen-und-Konto):
   also ohne Einrichtung. Drückst du schnell hintereinander oder hältst die Taste gedrückt, geht kein Druck
   verloren: Jeder blättert, und die Übergänge laufen kurz nacheinander ab, sodass du siehst, wo du
   landest. **Umschalt+→** und **Umschalt+←** springen direkt zum nächsten oder vorigen Lied des Sets,
-  auch wenn das Lied noch weitere Seiten hat.
+  auch wenn das Lied noch weitere Seiten hat. Weitere Tasten, etwa F für Vollbild oder D für die
+  Darstellung, stehen unter [Tastatur](Tastatur); **?** zeigt sie in der App.
 - **Tippzonen** (optional, in den Einstellungen): Ein Tipp auf den linken oder rechten Rand blättert um.
   **Tippzonen tauschen** dreht das für die linke Hand um.
 - In einem Set wechseln **Vorheriges** und **Nächstes** unten zwischen den Liedern; *Nächstes:* zeigt den

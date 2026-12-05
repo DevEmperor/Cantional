@@ -16,6 +16,7 @@
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { uid } from '../lib/util.ts';
+  import { dialogOpen, withMod } from '../lib/shortcuts.svelte.ts';
 
   let { room, id }: { room: string; id: string } = $props();
 
@@ -305,7 +306,16 @@
   }
 
   const songCount = $derived(data?.items.filter((i) => i.type === 'song').length ?? 0);
+
+  // Ctrl+P (⌘P) opens Cantional's print window for the set; the browser's own would print the screen.
+  function onKey(e: KeyboardEvent) {
+    if (!withMod(e) || e.shiftKey || e.key.toLowerCase() !== 'p') return;
+    e.preventDefault();
+    if (!dialogOpen()) print();
+  }
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 <div class="page">
   <header class="head">

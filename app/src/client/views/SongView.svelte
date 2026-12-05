@@ -17,6 +17,7 @@
     IconExitFullscreen,
     IconFullscreen,
     IconHistory,
+    IconKeyboard,
     IconMinus,
     IconMore,
     IconNext,
@@ -36,6 +37,7 @@
   import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
   import { squeezeFoot, unsqueeze } from '../lib/squeeze.ts';
+  import { dialogOpen, plain, shortcuts, typing, withMod } from '../lib/shortcuts.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
   import { annotationLayers, renderNotesOf, teamRoomOf, textNotes, type NoteEntry } from '../lib/notes.ts';
   import { roomLabel } from '../lib/rooms.ts';
@@ -207,7 +209,7 @@
   function tryCols(n: number): number {
     if (!flow) return 1;
     flow.style.columnWidth = `${widthOf(n)}px`;
-    squeezeFoot(flow, step);
+    squeezeFoot(flow, widthOf(n) + gap);
     return countPages();
   }
 
@@ -221,7 +223,8 @@
     }
     // A song that fits on one page and leaves whole columns empty gets fewer, wider columns instead
     // (a wider window, full screen, must not make it more cramped). Not wider than WIDEST times the
-    // style's column width, so a short song does not run across the whole screen.
+    // style's column width, so a short song does not run across the whole screen. The source line is
+    // pulled under the song first (tryCols), so it never claims a column of its own here.
     let fewer: number | null = null;
     if (flow && !profile.page.columns && fitCols > 1 && tryCols(fitCols) === 1) {
       const widest = profile.page.columnWidth * fontPx * WIDEST;
@@ -230,8 +233,8 @@
       flow.style.columnWidth = `${widthOf(fewer ?? fitCols)}px`;
     }
     fewerCols = fewer;
-    // The source line never gets a page of its own: the song is set a little tighter instead.
-    if (flow) squeeze = squeezeFoot(flow, step);
+    // The source line never gets a column of its own: the song is set a little tighter instead.
+    if (flow) squeeze = squeezeFoot(flow, colW + gap);
     pages = countPages();
     if (page > pages - 1) page = pages - 1;
   }
@@ -509,7 +512,15 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (anyOpen || (e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
+    if (typing(e)) return;
+    // Ctrl+P / ⌘P opens Cantional's print window; the browser's own would print the screen as it is.
+    const open = anyOpen || dialogOpen();
+    if (withMod(e) && !e.shiftKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      if (!open && entity) print();
+      return;
+    }
+    if (open) return;
     if (noteMode && noteKey(e)) return;
     if (e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       // Shift with ← or → goes straight to the previous or next song, past the remaining pages.
@@ -522,6 +533,32 @@
       e.preventDefault();
       press('prev');
     } else if (e.key === 'Escape' && !chrome) chrome = true;
+    else if (plain(e) && entity) letterKey(e);
+  }
+
+  /** A tool's name with its key, as its tooltip ("Display (D)"). */
+  const tip = (what: string, key: string) => t('keys.tip', { what: t(what), key });
+
+  /** The tools of the bar on single keys (listed in the overview, see lib/shortcuts). */
+  function letterKey(e: KeyboardEvent) {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const size = (f: number) => setPref({ fontScale: Math.min(2.5, Math.max(0.5, Math.round(f * 10) / 10)) });
+    if (k === 'Home' || k === 'End') {
+      // Scrolling leaves these keys to the browser, which does the same.
+      if (!paged) return;
+      goPage(k === 'Home' ? 0 : pages - 1);
+    } else if (k === 'f') toggleFullscreen();
+    else if (k === 't') keyOpen = true;
+    else if (k === 'd') displayOpen = true;
+    else if (k === 'n') toggleNoteMode();
+    else if (k === 'm') metro?.openSheet();
+    else if (k === 'l' && set?.data) listOpen = listPinned ? !listOpen : true;
+    else if (k === 'e' && canEdit) navigate(`/song/${entity?.room}/${songId}/edit`);
+    else if (k === '+' || k === '=') size(fontScale + 0.1);
+    else if (k === '-' || k === '−') size(fontScale - 0.1);
+    else if (k === '0') size(1);
+    else return;
+    e.preventDefault();
   }
 
   /** Keyboard while drawing: undo, redo, select all, delete the selection. True if handled. */
@@ -905,7 +942,7 @@
         <!-- In a set the title opens the list of all its songs at the left edge. On phones there is
              no room for names beside the tools: the place in the set ("2 / 4") says enough there, the
              song's title heads the chart right below. -->
-        <button class="title grow set-list" onclick={() => (listOpen = listPinned ? !listOpen : true)} aria-label={t('sets.list')} aria-expanded={listOpen}>
+        <button class="title grow set-list" onclick={() => (listOpen = listPinned ? !listOpen : true)} aria-label={t('sets.list')} aria-expanded={listOpen} title={tip('sets.list', 'L')} aria-keyshortcuts="L">
           <IconSets size={18} />
           <span class="title-text">
             <strong>{entity ? (song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')) : t('sets.missingSong')}</strong>
@@ -921,20 +958,20 @@
       {/if}
       <!-- A song that is gone has nothing to transpose, show or print: only the way back stays. -->
       {#if entity}
-      <button class="tool key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')}>
+      <button class="tool key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')} title={tip('song.keyAndCapo', 'T')} aria-keyshortcuts="T">
         <span class="tool-label">{t('song.key')}</span>
         <strong>{sounding || '–'}</strong>
         {#if pref.capo}<span class="capo">{t('song.capoShort', { n: pref.capo })}</span>{/if}
       </button>
-      <button class="tool" onclick={() => (displayOpen = true)} aria-label={t('song.display')}>
+      <button class="tool" onclick={() => (displayOpen = true)} aria-label={t('song.display')} title={tip('song.display', 'D')} aria-keyshortcuts="D">
         <IconDisplay size={20} /><span class="tool-label">{t('song.display')}</span>
       </button>
       {#if canEdit}
-        <a class="tool" href={`/song/${entity?.room}/${songId}/edit`} aria-label={t('common.edit')}>
+        <a class="tool" href={`/song/${entity?.room}/${songId}/edit`} aria-label={t('common.edit')} title={tip('common.edit', 'E')} aria-keyshortcuts="E">
           <IconEdit size={20} /><span class="tool-label">{t('common.edit')}</span>
         </a>
       {/if}
-      <button class="tool hide-sm" class:on={noteMode} aria-pressed={noteMode} onclick={toggleNoteMode} aria-label={t('notes.title')}>
+      <button class="tool hide-sm" class:on={noteMode} aria-pressed={noteMode} onclick={toggleNoteMode} aria-label={t('notes.title')} title={tip('notes.title', 'N')} aria-keyshortcuts="N">
         <IconNote size={20} /><span class="tool-label">{t('notes.title')}</span>
       </button>
       <Metronome
@@ -947,7 +984,7 @@
         onchange={(p) => setPref(p)}
         compact
       />
-      <button class="tool hide-sm" onclick={toggleFullscreen} aria-label={t('song.fullscreen')}>
+      <button class="tool hide-sm" onclick={toggleFullscreen} aria-label={t('song.fullscreen')} title={tip('song.fullscreen', 'F')} aria-keyshortcuts="F">
         {#if fullscreen}<IconExitFullscreen size={20} />{:else}<IconFullscreen size={20} />{/if}
       </button>
       <button class="tool" onclick={() => (moreOpen = true)} aria-label={t('common.more')}><IconMore size={20} /></button>
@@ -1222,6 +1259,7 @@
       <li><button class="list-row" onclick={duplicate}><IconCopy size={18} />{t('song.duplicate')}</button></li>
     {/if}
     <li><button class="list-row" onclick={print}><IconPrint size={18} />{t('song.print')}</button></li>
+    <li class="keys-only"><button class="list-row" onclick={() => { moreOpen = false; shortcuts.open = true; }}><IconKeyboard size={18} />{t('keys.title')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'chordpro')}><IconDownload size={18} />{t('song.exportChordPro')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'cantio')}><IconDownload size={18} />{t('song.exportCantio')}</button></li>
     {#if entity && entity.room !== 'local'}
@@ -1532,6 +1570,15 @@
     column-count: auto;
     column-width: auto;
     columns: auto;
+  }
+  /* The keyboard overview only where a keyboard is likely (a mouse or trackpad pointer). */
+  .keys-only {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .keys-only {
+      display: list-item;
+    }
   }
   .pager {
     position: fixed;

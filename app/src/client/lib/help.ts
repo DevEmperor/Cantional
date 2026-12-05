@@ -7,6 +7,7 @@ const PAGES = {
   start: ['Home', 'Anleitung'],
   gettingStarted: ['Getting-started', 'Erste-Schritte'],
   cantio: ['Cantio-format', 'Das-Cantio-Format'],
+  keys: ['Keyboard', 'Tastatur'],
 } as const;
 
 export type HelpTopic = keyof typeof PAGES;

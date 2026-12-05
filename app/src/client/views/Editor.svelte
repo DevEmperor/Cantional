@@ -29,6 +29,7 @@
   import { renderTexts } from '../lib/songs.ts';
   import { store } from '../lib/store.svelte.ts';
   import { debounce } from '../lib/util.ts';
+  import { IS_MAC, withMod } from '../lib/shortcuts.svelte.ts';
 
   let { room, id }: { room: string; id: string } = $props();
 
@@ -56,6 +57,24 @@
     save.flush();
     store.release(room, 'song', id);
   }
+  /** Done: the others get the song now, and the editor closes. */
+  function done() {
+    finish();
+    back(`/song/${room}/${id}`);
+  }
+
+  // Ctrl+S (⌘S) shares the changes at once and keeps the editor open; Ctrl+Enter is Done. Both also
+  // while typing, which is where they are pressed. Caught before the text field sees them: CodeMirror
+  // would otherwise also insert a blank line on Ctrl+Enter.
+  function onKey(e: KeyboardEvent) {
+    if (!withMod(e) || document.querySelector('dialog[open]')) return;
+    if (e.key.toLowerCase() === 's' && !e.shiftKey) finish();
+    else if (e.key === 'Enter') done();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   const held = $derived.by(() => {
     store.version;
     return store.isHeld(room, 'song', id);
@@ -160,13 +179,14 @@
 </script>
 
 {@html `<style>${css}</style>`}
+<svelte:window onkeydowncapture={onKey} />
 
 <div class="editor">
   <header class="bar">
-    <button class="icon-btn" onclick={() => { finish(); back(`/song/${room}/${id}`); }} aria-label={t('common.back')}><IconBack size={22} /></button>
+    <button class="icon-btn" onclick={done} aria-label={t('common.back')}><IconBack size={22} /></button>
     <strong class="grow name">{song.meta.find((m) => m.name === 'title')?.value || t('song.untitled')}</strong>
     <span class="muted small status" title={held ? t('editor.draftHint') : undefined}>{dirty ? t('editor.saving') : held ? t('editor.draft') : entity?.pending ? t('editor.saving') : t('editor.saved')}</span>
-    <button class="btn small primary" onclick={() => { finish(); back(`/song/${room}/${id}`); }}><IconCheck size={16} />{t('editor.done')}</button>
+    <button class="btn small primary" onclick={done} title={t('keys.tip', { what: t('editor.done'), key: IS_MAC ? '⌘ Enter' : t('key.ctrl') + '+' + t('key.enter') })} aria-keyshortcuts="Control+Enter Meta+Enter"><IconCheck size={16} />{t('editor.done')}</button>
   </header>
 
   <!-- One line of tools: the switch between text and preview keeps its place at the left, the rest

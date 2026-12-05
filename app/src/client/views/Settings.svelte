@@ -5,7 +5,8 @@
   import { errorText } from '../lib/errors.ts';
   import { t, tn } from '../lib/i18n.svelte.ts';
   import { helpUrl } from '../lib/help.ts';
-  import { IconDownload, IconExternal, IconHelp, IconLogout, IconPalette } from '../lib/icons.ts';
+  import { IconDownload, IconExternal, IconHelp, IconKeyboard, IconLogout, IconPalette } from '../lib/icons.ts';
+  import { shortcuts } from '../lib/shortcuts.svelte.ts';
   import { allProfiles } from '../lib/profiles.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -275,7 +276,10 @@
     <section class="panel" aria-labelledby="s-help">
       <h2 id="s-help">{t('help.title')}</h2>
       <p class="hint">{t('help.text')}</p>
-      <a class="btn" href={helpUrl()} target="_blank" rel="noopener"><IconHelp size={18} />{t('help.open')}<IconExternal size={14} /></a>
+      <div class="row">
+        <a class="btn" href={helpUrl()} target="_blank" rel="noopener"><IconHelp size={18} />{t('help.open')}<IconExternal size={14} /></a>
+        <button class="btn" onclick={() => (shortcuts.open = true)} title={t('keys.tip', { what: t('keys.title'), key: '?' })}><IconKeyboard size={18} />{t('keys.title')}</button>
+      </div>
     </section>
 
     <section class="panel" aria-labelledby="s-about">
@@ -407,7 +411,7 @@
     margin: var(--s1) 0 0;
   }
   .links :global(svg),
-  #s-help ~ .btn :global(svg:last-child) {
+  #s-help ~ .row a.btn :global(svg:last-child) {
     color: var(--muted);
   }
   .alt {

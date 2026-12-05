@@ -11,8 +11,18 @@
   import { ALL_ROOMS, LOCAL_ROOM, store, type LocalEntity } from '../lib/store.svelte.ts';
   import ImportSheet from '../components/ImportSheet.svelte';
   import RoomChips from '../components/RoomChips.svelte';
+  import { dialogOpen, plain, typing } from '../lib/shortcuts.svelte.ts';
 
   let query = $state('');
+  let searchField: HTMLInputElement | undefined = $state();
+
+  // "/" jumps into the search, as on many sites.
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== '/' || !plain(e) || typing(e) || dialogOpen() || !searchField) return;
+    e.preventDefault();
+    searchField.focus();
+    searchField.select();
+  }
   let sort = $state<'title' | 'recent' | 'key'>('title');
   let showTrash = $state(false);
   /** Phones: sorting and the trash sit in a small menu beside the search, not in a row of their own. */
@@ -135,7 +145,7 @@
   }
 </script>
 
-<svelte:window bind:scrollY bind:innerHeight={viewH} />
+<svelte:window bind:scrollY bind:innerHeight={viewH} onkeydown={onKey} />
 
 <div
   class="page"
@@ -179,7 +189,7 @@
       <div class="tools">
         <label class="search">
           <IconSearch size={18} />
-          <input type="search" class="input" bind:value={query} placeholder={t('library.search')} aria-label={t('library.search')} />
+          <input type="search" class="input" bind:this={searchField} bind:value={query} placeholder={t('library.search')} aria-label={t('library.search')} aria-keyshortcuts="/" />
         </label>
         <select class="input sort wide-only" bind:value={sort} aria-label={t('library.sort')}>
           {#each SORTS as [id, label]}<option value={id}>{t(label)}</option>{/each}

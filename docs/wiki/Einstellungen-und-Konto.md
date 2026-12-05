@@ -83,7 +83,8 @@ Die Hauptknöpfe behalten auch im dunklen Modus die kräftige Farbe mit weißer 
 ## Hilfe
 
 **Anleitung öffnen** öffnet diese Anleitung in der Sprache der Oberfläche. Auf Tablets und Computern
-macht **Hilfe** unten in der Seitenleiste dasselbe.
+macht **Hilfe** unten in der Seitenleiste dasselbe. **Tastenkürzel** zeigt alle Tasten, die Cantional
+kennt, wie überall die Taste **?** (siehe [Tastatur](Tastatur)).
 
 ## Über Cantional
 

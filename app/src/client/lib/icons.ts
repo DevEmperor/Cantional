@@ -35,6 +35,7 @@ export { default as IconNote } from '@lucide/svelte/icons/sticky-note';
 export { default as IconMetronome } from '@lucide/svelte/icons/metronome';
 export { default as IconExternal } from '@lucide/svelte/icons/external-link';
 export { default as IconHelp } from '@lucide/svelte/icons/circle-question-mark';
+export { default as IconKeyboard } from '@lucide/svelte/icons/keyboard';
 export { default as IconArchive } from '@lucide/svelte/icons/archive';
 export { default as IconUnarchive } from '@lucide/svelte/icons/archive-arrow-up';
 export { default as IconShareIos } from '@lucide/svelte/icons/share';

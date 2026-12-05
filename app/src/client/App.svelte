@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Shell from './components/Shell.svelte';
+  import ShortcutsSheet from './components/ShortcutsSheet.svelte';
   import Toasts from './components/Toasts.svelte';
+  import { dialogOpen, shortcuts, typing } from './lib/shortcuts.svelte.ts';
   import { t, tn } from './lib/i18n.svelte.ts';
   import type { SetData, SongData } from '@cantional/sync';
   import { match, navigate, route } from './lib/router.svelte.ts';
@@ -132,6 +134,13 @@
     return r?.personal ? t('library.personal') : (r?.name ?? '');
   }
 
+  // "?" shows every keyboard shortcut, from anywhere (not while typing or with a window open).
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey || typing(e) || dialogOpen()) return;
+    e.preventDefault();
+    shortcuts.open = true;
+  }
+
   // Start page preference on first load.
   let started = false;
   $effect(() => {
@@ -202,6 +211,8 @@
 {/if}
 
 <Toasts />
+<ShortcutsSheet />
+<svelte:window onkeydown={onKey} />
 
 <style>
   .loading {

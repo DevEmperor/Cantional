@@ -43,6 +43,7 @@ funktioniert alles auch dann, wenn das WLAN in der Kirche streikt.
 | [Synchronisierung und offline](Synchronisierung-und-offline) | Wie Änderungen alle erreichen, Hinweise auf Änderungen, Arbeiten ohne Internet |
 | [Drucken und exportieren](Drucken-und-exportieren) | Drucken und PDF, ChordPro- und Cantio-Dateien, Sicherungskopien |
 | [Einstellungen und Konto](Einstellungen-und-Konto) | Jede Einstellung, dein Konto, Passwort und E-Mail |
+| [Tastatur](Tastatur) | Alle Tastenkürzel, zum Spielen, Zeichnen, Bearbeiten und in Listen |
 | [Fragen und Antworten](Fragen-und-Antworten) | Häufige Fragen und was du tun kannst, wenn etwas nicht klappt |
 
 ## Wer im Team was macht

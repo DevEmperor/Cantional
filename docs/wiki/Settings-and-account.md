@@ -81,7 +81,8 @@ white text in dark mode too.
 ## Help
 
 **Open the guide** opens this guide in the language of the interface. On tablets and computers, **Help**
-at the bottom of the sidebar does the same.
+at the bottom of the sidebar does the same. **Keyboard shortcuts** shows every key Cantional knows, as
+the **?** key does anywhere (see [Keyboard](Keyboard)).
 
 ## About Cantional
 

@@ -268,8 +268,8 @@ export async function layOut(host: HTMLElement, job: PrintJob, choice: PrintChoi
         }
       count = size(lo);
     }
-    // The source line never gets a page of its own: the song is set a little tighter instead.
-    if (squeezeFoot(flow, stride)) count = pageCount(flow);
+    // The source line never gets a column of its own: the song is set a little tighter instead.
+    if (squeezeFoot(flow, stride / unit.cols)) count = pageCount(flow);
     // On a single page the columns share the text evenly, instead of the first one filling up while the
     // others stay empty. (Longer runs fill page after page, column by column, like a book.)
     if (count === 1 && unit.cols > 1) {

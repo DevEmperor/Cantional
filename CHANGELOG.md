@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 – 2026-12-05
+
+- Keyboard shortcuts. In a song: F full screen, T key and capo, D display, + and − text size (0 back to 100 %), N drawing notes, M metronome, L the set's song list, E edit, Home and End for the first and last page, Ctrl+P (⌘P) Cantional's print window instead of the browser's. In the editor: Ctrl+S shares the changes at once and keeps the editor open, Ctrl+Enter is Done. In the song list "/" jumps into the search, in a set Ctrl+P prints the set.
+- "?" shows all shortcuts anywhere, also under Settings, Help, and in a song's More menu on devices with a mouse or trackpad. The buttons of a song's bar name their key in their tooltip ("Display (D)"). New guide page: Keyboard.
+- Single keys do nothing while typing into a field or with a window open, so nothing fires by accident.
+- The source line under a song no longer stands alone in a column either (it already never stood alone on a page). In full screen this kept a song in fewer, wider columns instead of an extra column just for the copyright line.
+
 ## 0.20.3 – 2026-12-05
 
 - Full screen and wide windows: a song that fits on one page no longer gets an extra, empty column that makes every other column narrower. When columns would stay empty, the song uses fewer, wider ones (at most 1.6 times the style's column width), so full screen has more room instead of less.

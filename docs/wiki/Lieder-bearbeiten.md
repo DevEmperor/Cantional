@@ -59,6 +59,9 @@ statt bei jeder Tipp-Pause. Ein neues oder dupliziertes Lied erscheint bei den a
 **Fertig**, dann gleich mit seinem Titel. Bist du offline, wartet die Änderung auf dem Gerät und wird
 gesendet, sobald du wieder online bist.
 
+Mit der Tastatur geht beides schneller: **Strg+S** (Mac: ⌘S) teilt deine Änderungen sofort und lässt den
+Editor offen, **Strg+Enter** ist **Fertig** (siehe [Tastatur](Tastatur)).
+
 Bearbeitet jemand anderes dasselbe Lied zur gleichen Zeit, führt Cantional beide Änderungen Zeile für
 Zeile zusammen und meldet *„Gleichzeitige Änderungen wurden zusammengeführt.“* Nur wenn ihr beide genau
 dieselbe Zeile geändert habt, kann eine der beiden Änderungen gewinnen; die andere steht trotzdem im

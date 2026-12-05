@@ -55,6 +55,9 @@ with **‹**): all of it at once, with one notice such as *"Anna changed: order"
 appears for the others with **Done**, already with its title. If you are offline, the change waits on
 the device and is sent as soon as you are online again.
 
+With a keyboard both are quicker: **Ctrl+S** (Mac: ⌘S) shares your changes at once and keeps the editor
+open, **Ctrl+Enter** is **Done** (see [Keyboard](Keyboard)).
+
 If someone else edits the same song at the same time, Cantional merges both changes line by line and
 says *"Simultaneous changes were merged."* Only when you both changed the very same line can one of the
 two changes win; the other one is still in the [version history](#versions).

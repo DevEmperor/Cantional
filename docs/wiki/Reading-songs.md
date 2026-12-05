@@ -73,7 +73,8 @@ Cantional can show a song in two ways. You switch under **Display → Layout** o
   Bluetooth page-turner pedals send exactly these keys, so they work without any setup. When you press
   quickly in a row or hold a key down, no press is lost: each one turns, and the transitions play shortly
   one after the other, so you can see where you land. **Shift+→** and **Shift+←** jump straight to the
-  next or previous song of the set, even if the song has more pages.
+  next or previous song of the set, even if the song has more pages. Further keys, such as F for full
+  screen or D for Display, are listed under [Keyboard](Keyboard); **?** shows them in the app.
 - **Tap zones** (optional, under Settings): tapping the left or right edge turns the page. **Swap tap
   zones** turns this around for the left hand.
 - In a set, **Previous** and **Next** at the bottom move between songs; *Next:* shows the title of the

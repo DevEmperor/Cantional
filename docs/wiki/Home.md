@@ -42,6 +42,7 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 | [Sync and offline](Sync-and-offline) | How changes reach everyone, change notices, working without internet |
 | [Printing and exporting](Printing-and-exporting) | Printing and PDF, ChordPro and Cantio files, backups |
 | [Settings and account](Settings-and-account) | Every setting, your account, password and e-mail |
+| [Keyboard](Keyboard) | Every keyboard shortcut, for playing, drawing, editing and in lists |
 | [FAQ](FAQ) | Questions and answers, and what to do when something doesn't work |
 
 ## What the people in a team do
