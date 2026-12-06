@@ -16,7 +16,13 @@ with Safari, Chrome, Edge or Firefox.
 
 **Where is my data stored?**
 With Cloudflare in data centres within the EU, and on your devices. See
-[Sync and offline](Sync-and-offline#where-your-data-is).
+[Sync and offline](Sync-and-offline#where-your-data-is). What exactly is stored, for how long, and
+what rights you have is in the [privacy policy](https://cantional.app/privacy).
+
+**Who runs Cantional?**
+Jannis Zahn, as a private, non-profit project. Address and contact are in the
+[imprint](https://cantional.app/imprint), the rules for using it in the
+[terms of use](https://cantional.app/terms).
 
 **Can I use songs from CCLI SongSelect?**
 Yes, see [Importing songs](Importing-songs#ccli-songselect). Your church needs a licence for copyrighted

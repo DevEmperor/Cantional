@@ -7,6 +7,8 @@
   import { settings } from '../lib/settings.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
+  import { legalHref } from '../lib/legal.ts';
+  import LegalLinks from '../components/LegalLinks.svelte';
 
   let { mode }: { mode: 'login' | 'register' | 'forgot' | 'reset' | 'verify' } = $props();
 
@@ -102,7 +104,17 @@
         {#if error}<p class="error" role="alert">{error}</p>{/if}
         <button class="btn primary wide" disabled={busy}>{busy ? t('common.loading') : t(actions[mode])}</button>
       </form>
-      {#if mode === 'register'}<p class="muted small fine">{t('auth.privacyNote')}</p>{/if}
+      {#if mode === 'register'}
+        <p class="muted small fine">
+          {t('auth.privacyNote')}
+          <!-- The sentence with the two links in it, in the order the language wants them. -->
+          {#each t('auth.legalNote').split(/(\{terms\}|\{privacy\})/) as part}
+            {#if part === '{terms}'}<a class="link" href={legalHref('terms')}>{t('legal.termsLink')}</a>
+            {:else if part === '{privacy}'}<a class="link" href={legalHref('privacy')}>{t('legal.privacyLink')}</a>
+            {:else}{part}{/if}
+          {/each}
+        </p>
+      {/if}
 
       <div class="links">
         {#if mode === 'login'}
@@ -115,6 +127,7 @@
         {/if}
       </div>
     {/if}
+    <LegalLinks />
   </div>
 </div>
 

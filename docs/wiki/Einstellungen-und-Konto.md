@@ -89,6 +89,8 @@ kennt, wie überall die Taste **?** (siehe [Tastatur](Tastatur)).
 ## Über Cantional
 
 Die Version, die du nutzt, die Lizenz und Links zu **Quellcode auf GitHub** und **Was ist neu**.
+Darunter stehen **Impressum**, **Datenschutz** und **Nutzungsbedingungen**. Dieselben drei Links stehen
+auch unten auf der Startseite und auf den Anmeldeseiten, und jeder kann sie ohne Konto lesen.
 
 <p align="center">
   <img src="images/de/settings-phone.webp" width="300" alt="Die Einstellungen auf dem Handy: Konto und Darstellung der Lieder">

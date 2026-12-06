@@ -4,6 +4,7 @@
   import ShortcutsSheet from './components/ShortcutsSheet.svelte';
   import Toasts from './components/Toasts.svelte';
   import { dialogOpen, shortcuts, typing } from './lib/shortcuts.svelte.ts';
+  import { legalRoute, type LegalDoc } from './lib/legal.ts';
   import { t, tn } from './lib/i18n.svelte.ts';
   import type { SetData, SongData } from '@cantional/sync';
   import { match, navigate, route } from './lib/router.svelte.ts';
@@ -18,6 +19,13 @@
   import Sets from './views/Sets.svelte';
   import SongView from './views/SongView.svelte';
 
+  /** Tab titles of the legal pages, in the language of the page itself. */
+  const LEGAL_TITLES: Record<LegalDoc, { de: string; en: string }> = {
+    imprint: { de: 'Impressum', en: 'Imprint' },
+    privacy: { de: 'Datenschutzerklärung', en: 'Privacy policy' },
+    terms: { de: 'Nutzungsbedingungen', en: 'Terms of use' },
+  };
+
   // Rarely used or heavy views are loaded on demand.
   const lazy = {
     editor: () => import('./views/Editor.svelte'),
@@ -28,6 +36,7 @@
     invite: () => import('./views/Invite.svelte'),
     admin: () => import('./views/Admin.svelte'),
     gate: () => import('./views/VerifyGate.svelte'),
+    legal: () => import('./views/Legal.svelte'),
   };
 
   type View =
@@ -39,6 +48,7 @@
     | { name: 'team'; roomId?: string }
     | { name: 'style'; profileId?: string }
     | { name: 'auth'; mode: 'login' | 'register' | 'forgot' | 'reset' | 'verify' }
+    | { name: 'legal'; doc: LegalDoc; lang: 'de' | 'en' }
     | { name: 'notfound' };
 
   const view = $derived.by((): View => {
@@ -59,6 +69,8 @@
     if ((m = match('/set/:room/:id/play/:index'))) return { name: 'play', room: m.room, id: m.id, index: Number(m.index) || 0 };
     if (p === '/invite') return { name: 'invite' };
     for (const mode of ['login', 'register', 'forgot', 'reset', 'verify'] as const) if (p === '/' + mode) return { name: 'auth', mode };
+    const legal = legalRoute(p);
+    if (legal) return { name: 'legal', ...legal };
     return { name: 'notfound' };
   });
 
@@ -67,8 +79,9 @@
   // Theme, accent and interface size (follows the system theme live).
   $effect(() => applyTheme());
 
-  // Accounts must confirm their e-mail address before they can use sync and teams.
-  const gated = $derived(!!store.user && !store.user.emailVerified && view.name !== 'auth');
+  // Accounts must confirm their e-mail address before they can use sync and teams. The legal texts stay
+  // open to everyone.
+  const gated = $derived(!!store.user && !store.user.emailVerified && view.name !== 'auth' && view.name !== 'legal');
 
   // Tab title: what is on screen, then the app name. Follows renames of songs and sets.
   const pageTitle = $derived.by(() => {
@@ -90,6 +103,7 @@
     else if (v.name === 'style') name = t('style.title');
     else if (v.name === 'team') name = (v.roomId && roomLabel(v.roomId)) || t('nav.team');
     else if (v.name === 'auth') name = t(v.mode === 'verify' ? 'auth.verifyTitle' : 'auth.' + v.mode);
+    else if (v.name === 'legal') name = LEGAL_TITLES[v.doc][v.lang];
     else if (v.name === 'song') name = song(v.room, v.id);
     else if (v.name === 'editor') name = song(v.room, v.id) && t('title.edit', { title: song(v.room, v.id) });
     else if (v.name === 'set') name = set(v.room, v.id)?.title ?? '';
@@ -199,6 +213,8 @@
       {@render lazyView(lazy.invite, {})}
     {:else if view.name === 'admin'}
       {@render lazyView(lazy.admin, {})}
+    {:else if view.name === 'legal'}
+      {#key view.doc + view.lang}{@render lazyView(lazy.legal, { doc: view.doc, lang: view.lang })}{/key}
     {:else}
       <div class="page">
         <div class="empty">

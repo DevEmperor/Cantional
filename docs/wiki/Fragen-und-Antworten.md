@@ -18,7 +18,14 @@ Computern mit Safari, Chrome, Edge oder Firefox.
 
 **Wo werden meine Daten gespeichert?**
 Bei Cloudflare in Rechenzentren in der EU und auf deinen Geräten. Siehe
-[Synchronisierung und offline](Synchronisierung-und-offline#wo-deine-daten-liegen).
+[Synchronisierung und offline](Synchronisierung-und-offline#wo-deine-daten-liegen). Was genau
+gespeichert wird, wie lange und welche Rechte du hast, steht in der
+[Datenschutzerklärung](https://cantional.app/datenschutz).
+
+**Wer betreibt Cantional?**
+Jannis Zahn, als privates Projekt ohne Gewinnabsicht. Anschrift und Kontakt stehen im
+[Impressum](https://cantional.app/impressum), die Regeln für die Nutzung in den
+[Nutzungsbedingungen](https://cantional.app/nutzungsbedingungen).
 
 **Kann ich Lieder aus CCLI SongSelect verwenden?**
 Ja, siehe [Lieder importieren](Lieder-importieren#ccli-songselect). Für urheberrechtlich geschützte

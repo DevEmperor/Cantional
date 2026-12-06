@@ -139,9 +139,10 @@ const SHOTS = [
 
   // Settings
   { name: 'settings', size: 'desktop', route: '/settings', full: true },
+  { name: 'settings-phone', size: 'phone', route: '/settings' },
 
   // Keyboard (the overview opened with "?")
-  { name: 'keys', size: 'desktop', route: song('etgnBpaoajT2Piw2'), run: `__w.key('?'); await __w.sleep(500)` },  { name: 'settings-phone', size: 'phone', route: '/settings' },
+  { name: 'keys', size: 'desktop', route: song('etgnBpaoajT2Piw2'), run: `__w.key('?'); await __w.sleep(500)` },
 
   // The README (readme: English only, saved as docs/screenshots/<name>.webp)
   { name: 'song-ipad', readme: true, size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/1` },

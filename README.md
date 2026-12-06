@@ -171,6 +171,13 @@ Ids are added automatically when you leave them out: verses become `V1`, `V2`, t
 
 Cantional is a Svelte web app with a Cloudflare Worker, Durable Objects for the shared libraries and D1 for accounts. How to develop, deploy your own installation and use the admin area is described on a separate page: **[docs/self-hosting.md](docs/self-hosting.md)**.
 
+## Imprint and privacy
+
+cantional.app is run by Jannis Zahn as a private, non-profit project. Its
+[imprint](https://cantional.app/imprint), [privacy policy](https://cantional.app/privacy) and
+[terms of use](https://cantional.app/terms) are in the app and in [legal/](legal), in German (binding)
+and English. They apply to cantional.app only; if you run your own copy, replace them with your own.
+
 ## Licences
 
 - App (`app/`): [GNU AGPL 3.0](LICENSE)

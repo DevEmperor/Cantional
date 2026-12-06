@@ -5,6 +5,7 @@
   import { IconMail } from '../lib/icons.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
+  import LegalLinks from '../components/LegalLinks.svelte';
 
   let changing = $state(false);
   let email = $state('');
@@ -78,6 +79,7 @@
         <button type="button" class="text-link" onclick={() => store.logout()}>{t('auth.logout')}</button>
       </div>
     {/if}
+    <LegalLinks />
   </div>
 </div>
 

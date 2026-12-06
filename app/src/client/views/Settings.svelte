@@ -7,6 +7,7 @@
   import { helpUrl } from '../lib/help.ts';
   import { IconDownload, IconExternal, IconHelp, IconKeyboard, IconLogout, IconPalette } from '../lib/icons.ts';
   import { shortcuts } from '../lib/shortcuts.svelte.ts';
+  import { legalHref } from '../lib/legal.ts';
   import { allProfiles } from '../lib/profiles.ts';
   import { navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -290,6 +291,11 @@
         <a class="btn small" href="https://github.com/DevEmperor/Cantional" target="_blank" rel="noopener">{t('settings.sourceCode')}<IconExternal size={14} /></a>
         <a class="btn small" href="https://github.com/DevEmperor/Cantional/blob/main/CHANGELOG.md" target="_blank" rel="noopener">{t('settings.whatsNew')}<IconExternal size={14} /></a>
       </div>
+      <div class="row legal">
+        <a class="text-link" href={legalHref('imprint')}>{t('legal.imprint')}</a>
+        <a class="text-link" href={legalHref('privacy')}>{t('legal.privacy')}</a>
+        <a class="text-link" href={legalHref('terms')}>{t('legal.terms')}</a>
+      </div>
     </section>
   </div>
 </div>
@@ -409,6 +415,10 @@
   }
   .offline p {
     margin: var(--s1) 0 0;
+  }
+  .legal {
+    gap: 0 var(--s4);
+    margin-top: var(--s2);
   }
   .links :global(svg),
   #s-help ~ .row a.btn :global(svg:last-child) {

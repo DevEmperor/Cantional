@@ -1,0 +1,33 @@
+# Browser checks
+
+Scripts that drive a headless Chromium through the app like a user and check what a unit test cannot:
+layout on real screen sizes, real key presses, the service worker, the update notice. Each prints one line
+per check (`OK` or `FAIL`) or a table, and exits with 1 when something failed. They are development tools;
+nothing here runs in the app.
+
+Most need the local development server (`npm run dev`, http://localhost:5180) with the test accounts from
+`../dev-accounts.example.json` and the demo team (the wiki pictures use the same data, see
+`../wiki-shots.mjs`).
+
+| Script | Checks | Against |
+| --- | --- | --- |
+| `legal.mjs` | Imprint, privacy policy and terms of use in both languages at 320, 390 and 1280 px; the links to them on the start page, the sign-in pages and the confirmation page; open to accounts that have not confirmed their address; offline with a production build | development server, a production build (`BASE=http://localhost:5181`) or the live app |
+| `pages.mjs` | "Pages" mode: every line of every song visible on some page, no empty last page, the source line never alone, at 9 screen sizes and 5 text sizes (a few minutes); `MODE=lyrics` for "lyrics only", `DEBUG=…` for one case with a picture | development server |
+| `bar.mjs` | The song bar: title cut or not, tools with names or as icons, at 8 widths in German and English, with and without the set list | development server |
+| `keys.mjs` | Every keyboard shortcut, pressed as a real key, with what it should have done | development server |
+| `update.mjs` | The update notice when a new version goes live: how fast it appears on open pages (with and without a sync connection), and that it does not come back after "Reload" | a production build swapped for a newer one, or the live app around a deploy |
+
+```bash
+node app/scripts/checks/legal.mjs
+BASE=http://localhost:5181 node app/scripts/checks/legal.mjs
+```
+
+Environment (see `cdp.mjs`, which the scripts share):
+
+- `BASE`: the app to check, default `http://localhost:5180`. The test accounts are only used on a local
+  address; against the live app the scripts look at it as a visitor without an account.
+- `CHECK_OUT`: where results, pictures and the browser profiles go, default `<tmp>/cantional-checks`.
+- `CHROMIUM`: the browser to start, default `chromium`.
+
+`legal.mjs` briefly marks the test account Clara as unconfirmed (through the admin area, as Anna) and puts
+her back afterwards; this only happens on the local server.

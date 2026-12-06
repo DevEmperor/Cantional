@@ -28,6 +28,7 @@ npm run check          # type checks (app and worker)
 npm run build          # production build incl. checks for old iPads
 node app/scripts/screenshots.mjs out / /library /settings   # screenshots at five device sizes
 app/scripts/build-icons.sh                                   # PNG icons and favicon.ico from the SVG
+node app/scripts/checks/legal.mjs                            # browser checks, see app/scripts/checks/README.md
 ```
 
 ## Deploying to Cloudflare
@@ -53,11 +54,12 @@ Cantional uses Workers (static assets + API), Durable Objects with SQLite (one p
    ```bash
    npx wrangler secret put ADMIN_EMAILS
    ```
-6. **Deploy** (creates the Worker, the Durable Object class and the custom domain route):
+6. **Legal texts:** `legal/` holds the imprint, privacy policy and terms of use of cantional.app, in German (binding) and English. They name its operator and describe its setup. Replace them with your own before others use your copy. The app shows them at `/impressum`, `/datenschutz`, `/nutzungsbedingungen` and `/imprint`, `/privacy`, `/terms`, and links them from the start page, the sign-in pages and the settings.
+7. **Deploy** (creates the Worker, the Durable Object class and the custom domain route):
    ```bash
    npm run deploy
    ```
-7. **Safety net:** set a spending limit for Workers and Durable Objects in the dashboard.
+8. **Safety net:** set a spending limit for Workers and Durable Objects in the dashboard.
 
 Durable Objects are created in the EU (`DO_JURISDICTION=eu`). Account e-mails are capped at 2,500 per month in code. `/api/health` returns the running version.
 
@@ -100,6 +102,8 @@ app/               web app and Cloudflare Worker (AGPL-3.0)
   src/worker/      API, sign-in, teams, admin area, Durable Object per library
   migrations/      D1 schema
   test/            app tests
+  scripts/         icons, screenshots, wiki pictures; checks/: browser checks
 docs/              this page and the screenshots of the README
   wiki/            the user guide (published to the GitHub wiki)
+legal/             imprint, privacy policy and terms of use of cantional.app (shown in the app)
 ```

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0 – 2026-12-06
+
+- Imprint, privacy policy and terms of use, in German (binding) and English: at `/impressum`, `/datenschutz`, `/nutzungsbedingungen` and `/imprint`, `/privacy`, `/terms`. Links to them are at the foot of the start page, the sign-in pages and the page asking to confirm the e-mail address, and under Settings, About Cantional. They open without an account, before the address is confirmed and offline. The texts are kept in the repository under `legal/`, and the app shows those files.
+- Registering names the terms of use and the privacy policy, with links.
+- The licence line in the settings names the format description's licence correctly (CC BY 4.0; the libraries are MIT).
+- For developers: the browser checks used during development (page layout, song bar, keyboard shortcuts, update notice, legal pages) are now in `app/scripts/checks/`, with a README.
+
 ## 0.22.1 – 2026-12-06
 
 - The song's title in the bar is no longer cut off for the tools' names, for example on a tablet held upright or beside the pinned set list. The bar now measures: if the whole title does not fit with the names, the tools show only their icons (with name and key in the tooltip). The tempo by the metronome and the key stay, they are values, not names. Before, the names went away only below fixed widths.

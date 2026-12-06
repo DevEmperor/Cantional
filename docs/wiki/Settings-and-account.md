@@ -87,7 +87,9 @@ the **?** key does anywhere (see [Keyboard](Keyboard)).
 ## About Cantional
 
 The version you are using, the licence, and links to the **Source code on GitHub** and to
-**What's new**.
+**What's new**. Below them are the **Imprint**, the **Privacy** policy and the **Terms of use**. The same
+three links are at the foot of the start page and of the sign-in pages, and anyone can read them without
+an account.
 
 <p align="center">
   <img src="images/en/settings-phone.webp" width="300" alt="The settings on a phone">
