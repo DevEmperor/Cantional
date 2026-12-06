@@ -538,6 +538,43 @@
     else if (plain(e) && entity) letterKey(e);
   }
 
+  // ---------- Bar ----------
+
+  let barEl: HTMLElement | undefined = $state();
+  /** The tools show icons only, so the song's title has room. */
+  let barCompact = $state(false);
+
+  /**
+   * Tries the bar with the tools' names and keeps them only if the song's title still fits whole. Set
+   * on the element at once, so the measurement and the result happen in one frame without flicker.
+   */
+  function fitBar() {
+    const bar = barEl;
+    if (!bar || bar.hidden) return;
+    bar.classList.remove('compact');
+    const title = bar.querySelector<HTMLElement>('.title strong');
+    const cut = !!title && title.offsetWidth > 0 && title.scrollWidth > title.clientWidth + 1;
+    bar.classList.toggle('compact', cut);
+    barCompact = cut;
+  }
+
+  // Again when the bar changes its width (window, full screen, set list) …
+  $effect(() => {
+    if (!barEl) return;
+    const ro = new ResizeObserver(() => fitBar());
+    ro.observe(barEl);
+    return () => ro.disconnect();
+  });
+  // … and when the title, the set, the language or the tools change.
+  $effect(() => {
+    song;
+    set?.data?.title;
+    settings.locale;
+    canEdit;
+    entity;
+    untrack(() => fitBar());
+  });
+
   /** A tool's name with its key, as its tooltip ("Display (D)"). */
   const tip = (what: string, key: string) => t('keys.tip', { what: t(what), key });
 
@@ -946,7 +983,7 @@
 
 <div class="view" class:paged class:beside-list={!!set?.data && listPinned && listOpen} style:background={profile.page.background}>
   <!-- Hidden instead of removed, so a running metronome keeps going while the bars are away. -->
-  <header class="bar" hidden={!chrome}>
+  <header class="bar" class:compact={barCompact} hidden={!chrome} bind:this={barEl}>
       <button class="icon-btn" onclick={() => back(backHref)} aria-label={t('common.back')}><IconBack size={22} /></button>
       {#if set?.data}
         <!-- In a set the title opens the list of all its songs at the left edge. On phones there is
@@ -1544,16 +1581,15 @@
     font-weight: 700;
     color: var(--accent);
   }
+  /* The tools' names give way to the song's title: on phones always, elsewhere when the title would not
+     fit whole (measured, see fitBar). The names stay in the tooltips, with the keys. */
   @media (max-width: 760px) {
     .bar :global(.tool-label) {
       display: none;
     }
   }
-  /* Beside the pinned set list the bar has --set-list-w (300px) less room. */
-  @media (max-width: 1060px) {
-    .beside-list .bar :global(.tool-label) {
-      display: none;
-    }
+  .bar.compact :global(.tool-label:not(.tool-value)) {
+    display: none;
   }
   .viewer {
     flex: 1;

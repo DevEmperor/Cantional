@@ -34,6 +34,9 @@ The bar at the top holds, from left to right:
 | **⋯ More** | Add to a set, duplicate, print, export, version history, delete |
 
 On a phone the bar is shorter: **Notes**, **Metronome** and **Full screen** are in the **More** menu.
+When there is not enough room for the whole song title, on a tablet held upright for example, the
+buttons show only their icon so the title stays readable. Their name and key appear when you hover over
+them with the mouse.
 
 <table>
   <tr>

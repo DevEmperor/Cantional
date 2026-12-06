@@ -36,6 +36,9 @@ In der Leiste oben findest du von links nach rechts:
 | **⋯ Mehr** | Zu einem Set hinzufügen, duplizieren, drucken, exportieren, Versionsverlauf, löschen |
 
 Auf dem Handy ist die Leiste kürzer: **Notizen**, **Metronom** und **Vollbild** stecken im Menü **Mehr**.
+Reicht der Platz nicht für den ganzen Liedtitel, etwa auf einem Tablet im Hochformat, zeigen die Knöpfe
+nur ihr Symbol, damit der Titel lesbar bleibt. Ihr Name und ihre Taste erscheinen dann beim
+Darüberfahren mit der Maus.
 
 <table>
   <tr>

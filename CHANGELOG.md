@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.1 – 2026-12-06
+
+- The song's title in the bar is no longer cut off for the tools' names, for example on a tablet held upright or beside the pinned set list. The bar now measures: if the whole title does not fit with the names, the tools show only their icons (with name and key in the tooltip). The tempo by the metronome and the key stay, they are values, not names. Before, the names went away only below fixed widths.
+
 ## 0.22.0 – 2026-12-06
 
 - "Lyrics only" really shows only the words: no instrument cues, comments, voices, dynamics or strength bars any more, no line with key and tempo, and parts without words (intro, interlude, tabs) are left out, also on the song map. Notes on such a part move under the title. The same in print.

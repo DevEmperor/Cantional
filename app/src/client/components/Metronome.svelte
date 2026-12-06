@@ -107,7 +107,8 @@
   {:else if running}
     <span class="beat-no" class:strong={pattern[beat] === 2} aria-hidden="true">{beat + 1}</span>
   {:else}
-    <span class="tool-label">{bpm}</span>
+    <!-- A value like the key, not a name: it stays when the bar shows icons only (but not on phones). -->
+    <span class="tool-label tool-value">{bpm}</span>
   {/if}
 </button>
 
