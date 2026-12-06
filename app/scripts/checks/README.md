@@ -11,7 +11,7 @@ Most need the local development server (`npm run dev`, http://localhost:5180) wi
 
 | Script | Checks | Against |
 | --- | --- | --- |
-| `legal.mjs` | Imprint, privacy policy and terms of use in both languages at 320, 390 and 1280 px; the links to them on the start page, the sign-in pages and the confirmation page; open to accounts that have not confirmed their address; offline with a production build | development server, a production build (`BASE=http://localhost:5181`) or the live app |
+| `legal.mjs` | Imprint, privacy policy and terms of use in both languages at 320, 390 and 1280 px; the links to them, only under Settings, About Cantional (also without an account) and nowhere else; open to accounts that have not confirmed their address; offline with a production build | development server, a production build (`BASE=http://localhost:5181`) or the live app |
 | `pages.mjs` | "Pages" mode: every line of every song visible on some page, no empty last page, the source line never alone, at 9 screen sizes and 5 text sizes (a few minutes); `MODE=lyrics` for "lyrics only", `DEBUG=…` for one case with a picture | development server |
 | `bar.mjs` | The song bar: title cut or not, tools with names or as icons, at 8 widths in German and English, with and without the set list | development server |
 | `keys.mjs` | Every keyboard shortcut, pressed as a real key, with what it should have done | development server |

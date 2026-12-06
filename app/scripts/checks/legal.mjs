@@ -1,6 +1,6 @@
 // Imprint, privacy policy and terms of use, as a visitor without an account sees them: every page in
-// both languages, on a small phone, a phone and a desktop; the links to them on the start page and the
-// sign-in pages; with a production build also whether they work offline.
+// both languages, on a small phone, a phone and a desktop; the links to them, which are only under
+// Settings, About Cantional; with a production build also whether they work offline.
 //
 //   node app/scripts/checks/legal.mjs                              against the development server
 //   BASE=http://localhost:5181 node app/scripts/checks/legal.mjs   against a production build (offline too)
@@ -72,25 +72,23 @@ for (const [doc, langs] of Object.entries(DOCS)) {
   }
 }
 
-// The links to the pages: footer of the start page and the sign-in pages, and the sentence when registering.
+// The links to the pages: only under Settings, About Cantional (also without an account), nowhere else
+// (decided 06.12.2026).
+const ALL = Object.values(DOCS).flatMap((d) => [d.de[0], d.en[0]]);
+const linksTo = `[...document.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((h) => ${JSON.stringify(ALL)}.includes(h))`;
 await b.size(390, 844);
 for (const locale of ['de', 'en']) {
   await b.settings({ locale });
-  for (const path of ['/', '/login', '/register']) {
-    await b.go(path, 1800);
-    const links = await b.evaluate(`[...document.querySelectorAll('.legal-links a')].map((a) => [a.getAttribute('href'), Math.round(a.getBoundingClientRect().height)])`);
-    const want = Object.values(DOCS).map((d) => d[locale][0]);
-    r.check(`${path} (${locale}): links at the foot`, JSON.stringify(links.map((l) => l[0])) === JSON.stringify(want) && links.every((l) => l[1] >= 40), links.map((l) => l.join(' ')).join(', '));
+  await b.go('/settings', 1800);
+  const links = await b.evaluate(`[...document.querySelectorAll('.row.legal a')].map((a) => [a.getAttribute('href'), Math.round(a.getBoundingClientRect().height)])`);
+  const want = Object.values(DOCS).map((d) => d[locale][0]);
+  r.check(`/settings (${locale}): links under About Cantional`, JSON.stringify(links.map((l) => l[0])) === JSON.stringify(want) && links.every((l) => l[1] >= 40), links.map((l) => l.join(' ')).join(', '));
+  r.check(`/settings (${locale}): no other links to them`, (await b.evaluate(linksTo)).length === 3);
+  for (const path of ['/', '/login', '/register', '/forgot', '/library', '/sets']) {
+    await b.go(path, 1500);
+    const found = await b.evaluate(linksTo);
+    r.check(`${path} (${locale}): no links to the legal pages`, found.length === 0, found.join(' '));
   }
-  const note = await b.evaluate(`(() => {
-    const f = document.querySelector('.fine');
-    const range = document.createRange(); range.selectNodeContents(f);
-    const tops = [...new Set([...range.getClientRects()].map((x) => Math.round(x.top)))].sort((a, c) => a - c);
-    return { links: [...f.querySelectorAll('a')].map((a) => a.getAttribute('href')), gaps: tops.slice(1).map((t, i) => t - tops[i]), raw: /\\{(terms|privacy)\\}/.test(f.textContent) };
-  })()`);
-  const want = [DOCS.terms[locale][0], DOCS.privacy[locale][0]];
-  r.check(`/register (${locale}): terms and privacy policy linked in the note`, JSON.stringify(note.links) === JSON.stringify(want) && !note.raw, note.links.join(' '));
-  r.check(`/register (${locale}): the links do not stretch the lines`, Math.max(...note.gaps) - Math.min(...note.gaps) <= 2, note.gaps.join(' '));
 }
 
 // An account that has not confirmed its e-mail address sees the confirmation page everywhere, but the
@@ -110,11 +108,10 @@ if (LOCAL) {
       const c = await browser('legal-unverified', { cookie: clara.cookie });
       await c.size(390, 844);
       await c.go('/', 2500);
-      const gate = await c.evaluate(`[...document.querySelectorAll('.gate .legal-links a')].length`);
+      const gate = await c.evaluate(`!!document.querySelector('.gate')`);
       await c.go('/datenschutz', 2500);
       const h1 = await c.evaluate(`document.querySelector('.legal h1')?.textContent ?? null`);
-      r.check('Unconfirmed account: confirmation page with legal links', gate === 3, `${gate} links`);
-      r.check('Unconfirmed account: the privacy policy opens', h1 === 'Datenschutzerklärung', String(h1));
+      r.check('Unconfirmed account: the privacy policy opens despite the confirmation page', gate && h1 === 'Datenschutzerklärung', `confirmation page ${gate}, privacy page: ${h1}`);
       c.close();
     } finally {
       await mark(clara.me.user.emailVerified);

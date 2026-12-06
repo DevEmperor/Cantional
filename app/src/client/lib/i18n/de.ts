@@ -514,18 +514,14 @@ const de: Record<string, string> = {
   'auth.backToLogin': 'Zurück zur Anmeldung',
   'auth.registerHint': 'Cantional ist kostenlos und quelloffen. Wir speichern nur, was für Konto und Sync nötig ist.',
   'auth.privacyNote': 'Deine Daten liegen in der EU. Es gibt keine Werbung und keine Auswertung deines Verhaltens.',
-  'auth.legalNote': 'Mit der Registrierung gelten die {terms}. Wie Cantional mit deinen Daten umgeht, steht in der {privacy}.',
   'auth.registered': 'Willkommen! Bitte bestätige noch deine E-Mail-Adresse.',
   'auth.resetSent': 'Wenn es ein Konto mit dieser Adresse gibt, ist ein Link unterwegs. Er ist eine Stunde gültig.',
   'auth.passwordChanged': 'Passwort geändert.',
   'auth.verified': 'Danke, deine E-Mail-Adresse ist bestätigt.',
 
-  'legal.title': 'Rechtliches',
   'legal.imprint': 'Impressum',
   'legal.privacy': 'Datenschutz',
   'legal.terms': 'Nutzungsbedingungen',
-  'legal.termsLink': 'Nutzungsbedingungen',
-  'legal.privacyLink': 'Datenschutzerklärung',
 
   'invite.title': 'Einladung',
   'invite.text': 'Du bist eingeladen, dem Team „{team}“ als {role} beizutreten.',

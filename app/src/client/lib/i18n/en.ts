@@ -514,18 +514,14 @@ const en: Record<string, string> = {
   'auth.backToLogin': 'Back to sign-in',
   'auth.registerHint': 'Cantional is free and open source. We only store what is needed for your account and sync.',
   'auth.privacyNote': 'Your data is stored in the EU. No ads, no tracking.',
-  'auth.legalNote': 'By registering you agree to the {terms}. How Cantional handles your data is described in the {privacy}.',
   'auth.registered': 'Welcome! Please confirm your e-mail address.',
   'auth.resetSent': 'If an account with this address exists, a link is on its way. It is valid for one hour.',
   'auth.passwordChanged': 'Password changed.',
   'auth.verified': 'Thanks, your e-mail address is confirmed.',
 
-  'legal.title': 'Legal',
   'legal.imprint': 'Imprint',
   'legal.privacy': 'Privacy',
   'legal.terms': 'Terms of use',
-  'legal.termsLink': 'terms of use',
-  'legal.privacyLink': 'privacy policy',
 
   'invite.title': 'Invitation',
   'invite.text': 'You are invited to join the team “{team}” as {role}.',

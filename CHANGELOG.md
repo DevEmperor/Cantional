@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.1 – 2026-12-06
+
+- Imprint, privacy policy and terms of use are linked only under Settings, About Cantional (also without an account). The links at the foot of the start page, the sign-in pages and the confirmation page, and the sentence with links when registering, are gone again. The pages themselves stay at the same addresses.
+
 ## 0.23.0 – 2026-12-06
 
 - Imprint, privacy policy and terms of use, in German (binding) and English: at `/impressum`, `/datenschutz`, `/nutzungsbedingungen` and `/imprint`, `/privacy`, `/terms`. Links to them are at the foot of the start page, the sign-in pages and the page asking to confirm the e-mail address, and under Settings, About Cantional. They open without an account, before the address is confirmed and offline. The texts are kept in the repository under `legal/`, and the app shows those files.

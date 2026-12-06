@@ -13,7 +13,6 @@
   import { syncState } from '../lib/syncState.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { todayIso } from '../lib/util.ts';
-  import LegalLinks from '../components/LegalLinks.svelte';
 
   const today = todayIso();
 
@@ -249,7 +248,6 @@
       </div>
     {/if}
   {/if}
-  <LegalLinks />
 </div>
 
 <style>

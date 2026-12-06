@@ -54,7 +54,7 @@ Cantional uses Workers (static assets + API), Durable Objects with SQLite (one p
    ```bash
    npx wrangler secret put ADMIN_EMAILS
    ```
-6. **Legal texts:** `legal/` holds the imprint, privacy policy and terms of use of cantional.app, in German (binding) and English. They name its operator and describe its setup. Replace them with your own before others use your copy. The app shows them at `/impressum`, `/datenschutz`, `/nutzungsbedingungen` and `/imprint`, `/privacy`, `/terms`, and links them from the start page, the sign-in pages and the settings.
+6. **Legal texts:** `legal/` holds the imprint, privacy policy and terms of use of cantional.app, in German (binding) and English. They name its operator and describe its setup. Replace them with your own before others use your copy. The app shows them at `/impressum`, `/datenschutz`, `/nutzungsbedingungen` and `/imprint`, `/privacy`, `/terms`, and links them under Settings, About Cantional.
 7. **Deploy** (creates the Worker, the Durable Object class and the custom domain route):
    ```bash
    npm run deploy
