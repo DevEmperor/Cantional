@@ -10,6 +10,7 @@
   import { formatDate, formatTime, t } from '../lib/i18n.svelte.ts';
   import {
     IconBack,
+    IconCheck,
     IconCopy,
     IconDisplay,
     IconDownload,
@@ -126,6 +127,7 @@
       flow: item?.flow ? item.flow : pref.flow === SOURCE ? null : (pref.flow ?? ''),
       languages: pref.language ? pref.language.split(',') : [],
       instrument: settings.instrument || undefined,
+      hide: { dynamics: !settings.hintDynamics, energy: !settings.hintEnergy, voices: !settings.hintVoices, comments: !settings.hintComments },
       texts: renderTexts(),
       map: profile.map.visible,
       mode,
@@ -538,6 +540,14 @@
 
   /** A tool's name with its key, as its tooltip ("Display (D)"). */
   const tip = (what: string, key: string) => t('keys.tip', { what: t(what), key });
+
+  /** Directions besides the instrument cues, each switched on or off in the Display window. */
+  const HINTS = [
+    ['hintDynamics', 'display.hint.dynamics'],
+    ['hintEnergy', 'display.hint.energy'],
+    ['hintVoices', 'display.hint.voices'],
+    ['hintComments', 'display.hint.comments'],
+  ] as const;
 
   /** The tools of the bar on single keys (listed in the overview, see lib/shortcuts). */
   function letterKey(e: KeyboardEvent) {
@@ -1185,14 +1195,28 @@
       </select>
     </div>
   {/if}
-  <div class="field">
-    <span>{t('display.cues')}</span>
-    <select class="input" bind:value={settings.instrument}>
-      <option value="">{t('display.cuesAll')}</option>
-      <option value="none">{t('display.cuesNone')}</option>
-      {#each ['drums', 'bass', 'guitar', 'keys', 'vocals', 'tech'] as i}<option value={i}>{t('instrument.' + i)}</option>{/each}
-    </select>
-  </div>
+  <!-- "Lyrics only" shows no directions at all, so there is nothing to choose. -->
+  {#if mode !== 'lyrics'}
+    <div class="field">
+      <span>{t('display.cues')}</span>
+      <select class="input" bind:value={settings.instrument}>
+        <option value="">{t('display.cuesAll')}</option>
+        <option value="none">{t('display.cuesNone')}</option>
+        {#each ['drums', 'bass', 'guitar', 'keys', 'vocals', 'tech'] as i}<option value={i}>{t('instrument.' + i)}</option>{/each}
+      </select>
+    </div>
+    <div class="field">
+      <span id="hints-label">{t('display.hints')}</span>
+      <div class="row hints" role="group" aria-labelledby="hints-label">
+        {#each HINTS as [key, label]}
+          <button type="button" class="chip" aria-pressed={settings[key]} onclick={() => (settings[key] = !settings[key])}>
+            {#if settings[key]}<IconCheck size={16} />{/if}{t(label)}
+          </button>
+        {/each}
+      </div>
+      <span class="hint">{t('display.hintsHint')}</span>
+    </div>
+  {/if}
   <label class="switch"><span class="text">{t('notes.show')}<small>{t('notes.showHint')}</small></span><input type="checkbox" bind:checked={settings.showNotes} /></label>
 </Sheet>
 
@@ -1570,6 +1594,10 @@
     column-count: auto;
     column-width: auto;
     columns: auto;
+  }
+  /* The direction switches: tap targets as tall as the other controls. */
+  .hints .chip {
+    min-height: 40px;
   }
   /* The keyboard overview only where a keyboard is likely (a mouse or trackpad pointer). */
   .keys-only {

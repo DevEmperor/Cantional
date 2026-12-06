@@ -353,6 +353,12 @@ const en: Record<string, string> = {
   'display.cues': 'Instrument cues',
   'display.cuesAll': 'Show all',
   'display.cuesNone': 'Show none',
+  'display.hints': 'Other directions',
+  'display.hintsHint': 'What the chart shows besides lyrics, chords and instrument cues. For this device.',
+  'display.hint.dynamics': 'Dynamics',
+  'display.hint.energy': 'Strength',
+  'display.hint.voices': 'Voices',
+  'display.hint.comments': 'Comments',
 
   'instrument.drums': 'Drums',
   'instrument.bass': 'Bass',

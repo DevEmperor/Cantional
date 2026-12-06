@@ -34,6 +34,8 @@ export interface RenderOptions extends Omit<DisplayOptions, 'songKey'> {
   languages?: string[];
   /** Which instrument cues to show: undefined = all, "none" = none, or an instrument name. */
   instrument?: string;
+  /** Other directions to leave out (all are shown by default; "lyrics only" leaves out every one). */
+  hide?: { dynamics?: boolean; energy?: boolean; voices?: boolean; comments?: boolean };
   texts?: RenderTexts;
   localizeLabels?: boolean;
   header?: boolean;
@@ -244,6 +246,11 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
 
 function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts, a?: string): string {
   const mode = opts.mode ?? 'full';
+  // "Lyrics only" is the words alone: no cues for instruments, comments, voices or dynamics.
+  if (mode === 'lyrics' && (l.kind === 'comment' || l.kind === 'cue' || l.kind === 'voice' || l.kind === 'dynamics')) return '';
+  // Directions the reader chose not to see.
+  const hide = opts.hide ?? {};
+  if ((l.kind === 'comment' && hide.comments) || (l.kind === 'voice' && hide.voices) || (l.kind === 'dynamics' && hide.dynamics)) return '';
   switch (l.kind) {
     case 'lyrics':
       return renderLyrics(l.segments, d, mode, a, texts);
@@ -277,8 +284,18 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
  * Lines of a section. With `lineNotes` (original language only) every line gets its index
  * (`data-l`, for attaching notes) and the notes follow their line.
  */
+/** Sections kept as written: tabs, grids, music notation and plain text blocks. */
+const RAW_TYPES = new Set(['tab', 'grid', 'abc', 'ly', 'svg', 'textblock']);
+
+/** Whether a section has words in it; "lyrics only" leaves out the others (intro, interlude, tabs …). */
+function hasWords(s: Section): boolean {
+  if (s.type === 'textblock') return s.lines.some((l) => l.kind === 'raw' && !isBlank(l.text));
+  if (RAW_TYPES.has(s.type)) return false;
+  return s.lines.some((l) => l.kind === 'lyrics' && l.segments.some((g) => !isBlank(g.text)));
+}
+
 function renderLines(s: Section, d: Display, opts: RenderOptions, texts: RenderTexts, lineNotes?: Map<number, RenderNote[]>, base?: string): string {
-  if (s.type === 'tab' || s.type === 'grid' || s.type === 'abc' || s.type === 'ly' || s.type === 'svg' || s.type === 'textblock') {
+  if (RAW_TYPES.has(s.type)) {
     const raw = s.lines.map((l) => (l.kind === 'raw' ? l.text : '')).join('\n');
     const notes = lineNotes ? [...lineNotes.values()].flat().map((n) => noteHtml(n)).join('') : '';
     return `<pre class="ct-raw"${anchorAttr(base, 'raw')}>${esc(raw)}</pre>${notes}`;
@@ -309,6 +326,9 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
 
   const langs = opts.languages ?? [];
   const expand = opts.expandRepeats ?? true;
+  const lyricsOnly = opts.mode === 'lyrics';
+  // In "lyrics only" a part without words is no part of the song at all, also not on the map.
+  const visible = (s: Section) => !lyricsOnly || hasWords(s);
   const parts: string[] = [];
 
   if (opts.header !== false) {
@@ -325,13 +345,14 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     parts.push(
       `<header class="ct-head"><h1 class="ct-title"${opts.anchors ? ' data-a="T"' : ''}>${esc(info.title)}</h1>` +
         (sub ? `<div class="ct-sub">${esc(sub)}</div>` : '') +
-        (meta.length ? `<div class="ct-meta">${meta.join('')}</div>` : '') +
+        // Key, capo, tempo and time are for the band, not for the words.
+        (meta.length && !lyricsOnly ? `<div class="ct-meta">${meta.join('')}</div>` : '') +
         `</header>`,
     );
   }
 
   // Notes: per section (above it or after one of its lines), the rest under the title.
-  const shown = new Set(steps.map((st) => st.section.id));
+  const shown = new Set(steps.filter((st) => visible(st.section)).map((st) => st.section.id));
   const songNotes: string[] = [];
   const top = new Map<string, RenderNote[]>();
   const atLine = new Map<string, Map<number, RenderNote[]>>();
@@ -358,6 +379,7 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     const items: string[] = [];
     steps.forEach((st, i) => {
       const s = st.section;
+      if (!visible(s)) return;
       let short = shortLabel(s, texts, localize);
       if (!short) {
         const sung = s.lines.some((l) => l.kind === 'lyrics' && l.segments.some((g) => g.chord !== undefined || !isBlank(g.text)));
@@ -375,11 +397,13 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
   const body: string[] = [];
   steps.forEach((st, i) => {
     const s = st.section;
+    if (!visible(s)) return;
     const full = sectionLabel(s, texts, opts.localizeLabels ?? true);
     const repeat = st.repeat > 1 ? `<span class="ct-repeat">${esc(texts.repeat)}${st.repeat}</span>` : '';
     const changed = opts.changed?.has(s.id) ? ' ct-changed' : '';
-    const energy = s.attrs.energy ? ` data-energy="${esc(s.attrs.energy)}"` : '';
-    const meter = energyHtml(s.attrs.energy, texts);
+    const noEnergy = lyricsOnly || !!opts.hide?.energy;
+    const energy = s.attrs.energy && !noEnergy ? ` data-energy="${esc(s.attrs.energy)}"` : '';
+    const meter = noEnergy ? '' : energyHtml(s.attrs.energy, texts);
     const base = opts.anchors ? `${s.id}~${st.occurrence}` : undefined;
     const label =
       full || repeat || meter

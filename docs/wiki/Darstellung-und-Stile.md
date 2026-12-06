@@ -11,7 +11,7 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/de/song-display.webp" width="300" alt="Das Fenster „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen"><br><sub>Oberer Teil des Fensters</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Stilprofil, Schriftgröße, Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Notizen anzeigen"><br><sub>Weiter unten</sub></td>
+    <td align="center" width="50%"><img src="images/de/song-display-more.webp" width="300" alt="Der untere Teil des Fensters „Darstellung“: Anordnung, Inhalt, Ablauf, Sprache, Hinweise für Instrumente, Weitere Hinweise mit Dynamik, Stärke, Stimmen und Kommentare, Notizen anzeigen"><br><sub>Weiter unten</sub></td>
   </tr>
 </table>
 
@@ -20,10 +20,11 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 | **Stilprofil** | Schriften, Farben und Aufbau des Liedblatts, siehe [Stile](#stile). **Anpassen** öffnet den Stil-Editor | dieses Gerät |
 | **Schriftgröße** | Kleiner oder größer, von 50 % bis 250 % | dieses Lied |
 | **Anordnung** | **Seiten** nebeneinander oder **Scrollen** nach unten in einer Spalte, siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) | dieses Gerät |
-| **Inhalt** | **Akkorde und Text**, **Nur Text** (für Sänger und für die Projektion) oder **Nur Akkorde** (die Akkordzeilen mit den Abschnittsnamen, für die Band) | dieses Lied |
+| **Inhalt** | **Akkorde und Text**, **Nur Text** (nur der Liedtext, für Sänger und für die Projektion, siehe [unten](#weitere-hinweise)) oder **Nur Akkorde** (die Akkordzeilen mit den Abschnittsnamen, für die Band) | dieses Lied |
 | **Ablauf** | Welcher Ablauf gespielt wird, siehe unten | dieses Lied |
 | **Sprache** | **Original**, eine Übersetzung oder **Original und** die Übersetzung darunter | dieses Lied |
 | **Hinweise für Instrumente** | **Alle zeigen**, **Keine zeigen** oder nur die Hinweise für dein Instrument | dieses Gerät |
+| **Weitere Hinweise** | Dynamik, Stärke, Stimmen und Kommentare einzeln an oder aus, siehe [unten](#weitere-hinweise) | dieses Gerät |
 | **Notizen anzeigen** | Deine eigenen [Notizen](Notizen) und die des Teams im Lied | dieses Gerät |
 
 Wie ein Lied auf Papier aussieht, also Inhalt, Spalten, Notizen, Ränder und mehr, stellst du beim Drucken
@@ -63,6 +64,23 @@ Lieder können Hinweise für einzelne Instrumente enthalten, zum Beispiel *Schla
 *Keys: in Strophe 1 allein*. Wähle dein Instrument (**Schlagzeug**, **Bass**, **Gitarre**, **Keys**,
 **Gesang**, **Technik**), um nur deine Hinweise zu sehen, **Alle zeigen**, um jeden Hinweis zu sehen, oder
 **Keine zeigen**.
+
+### Weitere Hinweise
+
+Darunter schaltest du die übrigen Anweisungen im Lied einzeln an oder aus:
+
+| Schalter | Was er zeigt |
+| --- | --- |
+| **Dynamik** | Lautstärke wie *p*, *mf* oder *ff* mit kleinen Balken, lauter und leiser als Gabel, und der Hinweis dahinter |
+| **Stärke** | Die Balken hinter dem Abschnittsnamen (1 leise bis 5 volle Band) |
+| **Stimmen** | Wer singt, zum Beispiel *Frauen* oder *Alle* |
+| **Kommentare** | Kommentare im Lied, zum Beispiel *Leise beginnen* |
+
+Ein Häkchen heißt: wird gezeigt. Die Wahl gilt auf diesem Gerät für alle Lieder.
+
+Bei **Nur Text** stehen keine dieser Hinweise im Lied und auch keine für Instrumente: nur Titel,
+Abschnittsnamen und Liedtext. Teile ganz ohne Text, etwa ein Intro oder Zwischenspiel, fallen dann weg,
+ebenso die Zeile mit Tonart und Tempo. Deshalb sind die beiden Auswahlen bei **Nur Text** ausgeblendet.
 
 ## Stile
 

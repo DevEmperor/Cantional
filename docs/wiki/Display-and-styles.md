@@ -11,7 +11,7 @@ Tap **Display** in the bar of a song.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-display.webp" width="300" alt="The Display window: style profile, text size, layout, content, order, language, instrument cues"><br><sub>Top of the window</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: style profile, text size, layout, content, order, language, instrument cues, show notes"><br><sub>Further down</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-display-more.webp" width="300" alt="The lower part of the Display window: layout, content, order, language, instrument cues, other directions with dynamics, strength, voices and comments, show notes"><br><sub>Further down</sub></td>
   </tr>
 </table>
 
@@ -20,10 +20,11 @@ Tap **Display** in the bar of a song.
 | **Style profile** | Fonts, colours and layout of the chart, see [Styles](#styles). **Customize** opens the style editor | this device |
 | **Text size** | Smaller or larger, from 50 % to 250 % | this song |
 | **Layout** | **Pages** side by side or **Scroll** down in one column, see [Reading songs](Reading-songs#pages-or-scrolling) | this device |
-| **Content** | **Chords and lyrics**, **Lyrics only** (for singers and for projecting) or **Chords only** (the chord rows with the section names, for the band) | this song |
+| **Content** | **Chords and lyrics**, **Lyrics only** (just the words, for singers and for projecting, see [below](#other-directions)) or **Chords only** (the chord rows with the section names, for the band) | this song |
 | **Order** | Which song order is played, see below | this song |
 | **Language** | **Original**, a translation, or **Original and** the translation below it | this song |
 | **Instrument cues** | **Show all**, **Show none**, or only the cues for your instrument | this device |
+| **Other directions** | Dynamics, strength, voices and comments, each on or off, see [below](#other-directions) | this device |
 | **Show notes** | Your own and the team's [notes](Notes) in the song | this device |
 
 How a song looks on paper, that is content, columns, notes, margins and more, is chosen in the print window
@@ -60,6 +61,23 @@ says otherwise).
 Songs can contain cues for single instruments, for example *Drums: cymbals only* or *Keys: alone in
 verse 1*. Choose your instrument (**Drums**, **Bass**, **Guitar**, **Keys**, **Vocals**, **Tech**) to see
 only your cues, **Show all** to see every cue, or **Show none**.
+
+### Other directions
+
+Below it you switch the other directions in the song on or off, one by one:
+
+| Switch | What it shows |
+| --- | --- |
+| **Dynamics** | Loudness such as *p*, *mf* or *ff* with small bars, louder and softer as a hairpin, and the note after it |
+| **Strength** | The bars after a section's name (1 quiet to 5 full band) |
+| **Voices** | Who sings, for example *Women* or *All* |
+| **Comments** | Comments in the song, for example *Start gently* |
+
+A tick means: shown. The choice applies to all songs on this device.
+
+With **Lyrics only** none of these directions are in the song, and no instrument cues either: only the
+title, section names and lyrics. Parts without any words, such as an intro or interlude, are left out,
+and so is the line with key and tempo. That is why both choices are hidden with **Lyrics only**.
 
 ## Styles
 

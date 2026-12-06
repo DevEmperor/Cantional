@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.0 – 2026-12-06
+
+- "Lyrics only" really shows only the words: no instrument cues, comments, voices, dynamics or strength bars any more, no line with key and tempo, and parts without words (intro, interlude, tabs) are left out, also on the song map. Notes on such a part move under the title. The same in print.
+- Display: under "Other directions" dynamics, strength, voices and comments can each be switched on or off, besides the instrument cues. The choice is for this device.
+- The notice about a new version of Cantional comes within seconds after an update on every signed-in device that is online, also on a page that stays open on a stand: the server tells its version when the sync connection is made again after the update. Other pages ask when they come back to the screen or online, and every five minutes. The notice stays until it is closed and no longer comes a second time after the reload (it reacted to the new service worker instead of the version).
+
 ## 0.21.0 – 2026-12-05
 
 - Keyboard shortcuts. In a song: F full screen, T key and capo, D display, + and − text size (0 back to 100 %), N drawing notes, M metronome, L the set's song list, E edit, Home and End for the first and last page, Ctrl+P (⌘P) Cantional's print window instead of the browser's. In the editor: Ctrl+S shares the changes at once and keeps the editor open, Ctrl+Enter is Done. In the song list "/" jumps into the search, in a set Ctrl+P prints the set.

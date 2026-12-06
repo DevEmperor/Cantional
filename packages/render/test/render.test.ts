@@ -109,6 +109,62 @@ describe('dynamics', () => {
   });
 });
 
+describe('lyrics only', () => {
+  const src = [
+    '{title: Lied}',
+    '{artist: Jemand}',
+    '{key: G}',
+    '{tempo: 80}',
+    '{copyright: Public Domain}',
+    '{start_of_intro}',
+    '[G] [C] [D]',
+    '{cue-guitar: gezupft}',
+    '{end_of_intro}',
+    '{start_of_verse energy=3}',
+    '{voice: Frauen}',
+    '{dynamics: mf nur Klavier}',
+    '{comment: Leise beginnen}',
+    '{cue-drums: nur Becken}',
+    '[G]Erste [C]Zeile',
+    '{end_of_verse}',
+    '{start_of_tab: Solo}',
+    'e|--3--|',
+    '{end_of_tab}',
+  ].join('\n');
+  const full = renderSong(parse(src)).html;
+  const words = renderSong(parse(src), { mode: 'lyrics', map: true, notes: [{ id: 'n1', text: 'Gitarre fängt an', section: 'I' }] }).html;
+
+  it('shows every direction with chords and lyrics', () => {
+    for (const cls of ['ct-cue', 'ct-voice', 'ct-dyn', 'ct-comment', 'ct-energy', 'ct-meta', 'ct-raw']) expect(full).toContain(cls);
+  });
+
+  it('keeps only the words: no cues, voices, dynamics, comments, strength, key or tempo', () => {
+    for (const cls of ['ct-cue', 'ct-voice', 'ct-dyn', 'ct-comment', 'ct-energy', 'ct-meta', 'ct-ch']) expect(words).not.toContain(cls);
+    expect(words).toContain('Erste Zeile');
+    expect(words).toContain('class="ct-title"');
+    expect(words).toContain('Jemand');
+    expect(words).toContain('class="ct-foot"');
+  });
+
+  it('leaves out single kinds of directions on request and keeps the others', () => {
+    const cls = { dynamics: 'ct-dyn', energy: 'ct-energy', voices: 'ct-voice', comments: 'ct-comment' } as const;
+    for (const [kind, c] of Object.entries(cls)) {
+      const h = renderSong(parse(src), { hide: { [kind]: true } }).html;
+      expect(h).not.toContain(c);
+      for (const other of Object.values(cls)) if (other !== c) expect(h).toContain(other);
+      expect(h).toContain('ct-cue');
+    }
+  });
+
+  it('leaves out parts without words, also on the map, and keeps their notes under the title', () => {
+    expect(words).not.toContain('ct-t-intro');
+    expect(words).not.toContain('ct-t-tab');
+    expect(words).not.toContain('ct-map');
+    expect(words).toContain('class="ct-notes"');
+    expect(words).toContain('Gitarre fängt an');
+  });
+});
+
 describe('song map', () => {
   // Like a SongSelect import: a cue before the first verse, the chorus written out after each verse.
   const src =

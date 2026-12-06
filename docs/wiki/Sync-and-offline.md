@@ -74,7 +74,10 @@ phone.
 ## New versions of Cantional
 
 Cantional updates itself. When a new version is out while you have it open, a notice says *"A new
-version of Cantional is available."* with **Reload**. The current version is shown under
+version of Cantional is available."* with **Reload**. If you are signed in and online, it comes a few
+seconds after the update, also on a tablet that has been lying open on the stand all along. Otherwise it
+comes as soon as you open the app again or the device is back online. The notice stays until you close
+it, and after the reload it does not come again. The current version is shown under
 **Settings → About Cantional**; what changed is in the
 [changelog](https://github.com/DevEmperor/Cantional/blob/main/CHANGELOG.md).
 

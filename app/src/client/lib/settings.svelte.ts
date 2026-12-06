@@ -22,6 +22,11 @@ export interface DeviceSettings {
   trackpadInvert: boolean;
   /** Show cues for this instrument only ('' = all, 'none' = none). */
   instrument: string;
+  /** Other directions in the chart, each on or off: dynamics, section strength, voices, comments. */
+  hintDynamics: boolean;
+  hintEnergy: boolean;
+  hintVoices: boolean;
+  hintComments: boolean;
   reduceMotion: boolean;
   toolbar: 'top' | 'bottom';
   /** Show personal and team notes in the chart. */
@@ -84,6 +89,10 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   tapZones: false,
   trackpadInvert: true,
   instrument: '',
+  hintDynamics: true,
+  hintEnergy: true,
+  hintVoices: true,
+  hintComments: true,
   reduceMotion: false,
   toolbar: 'top',
   showNotes: true,

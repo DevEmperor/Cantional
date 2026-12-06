@@ -81,7 +81,10 @@ dein Handy.
 ## Neue Versionen von Cantional
 
 Cantional aktualisiert sich selbst. Erscheint eine neue Version, während du die App offen hast, meldet
-ein Hinweis *„Es gibt eine neue Version von Cantional.“* mit **Neu laden**. Die aktuelle Version steht
+ein Hinweis *„Es gibt eine neue Version von Cantional.“* mit **Neu laden**. Bist du angemeldet und
+online, kommt er wenige Sekunden nach dem Update, auch auf einem Tablet, das die ganze Zeit offen auf dem
+Notenständer liegt. Sonst kommt er, sobald du die App wieder öffnest oder das Gerät wieder online ist. Der
+Hinweis bleibt stehen, bis du ihn schließt, und nach dem Neuladen kommt er nicht noch einmal. Die aktuelle Version steht
 unter **Einstellungen → Über Cantional**; was sich geändert hat, steht in der
 [Liste der Änderungen](https://github.com/DevEmperor/Cantional/blob/main/CHANGELOG.md).
 

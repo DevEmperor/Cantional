@@ -15,6 +15,7 @@ import {
 import { api } from './api.ts';
 import * as idb from './idb.ts';
 import { newestCopy, relinkSet } from './linked.ts';
+import { serverVersion } from './update.svelte.ts';
 import { uid } from './util.ts';
 
 export const LOCAL_ROOM = 'local';
@@ -642,6 +643,7 @@ class Store {
     const room = c.roomId;
     switch (msg.t) {
       case 'welcome': {
+        serverVersion(msg.v);
         const r = this.room(room);
         if (r && r.role !== msg.me.role) r.role = msg.me.role as Role;
         c.full = msg.full;

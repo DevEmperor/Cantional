@@ -24,8 +24,11 @@ function serviceWorker(): Plugin {
   };
 }
 
-/** App version (package.json), shown in the settings and returned by /api/health. */
-const VERSION: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+/**
+ * App version (package.json), shown in the settings and returned by /api/health. CANTIONAL_VERSION
+ * overrides it, to test the update notice with two local builds.
+ */
+const VERSION: string = process.env.CANTIONAL_VERSION || JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
 export default defineConfig({
   plugins: [svelte(), cloudflare({ viteEnvironment: { name: 'worker' } }), serviceWorker()],

@@ -353,6 +353,12 @@ const de: Record<string, string> = {
   'display.cues': 'Hinweise für Instrumente',
   'display.cuesAll': 'Alle zeigen',
   'display.cuesNone': 'Keine zeigen',
+  'display.hints': 'Weitere Hinweise',
+  'display.hintsHint': 'Was außer Text, Akkorden und Instrumenten im Lied steht. Gilt für dieses Gerät.',
+  'display.hint.dynamics': 'Dynamik',
+  'display.hint.energy': 'Stärke',
+  'display.hint.voices': 'Stimmen',
+  'display.hint.comments': 'Kommentare',
 
   'instrument.drums': 'Schlagzeug',
   'instrument.bass': 'Bass',

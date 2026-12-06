@@ -27,7 +27,7 @@ Der Ausdruck zeigt das Lied so, wie du es spielst:
 | Einstellung | Was sie macht |
 |---|---|
 | **Was gedruckt wird** | Nur bei Sets: **Ablaufplan und Lieder**, **Nur die Lieder** oder **Nur der Ablaufplan** (siehe unten) |
-| **Inhalt** | **Akkorde und Text**, **Nur Text** (zum Beispiel für den Chor) oder **Nur Akkorde** |
+| **Inhalt** | **Akkorde und Text**, **Nur Text** (nur der Liedtext ohne Hinweise, zum Beispiel für den Chor) oder **Nur Akkorde** |
 | **Stil** | Schrift, Farben und Abstände auf dem Papier, siehe [Der Stil fürs Papier](#der-stil-fürs-papier) |
 | **Schriftgröße** | Größer oder kleiner als im Stil, von 60 bis 160 % |
 | **Spalten pro Seite** | **Wie im Stil**, oder fest 1, 2 oder 3 Spalten. Ein Lied, das auf eine Seite passt, verteilt sich gleichmäßig auf die Spalten |

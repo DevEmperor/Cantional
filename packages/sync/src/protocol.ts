@@ -171,7 +171,8 @@ export interface RoomInfo {
 }
 
 export type ServerMessage =
-  | { t: 'welcome'; seq: number; full: boolean; me: Author & { role: Role } }
+  /** `v`: the version the server runs; a device with an older one offers to reload. */
+  | { t: 'welcome'; seq: number; full: boolean; me: Author & { role: Role }; v?: string }
   | { t: 'batch'; entities: Entity[] }
   | { t: 'synced'; seq: number }
   | { t: 'ack'; op: string; entity: Entity; merged: boolean }

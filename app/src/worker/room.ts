@@ -118,7 +118,7 @@ export class Room extends DurableObject<Env> {
     for (const ws of this.ctx.getWebSockets(userId)) {
       const att = ws.deserializeAttachment() as Attachment;
       ws.serializeAttachment({ ...att, role });
-      this.send(ws, { t: 'welcome', seq: this.seq(), full: false, me: { id: att.userId, name: att.name, role } });
+      this.send(ws, { t: 'welcome', seq: this.seq(), full: false, me: { id: att.userId, name: att.name, role }, v: __APP_VERSION__ });
     }
   }
 
@@ -198,7 +198,9 @@ export class Room extends DurableObject<Env> {
     const purged = Number(this.getKv('purged') ?? 0);
     // A device that is ahead of us (room was reset) or missed purged deletions reloads everything.
     const full = since <= 0 || since > seq || since < purged;
-    this.send(ws, { t: 'welcome', seq, full, me: { id: att.userId, name: att.name, role: att.role } });
+    // With the version: after a deploy every socket reconnects to the new code, so every open device
+    // learns within seconds that there is a new version.
+    this.send(ws, { t: 'welcome', seq, full, me: { id: att.userId, name: att.name, role: att.role }, v: __APP_VERSION__ });
     const rows = full
       ? this.sql.exec<Row>('SELECT * FROM entities WHERE deleted = 0 ORDER BY seq').toArray()
       : this.sql.exec<Row>('SELECT * FROM entities WHERE seq > ? ORDER BY seq', since).toArray();

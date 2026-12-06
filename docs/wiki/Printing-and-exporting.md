@@ -26,7 +26,7 @@ The printout is the song as you play it:
 | Setting | What it does |
 |---|---|
 | **What to print** | Sets only: **Running order and songs**, **Only the songs** or **Only the running order** (see below) |
-| **Content** | **Chords and lyrics**, **Lyrics only** (for the choir, for example) or **Chords only** |
+| **Content** | **Chords and lyrics**, **Lyrics only** (just the words without directions, for the choir, for example) or **Chords only** |
 | **Style** | Type, colours and spacing on paper, see [The style for paper](#the-style-for-paper) |
 | **Text size** | Larger or smaller than in the style, from 60 to 160 % |
 | **Columns per page** | **As in the style**, or a fixed 1, 2 or 3 columns. A song that fits one page is spread evenly over the columns |
