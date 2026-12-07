@@ -5,8 +5,9 @@
   // becomes narrower; the pin unpins it again.
   import type { SetData } from '@cantional/sync';
   import { formatDate, t } from '../lib/i18n.svelte.ts';
-  import { IconClose, IconPin, IconPinOff } from '../lib/icons.ts';
+  import { IconClose, IconPin, IconPinOff, IconTextPage } from '../lib/icons.ts';
   import { navigate } from '../lib/router.svelte.ts';
+  import { playItems } from '../lib/setplay.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
 
@@ -53,14 +54,17 @@
     open = true;
   }
 
-  // Every entry with the number of its song in play order.
+  // Every entry with its place in play order (-1: not played). Songs are numbered, text pages are not.
   const rows = $derived.by(() => {
     store.version;
-    let n = 0;
+    const order = playItems(set).map((x) => x.id);
+    let num = 0;
     return set.items.map((it) => {
-      if (it.type !== 'song' || !it.songId) return { it, n: -1, title: it.title ?? '', key: '' };
+      const n = order.indexOf(it.id);
+      if (it.type === 'text') return { it, n, num: 0, title: it.title || t('text.untitled'), key: '' };
+      if (it.type !== 'song' || !it.songId) return { it, n: -1, num: 0, title: it.title ?? '', key: '' };
       const song = store.findSong(it.songId, it.roomId);
-      return { it, n: n++, title: song?.meta?.title || t('sets.missingSong'), key: it.key ?? song?.meta?.key ?? '' };
+      return { it, n, num: ++num, title: song?.meta?.title || t('sets.missingSong'), key: it.key ?? song?.meta?.key ?? '' };
     });
   });
 
@@ -113,12 +117,14 @@
       {#each rows as r (r.it.id)}
         {#if r.n >= 0}
           <li>
-            <button class="song" aria-current={r.n === index} onclick={() => go(r.n)}>
-              <span class="n">{r.n + 1}</span>
+            <button class="song" class:text={r.it.type === 'text'} aria-current={r.n === index} onclick={() => go(r.n)}>
+              {#if r.it.type === 'text'}<span class="n" aria-hidden="true"><IconTextPage size={16} /></span>{:else}<span class="n">{r.num}</span>{/if}
               <span class="title grow">{r.title}</span>
               {#if r.key}<span class="key">{r.key}</span>{/if}
             </button>
           </li>
+        {:else if r.it.type === 'text'}
+          <li class="note">{r.title}</li>
         {:else if r.it.type === 'heading'}
           <li class="heading">{r.title}</li>
         {:else if r.title}
@@ -237,6 +243,14 @@
   }
   .song[aria-current='true'] .n {
     color: inherit;
+  }
+  /* A text page: its mark where a song has its number, its title in italics like the spoken word. */
+  .song.text .n {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .song.text .title {
+    font-style: italic;
   }
   /* A long title takes a second line instead of being cut off after a few words. */
   .title {

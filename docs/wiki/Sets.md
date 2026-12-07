@@ -36,7 +36,7 @@ also disappear from your start page.
 1. Press **New set**. A set called *Service* opens with the cursor in its title.
 2. Type the title, for example *Sunday Service*, and fill in **Date**, **Time** and **Place**.
 3. **Notes** takes anything the band should know: rehearsal time, who leads, what's special.
-4. Add songs, headings and notes (below).
+4. Add songs, headings, notes and text pages (below).
 
 Everything is saved as you type and reaches the team right away. The set appears on everyone's
 [start page](Getting-started#3-the-start-page) as soon as it is the next one.
@@ -63,6 +63,8 @@ everyone** is there too, so the line has room for the title.
   the end; you can add several in a row.
 - **Heading** adds a line such as *Opening*, *Worship* or *Communion* to divide the service.
 - **Note** adds a line between the songs, for example *Prayer and Bible reading*.
+- **Text page** adds a whole page of text, for a welcome, a lead-in or a reading (see
+  [Text pages](#text-pages)).
 - To change the order, drag an entry by the grip **⠿** at its left edge to its new place, with a finger,
   the pen or the mouse. Near the top or bottom of the screen the page scrolls along. With a keyboard,
   focus the grip and press ↑ or ↓. The others see the new order as soon as you let go.
@@ -103,6 +105,44 @@ The song itself doesn't change, so next week's set can play it differently.
 **Note**, also behind the arrow **⌄**, is for short remarks the band sees under the title in the set:
 *"start a cappella"*, *"only piano in verse 1"*, *"key change before the last chorus"*.
 
+## Text pages
+
+For everything said between the songs: a welcome, lead-ins, a reading, a prayer, announcements. **Text
+page** at the bottom of the set adds a page and opens its window:
+
+- **Title**, for example *Lead-in to “Silent Night”*.
+- **Text**, as long as needed. Every line stays a line, an empty line starts a new paragraph. The bar
+  above the text formats what you selected: **bold**, *italic*, subheading, list, numbered list, quote
+  (for a Bible verse, say) and stage direction. Stage directions go in double brackets,
+  `((Dim the lights))`, and show in grey italics. **Ctrl+B** and **Ctrl+I** (⌘B, ⌘I on a Mac) work too.
+  **Preview** shows the page as it looks when the set is played.
+- **Who speaks**, **Minutes** and **Music underneath** (for example *piano plays the intro softly*)
+  stand at the top of the page and under its title in the set, so the band knows what to play meanwhile.
+
+It is saved as you type, **Done** closes the window. A new page closed again without anything in it
+disappears. Drag text pages by the grip to their place, like songs. The pencil at the right edge opens
+the page again; those who may plan the set edit it, everyone else reads it there.
+
+<p align="center">
+  <img src="images/en/text-page.webp" width="760" alt="The window Text page: title Welcome and lead-in to Silent Night, the bar with bold, italic, subheading, list, numbered list, quote and stage direction, the text with a reading as a quote and a stage direction, below it Who speaks, Minutes and Music underneath">
+</p>
+
+**When the set is played**, a text page is a stop of its own between the songs: swipe, press the arrow
+key or the pedal to get there, through its pages and on to the next song. It is set in the songs' font;
+**Smaller** and **Larger** in the bar (or − and +) change its size for all text pages on this device.
+**Edit** opens the page in the set.
+
+<p align="center">
+  <img src="images/en/text-page-play.webp" width="760" alt="A text page while playing: 3 / 6 and Christmas Eve at the top, the buttons Smaller, Larger, Edit and Full screen, below them the title, Anna, about 3 minutes, the music line and the text with a reading and a stage direction, Next: Stille Nacht, heilige Nacht at the bottom">
+</p>
+
+**For the band:** under [Settings → Song display](Settings-and-account#song-display) everyone chooses
+for their device how text pages appear while playing: **Show in full**, **Short card only** (title, who
+speaks, for how long and the music underneath) or **Skip**.
+
+**Words in the middle of a song**, such as a reading between verse 2 and 3: add the song twice, once with
+the [order](#order) `V1 V2`, once with `V3 C`, and put the text page between them.
+
 ## Playing a set
 
 **Play** opens the first song. Tapping a song's title in the set opens the set at that song.
@@ -114,8 +154,8 @@ The song itself doesn't change, so next week's set can play it differently.
 - The bar shows the position in the set, for example *3 / 4*, and the name of the set beside it. On a
   phone it shows *3 / 4* alone, the song's title heads the chart right below anyway.
 - **All songs at a glance:** tap the title at the top left. A panel opens at the left edge with every
-  song of the set in order, with its key, and the headings and notes between them; the current song is
-  highlighted. Tap a song to go there. ✕, Escape or a tap beside the panel closes it again, and *Open
+  song of the set in order, with its key, and the text pages (marked instead of numbered), headings and
+  notes between them; the current song is highlighted. Tap a song to go there. ✕, Escape or a tap beside the panel closes it again, and *Open
   the set overview* at its bottom leads to the set's page.
 - **Pin the list** (tablets and computers): the pin at the top of the panel keeps it open as a column
   beside the song, which moves over and becomes a little narrower. A tap on the title hides and shows
@@ -147,7 +187,7 @@ At the top of a set, beside **Play**, is the button **⋯ More**. It opens a men
 
 - **Print or save as PDF** opens the print window with a preview. It prints the running order (one page
   with the order, keys and notes) and all songs in the key and order of the set, each on its own page or
-  one after another. The running order can also be printed on its own (see
+  one after another, with the text pages in their place. The running order can also be printed on its own (see
   [Printing and exporting](Printing-and-exporting#print-a-whole-set)).
 - **Hide for me** puts the set into the archive for you alone (see [The archive](#the-archive)). Everyone
   can use it.

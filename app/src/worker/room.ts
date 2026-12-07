@@ -6,7 +6,7 @@ import {
   canWrite,
   merge3,
   mergeItems,
-  mergeRecord,
+  mergeSet,
   type Annotation,
   summarizeSet,
   summarizeSong,
@@ -268,7 +268,8 @@ export class Room extends DurableObject<Env> {
         final = { ...curData, ...incoming, text };
         merged = text !== incoming.text;
       } else if (kind === 'set') {
-        final = mergeRecord(baseData as Record<string, unknown> | undefined, curData, incoming);
+        // Entry by entry, and the text of text pages line by line (see mergeSet).
+        final = mergeSet(baseData as SetData | undefined, curData as unknown as SetData, incoming as unknown as SetData) as unknown as Record<string, unknown>;
         merged = JSON.stringify(final) !== encoded;
       } else if (kind === 'note' && Array.isArray(incoming.items) && Array.isArray(curData.items)) {
         // Annotation layer: strokes and texts of two people drawing at once both stay.

@@ -32,6 +32,7 @@ These settings apply to this device. Styles themselves sync between your devices
 | **Style profile** | Which style this device uses. **Edit styles** opens the style editor. See [Display and styles](Display-and-styles#styles) |
 | **Style for print and PDF** | Which style goes on paper, by default the black-and-white style *Print*. Columns, margins, the running order and more are chosen in the print window when you print. See [Printing and exporting](Printing-and-exporting#the-style-for-paper) |
 | **Layout** | **Pages** side by side or **Scroll** in one column (the default on phones). See [Reading songs](Reading-songs#pages-or-scrolling) |
+| **Text pages while playing** | **Show in full**, **Short card only** (who speaks, for how long, the music underneath) or **Skip**. Meant for the band, who don't need to read along. See [Sets](Sets#text-pages) |
 | **Turn pages by tapping the left or right edge** | In addition to swiping: tap left to go back, right to go forward |
 | **Swap tap zones (left goes forward)** | For use with the left hand |
 | **Reverse trackpad swipes** | Turns around the direction in which two fingers on the trackpad turn the pages. Switched on at the start |

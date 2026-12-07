@@ -21,6 +21,10 @@ library: in your personal library always, in a team with the role Editor, Planne
 
 - Type lyrics and put each chord in square brackets right before the syllable it belongs to:
   `[G]Amazing [C]grace`. Cantional places it above that syllable.
+- Brackets close themselves, as in a code editor: `[` gives `[]` with the cursor between, ready for the
+  chord, and `{` gives `{}`. If you type the closing bracket anyway, the cursor just steps over the one
+  already there. Backspace between an empty pair deletes both, and selected text gets the brackets around
+  it.
 - **Insert section** puts the start and end of a section (Verse, Chorus, Bridge …) at the cursor.
   Typing a start yourself works too: as soon as you close it with `}`, for example
   `{start_of_chorus: Chorus}`, the matching `{end_of_chorus}` appears below and the cursor waits on the

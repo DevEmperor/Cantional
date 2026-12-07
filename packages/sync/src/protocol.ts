@@ -21,7 +21,8 @@ export interface SongData {
 
 export interface SetItem {
   id: string;
-  type: 'song' | 'note' | 'heading';
+  /** 'text': a page of its own between the songs (spoken words, a reading, a prayer). */
+  type: 'song' | 'note' | 'heading' | 'text';
   songId?: string;
   /** Library (room) the song lives in. */
   roomId?: string;
@@ -30,6 +31,12 @@ export interface SetItem {
   notes?: string;
   title?: string;
   minutes?: number;
+  /** Text page: the text, with light formatting (bold, italics, headings, lists, quotes, directions). */
+  body?: string;
+  /** Text page: who speaks. */
+  who?: string;
+  /** Text page: music under the words ("piano plays the intro quietly"). */
+  music?: string;
 }
 
 export interface SetData {
@@ -200,7 +207,8 @@ export const LIMITS = {
   songsPerRoom: 5000,
   setsPerRoom: 2000,
   songBytes: 64 * 1024,
-  setBytes: 64 * 1024,
+  // Room for an evening with many text pages (spoken words between the songs).
+  setBytes: 128 * 1024,
   prefBytes: 4 * 1024,
   profileBytes: 16 * 1024,
   profilesPerRoom: 50,

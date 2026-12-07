@@ -22,6 +22,10 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
 
 - Tippe den Liedtext und setze jeden Akkord in eckigen Klammern direkt vor die Silbe, zu der er gehört:
   `[G]Lobe den [D]Herren`. Cantional setzt ihn über diese Silbe.
+- Klammern schließen sich selbst, wie in einem Code-Editor: `[` ergibt `[]` mit dem Cursor dazwischen,
+  bereit für den Akkord, `{` ergibt `{}`. Tippst du die schließende Klammer trotzdem, springt der Cursor
+  nur über die vorhandene. Die Rücktaste zwischen einer leeren Klammer löscht beide, und markierter Text
+  bekommt die Klammern drumherum.
 - **Abschnitt einfügen** setzt Anfang und Ende eines Abschnitts (Strophe, Refrain, Bridge …) an die
   Stelle des Cursors. Einen Anfang selbst zu tippen geht auch: Sobald du ihn mit `}` schließt, zum
   Beispiel `{start_of_chorus: Refrain}`, erscheint darunter das passende `{end_of_chorus}`, und der

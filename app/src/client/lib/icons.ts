@@ -14,6 +14,17 @@ export { default as IconNext } from '@lucide/svelte/icons/chevron-right';
 export { default as IconExpand } from '@lucide/svelte/icons/chevron-down';
 export { default as IconEdit } from '@lucide/svelte/icons/pencil';
 export { default as IconText } from '@lucide/svelte/icons/type';
+// Text pages of a set and their formatting bar.
+export { default as IconTextPage } from '@lucide/svelte/icons/scroll-text';
+export { default as IconBold } from '@lucide/svelte/icons/letter-b';
+export { default as IconItalic } from '@lucide/svelte/icons/italic';
+export { default as IconHeading } from '@lucide/svelte/icons/heading-2';
+export { default as IconList } from '@lucide/svelte/icons/list';
+export { default as IconListOrdered } from '@lucide/svelte/icons/list-ordered';
+export { default as IconQuote } from '@lucide/svelte/icons/quote';
+export { default as IconDirection } from '@lucide/svelte/icons/clapperboard';
+export { default as IconTextSmaller } from '@lucide/svelte/icons/a-arrow-down';
+export { default as IconTextLarger } from '@lucide/svelte/icons/a-arrow-up';
 export { default as IconFullscreen } from '@lucide/svelte/icons/maximize';
 export { default as IconExitFullscreen } from '@lucide/svelte/icons/minimize';
 export { default as IconMore } from '@lucide/svelte/icons/ellipsis';

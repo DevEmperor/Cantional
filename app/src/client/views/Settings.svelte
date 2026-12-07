@@ -189,6 +189,15 @@
         </div>
         <span class="hint">{settings.pageMode === 'pages' ? t('settings.pagesHint') : t('settings.scrollHint')}</span>
       </div>
+      <label class="field">
+        <span>{t('settings.textPages')}</span>
+        <select class="input" bind:value={settings.textPages}>
+          <option value="full">{t('settings.textPages.full')}</option>
+          <option value="card">{t('settings.textPages.card')}</option>
+          <option value="skip">{t('settings.textPages.skip')}</option>
+        </select>
+        <span class="hint">{t('settings.textPagesHint')}</span>
+      </label>
       <label class="switch"><span class="text">{t('settings.tapZones')}<small>{t('settings.tapZonesHint')}</small></span><input type="checkbox" bind:checked={settings.tapZones} /></label>
       <label class="switch"><span class="text">{t('settings.leftHanded')}<small>{t('settings.leftHandedHint')}</small></span><input type="checkbox" bind:checked={settings.leftHanded} /></label>
       <label class="switch"><span class="text">{t('settings.trackpadInvert')}<small>{t('settings.trackpadInvertHint')}</small></span><input type="checkbox" bind:checked={settings.trackpadInvert} /></label>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0 – 2026-12-07
+
+- **Text pages** in sets, for everything said between the songs: a welcome, lead-ins, a reading, a prayer, announcements. "Text page" at the bottom of a set opens a window with the title, the text and a formatting bar (bold, italics, subheading, list, numbered list, quote, stage direction in `((double brackets))`, Ctrl+B and Ctrl+I), a preview in the style of the songs, and who speaks, how long and the music underneath. What is typed is saved by itself; a new page closed without anything in it is left out.
+- While playing, a text page is a stop of its own between the songs, turned with a swipe, the arrow keys or a pedal like a song, page by page. The bar has Smaller and Larger for the text (one size for all text pages on the device), Edit for those who plan the set, and full screen. The set's list while playing marks text pages instead of numbering them.
+- For the band: Settings, Song display, "Text pages while playing" shows them in full, only as a short card (who speaks, how long, the music underneath) or skips them, on this device.
+- Printing a set: the running order lists the text pages with speaker, length and music; "Print text pages" puts their whole text between the songs, in one column. "Song 2 of 5" counts the songs only.
+- Two people changing the same set at once now both keep their work: the server merges a set entry by entry, and the text of a text page line by line, instead of the whole list at once (a reorder and a text written meanwhile no longer undo each other). A set may hold 128 kB instead of 64 kB.
+- Links in texts only lead to web pages, e-mail addresses or the app itself.
+- Song editor: brackets close themselves, as in a code editor. "[" gives "[]" with the cursor between, ready for the chord, also right before a word; "{" gives "{}". The closing bracket typed anyway steps over the one already there, Backspace between an empty pair deletes both, and selected text gets the brackets around it. A section start closed with "}" still adds its end below.
+
 ## 0.23.1 – 2026-12-06
 
 - Imprint, privacy policy and terms of use are linked only under Settings, About Cantional (also without an account). The links at the foot of the start page, the sign-in pages and the confirmation page, and the sentence with links when registering, are gone again. The pages themselves stay at the same addresses.

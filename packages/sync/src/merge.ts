@@ -3,6 +3,7 @@
  * The server merges an edit made on an older base with everything that happened since,
  * so nobody has to accept or reject anything.
  */
+import type { SetData, SetItem } from './protocol.ts';
 
 interface Hunk {
   /** Range in the base text [s, e). */
@@ -145,6 +146,79 @@ export function mergeRecord<T extends Record<string, unknown>>(base: T | null | 
     }
   }
   return out as T;
+}
+
+/** Fields of a set entry that hold running text: merged line by line, like a song. */
+const TEXT_FIELDS = ['body'] as const;
+
+/**
+ * Three-way merge of a set. The set's own fields (title, date, notes) as in `mergeRecord`; its entries one
+ * by one, so a planner reordering the songs and someone writing a text page at the same time both keep
+ * their work. `ours` is what is stored now, `theirs` the incoming change made on top of `base`.
+ *
+ * - Order: `theirs` when it moved entries, otherwise `ours`; entries the other side added stay after the
+ *   entry they followed there.
+ * - An entry removed on one side stays removed, unless the other side changed it meanwhile.
+ * - An entry changed on both sides: field by field, and the text of a text page line by line.
+ */
+export function mergeSet(base: SetData | null | undefined, ours: SetData, theirs: SetData): SetData {
+  if (!base) return theirs;
+  const { items: baseItems = [], ...baseRest } = base;
+  const { items: ourItems = [], ...ourRest } = ours;
+  const { items: theirItems = [], ...theirRest } = theirs;
+  const out = mergeRecord(baseRest as Record<string, unknown>, ourRest as Record<string, unknown>, theirRest as Record<string, unknown>) as Omit<SetData, 'items'>;
+
+  const inBase = new Map(baseItems.map((x) => [x.id, x]));
+  const inOurs = new Map(ourItems.map((x) => [x.id, x]));
+  const inTheirs = new Map(theirItems.map((x) => [x.id, x]));
+
+  // Did `theirs` move entries? Compare the order of the entries both it and the base have.
+  const baseOrder = baseItems.filter((x) => inTheirs.has(x.id)).map((x) => x.id);
+  const theirOrder = theirItems.filter((x) => inBase.has(x.id)).map((x) => x.id);
+  const theyMoved = !equal(baseOrder, theirOrder);
+  const [first, second] = theyMoved ? [theirItems, ourItems] : [ourItems, theirItems];
+
+  /** The merged entry, or null when it is gone. */
+  const resolve = (id: string): SetItem | null => {
+    const b = inBase.get(id);
+    const o = inOurs.get(id);
+    const t = inTheirs.get(id);
+    if (!b) return (t ?? o)!;
+    if (!o) return t && !equal(t, b) ? t : null;
+    if (!t) return !equal(o, b) ? o : null;
+    const merged = mergeRecord(b as unknown as Record<string, unknown>, o as unknown as Record<string, unknown>, t as unknown as Record<string, unknown>) as unknown as SetItem;
+    for (const f of TEXT_FIELDS) {
+      const [bt, ot, tt] = [b[f], o[f], t[f]];
+      if (typeof bt === 'string' && typeof ot === 'string' && typeof tt === 'string' && ot !== bt && tt !== bt) merged[f] = merge3(bt, ot, tt);
+    }
+    return merged;
+  };
+
+  const items: SetItem[] = [];
+  const placed = new Set<string>();
+  for (const x of first) {
+    const it = resolve(x.id);
+    placed.add(x.id);
+    if (it) items.push(it);
+  }
+  // Entries only the other side has: new ones (or ones the leading side removed but this side changed),
+  // after the entry they followed there.
+  second.forEach((x, i) => {
+    if (placed.has(x.id)) return;
+    placed.add(x.id);
+    const it = resolve(x.id);
+    if (!it) return;
+    let at = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      const k = items.findIndex((y) => y.id === second[j].id);
+      if (k >= 0) {
+        at = k + 1;
+        break;
+      }
+    }
+    items.splice(at, 0, it);
+  });
+  return { ...out, items } as SetData;
 }
 
 /**

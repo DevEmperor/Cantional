@@ -45,6 +45,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 - Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
 - Build sets for services: drag the songs into order with a finger, pen or mouse, add headings and notes, set the key for everyone and the song order (`V1 C V2 C B C`) per song.
+- Write **text pages** for what is said between the songs – a welcome, lead-ins, a reading, a prayer – with bold, italics, subheadings, lists, quotes and stage directions, who speaks, how long and the music underneath. They are turned like songs while playing; the band can see them as a short card or skip them.
 - One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Duplicate a song to keep a version of your own; move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus") once the editor is done, and each song keeps its history.
 - Past services move into an archive by themselves; anyone can also put a set away just for themselves.

@@ -5,6 +5,7 @@
   import Toasts from './components/Toasts.svelte';
   import { dialogOpen, shortcuts, typing } from './lib/shortcuts.svelte.ts';
   import { legalRoute, type LegalDoc } from './lib/legal.ts';
+  import { playItems } from './lib/setplay.ts';
   import { t, tn } from './lib/i18n.svelte.ts';
   import type { SetData, SongData } from '@cantional/sync';
   import { match, navigate, route } from './lib/router.svelte.ts';
@@ -109,8 +110,8 @@
     else if (v.name === 'set') name = set(v.room, v.id)?.title ?? '';
     else if (v.name === 'play') {
       const s = set(v.room, v.id);
-      const it = s?.items.filter((i) => i.type === 'song' && i.songId)[v.index];
-      name = it?.songId ? song(it.roomId ?? v.room, it.songId) : (s?.title ?? '');
+      const it = playItems(s)[v.index];
+      name = it?.type === 'text' ? it.title || t('text.untitled') : it?.songId ? song(it.roomId ?? v.room, it.songId) : (s?.title ?? '');
     }
     return name ? `${name} – Cantional` : 'Cantional';
   });

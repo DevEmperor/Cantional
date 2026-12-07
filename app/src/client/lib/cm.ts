@@ -1,6 +1,6 @@
 // CodeMirror setup for Cantio text. Only loaded by the editor.
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { EditorState, RangeSetBuilder, type Extension } from '@codemirror/state';
+import { EditorState, Prec, RangeSetBuilder, type Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, drawSelection, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 
 const chord = Decoration.mark({ class: 'cm-chord' });
@@ -75,7 +75,9 @@ function sectionEnds(before: string): string[] | null {
 const autoCloseSection = EditorView.inputHandler.of((view, from, to, text) => {
   if (text !== '}' || from !== to) return false;
   const line = view.state.doc.lineAt(from);
-  if (line.text.slice(from - line.from).trim()) return false;
+  // Nothing after the cursor, or only the "}" that typing "{" put there (see autoPairs).
+  const rest = line.text.slice(from - line.from);
+  if (rest.trim() && rest.trim() !== '}') return false;
   const ends = sectionEnds(line.text.slice(0, from - line.from));
   if (!ends) return false;
   const doc = view.state.doc;
@@ -85,13 +87,57 @@ const autoCloseSection = EditorView.inputHandler.of((view, from, to, text) => {
     if (/^\{(start_of_|so[cvbtg](\W|$))/.test(t)) break;
   }
   view.dispatch({
-    changes: { from, insert: `}\n\n${ends[0]}` },
+    changes: { from, to: rest.trim() ? line.to : from, insert: `}\n\n${ends[0]}` },
     selection: { anchor: from + 2 },
     scrollIntoView: true,
     userEvent: 'input.type',
   });
   return true;
 });
+
+// Brackets close themselves, as in code editors: "[" gives "[]" with the cursor between, ready for the
+// chord (also right before a word, where chords go), "{" gives "{}" for a directive. Selected text gets the
+// brackets around it. Typing the closing bracket where that same bracket follows steps over it, and
+// Backspace between an empty pair takes both.
+const PAIRS: Record<string, string> = { '[': ']', '{': '}' };
+const CLOSERS = new Set(Object.values(PAIRS));
+
+const autoPairs = EditorView.inputHandler.of((view, from, to, text) => {
+  if (view.state.selection.ranges.length > 1) return false;
+  const doc = view.state.doc;
+  const close = PAIRS[text];
+  if (close) {
+    const inner = doc.sliceString(from, to);
+    view.dispatch({
+      changes: { from, to, insert: text + inner + close },
+      selection: inner ? { anchor: from + 1, head: from + 1 + inner.length } : { anchor: from + 1 },
+      userEvent: 'input.type',
+    });
+    return true;
+  }
+  if (CLOSERS.has(text) && from === to && doc.sliceString(from, from + 1) === text) {
+    view.dispatch({ selection: { anchor: from + 1 }, userEvent: 'select' });
+    return true;
+  }
+  return false;
+});
+
+const pairBackspace = Prec.high(
+  keymap.of([
+    {
+      key: 'Backspace',
+      run: (view) => {
+        const { state } = view;
+        const sel = state.selection.main;
+        if (state.selection.ranges.length > 1 || !sel.empty) return false;
+        const before = state.doc.sliceString(sel.from - 1, sel.from);
+        if (!PAIRS[before] || state.doc.sliceString(sel.from, sel.from + 1) !== PAIRS[before]) return false;
+        view.dispatch({ changes: { from: sel.from - 1, to: sel.from + 1 }, userEvent: 'delete.backward' });
+        return true;
+      },
+    },
+  ]),
+);
 
 const theme = EditorView.theme({
   '&': { height: '100%', fontSize: '15px', backgroundColor: 'var(--surface)', color: 'var(--text)' },
@@ -116,10 +162,13 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (text: 
       extensions: [
         history(),
         drawSelection(),
+        pairBackspace,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.lineWrapping,
         highlighter,
+        // The section end first: its "}" also steps over the one "{" put there.
         autoCloseSection,
+        autoPairs,
         theme,
         EditorView.contentAttributes.of({ spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
         EditorView.updateListener.of((u) => {

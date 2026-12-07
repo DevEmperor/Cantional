@@ -38,7 +38,7 @@ an derselben Stelle holt es zurück. Ausgeblendete Sets verschwinden auch von de
 2. Tippe den Titel ein, zum Beispiel *Sonntagsgottesdienst*, und füll **Datum**, **Uhrzeit** und **Ort**
    aus.
 3. In **Notizen** kommt alles, was die Band wissen sollte: Probenzeit, wer leitet, was besonders ist.
-4. Füge Lieder, Überschriften und Notizen hinzu (siehe unten).
+4. Füge Lieder, Überschriften, Notizen und Textseiten hinzu (siehe unten).
 
 Alles wird beim Tippen gespeichert und ist sofort beim Team. Das Set erscheint bei allen auf der
 [Startseite](Erste-Schritte#3-die-startseite), sobald es das nächste ist.
@@ -66,6 +66,8 @@ dem Handy steht dort auch die Auswahl **Tonart für alle**, damit in der Zeile P
 - **Überschrift** fügt eine Zeile wie *Eröffnung*, *Lobpreis* oder *Abendmahl* ein, um den Gottesdienst
   zu gliedern.
 - **Notiz** fügt eine Zeile zwischen den Liedern ein, zum Beispiel *Gebet und Lesung*.
+- **Textseite** fügt eine ganze Seite Text ein, etwa für eine Begrüßung, eine Überleitung oder eine Lesung
+  (siehe [Textseiten](#textseiten)).
 - Um die Reihenfolge zu ändern, zieh einen Eintrag am Griff **⠿** an seinem linken Rand an seinen neuen
   Platz, mit dem Finger, dem Stift oder der Maus. Am oberen oder unteren Bildschirmrand scrollt die Seite
   mit. Mit der Tastatur: Griff auswählen und ↑ oder ↓ drücken. Die anderen sehen die neue Reihenfolge,
@@ -111,6 +113,45 @@ Das Lied selbst ändert sich dabei nicht, im Set der nächsten Woche kann es als
 Titel sieht: *„a cappella beginnen“*, *„Strophe 1 nur Klavier“*, *„Tonartwechsel vor dem letzten
 Refrain“*.
 
+## Textseiten
+
+Für alles, was zwischen den Liedern gesagt wird: Begrüßung, Überleitungen, eine Lesung, ein Gebet,
+Ansagen. **Textseite** unten im Set legt eine Seite an und öffnet ihr Fenster:
+
+- **Titel**, zum Beispiel *Überleitung zu „Stille Nacht“*.
+- **Text**, so lang wie nötig. Jede Zeile bleibt eine Zeile, eine leere Zeile beginnt einen neuen Absatz.
+  Die Leiste über dem Text formatiert, was du markiert hast: **Fett**, *Kursiv*, Zwischenüberschrift,
+  Aufzählung, nummerierte Liste, Zitat (etwa für einen Bibelvers) und Regieanweisung. Regieanweisungen
+  stehen in doppelten Klammern, `((Licht dimmen))`, und erscheinen grau und kursiv. **Strg+B** und
+  **Strg+I** (am Mac ⌘B, ⌘I) gehen auch. **Vorschau** zeigt die Seite so, wie sie beim Spielen aussieht.
+- **Wer spricht**, **Minuten** und **Musik darunter** (zum Beispiel *Klavier spielt leise das Intro*)
+  stehen oben auf der Seite und im Set unter dem Titel, damit die Band weiß, was sie währenddessen spielt.
+
+Gespeichert wird beim Tippen, **Fertig** schließt das Fenster. Eine neue Seite, die du ohne Inhalt
+schließt, verschwindet wieder. Wie Lieder ziehst du Textseiten am Griff an ihren Platz. Der Stift am
+rechten Rand öffnet die Seite wieder; bearbeiten darf sie, wer das Set planen darf, alle anderen lesen
+sie dort.
+
+<p align="center">
+  <img src="images/de/text-page.webp" width="760" alt="Das Fenster Textseite: Titel Begrüßung und Überleitung zu Stille Nacht, die Leiste mit Fett, Kursiv, Zwischenüberschrift, Aufzählung, nummerierter Liste, Zitat und Regieanweisung, der Text mit einer Lesung als Zitat und einer Regieanweisung, darunter Wer spricht, Minuten und Musik darunter">
+</p>
+
+**Beim Spielen** ist eine Textseite eine eigene Station zwischen den Liedern: Du blätterst mit Wischen,
+Pfeiltaste oder Pedal hin, durch ihre Seiten und weiter zum nächsten Lied. Sie steht in der Schrift der
+Lieder; die Knöpfe **Kleiner** und **Größer** in der Leiste (oder − und +) ändern die Größe für alle
+Textseiten auf diesem Gerät. **Bearbeiten** öffnet die Seite im Set.
+
+<p align="center">
+  <img src="images/de/text-page-play.webp" width="760" alt="Eine Textseite beim Spielen: oben 3 / 6 und Christmas Eve, die Knöpfe Kleiner, Größer, Bearbeiten und Vollbild, darunter der Titel, Anna, etwa 3 Minuten, die Musikzeile und der Text mit Lesung und Regieanweisung, unten Nächstes: Stille Nacht, heilige Nacht">
+</p>
+
+**Für die Band:** Unter [Einstellungen → Darstellung der Lieder](Einstellungen-und-Konto#darstellung-der-lieder)
+legt jeder für sein Gerät fest, wie Textseiten beim Spielen erscheinen: **Ganz zeigen**, **Nur kurze
+Karte** (Titel, wer spricht, wie lange und welche Musik darunter läuft) oder **Überspringen**.
+
+**Ein Text mitten im Lied**, zum Beispiel eine Lesung zwischen Strophe 2 und 3: Füge das Lied zweimal
+ein, einmal mit dem [Ablauf](#ablauf) `S1 S2`, einmal mit `S3 R`, und leg die Textseite dazwischen.
+
 ## Ein Set spielen
 
 **Spielen** öffnet das erste Lied. Tippst du im Set auf den Titel eines Liedes, öffnet sich das Set bei
@@ -123,8 +164,8 @@ diesem Lied.
 - Die Leiste zeigt die Position im Set, zum Beispiel *3 / 4*, und daneben den Namen des Sets. Auf dem
   Handy steht dort nur *3 / 4*, der Titel des Liedes steht ja direkt darunter im Liedblatt.
 - **Alle Lieder auf einen Blick:** Tippe oben links auf den Titel. Am linken Rand öffnet sich eine Leiste
-  mit allen Liedern des Sets in ihrer Reihenfolge, mit Tonart, dazu die Überschriften und Notizen; das
-  aktuelle Lied ist hervorgehoben. Ein Tipp auf ein Lied springt dorthin. ✕, Escape oder ein Tipp
+  mit allen Liedern des Sets in ihrer Reihenfolge, mit Tonart, dazu die Textseiten (mit eigenem Zeichen
+  statt Nummer), Überschriften und Notizen; das aktuelle Lied ist hervorgehoben. Ein Tipp auf ein Lied springt dorthin. ✕, Escape oder ein Tipp
   daneben schließt die Leiste wieder, und *Zur Set-Übersicht* ganz unten führt zur Seite des Sets.
 - **Leiste anheften** (Tablet und Computer): Die Nadel oben in der Leiste hält sie als Spalte neben dem
   Lied offen; das Lied rückt nach rechts und wird etwas schmaler. Ein Tipp auf den Titel blendet sie aus
@@ -157,7 +198,7 @@ Oben in einem Set steht neben **Spielen** der Knopf **⋯ Mehr**. Er öffnet ein
 
 - **Drucken oder als PDF speichern** öffnet das Druckfenster mit Vorschau. Gedruckt werden der Ablaufplan
   (eine Seite mit Reihenfolge, Tonarten und Notizen) und alle Lieder in Tonart und Ablauf des Sets, jedes
-  auf einer eigenen Seite oder fortlaufend. Den Ablaufplan kannst du auch allein drucken (siehe
+  auf einer eigenen Seite oder fortlaufend, dazu die Textseiten an ihrem Platz. Den Ablaufplan kannst du auch allein drucken (siehe
   [Drucken und exportieren](Drucken-und-exportieren#ein-ganzes-set-drucken)).
 - **Für mich ausblenden** legt das Set nur für dich ins Archiv (siehe [Das Archiv](#das-archiv)). Das kann
   jeder benutzen.

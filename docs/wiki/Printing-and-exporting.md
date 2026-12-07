@@ -74,6 +74,11 @@ changed for the set. If the key differs from the original, the original is shown
 to print** you can also print only the running order, for the sound desk for example, or only the songs.
 See [Sets](Sets).
 
+If the set has [text pages](Sets#text-pages), the running order lists them with speaker, length and
+music. **Print text pages** puts their whole text in its place between the songs, in one column like a
+script; switched off, only the songs are printed. *Song 2 of 5* at the top of the pages counts the songs
+only.
+
 ## Notes on paper
 
 Notes are printed with the song: circles, highlights and handwritten-style texts sit on the same words

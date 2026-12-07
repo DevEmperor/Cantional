@@ -5,8 +5,11 @@
   import Sheet from '../components/Sheet.svelte';
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
   import { isHidden, isPast, setHidden } from '../lib/archive.ts';
-  import { IconArchive, IconBack, IconCopy, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTrash, IconUnarchive } from '../lib/icons.ts';
-  import { back, navigate } from '../lib/router.svelte.ts';
+  import { IconArchive, IconBack, IconCopy, IconEdit, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTextPage, IconTrash, IconUnarchive } from '../lib/icons.ts';
+  import { back, navigate, route } from '../lib/router.svelte.ts';
+  import TextPageSheet from '../components/TextPageSheet.svelte';
+  import { playIndexOf, playItems } from '../lib/setplay.ts';
+  import { textPreview } from '../lib/textpage.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { flowText } from '../lib/songs.ts';
@@ -172,10 +175,68 @@
     return it.songId ? store.findSong(it.songId, it.roomId) : undefined;
   }
 
-  // Index among songs (for play mode), counted only over song items.
-  function playIndex(i: number): number {
-    return data ? data.items.slice(0, i).filter((x) => x.type === 'song' && x.songId).length : 0;
+  /** Link to the entry `id` in play mode, or undefined when this device does not play it. */
+  function playHref(itemId: string): string | undefined {
+    const n = playIndexOf(data, itemId);
+    return n >= 0 ? `/set/${room}/${id}/play/${n}` : undefined;
   }
+
+  // ---------- Text pages ----------
+  // Written in a window (TextPageSheet). A new page that is closed again without a title or text is
+  // removed, so trying the button leaves nothing behind.
+  let textId = $state<string | null>(null);
+  let textOpen = $state(false);
+  const textItem = $derived(textId && data ? (data.items.find((x) => x.id === textId) ?? null) : null);
+
+  function openText(itemId: string) {
+    textId = itemId;
+    textOpen = true;
+  }
+  function addTextPage() {
+    if (!data) return;
+    const itemId = uid(10);
+    update({ items: [...data.items, { id: itemId, type: 'text' }] });
+    openText(itemId);
+  }
+  function saveText(patch: Partial<SetItem>) {
+    const i = data?.items.findIndex((x) => x.id === textId) ?? -1;
+    if (i >= 0) updateItem(i, { ...patch, type: 'text' });
+  }
+  function removeText() {
+    if (!data || !textId) return;
+    const i = data.items.findIndex((x) => x.id === textId);
+    const removed = data.items[i];
+    textOpen = false;
+    textId = null;
+    if (i < 0) return;
+    removeItem(i);
+    if (removed.title || removed.body)
+      toast(t('text.removed'), 'info', {
+        action: {
+          label: t('common.undo'),
+          run: () => {
+            if (!data || data.items.some((x) => x.id === removed.id)) return;
+            const items = [...data.items];
+            items.splice(Math.min(i, items.length), 0, removed);
+            update({ items });
+          },
+        },
+      });
+  }
+  function textClosed() {
+    const it = data?.items.find((x) => x.id === textId);
+    if (it && !it.title && !it.body && !it.who && !it.music && !it.minutes) removeItem(data!.items.indexOf(it));
+    textId = null;
+  }
+
+  // From play mode, "Edit" on a text page comes here with ?text=<id> and opens it.
+  let fromLink = false;
+  $effect(() => {
+    const wanted = route.search.get('text');
+    if (fromLink || !wanted || !data) return;
+    fromLink = true;
+    if (data.items.some((x) => x.id === wanted && x.type === 'text')) openText(wanted);
+  });
 
   // ---------- Song picker ----------
   let pickOpen = $state(false);
@@ -289,6 +350,11 @@
         if (i.title) rows.push({ kind: 'note', text: i.title });
         continue;
       }
+      if (i.type === 'text') {
+        rows.push({ kind: 'text', title: i.title || t('text.untitled'), who: i.who, minutes: i.minutes, music: i.music });
+        songs.push({ text: '', page: $state.snapshot(i) as SetItem });
+        continue;
+      }
       const s = songOf(i);
       const original = s?.meta?.key;
       rows.push({ kind: 'song', n: ++n, title: s?.meta?.title ?? t('sets.missingSong'), key: i.key || original, original, flow: i.flow, notes: i.notes });
@@ -306,6 +372,7 @@
   }
 
   const songCount = $derived(data?.items.filter((i) => i.type === 'song').length ?? 0);
+  const playCount = $derived(playItems(data).length);
 
   // Ctrl+P (⌘P) opens Cantional's print window for the set; the browser's own would print the screen.
   function onKey(e: KeyboardEvent) {
@@ -322,7 +389,7 @@
     <button class="icon-btn" onclick={() => back('/sets')} aria-label={t('common.back')}><IconBack size={22} /></button>
     <span class="grow"></span>
     {#if data}
-      {#if songCount}<a class="btn primary" href={`/set/${room}/${id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>{/if}
+      {#if playCount}<a class="btn primary" href={`/set/${room}/${id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>{/if}
       <!-- Everything else is rare and needs its name to be understood: a menu, not a row of icons. -->
       <button class="icon-btn" onclick={() => (moreOpen = true)} aria-label={t('common.more')} title={t('common.more')}><IconMore size={22} /></button>
     {/if}
@@ -386,7 +453,7 @@
           {#if it.type === 'song'}
             {@const original = s?.meta?.key}
             <div class="main">
-              <a class="song-title" href={`/set/${room}/${id}/play/${playIndex(i)}`}>{s?.meta?.title ?? t('sets.missingSong')}</a>
+              <a class="song-title" href={playHref(it.id)}>{s?.meta?.title ?? t('sets.missingSong')}</a>
               <!-- What is special about this song today, in one quiet line: its order here, the note, and the original key if it is played in another one. -->
               {#if it.flow || it.notes || (it.key && original && it.key !== original)}
                 <span class="about">
@@ -426,6 +493,29 @@
             {:else if it.key || original}
               <span class="key">{it.key || original}</span>
             {/if}
+          {:else if it.type === 'text'}
+            {@const href = playHref(it.id)}
+            <!-- A text page: its mark in place of a song number, its title, and who speaks, how long and the
+                 music under it (or the first words) in the quiet line below. -->
+            <span class="tp-mark" aria-hidden="true"><IconTextPage size={18} /></span>
+            <div class="main">
+              {#if href}
+                <a class="song-title" {href}>{it.title || t('text.untitled')}</a>
+              {:else}
+                <button class="song-title as-link" onclick={() => openText(it.id)}>{it.title || t('text.untitled')}</button>
+              {/if}
+              {#if it.who || it.minutes || it.music || it.body}
+                <span class="about">
+                  {#if it.who}<span>{it.who}</span>{/if}
+                  {#if it.minutes}<span>{tn('text.minutes', it.minutes)}</span>{/if}
+                  {#if it.music}<span>{t('text.musicLabel')} {it.music}</span>{/if}
+                  {#if !it.who && !it.minutes && !it.music}<span>{textPreview(it)}</span>{/if}
+                </span>
+              {/if}
+            </div>
+            <button class="icon-btn" onclick={() => openText(it.id)} aria-label={canEdit ? t('text.edit') : t('text.read')} title={canEdit ? t('text.edit') : t('text.read')}>
+              {#if canEdit}<IconEdit size={19} />{:else}<IconTextPage size={19} />{/if}
+            </button>
           {:else if canEdit}
             <input class="input {it.type}-input" value={it.title ?? ''} placeholder={it.type === 'heading' ? t('sets.heading') : t('sets.note')} aria-label={it.type === 'heading' ? t('sets.heading') : t('sets.note')} onchange={(e) => updateItem(i, { title: (e.currentTarget as HTMLInputElement).value })} />
             <button class="icon-btn" onclick={() => removeItem(i)} aria-label={t('common.remove')} title={t('common.remove')}><IconTrash size={18} /></button>
@@ -441,6 +531,7 @@
         <button class="btn" class:primary={!songCount} onclick={() => (pickOpen = true)}><IconPlus size={18} />{t('sets.addSong')}</button>
         <button class="btn" onclick={() => addText('heading')}><IconPlus size={18} />{t('sets.heading')}</button>
         <button class="btn" onclick={() => addText('note')}><IconPlus size={18} />{t('sets.note')}</button>
+        <button class="btn" onclick={addTextPage}><IconPlus size={18} />{t('sets.textPage')}</button>
       </div>
     {/if}
   {/if}
@@ -497,6 +588,8 @@
 </Sheet>
 
 <PrintSheet bind:open={printOpen} job={printJob} team={room} />
+
+<TextPageSheet bind:open={textOpen} item={textItem} {canEdit} playHref={textId ? playHref(textId) : undefined} onsave={saveText} onremove={removeText} onclose={textClosed} />
 
 <Sheet bind:open={deleteOpen} title={t('sets.deleteTitle')}>
   <p>{t('sets.deleteText')}</p>
@@ -732,6 +825,26 @@
   .opts .btn {
     justify-self: start;
     grid-column: 1 / -1;
+  }
+  /* A text page's mark stands where a song has its number. */
+  .tp-mark {
+    display: flex;
+    width: 1.4em;
+    flex: none;
+    color: var(--muted);
+  }
+  @media (max-width: 600px) {
+    .tp-mark {
+      width: 1.2em;
+    }
+  }
+  .as-link {
+    justify-self: start;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
   }
   .heading-input {
     flex: 1;

@@ -25,7 +25,8 @@
   let { open = $bindable(false), job, team }: { open?: boolean; job: PrintJob | null; team?: string } = $props();
 
   const isSet = $derived(!!job?.set);
-  const songCount = $derived(job?.songs.length ?? 0);
+  const songCount = $derived(job?.songs.filter((s) => !s.page).length ?? 0);
+  const hasTextPages = $derived(!!job?.songs.some((s) => s.page));
   let license = $state('');
   let laid = $state<Laid | null>(null);
   let busy = $state(false);
@@ -182,6 +183,9 @@
           <span class="text">{t('print.continuous')}<small>{settings.printFit ? t('print.continuousOff') : t('print.continuousHint')}</small></span>
           <input type="checkbox" bind:checked={settings.printContinuous} disabled={settings.printFit} />
         </label>
+      {/if}
+      {#if hasTextPages && settings.printWhat !== 'overview'}
+        <label class="switch"><span class="text">{t('print.textPages')}<small>{t('print.textPagesHint')}</small></span><input type="checkbox" bind:checked={settings.printTextPages} /></label>
       {/if}
       <label class="switch"><span class="text">{t('print.header')}<small>{isSet ? t('print.headerHintSet') : t('print.headerHint')}</small></span><input type="checkbox" bind:checked={settings.printHeader} /></label>
       <label class="switch"><span class="text">{t('notes.print')}<small>{t('print.notesHint')}</small></span><input type="checkbox" bind:checked={settings.printNotes} /></label>

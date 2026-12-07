@@ -132,6 +132,9 @@ const SHOTS = [
   { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong')` },
   { name: 'play', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2` },
   { name: 'play-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/0` },
+  // The text page of the Christmas set (see TEXT_PAGE): its window, opened by its link, and while playing.
+  { name: 'text-page', size: 'desktop', route: `/set/${TEAM}/DemoChristmasSet?text=WikiTextPage1`, run: `await __w.sleep(600)` },
+  { name: 'text-page-play', size: 'tablet', route: `/set/${TEAM}/DemoChristmasSet/play/2` },
 
   // Teams
   { name: 'team', size: 'desktop', route: `/team/${TEAM}`, full: true },
@@ -269,6 +272,23 @@ const DEMO = {
   en: { team: 'Worship Team', title: 'Sunday Service', place: 'Main hall', h1: 'Opening', h2: 'Worship', n1: 'Prayer and Bible reading', s4: 'Last verse a cappella', xmas: 'Christmas Eve', past: 'Youth Service', piano: 'Piano only, band from verse 2', softer: 'softer', style: 'My style' },
   de: { team: 'Lobpreisteam', title: 'Sonntagsgottesdienst', place: 'Großer Saal', h1: 'Eröffnung', h2: 'Lobpreis', n1: 'Gebet und Lesung', s4: 'Letzte Strophe a cappella', xmas: 'Heiligabend', past: 'Jugendgottesdienst', piano: 'Nur Klavier, Band ab Strophe 2', softer: 'leiser', style: 'Mein Stil' },
 };
+// The text page of the Christmas set (pictures text-page*), before "Stille Nacht". Bible text in the public
+// domain: King James Version and Luther 1912.
+const TEXT_PAGE = {
+  en: {
+    title: 'Welcome and lead-in to “Silent Night”',
+    who: 'Anna',
+    music: 'piano plays the intro of “Silent Night” softly',
+    body: 'A warm **welcome** to our Christmas Eve! Lovely to have you here – for the first time or like every year.\n\n## A reading from Luke 2\n> And there were in the same country shepherds abiding in the field,\n> keeping watch over their flock by night.\n\n((Light the candles, dim the lights))\n\nLet us sing together.',
+  },
+  de: {
+    title: 'Begrüßung und Überleitung zu „Stille Nacht“',
+    who: 'Anna',
+    music: 'Klavier spielt leise das Intro von „Stille Nacht“',
+    body: 'Herzlich **willkommen** zu unserem Heiligabend! Schön, dass ihr da seid – ob zum ersten Mal oder wie jedes Jahr.\n\n## Lesung aus Lukas 2\n> Und es waren Hirten in derselben Gegend auf dem Felde bei den Hürden,\n> die hüteten des Nachts ihre Herde.\n\n((Kerzen anzünden, Licht dimmen))\n\nLasst uns gemeinsam singen.',
+  },
+};
+const TEXT_PAGE_ID = 'WikiTextPage1';
 // The hints in "It Is Well" (pictures song-hints*), English as in wiki-seed.json and German.
 const HINTS = [
   ['{dynamics: p only piano}', '{dynamics: p nur Klavier}'],
@@ -295,7 +315,14 @@ async function localize(locale) {
       store.put(team, 'set', 'DemoSundaySet001', { ...sun, title: d.title, place: d.place, items });
     }
     const xmas = store.get(team, 'set', 'DemoChristmasSet')?.data;
-    if (xmas) store.put(team, 'set', 'DemoChristmasSet', { ...xmas, title: d.xmas });
+    if (xmas) {
+      // Exactly one text page, before "Stille Nacht" (play/2 in the pictures).
+      const page = { id: ${JSON.stringify(TEXT_PAGE_ID)}, type: 'text', minutes: 3, ...${JSON.stringify(TEXT_PAGE[locale] ?? TEXT_PAGE.en)} };
+      const items = xmas.items.filter((i) => i.type !== 'text');
+      const at = items.findIndex((i) => i.songId === 'WikiStilleNacht0');
+      items.splice(at < 0 ? items.length : at, 0, page);
+      store.put(team, 'set', 'DemoChristmasSet', { ...xmas, title: d.xmas, items });
+    }
     const past = store.get(team, 'set', 'WikiPastSet00001')?.data;
     if (past) store.put(team, 'set', 'WikiPastSet00001', { ...past, title: d.past });
     const relabel = (room, id, fn) => {

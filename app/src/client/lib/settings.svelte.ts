@@ -48,6 +48,12 @@ export interface DeviceSettings {
   printContinuous: boolean;
   /** Set name and date at the top, page numbers at the bottom. */
   printHeader: boolean;
+  /** Printing a set: its text pages in full between the songs. */
+  printTextPages: boolean;
+  /** Text pages of a set while playing: the whole text, a short card (who, how long, music), or not at all. */
+  textPages: 'full' | 'card' | 'skip';
+  /** Text size of text pages, relative to the style. */
+  textScale: number;
   /** Metronome: audible click and flashing beat. */
   metroSound: boolean;
   metroFlash: boolean;
@@ -106,6 +112,9 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   printPaper: letter ? 'letter' : 'a4',
   printContinuous: false,
   printHeader: true,
+  printTextPages: true,
+  textPages: 'full',
+  textScale: 1,
   metroSound: true,
   metroFlash: true,
   recentColors: [],

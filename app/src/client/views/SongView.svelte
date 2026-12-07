@@ -28,9 +28,13 @@
     IconNote,
     IconRestore,
     IconSets,
+    IconTextLarger,
+    IconTextSmaller,
     IconTrash,
   } from '../lib/icons.ts';
   import SetDrawer from '../components/SetDrawer.svelte';
+  import { playItems } from '../lib/setplay.ts';
+  import { TEXT_PAGE_CSS, textPageHtml } from '../lib/textpage.ts';
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
@@ -53,13 +57,20 @@
     store.version;
     return setId && setRoom ? store.get<SetData>(setRoom, 'set', setId) : undefined;
   });
-  const setSongs = $derived(set?.data?.items.filter((i) => i.type === 'song' && i.songId) ?? []);
-  const item = $derived(setSongs[index]);
+  /** What is played of the set, one after another: its songs and text pages (see lib/setplay). */
+  const played = $derived(playItems(set?.data));
+  const item = $derived(played[index]);
+  /** A text page of the set in this place instead of a song: shown in the same frame, turned the same way. */
+  const textPage = $derived(item?.type === 'text' ? item : undefined);
   const songRoom = $derived(item?.roomId ?? room);
-  const songId = $derived(item?.songId ?? id);
+  const songId = $derived(textPage ? '' : (item?.songId ?? id));
+  /** The entry on screen; a new one starts at the top. */
+  const viewKey = $derived(item?.id ?? songId);
+  const canEditSet = $derived(!!setRoom && store.canWrite(setRoom, 'set'));
 
   const entity = $derived.by(() => {
     store.version;
+    if (textPage) return undefined;
     return store.get<SongData>(songRoom, 'song', songId) ?? store.findSong(songId);
   });
   const text = $derived(entity?.data?.text ?? '');
@@ -136,8 +147,11 @@
       anchors: true,
     }),
   );
-  const css = $derived(BASE_CSS + profileCss(profile, '.ct-view'));
-  const fontScale = $derived(pref.fontScale ?? 1);
+  const css = $derived(BASE_CSS + profileCss(profile, '.ct-view') + TEXT_PAGE_CSS);
+  // Text pages have one text size on the device, songs one each.
+  const fontScale = $derived(textPage ? settings.textScale : (pref.fontScale ?? 1));
+  /** What fills the chart: the song, or the text page (in full or as a short card, as set on this device). */
+  const chartHtml = $derived(textPage ? textPageHtml(textPage, settings.textPages === 'card') : result.html);
 
   // ---------- Paging ----------
   let viewer: HTMLElement | undefined = $state();
@@ -178,9 +192,9 @@
     return Math.max(0, Math.floor((r.left - flow.getBoundingClientRect().left + 1) / step));
   }
 
-  /** The last part of the song: the end of the last section, or the source line under it. */
+  /** The last part of the song: the end of the last section, or the source line under it (or the last paragraph of a text page). */
   function lastPart(): HTMLElement | undefined {
-    const secs = chart?.querySelectorAll<HTMLElement>('.ct-sec, .ct-foot');
+    const secs = chart?.querySelectorAll<HTMLElement>('.ct-sec, .ct-foot, .tp-body > *');
     return secs?.[secs.length - 1];
   }
 
@@ -248,7 +262,7 @@
   // Keep the reading position when the song changes under us.
   let anchor: { sid: string; step: string; top: number } | null = null;
   $effect.pre(() => {
-    result.html;
+    chartHtml;
     untrack(() => {
       if (!chart) return;
       const secs = chart.querySelectorAll<HTMLElement>('.ct-sec');
@@ -263,7 +277,7 @@
     });
   });
   $effect(() => {
-    result.html;
+    chartHtml;
     vw;
     vh;
     cols;
@@ -286,12 +300,13 @@
   });
 
   $effect(() => {
-    // New song in the set: start at the top.
-    songId;
+    // New song or text page in the set: start at the top. A text page has nothing to draw on.
+    viewKey;
     untrack(() => {
       page = 0;
       window.scrollTo(0, 0);
       editor.reset();
+      if (textPage) noteMode = false;
     });
   });
 
@@ -351,7 +366,7 @@
 
   // ---------- Moving between songs and pages (slide, like turning cards) ----------
   const motion = $derived(!settings.reduceMotion && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches));
-  const canSong = (d: number) => !!set && index + d >= 0 && index + d < setSongs.length;
+  const canSong = (d: number) => !!set && index + d >= 0 && index + d < played.length;
   /** Finger offset of the current page while swiping. */
   let dragX = $state(0);
   /** Offset and opacity of the whole song while it slides out or in. */
@@ -535,7 +550,7 @@
       e.preventDefault();
       press('prev');
     } else if (e.key === 'Escape' && !chrome) chrome = true;
-    else if (plain(e) && entity) letterKey(e);
+    else if (plain(e) && (entity || textPage)) letterKey(e);
   }
 
   // ---------- Bar ----------
@@ -572,6 +587,7 @@
     settings.locale;
     canEdit;
     entity;
+    textPage;
     untrack(() => fitBar());
   });
 
@@ -589,21 +605,29 @@
   /** The tools of the bar on single keys (listed in the overview, see lib/shortcuts). */
   function letterKey(e: KeyboardEvent) {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const size = (f: number) => setPref({ fontScale: Math.min(2.5, Math.max(0.5, Math.round(f * 10) / 10)) });
+    const size = (f: number) => {
+      const v = Math.min(2.5, Math.max(0.5, Math.round(f * 10) / 10));
+      if (textPage) settings.textScale = v;
+      else setPref({ fontScale: v });
+    };
     if (k === 'Home' || k === 'End') {
       // Scrolling leaves these keys to the browser, which does the same.
       if (!paged) return;
       goPage(k === 'Home' ? 0 : pages - 1);
     } else if (k === 'f') toggleFullscreen();
-    else if (k === 't') keyOpen = true;
-    else if (k === 'd') displayOpen = true;
-    else if (k === 'n') toggleNoteMode();
-    else if (k === 'm') metro?.openSheet();
     else if (k === 'l' && set?.data) listOpen = listPinned ? !listOpen : true;
-    else if (k === 'e' && canEdit) navigate(`/song/${entity?.room}/${songId}/edit`);
     else if (k === '+' || k === '=') size(fontScale + 0.1);
     else if (k === '-' || k === '−') size(fontScale - 0.1);
     else if (k === '0') size(1);
+    // A text page: only its text size, full screen, the list, and "edit" for those who plan the set.
+    else if (textPage) {
+      if (k === 'e' && canEditSet) navigate(textEditHref);
+      else return;
+    } else if (k === 't') keyOpen = true;
+    else if (k === 'd') displayOpen = true;
+    else if (k === 'n') toggleNoteMode();
+    else if (k === 'm') metro?.openSheet();
+    else if (k === 'e' && canEdit) navigate(`/song/${entity?.room}/${songId}/edit`);
     else return;
     e.preventDefault();
   }
@@ -970,8 +994,11 @@
   }
 
   const backHref = $derived(set ? `/set/${setRoom}/${setId}` : '/library');
+  /** A text page is written in the set: its window opens there. */
+  const textEditHref = $derived(textPage ? `/set/${setRoom}/${setId}?text=${textPage.id}` : '');
   const nextTitle = $derived.by(() => {
-    const n = setSongs[index + 1];
+    const n = played[index + 1];
+    if (n?.type === 'text') return n.title || t('text.untitled');
     if (!n?.songId) return '';
     return store.findSong(n.songId, n.roomId)?.meta?.title ?? '';
   });
@@ -992,8 +1019,8 @@
         <button class="title grow set-list" onclick={() => (listOpen = listPinned ? !listOpen : true)} aria-label={t('sets.list')} aria-expanded={listOpen} title={tip('sets.list', 'L')} aria-keyshortcuts="L">
           <IconSets size={18} />
           <span class="title-text">
-            <strong>{entity ? (song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')) : t('sets.missingSong')}</strong>
-            <span class="place"><span class="count">{index + 1} / {setSongs.length}</span><span class="muted small set-name">{set.data.title}</span></span>
+            <strong>{textPage ? textPage.title || t('text.untitled') : entity ? (song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled')) : t('sets.missingSong')}</strong>
+            <span class="place"><span class="count">{index + 1} / {played.length}</span><span class="muted small set-name">{set.data.title}</span></span>
           </span>
         </button>
       {:else if entity}
@@ -1003,8 +1030,24 @@
       {:else}
         <span class="grow"></span>
       {/if}
+      <!-- A text page: its text size, "edit" for those who plan the set, and full screen. -->
+      {#if textPage}
+      <button class="tool" onclick={() => (settings.textScale = Math.max(0.5, Math.round((settings.textScale - 0.1) * 10) / 10))} aria-label={t('display.smaller')} title={tip('display.smaller', '−')}>
+        <IconTextSmaller size={20} />
+      </button>
+      <button class="tool" onclick={() => (settings.textScale = Math.min(2.5, Math.round((settings.textScale + 0.1) * 10) / 10))} aria-label={t('display.larger')} title={tip('display.larger', '+')}>
+        <IconTextLarger size={20} />
+      </button>
+      {#if canEditSet}
+        <a class="tool" href={textEditHref} aria-label={t('common.edit')} title={tip('common.edit', 'E')} aria-keyshortcuts="E">
+          <IconEdit size={20} /><span class="tool-label">{t('common.edit')}</span>
+        </a>
+      {/if}
+      <button class="tool" onclick={toggleFullscreen} aria-label={t('song.fullscreen')} title={tip('song.fullscreen', 'F')} aria-keyshortcuts="F">
+        {#if fullscreen}<IconExitFullscreen size={20} />{:else}<IconFullscreen size={20} />{/if}
+      </button>
       <!-- A song that is gone has nothing to transpose, show or print: only the way back stays. -->
-      {#if entity}
+      {:else if entity}
       <button class="tool key-btn" onclick={() => (keyOpen = true)} aria-label={t('song.keyAndCapo')} title={tip('song.keyAndCapo', 'T')} aria-keyshortcuts="T">
         <span class="tool-label">{t('song.key')}</span>
         <strong>{sounding || '–'}</strong>
@@ -1041,7 +1084,7 @@
     <AnnotationBar {editor} teamName={canTeamNote && teamRoom ? roomLabel(teamRoom.id) : undefined} ondone={toggleNoteMode} />
   {/if}
 
-  {#if !entity}
+  {#if !entity && !textPage}
     <div class="missing">
       <p>{t('song.notFound')}</p>
       {#if !set}<a class="btn" href="/library">{t('library.backToSongs')}</a>{/if}
@@ -1088,8 +1131,8 @@
           style:column-gap={paged ? `${gap}px` : undefined}
           style:transform={paged && (page || dragX) ? `translateX(${-page * step + dragX}px)` : undefined}
         >
-          {@html result.html}
-          {#if settings.showNotes || noteMode}
+          {@html chartHtml}
+          {#if (settings.showNotes || noteMode) && !textPage}
             <AnnotationLayer
               {flow}
               layers={annLayers}
@@ -1121,7 +1164,7 @@
   {#if set && chrome}
     <nav class="setnav">
       <button class="btn small" disabled={index === 0} onclick={() => press('song-')}><IconBack size={16} />{t('song.prev')}</button>
-      <button class="btn small" disabled={index >= setSongs.length - 1} onclick={() => press('song+')}>
+      <button class="btn small" disabled={index >= played.length - 1} onclick={() => press('song+')}>
         <span class="next-title">{nextTitle ? t('song.nextIs', { title: nextTitle }) : t('song.next')}</span><IconNext size={16} />
       </button>
     </nav>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffLines, merge3, mergeItems, mergeRecord, summarizeSong } from '../src/index.ts';
+import { diffLines, merge3, mergeItems, mergeRecord, mergeSet, summarizeSong, type SetData, type SetItem } from '../src/index.ts';
 
 const base = ['{title: T}', '', '{start_of_verse}', 'line one', 'line two', '{end_of_verse}', '', '{start_of_chorus}', 'chorus', '{end_of_chorus}', ''].join('\n');
 
@@ -89,5 +89,64 @@ describe('mergeItems (annotation layers)', () => {
 
   it('lets the incoming side win without a base', () => {
     expect(mergeItems(null, [a, b], [c])).toEqual([c]);
+  });
+});
+
+describe('mergeSet', () => {
+  const song = (id: string, extra: Partial<SetItem> = {}): SetItem => ({ id, type: 'song', songId: 'S' + id, ...extra });
+  const page = (id: string, body: string, extra: Partial<SetItem> = {}): SetItem => ({ id, type: 'text', title: 'Welcome', body, ...extra });
+  const set = (items: SetItem[], extra: Partial<SetData> = {}): SetData => ({ title: 'Christmas', items, ...extra });
+  const ids = (s: SetData) => s.items.map((x) => x.id);
+
+  it('keeps a reorder and a text edit made at the same time', () => {
+    const base = set([song('a'), page('t', 'Hello'), song('b')]);
+    const ours = set([song('b'), page('t', 'Hello'), song('a')]);
+    const theirs = set([song('a'), page('t', 'Hello and welcome'), song('b')]);
+    const merged = mergeSet(base, ours, theirs);
+    expect(ids(merged)).toEqual(['b', 't', 'a']);
+    expect(merged.items[1].body).toBe('Hello and welcome');
+  });
+
+  it('takes the incoming order when it moved entries', () => {
+    const base = set([song('a'), song('b'), song('c')]);
+    const ours = set([song('a', { key: 'D' }), song('b'), song('c')]);
+    const theirs = set([song('c'), song('a'), song('b')]);
+    const merged = mergeSet(base, ours, theirs);
+    expect(ids(merged)).toEqual(['c', 'a', 'b']);
+    expect(merged.items[1].key).toBe('D');
+  });
+
+  it('merges the text of a page line by line when both changed it', () => {
+    const base = set([page('t', 'Line one\nLine two\nLine three')]);
+    const ours = set([page('t', 'Line one, changed\nLine two\nLine three')]);
+    const theirs = set([page('t', 'Line one\nLine two\nLine three, changed')]);
+    expect(mergeSet(base, ours, theirs).items[0].body).toBe('Line one, changed\nLine two\nLine three, changed');
+  });
+
+  it('keeps entries both sides added, each after the entry it followed', () => {
+    const base = set([song('a'), song('b')]);
+    const ours = set([song('a'), page('x', 'Ours'), song('b')]);
+    const theirs = set([song('a'), song('b'), page('y', 'Theirs')]);
+    expect(ids(mergeSet(base, ours, theirs))).toEqual(['a', 'x', 'b', 'y']);
+  });
+
+  it('keeps removals, unless the other side changed the entry', () => {
+    const base = set([song('a'), page('t', 'Hello'), song('b')]);
+    expect(ids(mergeSet(base, set([song('a'), song('b')]), base))).toEqual(['a', 'b']);
+    expect(ids(mergeSet(base, base, set([song('a'), song('b')])))).toEqual(['a', 'b']);
+    const edited = set([song('a'), page('t', 'Hello, edited'), song('b')]);
+    expect(ids(mergeSet(base, set([song('a'), song('b')]), edited))).toEqual(['a', 't', 'b']);
+  });
+
+  it('merges the fields of the set as before', () => {
+    const base = set([song('a')], { date: '2026-12-24' });
+    const merged = mergeSet(base, set([song('a')], { date: '2026-12-23' }), set([song('a')], { title: 'Holy night', date: '2026-12-24' }));
+    expect(merged.title).toBe('Holy night');
+    expect(merged.date).toBe('2026-12-23');
+  });
+
+  it('lets the incoming side win without a base', () => {
+    const theirs = set([song('c')]);
+    expect(mergeSet(null, set([song('a')]), theirs)).toEqual(theirs);
   });
 });

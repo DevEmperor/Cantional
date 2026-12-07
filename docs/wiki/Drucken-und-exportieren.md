@@ -76,6 +76,11 @@ Set geändert wurde. Weicht die Tonart vom Original ab, steht das Original darun
 wird** druckst du auch nur den Ablaufplan, zum Beispiel für die Technik, oder nur die Lieder. Siehe
 [Sets planen](Sets-planen).
 
+Hat das Set [Textseiten](Sets-planen#textseiten), stehen sie im Ablaufplan mit Sprecher, Dauer und Musik.
+Mit **Textseiten mitdrucken** kommt ihr ganzer Text an seinem Platz zwischen die Lieder, einspaltig wie
+ein Skript; ausgeschaltet bleiben nur die Lieder. Die Zählung *Lied 2 von 5* oben auf den Seiten zählt nur
+die Lieder.
+
 ## Notizen auf Papier
 
 Notizen werden mit dem Lied gedruckt: Kreise, Markierungen und Texte in Handschrift-Optik sitzen auf

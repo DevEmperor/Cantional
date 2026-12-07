@@ -5,25 +5,29 @@
 // every browser (page margin boxes do not).
 import { parse } from '@cantional/cantio';
 import { BASE_CSS, profileCss, renderSong, type RenderMode, type RenderOptions, type StyleProfile } from '@cantional/render';
-import type { Annotation } from '@cantional/sync';
+import type { Annotation, SetItem } from '@cantional/sync';
 import { paintAnnotations } from './annotations.svelte.ts';
-import { t } from './i18n.svelte.ts';
+import { t, tn } from './i18n.svelte.ts';
 import { paperProfile } from './profiles.ts';
 import { settings } from './settings.svelte.ts';
 import { renderTexts } from './songs.ts';
 import { squeezeFoot } from './squeeze.ts';
+import { TEXT_PAGE_CSS, textPageHtml } from './textpage.ts';
 
 export interface PrintSong {
   text: string;
   /** Key, capo, notation, flow and notes as the song is played. */
   opts?: RenderOptions;
   annotations?: Annotation[];
+  /** A text page of the set in its place among the songs, instead of a song (`text` stays empty). */
+  page?: SetItem;
 }
 
 export type OverviewRow =
   | { kind: 'song'; n: number; title: string; key?: string; original?: string; flow?: string; notes?: string }
   | { kind: 'heading'; text: string }
-  | { kind: 'note'; text: string };
+  | { kind: 'note'; text: string }
+  | { kind: 'text'; title: string; who?: string; minutes?: number; music?: string };
 
 export interface PrintSet {
   title: string;
@@ -56,6 +60,8 @@ export interface PrintChoice {
   continuous: boolean;
   header: boolean;
   notes: boolean;
+  /** A set's text pages in full between its songs. */
+  textPages: boolean;
 }
 
 export function currentChoice(): PrintChoice {
@@ -70,6 +76,7 @@ export function currentChoice(): PrintChoice {
     continuous: settings.printContinuous,
     header: settings.printHeader,
     notes: settings.printNotes,
+    textPages: settings.printTextPages,
   };
 }
 
@@ -90,6 +97,7 @@ function pageCss(profile: StyleProfile, paper: PaperSize): string {
   return (
     BASE_CSS +
     profileCss(profile, '.ct-print') +
+    TEXT_PAGE_CSS +
     `
 .pp-page{box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--ct-bg);color:var(--ct-fg);font-family:var(--ct-font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pp-body{position:relative;overflow:hidden;flex:none}
@@ -117,6 +125,9 @@ function pageCss(profile: StyleProfile, paper: PaperSize): string {
 .pp-ov .sub{grid-column:2/-1;font-size:.88em;color:var(--ct-meta-color)}
 .pp-ov .heading{font-weight:700;padding:.9em 0 .35em}
 .pp-ov .note{padding:.45em 0 .45em 2.4em;font-style:italic;color:var(--ct-meta-color)}
+.pp-ov .text{padding:.5em 0 .5em 2.4em}
+.pp-ov .text .t{font-style:italic}
+.pp-ov .text .sub{display:block;font-size:.88em;color:var(--ct-meta-color)}
 @media print{@page{size:${paper === 'a4' ? 'A4' : 'letter'};margin:0}.pp-page{break-after:page;page-break-after:always}.pp-page:last-child{break-after:auto;page-break-after:auto}}
 `
   );
@@ -129,6 +140,10 @@ function overviewHtml(set: PrintSet): string {
     .map((r) => {
       if (r.kind === 'heading') return `<li class="heading">${esc(r.text)}</li>`;
       if (r.kind === 'note') return `<li class="note">${esc(r.text)}</li>`;
+      if (r.kind === 'text') {
+        const sub = [r.who, r.minutes && tn('text.minutes', r.minutes), r.music && `${t('text.musicLabel')} ${r.music}`].filter(Boolean).map((s) => esc(s as string));
+        return `<li class="text"><span class="t">${esc(r.title)}</span>${sub.length ? `<span class="sub">${sub.join(', ')}</span>` : ''}</li>`;
+      }
       const sub = [r.flow && t('print.ovFlow', { flow: r.flow }), r.key && r.original && r.key !== r.original && t('print.ovOriginal', { key: r.original }), r.notes]
         .filter(Boolean)
         .map((s) => `<span>${esc(s as string)}</span>`)
@@ -185,18 +200,26 @@ export async function layOut(host: HTMLElement, job: PrintJob, choice: PrintChoi
   const cols = choice.columns || profile.page.columns || Math.max(1, Math.floor((W + G) / (profile.page.columnWidth * fontPx + G)));
 
   const songHtml = (s: PrintSong) => {
+    if (s.page) return `<div class="ct pp-song pp-text" style="--ct-size:${fontPx * settings.textScale}px">${textPageHtml(s.page)}</div>`;
     const notes = choice.notes;
     const opts: RenderOptions = { texts: renderTexts(), map: false, ...s.opts, mode: choice.mode, notes: notes ? (s.opts?.notes ?? []) : [], anchors: notes && !!s.annotations?.length };
     return `<div class="ct pp-song" style="--ct-size:${fontPx}px">${renderSong(parse(s.text), opts).html}</div>`;
   };
 
+  // Text pages only when asked for; "Song 2 of 4" counts the songs alone.
+  const items = job.songs.filter((s) => !s.page || choice.textPages);
+  const songTotal = job.songs.filter((s) => !s.page).length;
   const units: Unit[] = [];
   const what = set ? choice.what : 'songs';
   if (set && what !== 'songs') units.push({ html: `<div class="ct" style="--ct-size:${fontPx * 1.08}px">${overviewHtml(set)}</div>`, n: 0, fit: false, songs: [], single: false, cols: 1 });
   if (what !== 'overview') {
-    const continuous = choice.continuous && !choice.fit && job.songs.length > 1;
-    if (continuous) units.push({ html: job.songs.map(songHtml).join(''), n: 0, fit: false, songs: job.songs, single: false, cols });
-    else job.songs.forEach((s, i) => units.push({ html: songHtml(s), n: set ? i + 1 : 0, fit: choice.fit, songs: [s], single: true, cols }));
+    const continuous = choice.continuous && !choice.fit && items.length > 1;
+    if (continuous) units.push({ html: items.map(songHtml).join(''), n: 0, fit: false, songs: items, single: false, cols });
+    else {
+      let n = 0;
+      // A text page on its own pages reads top to bottom in one column, like a script.
+      items.forEach((s) => units.push({ html: songHtml(s), n: set && !s.page ? ++n : 0, fit: choice.fit, songs: [s], single: true, cols: s.page ? 1 : cols }));
+    }
   }
 
   const pageCount = (flow: HTMLElement): number => {
@@ -235,7 +258,7 @@ export async function layOut(host: HTMLElement, job: PrintJob, choice: PrintChoi
       // first section with it.
       for (const s of flow.querySelectorAll<HTMLElement>('.pp-song')) {
         const top = s.querySelector<HTMLElement>(':scope > .ct-head');
-        const first = s.querySelector<HTMLElement>(':scope > .ct-body > .ct-sec');
+        const first = s.querySelector<HTMLElement>(':scope > .ct-body > .ct-sec, :scope > .tp-body > :first-child');
         if (!top || !first) continue;
         const keep = document.createElement('div');
         keep.className = 'pp-keep';
@@ -294,7 +317,7 @@ export async function layOut(host: HTMLElement, job: PrintJob, choice: PrintChoi
       if (withHead) {
         const head = document.createElement('div');
         head.className = 'pp-head';
-        head.innerHTML = `<span class="set">${esc([set!.title, set!.when].filter(Boolean).join(', '))}</span><span>${unit.n ? esc(t('print.songOf', { n: unit.n, total: job.songs.length })) : ''}</span>`;
+        head.innerHTML = `<span class="set">${esc([set!.title, set!.when].filter(Boolean).join(', '))}</span><span>${unit.n ? esc(t('print.songOf', { n: unit.n, total: songTotal })) : ''}</span>`;
         page.append(head);
       }
       const body = document.createElement('div');
