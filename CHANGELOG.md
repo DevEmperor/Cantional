@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.1 – 2026-12-07
+
+- The set list while playing (beside the song or over it) no longer has rounded corners, a border all round and an inner margin: it borrowed them by mistake from the app's cards. It now runs straight to the edges of the window, with only the line towards the song, and the line under its title reaches across the whole list.
+
 ## 0.26.0 – 2026-12-07
 
 - **The format is now called Canti** (Italian for "songs"), instead of Cantio. New songs begin with `{canti: 1}`, and "Export as Canti" saves `.canti` files. Songs that still begin with `{cantio: 1}` are read as before and get `{canti: 1}` the first time someone who may change them opens them (shared like any other change, so it shows once in the version history). Files exported earlier as `.cantio` can still be imported. The format help, the description (`spec/canti.md`), the README and the guide use the new name; the guide pages are now "Das Canti-Format" and "The Canti format".

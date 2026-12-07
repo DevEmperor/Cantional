@@ -97,7 +97,8 @@
 {/if}
 
 {#snippet panel()}
-  <div class="panel">
+  <!-- Not "panel": that is the app's card surface (border all round, rounded corners, padding). -->
+  <div class="set-panel">
     <div class="head">
       <div class="grow">
         <strong class="set-title">{set.title}</strong>
@@ -159,14 +160,14 @@
     z-index: 15;
     width: var(--set-list-w);
   }
-  .pinned .panel {
+  .pinned .set-panel {
     box-shadow: none;
     animation: none;
   }
   .icon-btn.on {
     color: var(--accent);
   }
-  .panel {
+  .set-panel {
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -175,7 +176,7 @@
     box-shadow: 0 0 32px rgba(0, 0, 0, 0.18);
     padding-left: env(safe-area-inset-left);
   }
-  .drawer[open] .panel {
+  .drawer[open] .set-panel {
     animation: slide-in 0.18s ease-out;
   }
   @keyframes slide-in {
@@ -183,7 +184,7 @@
       transform: translateX(-100%);
     }
   }
-  :global(.reduce-motion) .drawer[open] .panel {
+  :global(.reduce-motion) .drawer[open] .set-panel {
     animation: none;
   }
   .head {
