@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { importText, keyChoices, parse, parseKey, setMetaInText, songInfo, suggestCapo, languages as songLanguages, type Notation } from '@cantional/cantio';
+  import { importText, keyChoices, parse, parseKey, setMetaInText, songInfo, suggestCapo, sungText, languages as songLanguages, type Notation } from '@cantional/cantio';
   import { BASE_CSS, profileCss, renderSong, sectionLabel, type RenderMode, type RenderNote } from '@cantional/render';
   import { NOTE_COLORS, layerId, type Annotation, type NoteColor, type NoteData, type PrefData, type SetData, type SongData } from '@cantional/sync';
   import AnnotationBar from '../components/AnnotationBar.svelte';
@@ -927,7 +927,7 @@
     const out: Array<{ i: number; text: string }> = [];
     s.lines.forEach((l, i) => {
       let text = '';
-      if (l.kind === 'lyrics') text = l.segments.map((g) => g.text).join('').trim() || l.segments.map((g) => g.chord ?? '').join(' ').trim();
+      if (l.kind === 'lyrics') text = sungText(l.segments) || l.segments.map((g) => g.chord ?? '').join(' ').trim();
       else if (l.kind === 'comment' || l.kind === 'cue') text = l.text;
       if (text) out.push({ i, text: text.length > 42 ? text.slice(0, 41) + '…' : text });
     });

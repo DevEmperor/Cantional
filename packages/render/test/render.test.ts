@@ -171,6 +171,14 @@ describe('lyrics only', () => {
     }
   });
 
+  it('joins syllables split for chords and leaves out the room made for chords', () => {
+    const lyrics = (line: string) => renderSong(parse(`{start_of_verse}\n${line}\n{end_of_verse}`), { mode: 'lyrics' }).html.match(/<div[^>]* class="ct-line">(.*?)<\/div>/)?.[1];
+    expect(lyrics('Den [G]Kö - [A] [D]nig,    [C]Hal - le - [D]lu - ja')).toBe('Den König, Halleluja');
+    expect(lyrics('[G]Kö-[A]nig   Herr - du')).toBe('König Herr - du');
+    // Without chords too: only the words, one space apart.
+    expect(lyrics('  Herr,    du bist gut  ')).toBe('Herr, du bist gut');
+  });
+
   it('leaves out parts without words, also on the map, and keeps their notes under the title', () => {
     expect(words).not.toContain('ct-t-intro');
     expect(words).not.toContain('ct-t-tab');
@@ -311,6 +319,11 @@ describe('anchors', () => {
   it('keeps the same word numbers without chords and counts repeated sections', () => {
     const lyrics = html('{start_of_verse}\nA[G]mazing [C]grace, how sweet\n{end_of_verse}', 'lyrics');
     expect(lyrics).toContain('<span data-a="V1~1~0~3">sweet</span>');
+    // Syllables joined in "lyrics only" keep the words they were written as, like with chords; so does
+    // a word after a chord between two words.
+    const split = '{start_of_verse}\nDen [G]Kö - [A] [D]nig, Preis [E7] und Dank\n{end_of_verse}';
+    expect(html(split, 'lyrics')).toContain('<span data-a="V1~1~0~1">Kö</span><span data-a="V1~1~0~4">nig,</span> <span data-a="V1~1~0~5">Preis</span> <span data-a="V1~1~0~7">und</span>');
+    for (const key of ['V1~1~0~1', 'V1~1~0~4', 'V1~1~0~7']) expect(html(split)).toContain(`data-a="${key}"`);
     const repeated = renderSong(parse('{flow: V1 V1}\n{start_of_verse}\n[G]Hallo\n{end_of_verse}'), { anchors: true, flow: '' }).html;
     expect(repeated).toContain('data-a="V1~2~0~0"');
   });

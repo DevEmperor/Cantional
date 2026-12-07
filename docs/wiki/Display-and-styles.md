@@ -80,6 +80,12 @@ With **Lyrics only** none of these directions are in the song, and no instrument
 title, section names and lyrics. Parts without any words, such as an intro or interlude, are left out,
 and so is the line with key and tempo. That is why both choices are hidden with **Lyrics only**.
 
+The words are shown as they are sung: syllables split with a hyphen for chords (`A - [D]men`,
+`Glo - [A] [D]ri - [G]a`) are whole words again (Amen, Gloria), and the room left in the text for wide
+chords is gone; there is always exactly one space between two words. A dash with no chord next to it
+(`Lord - you`) stays, and so does one before a capital (`[G]Jesus-[A]Christ`). The song list and the
+search read the words the same way: "Gloria" finds the song.
+
 ## Styles
 
 A style decides how a chart looks: fonts, sizes, colours, spacing, columns, and how chords, section

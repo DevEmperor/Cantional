@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.1 – 2026-12-07
+
+- **Lyrics only shows the words as sung.** Syllables written apart with a hyphen for chords are whole words again, without the hyphen: `Den [G]Kö - [A] [D]nig` reads "Den König", `an - [D/F#]be - [G]ten` "anbeten", and `Hal - le - [D]lu - ja` "Halleluja" (the further syllables of a split word belong to it too). The room left in the text for wide chords is gone: one space between words, none at the start of a line. A dash with no chord next to it (`Herr - du`) stays, and so does one before a capital (`[G]Jesus-[A]Christus`). The same on paper when printing lyrics only.
+- The song list shows the first line the same way, and the search finds "König" in a song that writes `Kö - [A]nig`. The note window's line choice also reads the words as sung.
+- Notes on the chart sit on the same word in "Lyrics only" as with chords, also after a chord standing between two words (they used to slip to the next word there).
+- Described in the format help, the Cantio description, the guide and the README.
+- For developers: a browser check for "Lyrics only" (`app/scripts/checks/lyrics.mjs`). The rule for split syllables moved from the renderer into the Cantio package (`sungText`, `sungWords`), so the chart, the song list and the search use the same one.
+
 ## 0.25.0 – 2026-12-07
 
 - **Cues for several instruments at once:** `{cue-drums+bass: Einstieg}` reads "Drums and Bass Einstieg" (three or more: "Guitar, Keys and Vocals"). Under Display, Instrument cues, each of the named instruments sees it. A cue for `band` is now shown to everybody, also to those who chose their own instrument, and cues for `piano` or `keyboard` to the keys.

@@ -22,7 +22,8 @@ export const LOCAL_ROOM = 'local';
 /** Choice "All" in the song and set lists: every library at once (never a real room). */
 export const ALL_ROOMS = '*';
 // 2: tempo values such as "84 BPM" are understood (recompute stored song details).
-const META_VERSION = 2;
+// 3: first line and search use the words as sung ("Kö - [A]nig" → König).
+const META_VERSION = 3;
 
 export interface User {
   id: string;

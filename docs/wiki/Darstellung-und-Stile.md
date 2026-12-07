@@ -83,6 +83,12 @@ Bei **Nur Text** stehen keine dieser Hinweise im Lied und auch keine für Instru
 Abschnittsnamen und Liedtext. Teile ganz ohne Text, etwa ein Intro oder Zwischenspiel, fallen dann weg,
 ebenso die Zeile mit Tonart und Tempo. Deshalb sind die beiden Auswahlen bei **Nur Text** ausgeblendet.
 
+Der Text steht dabei so da, wie er gesungen wird: Silben, die für Akkorde mit Bindestrich getrennt sind
+(`Den [G]Kö - [A] [D]nig`), sind wieder ein ganzes Wort (Den König), und die Lücken, die im Text für
+breite Akkorde stehen, fallen weg; zwischen zwei Wörtern steht immer genau ein Leerzeichen. Ein Strich ohne
+Akkord daneben (`Herr - du`) bleibt stehen, ebenso einer vor einem großen Buchstaben (`[G]Jesus-[A]Christus`).
+Auch die Liederliste und die Suche lesen den Text so: „König“ findet das Lied.
+
 ## Stile
 
 Ein Stil bestimmt, wie ein Liedblatt aussieht: Schriften, Größen, Farben, Abstände, Spalten und wie

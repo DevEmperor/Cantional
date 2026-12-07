@@ -1,16 +1,20 @@
 import {
   expandFlow,
   getFlow,
+  joinHyphens,
+  lyricPieces,
   makeDisplay,
   metaValue,
   parseMeter,
   songInfo,
+  sungWords,
   translationsOf,
   type Display,
   type DisplayOptions,
   type DynamicLevel,
   type Dynamics,
   type Line,
+  type LyricPiece as Piece,
   type Section,
   type Segment,
   type Song,
@@ -91,84 +95,7 @@ export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ESC[c]);
 }
 
-interface Piece {
-  chord?: string;
-  beats?: number;
-  text: string;
-  /** Number of the word this piece belonged to as written (anchors stay put when syllables are joined). */
-  w?: number;
-  /** The word goes on after a hyphen: the hyphen (as written) fills the room up to the next syllable. */
-  hy?: { text: string; spaced: boolean; w?: number };
-  /** A chord between two syllables of a word, over a hyphen of its own. */
-  mid?: { text: string; w?: number };
-  /** The word goes on after this piece. */
-  join?: boolean;
-  /** A chord over no syllable between two words ("Preis [E7] und"): it stands in the middle of the gap. */
-  gap?: boolean;
-}
-
-const DASH = /^[-‐–]$/;
-const isSpace = (p?: Piece) => !!p && p.chord === undefined && isBlank(p.text);
-const isSyllable = (p?: Piece) => !!p && !isBlank(p.text) && !DASH.test(p.text);
-
-/**
- * Numbers the words as written: a run of pieces up to a space is one word, as the lyrics-only view counts
- * them, so annotations find their word in every view.
- */
-function numberWords(pieces: Piece[]) {
-  let w = 0;
-  let open = false;
-  for (const p of pieces) {
-    if (isSpace(p)) {
-      if (open) w++;
-      open = false;
-      p.w = -1;
-      continue;
-    }
-    p.w = w;
-    open = true;
-    if (/\s$/.test(p.text)) {
-      w++;
-      open = false;
-    }
-  }
-}
-
-/**
- * Syllables written apart with a hyphen ("Kö - [A] [D]nig", "an - [D/F#]be - [G]ten", "[G]Kö-[A]nig") become
- * one word again, wherever a chord is involved. The hyphen then fills the room up to the next syllable and
- * stands in its middle, also when the chord above is wider than its syllable; a chord between the syllables
- * gets a hyphen of its own under it, as in printed songbooks. The word no longer breaks at the hyphen.
- */
-function joinHyphens(pieces: Piece[]): Piece[] {
-  const out = [...pieces];
-  for (let i = 0; i < out.length; i++) {
-    const p = out[i];
-    if (!isSyllable(p)) continue;
-    let j = i + 1;
-    let hy: { text: string; spaced: boolean; w?: number } | null = null;
-    if (isSpace(out[j]) && out[j + 1]?.chord === undefined && DASH.test(out[j + 1]?.text ?? '') && isSpace(out[j + 2])) {
-      hy = { text: out[j + 1].text, spaced: true, w: out[j + 1].w };
-      j += 3;
-    } else if (p.chord !== undefined && /[^\s\-‐–][-‐–]$/.test(p.text)) {
-      hy = { text: p.text.slice(-1), spaced: false };
-    }
-    if (!hy) continue;
-    // Chords between the syllables, then the next syllable.
-    let k = j;
-    while (out[k] && out[k].chord !== undefined && isBlank(out[k].text)) k++;
-    if (!isSyllable(out[k])) continue;
-    // A plain "Herr - du" without any chord stays as written.
-    if (p.chord === undefined && k === j && out[k].chord === undefined) continue;
-    const syllable = hy.spaced ? p.text : p.text.slice(0, -1);
-    if (k > j) {
-      for (let m = j; m < k; m++) out[m] = { ...out[m], text: '', join: true, mid: { text: hy.text, w: m === j ? hy.w : undefined } };
-      out[i] = { ...p, text: syllable, join: true };
-    } else out[i] = { ...p, text: syllable, join: true, hy };
-    if (hy.spaced) out.splice(i + 1, 3);
-  }
-  return out;
-}
+const isSpace = (p: Piece) => p.chord === undefined && isBlank(p.text);
 
 /**
  * How long a chord lasts (`[G:4]`), so it can be counted: the chord itself is the first beat and every
@@ -275,8 +202,15 @@ function wrapWords(text: string, a: string | undefined): string {
 
 /** Render one lyrics line with chords above the words. */
 function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: string, texts?: RenderTexts, groups?: number[]): string {
+  if (mode === 'lyrics') {
+    // The words as sung: syllables split for chords are one word again, the room left for chords is gone.
+    const words = sungWords(lyricPieces(segments));
+    if (!words.length) return '';
+    const html = words.map((word) => word.map((p) => (a === undefined ? esc(p.text) : `<span${anchorAttr(a, p.w)}>${esc(p.text)}</span>`)).join('')).join(' ');
+    return `<div class="ct-line">${html}</div>`;
+  }
   const hasChords = segments.some((s) => s.chord !== undefined);
-  if (mode === 'lyrics' || !hasChords) {
+  if (!hasChords) {
     const text = segments.map((s) => s.text).join('');
     if (isBlank(text)) return '';
     return `<div class="ct-line">${wrapWords(text, a)}</div>`;
@@ -286,19 +220,8 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
     const chords = segments.filter((s) => s.chord !== undefined).map((s, i) => `<span class="ct-ch"${anchorAttr(a, i)}>${esc(d.chord(s))}${beatsHtml(s.beats, texts, groups)}</span>`);
     return `<div class="ct-line ct-chordline">${chords.join('')}</div>`;
   }
-  // Split segment texts into pieces at whitespace; only the first piece carries the chord.
-  const pieces: Piece[] = [];
-  for (const s of segments) {
-    const chord = s.chord !== undefined ? d.chord(s) : undefined;
-    if (s.text === '') {
-      pieces.push({ chord, beats: s.beats, text: '' });
-      continue;
-    }
-    const parts = s.text.split(/(\s+)/).filter((p) => p !== '');
-    parts.forEach((p, i) => pieces.push(i === 0 ? { chord, beats: s.beats, text: p } : { text: p }));
-  }
-  numberWords(pieces);
-  const joined = joinHyphens(pieces);
+  // Segment texts in pieces at whitespace; only the first piece carries the chord.
+  const joined = joinHyphens(lyricPieces(segments, (s) => d.chord(s)));
   // Chords over no syllable with words on both sides stand in the gap between them, centred; those at the
   // start of a line (an intro of chords before the words) keep their place at the left.
   const firstText = joined.findIndex((p) => !isBlank(p.text));

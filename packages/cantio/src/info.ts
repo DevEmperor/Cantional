@@ -1,3 +1,4 @@
+import { sungText } from './syllables.ts';
 import type { Song } from './types.ts';
 
 export interface SongInfo {
@@ -40,7 +41,7 @@ export function firstLyricLine(song: Song): string {
     if (s.lang || s.ref !== undefined) continue;
     for (const l of s.lines) {
       if (l.kind !== 'lyrics') continue;
-      const t = l.segments.map((x) => x.text).join('').replace(/\s+/g, ' ').trim();
+      const t = sungText(l.segments);
       if (t) return t;
     }
   }
@@ -99,13 +100,13 @@ export function foldText(s: string): string {
     .trim();
 }
 
-/** Text used for full-text search: title, authors, all lyrics (all languages). */
+/** Text used for full-text search: title, authors, all lyrics as sung (all languages), so "König" finds `Kö - [A]nig`. */
 export function searchText(song: Song): string {
   const parts: string[] = [];
   for (const m of song.meta) if (['title', 'subtitle', 'artist', 'author', 'lyricist', 'composer', 'tag', 'theme', 'ccli'].includes(m.name)) parts.push(m.value);
   for (const s of song.sections) {
     for (const l of s.lines) {
-      if (l.kind === 'lyrics') parts.push(l.segments.map((x) => x.text).join(''));
+      if (l.kind === 'lyrics') parts.push(sungText(l.segments));
     }
   }
   return foldText(parts.join(' '));
