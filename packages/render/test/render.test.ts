@@ -215,6 +215,49 @@ describe('chord lengths', () => {
   });
 });
 
+describe('syllables written apart with a hyphen', () => {
+  const line = (src: string, anchors = false) => renderSong(parse(`{title: T}\n${src}`), { anchors }).html;
+  const dash = (sp = true) => `<span class="ct-hy${sp ? ' ct-hy-sp' : ''}">-</span>`;
+
+  it('puts a hyphen under a chord between the syllables, in one word', () => {
+    const h = line('Den [G]Kö - [A] [D]nig');
+    expect(h).toContain(
+      `<span class="ct-w"><span class="ct-c"><span class="ct-ch">G</span>Kö</span><span class="ct-c ct-mid"><span class="ct-ch">A</span><span class="ct-syl">${dash()}</span></span><span class="ct-c"><span class="ct-ch">D</span>nig</span></span>`,
+    );
+  });
+
+  it('lets the hyphen fill the room under a chord wider than its syllable', () => {
+    const h = line('O [Bm]lasset [A]uns an - [D/F#]be - [G]ten');
+    expect(h).toContain(`<span class="ct-c ct-join"><span class="ct-ch">D/F#</span><span class="ct-syl">be${dash()}</span></span><span class="ct-c"><span class="ct-ch">G</span>ten</span>`);
+    // "an - be" belongs together too, so the line never breaks inside the word.
+    expect(h).toContain(`<span class="ct-w">an${dash()}<span class="ct-c ct-join">`);
+  });
+
+  it('keeps a hyphen written without spaces tight', () => {
+    expect(line('[G]Kö-[A]nig')).toContain(`<span class="ct-c ct-join"><span class="ct-ch">G</span><span class="ct-syl">Kö${dash(false)}</span></span>`);
+  });
+
+  it('centres a chord between two words in their gap, but not one before the words', () => {
+    const h = line('[A/E]Preis [E7] und [A]Ruhm');
+    expect(h).toContain('<span class="ct-c ct-bare ct-gap"><span class="ct-ch">E7</span> </span>und');
+    const intro = line('[G:4] [C2:4] For [D]ever');
+    expect(intro).toContain('<span class="ct-c ct-bare"><span class="ct-ch">G');
+    expect(intro).not.toContain('ct-gap');
+  });
+
+  it('leaves a dash without any chord as written', () => {
+    expect(line('[G]Herr, du bist - so gut')).toContain(' - so gut');
+  });
+
+  it('keeps the word numbers, so annotations stay where they were put', () => {
+    const h = line('Den [G]Kö - [A] [D]nig', true);
+    // As written: Den (0), Kö (1), - (2), the chord A (3), nig (4).
+    expect(h).toContain('<span data-a="S1~1~0~1"><span class="ct-c"><span class="ct-ch">G</span>Kö</span></span>');
+    expect(h).toContain('<span data-a="S1~1~0~3"><span class="ct-c ct-mid"><span class="ct-ch">A</span><span class="ct-syl"><span class="ct-hy ct-hy-sp" data-a="S1~1~0~2">-</span>');
+    expect(h).toContain('<span data-a="S1~1~0~4"><span class="ct-c"><span class="ct-ch">D</span>nig</span></span>');
+  });
+});
+
 describe('anchors', () => {
   const html = (src: string, mode?: 'lyrics' | 'chords') => renderSong(parse(src), { anchors: true, mode }).html;
 

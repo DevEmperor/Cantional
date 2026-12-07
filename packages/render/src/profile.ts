@@ -332,7 +332,9 @@ export function profileCss(p: StyleProfile, scope = '.ct'): string {
   if (p.label.mode === 'short') rules.push(`${scope} .ct-label-full{display:none}${scope} .ct-label-short{display:inline}`);
   if (p.chord.position === 'inline') {
     rules.push(
-      `${scope} .ct-c{display:inline}${scope} .ct-c .ct-ch{display:inline;padding:0 .2em 0 0;line-height:inherit}${scope} .ct-c .ct-ch::before{content:"["}${scope} .ct-c .ct-ch::after{content:"]"}`,
+      `${scope} .ct-c{display:inline}${scope} .ct-c .ct-ch{display:inline;padding:0 .2em 0 0;line-height:inherit;text-align:left}${scope} .ct-c .ct-ch::before{content:"["}${scope} .ct-c .ct-ch::after{content:"]"}` +
+        // Chords in the line: syllables and hyphens run on as plain text.
+        `${scope} .ct-syl{display:inline}${scope} .ct-c.ct-mid .ct-ch,${scope} .ct-c.ct-gap .ct-ch,${scope} .ct-c.ct-join .ct-ch{padding:0 .2em 0 0}`,
     );
   }
   return rules.join('\n');
@@ -362,7 +364,7 @@ export const BASE_CSS = `
 .ct-w{white-space:nowrap}
 .ct-c{display:inline-block;vertical-align:baseline;white-space:pre}
 .ct-ch{font-family:var(--ct-ch-font);font-stretch:var(--ct-ch-stretch);font-size:var(--ct-ch-size);color:var(--ct-ch-color);background:var(--ct-ch-bg);font-weight:var(--ct-ch-weight);font-style:var(--ct-ch-style);text-transform:none;white-space:pre}
-.ct-c .ct-ch{display:block;line-height:1.2;padding-right:.35em}
+.ct-c .ct-ch{display:block;line-height:1.2;padding-right:.5em}
 .ct-chordline .ct-ch{display:inline-block;margin-right:.9em}
 .ct-beats{display:inline-block;margin-left:.55em;font-size:.95em;font-weight:700;line-height:1;opacity:.85}
 .ct-dot{display:inline-block}
@@ -371,6 +373,12 @@ export const BASE_CSS = `
 .ct-chordline .ct-beats,.ct-chordline .ct-dot+.ct-dot,.ct-bare .ct-beats,.ct-bare .ct-dot+.ct-dot{margin-left:.95em}
 .ct-chordline .ct-dot+.ct-dot-bar,.ct-bare .ct-dot+.ct-dot-bar{margin-left:1.9em}
 .ct-c.ct-bare .ct-ch{padding-right:.9em}
+.ct-syl{display:flex;white-space:pre}
+.ct-hy{flex:1 0 auto;text-align:center}
+.ct-hy-sp{padding:0 .3em}
+.ct-mid .ct-ch{text-align:center;padding:0 .5em}
+.ct-join .ct-ch{padding-right:.7em}
+.ct-c.ct-bare.ct-gap .ct-ch{text-align:center;padding:0 .55em}
 .ct-beats-n{padding:.08em .38em;border:1px solid currentColor;border-radius:.7em}
 .ct-comment{font-family:var(--ct-com-font);font-stretch:var(--ct-com-stretch);font-size:var(--ct-com-size);color:var(--ct-com-color);background:var(--ct-com-bg);font-weight:var(--ct-com-weight);font-style:var(--ct-com-style);text-transform:var(--ct-com-transform);display:var(--ct-com-display);margin:.2em 0}
 .ct-comment-box{display:inline-block;border:1px solid currentColor;padding:0 .35em;margin:.1em 0}

@@ -92,6 +92,79 @@ interface Piece {
   chord?: string;
   beats?: number;
   text: string;
+  /** Number of the word this piece belonged to as written (anchors stay put when syllables are joined). */
+  w?: number;
+  /** The word goes on after a hyphen: the hyphen (as written) fills the room up to the next syllable. */
+  hy?: { text: string; spaced: boolean; w?: number };
+  /** A chord between two syllables of a word, over a hyphen of its own. */
+  mid?: { text: string; w?: number };
+  /** The word goes on after this piece. */
+  join?: boolean;
+  /** A chord over no syllable between two words ("Preis [E7] und"): it stands in the middle of the gap. */
+  gap?: boolean;
+}
+
+const DASH = /^[-‐–]$/;
+const isSpace = (p?: Piece) => !!p && p.chord === undefined && isBlank(p.text);
+const isSyllable = (p?: Piece) => !!p && !isBlank(p.text) && !DASH.test(p.text);
+
+/**
+ * Numbers the words as written: a run of pieces up to a space is one word, as the lyrics-only view counts
+ * them, so annotations find their word in every view.
+ */
+function numberWords(pieces: Piece[]) {
+  let w = 0;
+  let open = false;
+  for (const p of pieces) {
+    if (isSpace(p)) {
+      if (open) w++;
+      open = false;
+      p.w = -1;
+      continue;
+    }
+    p.w = w;
+    open = true;
+    if (/\s$/.test(p.text)) {
+      w++;
+      open = false;
+    }
+  }
+}
+
+/**
+ * Syllables written apart with a hyphen ("Kö - [A] [D]nig", "an - [D/F#]be - [G]ten", "[G]Kö-[A]nig") become
+ * one word again, wherever a chord is involved. The hyphen then fills the room up to the next syllable and
+ * stands in its middle, also when the chord above is wider than its syllable; a chord between the syllables
+ * gets a hyphen of its own under it, as in printed songbooks. The word no longer breaks at the hyphen.
+ */
+function joinHyphens(pieces: Piece[]): Piece[] {
+  const out = [...pieces];
+  for (let i = 0; i < out.length; i++) {
+    const p = out[i];
+    if (!isSyllable(p)) continue;
+    let j = i + 1;
+    let hy: { text: string; spaced: boolean; w?: number } | null = null;
+    if (isSpace(out[j]) && out[j + 1]?.chord === undefined && DASH.test(out[j + 1]?.text ?? '') && isSpace(out[j + 2])) {
+      hy = { text: out[j + 1].text, spaced: true, w: out[j + 1].w };
+      j += 3;
+    } else if (p.chord !== undefined && /[^\s\-‐–][-‐–]$/.test(p.text)) {
+      hy = { text: p.text.slice(-1), spaced: false };
+    }
+    if (!hy) continue;
+    // Chords between the syllables, then the next syllable.
+    let k = j;
+    while (out[k] && out[k].chord !== undefined && isBlank(out[k].text)) k++;
+    if (!isSyllable(out[k])) continue;
+    // A plain "Herr - du" without any chord stays as written.
+    if (p.chord === undefined && k === j && out[k].chord === undefined) continue;
+    const syllable = hy.spaced ? p.text : p.text.slice(0, -1);
+    if (k > j) {
+      for (let m = j; m < k; m++) out[m] = { ...out[m], text: '', join: true, mid: { text: hy.text, w: m === j ? hy.w : undefined } };
+      out[i] = { ...p, text: syllable, join: true };
+    } else out[i] = { ...p, text: syllable, join: true, hy };
+    if (hy.spaced) out.splice(i + 1, 3);
+  }
+  return out;
 }
 
 /**
@@ -213,31 +286,61 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
     const parts = s.text.split(/(\s+)/).filter((p) => p !== '');
     parts.forEach((p, i) => pieces.push(i === 0 ? { chord, beats: s.beats, text: p } : { text: p }));
   }
+  numberWords(pieces);
+  const joined = joinHyphens(pieces);
+  // Chords over no syllable with words on both sides stand in the gap between them, centred; those at the
+  // start of a line (an intro of chords before the words) keep their place at the left.
+  const firstText = joined.findIndex((p) => !isBlank(p.text));
+  let lastText = -1;
+  joined.forEach((p, i) => {
+    if (!isBlank(p.text)) lastText = i;
+  });
+  joined.forEach((p, i) => {
+    if (p.chord !== undefined && !p.mid && isBlank(p.text) && i > firstText && i < lastText && firstText >= 0) p.gap = true;
+  });
+
+  /** A hyphen that fills the room it gets and stands in its middle (anchored where it was a word of its own). */
+  const dash = (h: { text: string; spaced?: boolean; w?: number }) =>
+    `<span class="ct-hy${h.spaced !== false ? ' ct-hy-sp' : ''}"${h.w !== undefined && h.w >= 0 ? anchorAttr(a, h.w) : ''}>${esc(h.text)}</span>`;
+  const pieceHtml = (p: Piece): string => {
+    if (p.chord === undefined) return esc(p.text) + (p.hy ? dash(p.hy) : '');
+    const ch = `<span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beatsHtml(p.beats, texts)}</span>`;
+    if (p.mid) return `<span class="ct-c ct-mid">${ch}<span class="ct-syl">${dash(p.mid)}</span></span>`;
+    if (p.hy) return `<span class="ct-c ct-join">${ch}<span class="ct-syl">${esc(p.text)}${dash(p.hy)}</span></span>`;
+    // A chord over no syllable ("[G:4] [C:4] For…") is spaced like one of a chord line.
+    return `<span class="ct-c${isBlank(p.text) ? ' ct-bare' : ''}${p.gap ? ' ct-gap' : ''}">${ch}${esc(p.text) || '&#8203;'}</span>`;
+  };
+
   // Group pieces that belong to one word, so a word with a chord inside never breaks.
   let html = '';
   let word: Piece[] = [];
-  let wi = 0;
   const flush = () => {
     if (!word.length) return;
-    const inner = word
-      .map((p) =>
-        p.chord !== undefined
-          ? // A chord over no syllable ("[G:4] [C:4] For…") is spaced like one of a chord line.
-            `<span class="ct-c${isBlank(p.text) ? ' ct-bare' : ''}"><span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beatsHtml(p.beats, texts)}</span>${esc(p.text) || '&#8203;'}</span>`
-          : esc(p.text),
-      )
-      .join('');
     const grouped = word.length > 1 && word.some((p) => p.chord !== undefined);
-    html += a === undefined ? (grouped ? `<span class="ct-w">${inner}</span>` : inner) : `<span${grouped ? ' class="ct-w"' : ''}${anchorAttr(a, wi++)}>${inner}</span>`;
+    const first = word[0].w ?? 0;
+    if (a === undefined || word.every((p) => p.w === first)) {
+      const inner = word.map(pieceHtml).join('');
+      html += a === undefined ? (grouped ? `<span class="ct-w">${inner}</span>` : inner) : `<span${grouped ? ' class="ct-w"' : ''}${anchorAttr(a, first)}>${inner}</span>`;
+    } else {
+      // Syllables joined across a hyphen keep the anchors of the words they were written as.
+      let inner = '';
+      for (let i = 0; i < word.length; ) {
+        let j = i;
+        while (j < word.length && word[j].w === word[i].w) j++;
+        inner += `<span${anchorAttr(a, word[i].w ?? 0)}>${word.slice(i, j).map(pieceHtml).join('')}</span>`;
+        i = j;
+      }
+      html += `<span class="ct-w">${inner}</span>`;
+    }
     word = [];
   };
-  for (const p of pieces) {
-    if (isBlank(p.text) && p.chord === undefined) {
+  for (const p of joined) {
+    if (isSpace(p)) {
       flush();
       html += esc(p.text);
     } else {
       word.push(p);
-      if (/\s$/.test(p.text)) flush();
+      if (!p.join && /\s$/.test(p.text)) flush();
     }
   }
   flush();

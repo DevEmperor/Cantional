@@ -69,6 +69,8 @@ die [Suche](Lieder#suchen).
 | Du schreibst | Bedeutung |
 | --- | --- |
 | `[G]Lobe den [D]Herren` | Ein Akkord vor der Silbe, zu der er gehört |
+| `Den [G]Kö - [A] [D]nig` `an - [D/F#]be - [G]ten` | Silben, mit Bindestrich getrennt, bleiben ein Wort und brechen nicht um. Ist ein Akkord breiter als seine Silbe, steht der Strich mittig in der Lücke bis zur nächsten Silbe; ein Akkord zwischen den Silben (hier das A) steht über einem eigenen Strich. `Kö-[A]nig` ohne Leerzeichen geht genauso |
+| `und [A/E]Preis [E7] und [A]Ruhm` | Ein Akkord ohne eigene Silbe zwischen zwei Wörtern steht mittig in der Lücke |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Akkorde mit Zusatz und Basston, wie in ChordPro |
 | `[G:4]` | Der Akkord dauert vier Schläge. Der Akkord selbst ist der erste Schlag, jeder weitere ein Punkt dahinter, mit Abstand wie ein eigener Akkord (G • • •; `[G:2]` ist G •), damit die Band mitzählen kann; nach dem ersten Takt beginnt eine neue Gruppe. Lange oder krumme Längen wie `[G:16]` oder `[G:1.5]` erscheinen als kleine Zahl |
 | `[(G)]` | Optionaler Akkord, in Klammern angezeigt |

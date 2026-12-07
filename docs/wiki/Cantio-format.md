@@ -69,6 +69,8 @@ The details appear under the title. Title, writers, CCLI number, tags and the ly
 | You write | It means |
 | --- | --- |
 | `[G]Amazing [C]grace` | A chord before the syllable it belongs to |
+| `A - [D]men` `Glo - [A] [D]ri - [G]a` | Syllables split with a hyphen stay one word and don't break across lines. When a chord is wider than its syllable, the hyphen stands in the middle of the gap to the next syllable; a chord between the syllables (the A here) stands over a hyphen of its own. `Glo-[G]ry` without spaces works the same |
+| `and [A/E]praise [E7] and [A]glory` | A chord with no syllable of its own between two words stands in the middle of the gap |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Chords with quality and bass note, as in ChordPro |
 | `[G:4]` | The chord lasts four beats. The chord itself is the first beat and every further beat is a dot after it, spaced like a chord of its own (G • • •; `[G:2]` is G •), so the band can count along; after the first bar of four a new group starts. Long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
 | `[(G)]` | Optional chord, shown in brackets |

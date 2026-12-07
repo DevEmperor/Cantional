@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.1 – 2026-12-07
+
+- Syllables written apart with a hyphen (`Den [G]Kö - [A] [D]nig`, `an - [D/F#]be - [G]ten`, `[G]Kö-[A]nig`) are set like in a songbook. The hyphen stands in the middle of the gap to the next syllable, also when the chord above is wider than its syllable (it used to stick to the syllable, with an empty gap behind it). A chord between the syllables stands centred over a hyphen of its own. The syllables stay one word, so a line no longer breaks inside it. Notes on the chart stay at their words.
+- A chord standing between two words without a syllable of its own (`Preis [E7] und`) is centred in the gap between them instead of sticking to its left; chords at the start of a line (an intro before the words) keep their place.
+- Chords get more room: a chord wider than its syllable keeps a larger distance to the next one, so `F#/Bb Bm E/G#` no longer run together.
+- Described in the format help, the Cantio description, the guide and the README.
+
 ## 0.24.0 – 2026-12-07
 
 - **Text pages** in sets, for everything said between the songs: a welcome, lead-ins, a reading, a prayer, announcements. "Text page" at the bottom of a set opens a window with the title, the text and a formatting bar (bold, italics, subheading, list, numbered list, quote, stage direction in `((double brackets))`, Ctrl+B and Ctrl+I), a preview in the style of the songs, and who speaks, how long and the music underneath. What is typed is saved by itself; a new page closed without anything in it is left out.

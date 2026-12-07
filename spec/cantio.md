@@ -93,6 +93,7 @@ A label is shown as written. A label that only names type and number (`Verse 2`,
 ## 6. Lyrics and chords
 
 - `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio); the chord counts as the first beat, so readers may show `[G:4]` as G followed by three dots.
+- A hyphen between syllables, written ` - ` (or `-` right after a syllable that carries a chord), splits a word to place chords on its syllables: `Den [G]Kö - [A] [D]nig`. Readers should keep the syllables together as one word, set the hyphen in the middle of the gap to the next syllable when a chord is wider than its syllable, and give each chord standing between the syllables (`[A]` above) a hyphen of its own. A dash with no chord around it (`Herr - du`) is ordinary text. A chord with no syllable of its own between two words (`Preis [E7] und`) is best centred in the gap between them.
 - `[*Coda]` is an annotation: shown in the chord row, never transposed.
 - `[N.C.]`, `[x]`, `[|]`, `[%]` are markers and are not transposed.
 - Chord names follow ChordPro: root (`C`–`B` with `#`/`b`), quality (`m7`, `sus4`, `maj7`, `6/9` …), optional bass (`/F#`). Parentheses mark an optional chord: `[(G)]`.

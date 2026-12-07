@@ -147,6 +147,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{title: …}` `{artist: …}` `{key: G}` `{tempo: 84}` `{time: 3/4}` `{ccli: 1234567}` | Song details (as in ChordPro) |
 | `{meta: author …}` `{meta: scripture Ps 96,1-3}` `{meta: language de}` | Further details |
 | `[G]Amazing [C]grace` | A chord before the word it belongs to |
+| `Glo - [A] [D]ri - [G]a` | Syllables split with a hyphen stay one word; the hyphen stands in the middle of the gap, a chord between the syllables gets one of its own |
 | `[G:4]` | The chord lasts four beats; the chart shows the chord plus one dot per further beat (G • • •), each spaced like a chord, to count along |
 | `[(G)]` | Optional chord |
 | `[*Coda]` | Note in the chord row; never transposed |

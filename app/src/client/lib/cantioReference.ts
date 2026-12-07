@@ -32,6 +32,8 @@ export const CANTIO_REFERENCE: RefGroup[] = [
     en: 'Chords',
     items: [
       { code: '[C]Wenn die [Am]Welt auch tobt', de: 'Akkord in eckigen Klammern direkt vor der Silbe, über der er steht', en: 'Chord in square brackets right before the syllable it stands above' },
+      { code: 'Den [G]Kö - [A] [D]nig', de: 'Silben mit Bindestrich getrennt: Das Wort bleibt zusammen, der Strich steht mittig in der Lücke, ein Akkord zwischen den Silben bekommt seinen eigenen Strich', en: 'Syllables split with a hyphen: the word stays together, the hyphen stands in the middle of the gap, a chord between the syllables gets a hyphen of its own' },
+      { code: 'und [A/E]Preis [E7] und [A]Ruhm', de: 'Ein Akkord ohne eigene Silbe zwischen zwei Wörtern steht mittig in der Lücke', en: 'A chord with no syllable of its own between two words stands in the middle of the gap' },
       { code: '[C:2] [Am:2] [F:4]', de: 'Dauer in Schlägen. Der Akkord ist der erste Schlag, jeder weitere ein Punkt (C •, F • • •), zum Mitzählen', en: 'Length in beats. The chord is the first beat, every further one a dot (C •, F • • •), for counting' },
       { code: '[|] [C] [Am] [|] [F] [G] [|]', de: 'Taktstriche in einer Akkordzeile (Intro, Zwischenspiel)', en: 'Bar lines in a chord line (intro, interlude)' },
       { code: '[(G)]', de: 'Optionaler Akkord, in Klammern angezeigt', en: 'Optional chord, shown in brackets' },
