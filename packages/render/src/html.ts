@@ -18,7 +18,7 @@ import {
   type Section,
   type Segment,
   type Song,
-} from '@cantional/cantio';
+} from '@cantional/canti';
 import { TEXTS_EN, sectionLabel, shortLabel, type RenderTexts } from './labels.ts';
 
 export type RenderMode = 'full' | 'lyrics' | 'chords';

@@ -20,6 +20,8 @@ const TEXT = [
   'Den [G]Kö - [A] [D]nig,      [C]Hal - le - [D]lu - ja',
   'Herr - du bist   [D/F#]gut,   an - [Em]be - [D]ten',
   '   [C]Ho - [G]san - [D]na,   [G]Jesus-[A]Christus',
+  // A chord on the hyphen, as chords above the words come in.
+  'And ransom captive [Em]Is [Bm/F#]- [F#m]ra - [Bm]el',
   '{end_of_verse}',
 ].join('\n');
 // The words of each line, without the chord names above them.
@@ -38,13 +40,15 @@ const sung = await evaluate(LINES);
 r.check('Lyrics only: syllables split for chords are whole words', sung[0] === 'Den König, Halleluja', JSON.stringify(sung[0]));
 r.check('Lyrics only: a dash as punctuation stays, the room for chords is gone', sung[1] === 'Herr - du bist gut, anbeten', JSON.stringify(sung[1]));
 r.check('Lyrics only: no space at the start, a hyphen between names stays', sung[2] === 'Hosanna, Jesus-Christus', JSON.stringify(sung[2]));
+r.check('Lyrics only: a chord on the hyphen joins the syllables too', sung[3] === 'And ransom captive Israel', JSON.stringify(sung[3]));
 r.check('Lyrics only: never two spaces in a row', sung.every((l) => !/\s{2}/.test(l)), JSON.stringify(sung));
 await b.shot('lyrics-only.png');
 
 await setMode('');
 await b.go(`/song/${personal}/${SONG}`, 2500);
 const full = await evaluate(LINES);
-r.check('With chords the syllables keep their hyphens', full.some((l) => /Kö\s*-/.test(l)) && full.some((l) => /Hal\s*-/.test(l)), JSON.stringify(full));
+r.check('With chords the syllables keep their hyphens', full.some((l) => /Kö\s*-/.test(l)) && full.some((l) => /Hal\s*-/.test(l)) && full.some((l) => /Is-ra-el/.test(l)), JSON.stringify(full));
+await b.shot('lyrics-chords.png');
 
 await b.go('/library', 2000);
 const row = `(() => [...document.querySelectorAll('a.list-row')].find((a) => a.href.endsWith('/${SONG}'))?.querySelector('.who')?.textContent ?? null)()`;

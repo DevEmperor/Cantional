@@ -13,7 +13,7 @@
   <a href="https://cantional.app"><strong>Open cantional.app</strong></a> ·
   <a href="https://github.com/DevEmperor/Cantional/wiki">Guide</a> ·
   <a href="#getting-started">Getting started</a> ·
-  <a href="#the-cantio-format">Cantio format</a> ·
+  <a href="#the-canti-format">Canti format</a> ·
   <a href="CHANGELOG.md">What's new</a>
 </p>
 
@@ -80,7 +80,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 ## Getting started
 
 1. Open **[cantional.app](https://cantional.app)** on any device and create an account. Confirm your e-mail address with the link you receive.
-2. Import your songs: **Songs → Import**. Drop ChordPro files (`.cho`, `.chordpro`, `.pro`), text files with chords above the lyrics, Cantio files or a ZIP archive – or paste the text.
+2. Import your songs: **Songs → Import**. Drop ChordPro files (`.cho`, `.chordpro`, `.pro`), text files with chords above the lyrics, Canti files or a ZIP archive – or paste the text.
 3. Create a team under **Team → Create team** and send the invitation link to your band through any messenger.
 4. Plan the next service under **Sets → New set**: add songs, set the key for everyone, change the order.
 5. On Sunday, open the set and press **Play**. Swipe from song to song.
@@ -96,7 +96,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Does it work without internet?** Yes. All songs and sets of your libraries are stored on your device. Changes you make offline are sent as soon as you are online again.
 
-**Where is my data stored?** On Cloudflare, in data centres within the EU. You can download a complete copy of every library under **Settings → Data**, and export single songs as ChordPro or Cantio.
+**Where is my data stored?** On Cloudflare, in data centres within the EU. You can download a complete copy of every library under **Settings → Data**, and export single songs as ChordPro or Canti.
 
 **Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
 
@@ -108,9 +108,9 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 </details>
 
-## The Cantio format
+## The Canti format
 
-Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro](https://www.chordpro.org). Every ChordPro file – including the SongSelect download – is valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations, dynamics and cues for single instruments.
+Songs in Cantional are plain text in **Canti**, an open extension of [ChordPro](https://www.chordpro.org). Every ChordPro file – including the SongSelect download – is valid Canti. Canti adds what bands need: section ids, a song order, beats, translations, dynamics and cues for single instruments.
 
 ```
 {title: Großer Gott, wir loben dich}
@@ -166,7 +166,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{meta: notation german}` | Chords in German notation (`H`, `B`, `Fis`) |
 | `# …` | A comment in the source, not shown |
 
-Ids are added automatically when you leave them out: verses become `V1`, `V2`, the chorus `C`, the bridge `B`, the intro `I`. The full description is in [spec/cantio.md](spec/cantio.md); the editor in the app has the same overview built in (**Format help**), with examples to insert.
+Ids are added automatically when you leave them out: verses become `V1`, `V2`, the chorus `C`, the bridge `B`, the intro `I`. The full description is in [spec/canti.md](spec/canti.md); the editor in the app has the same overview built in (**Format help**), with examples to insert.
 
 </details>
 

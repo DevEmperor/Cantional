@@ -14,7 +14,7 @@
 
 **Preparing**
 - [Editing songs](Editing-songs)
-- [The Cantio format](Cantio-format)
+- [The Canti format](Canti-format)
 - [Sets](Sets)
 - [Teams](Teams)
 
@@ -43,7 +43,7 @@
 
 **Vorbereiten**
 - [Lieder bearbeiten](Lieder-bearbeiten)
-- [Das Cantio-Format](Das-Cantio-Format)
+- [Das Canti-Format](Das-Canti-Format)
 - [Sets planen](Sets-planen)
 - [Teams und Rollen](Teams-und-Rollen)
 

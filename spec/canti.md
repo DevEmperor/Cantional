@@ -1,30 +1,30 @@
-# Cantio – a chart format for worship teams
+# Canti – a chart format for worship teams
 
 Version 0.1 (draft) · Licence: CC BY 4.0
 
-Cantio is a plain-text format for songs with chords. It is a **superset of ChordPro 6**: every valid ChordPro file is a valid Cantio file, including the ChordPro export of CCLI SongSelect. Cantio adds what bands need on stage and in planning: a song order (flow) separate from the sections, stable section ids, beats, translations, instrument cues and a fixed metadata vocabulary.
+Canti is a plain-text format for songs with chords. It is a **superset of ChordPro 6**: every valid ChordPro file is a valid Canti file, including the ChordPro export of CCLI SongSelect. Canti adds what bands need on stage and in planning: a song order (flow) separate from the sections, stable section ids, beats, translations, instrument cues and a fixed metadata vocabulary.
 
-The reference implementation is [`packages/cantio`](../packages/cantio) (TypeScript, MIT). Examples are in [`examples/`](examples).
+Up to Cantional 0.25 the format was called Cantio. The reference implementation is [`packages/canti`](../packages/canti) (TypeScript, MIT). Examples are in [`examples/`](examples).
 
 ## 1. Principles
 
 1. **Superset.** Everything ChordPro 6 defines keeps its meaning.
-2. **Way back.** A Cantio file can always be written as plain ChordPro; extensions become `x_` directives or comments.
+2. **Way back.** A Canti file can always be written as plain ChordPro; extensions become `x_` directives or comments.
 3. **Hand-writable.** The text is the source of truth. Programs work on a parsed tree derived from it.
 4. **Stable anchors.** Sections have ids, so annotations, reading positions and change notices survive edits.
 5. **Content, not looks.** A song says what an element is. How it looks is decided by the reader's style profile.
 
 ## 2. File
 
-- UTF-8, any line ending. Extension `.cantio`; `.cho`/`.chordpro` are read as well.
-- `{cantio: 1}` marks a Cantio file and its version. It is optional; files without it are read the same way.
+- UTF-8, any line ending. Extension `.canti`; `.cho`/`.chordpro` are read as well, and so is `.cantio` from before the rename.
+- `{canti: 1}` marks a Canti file and its version. It is optional; files without it are read the same way. The earlier `{cantio: 1}` means the same; readers that may change a song should write it as `{canti: 1}`.
 - Lines starting with `#` are source comments and are not shown.
 
 ## 3. Directives
 
 A directive is a line `{name}` or `{name: value}`. ChordPro also allows `{name value}`.
 
-**Selectors.** A directive may end in `-selector`: `{comment-guitar: …}`. A selector of two or three lowercase letters (optionally with a region, `pt-br`) that is not an instrument name is a **language**; anything else is an instrument or user, as in ChordPro. Several instruments are joined with `+` (Cantio): `{cue-drums+bass: …}` applies to each of them.
+**Selectors.** A directive may end in `-selector`: `{comment-guitar: …}`. A selector of two or three lowercase letters (optionally with a region, `pt-br`) that is not an instrument name is a **language**; anything else is an instrument or user, as in ChordPro. Several instruments are joined with `+` (Canti): `{cue-drums+bass: …}` applies to each of them.
 
 **Attributes.** Section starts may carry `key="value"` attributes: `{start_of_verse id=V1 label="Strophe 1" energy=2}`. Values without spaces need no quotes. `{start_of_verse: Label}` (ChordPro) is the same as `label="Label"`.
 
@@ -92,7 +92,7 @@ A label is shown as written. A label that only names type and number (`Verse 2`,
 
 ## 6. Lyrics and chords
 
-- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio); the chord counts as the first beat, so readers may show `[G:4]` as G followed by three dots. Beats are counted in the unit of `{time}` (eighths in 6/8). Readers should group the dots like the beats of the time signature, starting with the chord: `[Em:6]` in 6/8 as Em • •  • • •, `[C:7]` in `7/8:2+2+3` as C •  • •  • • •, `[G:8]` in 4/4 as G • • •  • • • •.
+- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Canti); the chord counts as the first beat, so readers may show `[G:4]` as G followed by three dots. Beats are counted in the unit of `{time}` (eighths in 6/8). Readers should group the dots like the beats of the time signature, starting with the chord: `[Em:6]` in 6/8 as Em • •  • • •, `[C:7]` in `7/8:2+2+3` as C •  • •  • • •, `[G:8]` in 4/4 as G • • •  • • • •.
 - A hyphen between syllables, written ` - ` (or `-` right after a syllable that carries a chord), splits a word to place chords on its syllables: `Den [G]Kö - [A] [D]nig`. Readers should keep the syllables together as one word, set the hyphen in the middle of the gap to the next syllable when a chord is wider than its syllable, and give each chord standing between the syllables (`[A]` above) a hyphen of its own. A dash with no chord around it (`Herr - du`) is ordinary text. A chord with no syllable of its own between two words (`Preis [E7] und`) is best centred in the gap between them.
 - Readers showing the words alone (for singers, for projecting) should show them as sung: syllables split with a hyphen joined into one word without it (`Den [G]Kö - [A] [D]nig` → Den König), also the further syllables of such a word split with a plain hyphen (`Hal - le - [D]lu - ja` → Halleluja), and one space between words, however much room the chords had. A hyphen before a capital (`[G]Jesus-[A]Christus`, `Herr - [G]Jesus`) begins a word of its own and stays, unless the whole word is in capitals.
 - `[*Coda]` is an annotation: shown in the chord row, never transposed.
@@ -151,7 +151,7 @@ the value as an italic comment.
 
 ## 10. Related files
 
-Cantio keeps the song the same for everybody. Everything else lives beside it as JSON:
+Canti keeps the song the same for everybody. Everything else lives beside it as JSON:
 
 | File | Content |
 |---|---|
@@ -164,9 +164,9 @@ Their schemas are defined by `packages/sync/src/protocol.ts` and `packages/rende
 
 ## 11. Writing plain ChordPro
 
-| Cantio | ChordPro |
+| Canti | ChordPro |
 |---|---|
-| `{cantio: 1}` | dropped |
+| `{canti: 1}` | dropped |
 | `[G:4]` | `[G]` |
 | section attributes | dropped, label kept |
 | non-ChordPro section types | `{start_of_verse: Label}` |

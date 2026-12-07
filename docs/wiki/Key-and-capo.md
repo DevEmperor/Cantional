@@ -57,6 +57,6 @@ or for a quick sight-read.
 
 ## Where the key comes from
 
-The original key is the `{key: …}` line of the song (see [The Cantio format](Cantio-format)). A song
+The original key is the `{key: …}` line of the song (see [The Canti format](Canti-format)). A song
 without a key can't be transposed; the list then says *"No key given"*. Anyone who may edit the song can
 add the key in the editor.

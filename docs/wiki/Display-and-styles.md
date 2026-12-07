@@ -37,7 +37,7 @@ stay on the device you set them on.
 
 Many songs are written once but played in a longer order, for example
 `Intro, Verse 1, Chorus, Verse 2, Chorus, Bridge, Chorus, Chorus`. In the song this is the line
-`{flow: …}` (see [The Cantio format](Cantio-format#song-order)). Under **Order** you choose:
+`{flow: …}` (see [The Canti format](Canti-format#song-order)). Under **Order** you choose:
 
 - **Default**: the song's usual order, shown with its parts, for example *Default: I V1 V2 V1*,
 - other named orders the song offers, for example a short one for communion,
@@ -51,7 +51,7 @@ written out again so you never have to jump back.
 
 ### Language
 
-When a song contains a translation (see [The Cantio format](Cantio-format#translations)), choose
+When a song contains a translation (see [The Canti format](Canti-format#translations)), choose
 **Original**, the other language (for example **EN**), or **Original and EN**, which shows the
 translation below each part of the original, in its own style (smaller and in italics unless your style
 says otherwise).

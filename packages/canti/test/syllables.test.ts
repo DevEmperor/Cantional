@@ -15,6 +15,14 @@ describe('words as sung', () => {
     expect(sung('[D]Glo - [A] [D]ri - [G]a')).toBe('Gloria');
   });
 
+  it('joins syllables when the chord stands on the hyphen or before it', () => {
+    // As chords above the words come in when a chord stands over the hyphen.
+    expect(sung('And ransom captive [Em]Is [Bm/F#]- [F#m]ra - [Bm]el')).toBe('And ransom captive Israel');
+    expect(sung('O come O come Em - [G]man [D/F#]- [A]u - [D]el')).toBe('O come O come Emmanuel');
+    expect(sung('That mourns in lonely [Bm]ex [F#m]- [G]ile [A]here')).toBe('That mourns in lonely exile here');
+    expect(sung('Den Kö [A] - [D]nig')).toBe('Den König');
+  });
+
   it('joins the plain hyphens of a word that is split for a chord elsewhere', () => {
     expect(sung('Hal - le - [D]lu - ja')).toBe('Halleluja');
     expect(sung('[D]Hal - le - lu - ja, Herr')).toBe('Halleluja, Herr');

@@ -1,4 +1,4 @@
-import type { Notation } from '@cantional/cantio';
+import type { Notation } from '@cantional/canti';
 import { storageGet, storageSet } from './util.ts';
 
 export interface DeviceSettings {

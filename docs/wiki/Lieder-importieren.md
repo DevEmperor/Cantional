@@ -18,7 +18,7 @@ kannst viele Lieder auf einmal importieren. Cantional versteht:
 | --- | --- |
 | `.cho` `.chordpro` `.chopro` `.crd` `.pro` | ChordPro: CCLI SongSelect, SongbookPro, OnSong, andere Akkord-Apps |
 | `.txt` | Text mit den Akkorden in einer eigenen Zeile über dem Liedtext, oder ChordPro als Text gespeichert |
-| `.cantio` | Aus Cantional exportierte Lieder |
+| `.canti` `.cantio` | Aus Cantional exportierte Lieder (`.cantio`: von vor der Umbenennung des Formats) |
 | `.onsong` | OnSong-Dateien |
 | `.zip` | Ein Archiv mit Dateien der obigen Arten, zum Beispiel ein ganzes Liederbuch |
 

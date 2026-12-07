@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parse } from '@cantional/cantio';
+  import { parse } from '@cantional/canti';
   import {
     BASE_CSS,
     FONTS,
@@ -11,7 +11,7 @@
     type FontId,
     type StyleProfile,
   } from '@cantional/render';
-  import sample from '../../../../spec/examples/grosser-gott.cantio?raw';
+  import sample from '../../../../spec/examples/grosser-gott.canti?raw';
   import ColorPicker from '../components/ColorPicker.svelte';
   import Sheet from '../components/Sheet.svelte';
   import { t } from '../lib/i18n.svelte.ts';

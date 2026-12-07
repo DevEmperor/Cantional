@@ -3,9 +3,9 @@ import { parseSectionLabel } from './sections.ts';
 import type { FlowItem, Line, Section, SectionType, Segment, Song } from './types.ts';
 
 export interface SerializeOptions {
-  /** "cantio" (default) keeps all extensions; "chordpro" writes plain ChordPro 6. */
-  target?: 'cantio' | 'chordpro';
-  /** Write the `{cantio: 1}` marker (default true for the cantio target). */
+  /** "canti" (default) keeps all extensions; "chordpro" writes plain ChordPro 6. */
+  target?: 'canti' | 'chordpro';
+  /** Write the `{canti: 1}` marker (default true for the canti target). */
   marker?: boolean;
 }
 
@@ -63,11 +63,11 @@ export function escapeLyrics(text: string): string {
   return text.replace(/[\[\]\\]/g, (c) => '\\' + c);
 }
 
-export function serializeSegments(segments: Segment[], target: 'cantio' | 'chordpro' = 'cantio'): string {
+export function serializeSegments(segments: Segment[], target: 'canti' | 'chordpro' = 'canti'): string {
   let out = '';
   for (const s of segments) {
     if (s.chord !== undefined) {
-      const beats = s.beats !== undefined && target === 'cantio' ? `:${s.beats}` : '';
+      const beats = s.beats !== undefined && target === 'canti' ? `:${s.beats}` : '';
       out += `[${s.annotation ? '*' : ''}${s.chord}${beats}]`;
     }
     out += escapeLyrics(s.text);
@@ -79,7 +79,7 @@ function sel(selector: string | undefined): string {
   return selector ? `-${selector}` : '';
 }
 
-export function serializeLine(l: Line, target: 'cantio' | 'chordpro' = 'cantio'): string {
+export function serializeLine(l: Line, target: 'canti' | 'chordpro' = 'canti'): string {
   const cp = target === 'chordpro';
   switch (l.kind) {
     case 'lyrics':
@@ -125,7 +125,7 @@ export function serializeFlowItems(items: FlowItem[]): string {
   return items.map((i) => (i.repeat > 1 ? `${i.token}*${i.repeat}` : i.token)).join(' ');
 }
 
-export function serializeSection(s: Section, target: 'cantio' | 'chordpro' = 'cantio'): string[] {
+export function serializeSection(s: Section, target: 'canti' | 'chordpro' = 'canti'): string[] {
   const cp = target === 'chordpro';
   const out: string[] = [];
   if (s.ref !== undefined) {
@@ -166,10 +166,10 @@ export function serializeSection(s: Section, target: 'cantio' | 'chordpro' = 'ca
 }
 
 export function serialize(song: Song, opts: SerializeOptions = {}): string {
-  const target = opts.target ?? 'cantio';
+  const target = opts.target ?? 'canti';
   const cp = target === 'chordpro';
   const out: string[] = [];
-  if (!cp && opts.marker !== false) out.push(`{cantio: ${song.formatVersion ?? 1}}`);
+  if (!cp && opts.marker !== false) out.push(`{canti: ${song.formatVersion ?? 1}}`);
 
   const meta = [...song.meta].sort((a, b) => metaRank(a.name) - metaRank(b.name));
   for (const m of meta) {

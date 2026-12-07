@@ -1,8 +1,8 @@
-*Deutsch: [Das Cantio-Format](Das-Cantio-Format)*
+*Deutsch: [Das Canti-Format](Das-Canti-Format)*
 
-Every song in Cantional is a short text in **Cantio**, an open extension of
+Every song in Cantional is a short text in **Canti**, an open extension of
 [ChordPro](https://www.chordpro.org). Every ChordPro file – including the download from CCLI SongSelect –
-is already valid Cantio. Cantio adds what bands need: section ids, a song order, beats, translations,
+is already valid Canti. Canti adds what bands need: section ids, a song order, beats, translations,
 dynamics and cues for single instruments. You write it in the [editor](Editing-songs); this page explains every
 part with examples.
 
@@ -180,4 +180,6 @@ When you export a song **as ChordPro** (see [Printing and exporting](Printing-an
 writes plain ChordPro that other programs read.
 
 The complete technical description is in
-[spec/cantio.md](https://github.com/DevEmperor/Cantional/blob/main/spec/cantio.md) (CC BY 4.0).
+[spec/canti.md](https://github.com/DevEmperor/Cantional/blob/main/spec/canti.md) (CC BY 4.0). Up to
+Cantional 0.25 the format was called Cantio; older songs with `{cantio: 1}` in their first line get
+`{canti: 1}` by themselves the first time they are opened.

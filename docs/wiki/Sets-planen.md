@@ -102,7 +102,7 @@ Außerhalb des Sets bleibt das Lied in seiner Originaltonart.
 fest, zum Beispiel `S1 R S2 R B R R`. Bleibt das Feld leer, wird der übliche Ablauf des Liedes gespielt,
 das Feld zeigt ihn grau an. Verwende
 die Kürzel aus der Ablaufkarte des Liedes (S = Strophe, R = Refrain, B = Bridge …; die englischen
-Kennungen `V1`, `C` gehen genauso, siehe [Das Cantio-Format](Das-Cantio-Format#ablauf)). `R*2` spielt den
+Kennungen `V1`, `C` gehen genauso, siehe [Das Canti-Format](Das-Canti-Format#ablauf)). `R*2` spielt den
 Refrain zweimal.
 
 Das Lied selbst ändert sich dabei nicht, im Set der nächsten Woche kann es also anders laufen.

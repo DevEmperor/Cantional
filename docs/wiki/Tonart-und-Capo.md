@@ -61,6 +61,6 @@ spielen, oder zum schnellen Spielen vom Blatt.
 
 ## Woher die Tonart kommt
 
-Die Originaltonart ist die Zeile `{key: …}` des Liedes (siehe [Das Cantio-Format](Das-Cantio-Format)). Ein
+Die Originaltonart ist die Zeile `{key: …}` des Liedes (siehe [Das Canti-Format](Das-Canti-Format)). Ein
 Lied ohne Tonart lässt sich nicht transponieren; in der Liste steht dann *„Keine Tonart angegeben“*. Wer
 das Lied bearbeiten darf, kann die Tonart im Editor ergänzen.

@@ -23,7 +23,7 @@ export interface Segment {
   parsed?: Chord | null;
   /** `[*text]` – an annotation shown in the chord row but never transposed. */
   annotation?: boolean;
-  /** Cantio extension `[G:4]` – number of beats the chord lasts. */
+  /** Canti extension `[G:4]` – number of beats the chord lasts. */
   beats?: number;
   text: string;
 }
@@ -35,7 +35,7 @@ export const DYNAMIC_LEVELS = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'] a
 export type DynamicLevel = (typeof DYNAMIC_LEVELS)[number];
 
 /**
- * Cantio `{dynamics: p < ff Band baut auf}`: a strength, optionally getting louder (`<`, cresc.) or
+ * Canti `{dynamics: p < ff Band baut auf}`: a strength, optionally getting louder (`<`, cresc.) or
  * softer (`>`, dim.) towards a second one, and a note in words.
  */
 export interface Dynamics {
@@ -138,10 +138,10 @@ export interface Diagnostic {
   params?: Record<string, string | number>;
 }
 
-export type Dialect = 'cantio' | 'chordpro' | 'songselect' | 'plain';
+export type Dialect = 'canti' | 'chordpro' | 'songselect' | 'plain';
 
 export interface Song {
-  /** Value of `{cantio: N}` if present. */
+  /** Value of `{canti: N}` (formerly `{cantio: N}`) if present. */
   formatVersion?: number;
   dialect: Dialect;
   meta: MetaEntry[];

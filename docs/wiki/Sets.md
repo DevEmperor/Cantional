@@ -95,7 +95,7 @@ Outside the set, the song stays in its original key.
 **Order** (behind the arrow **⌄** of a song) sets the song order for this set only, for example
 `V1 C V2 C B C C`. Leave it empty and the song's usual order is played, the field shows it in grey. Use
 the names in the song's map (V = verse,
-C = chorus, B = bridge …, see [The Cantio format](Cantio-format#song-order)). `C*2` plays the chorus
+C = chorus, B = bridge …, see [The Canti format](Canti-format#song-order)). `C*2` plays the chorus
 twice.
 
 The song itself doesn't change, so next week's set can play it differently.

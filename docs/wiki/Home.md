@@ -36,11 +36,11 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 | [Notes](Notes) | Drawing, highlighting and writing on the chart, for you or for the team |
 | [Metronome](Metronome) | Tempo, tap tempo, time signatures, count-in, silent mode |
 | [Editing songs](Editing-songs) | The editor, sections, chords, transposing the source, versions, duplicating, deleting |
-| [The Cantio format](Cantio-format) | How songs are written: chords, sections, song order, translations, cues |
+| [The Canti format](Canti-format) | How songs are written: chords, sections, song order, translations, cues |
 | [Sets](Sets) | Planning services: songs, headings, notes, key for everyone, order, playing the set |
 | [Teams](Teams) | Creating a team, inviting by link, roles, members, team settings |
 | [Sync and offline](Sync-and-offline) | How changes reach everyone, change notices, working without internet |
-| [Printing and exporting](Printing-and-exporting) | Printing and PDF, ChordPro and Cantio files, backups |
+| [Printing and exporting](Printing-and-exporting) | Printing and PDF, ChordPro and Canti files, backups |
 | [Settings and account](Settings-and-account) | Every setting, your account, password and e-mail |
 | [Keyboard](Keyboard) | Every keyboard shortcut, for playing, drawing, editing and in lists |
 | [FAQ](FAQ) | Questions and answers, and what to do when something doesn't work |
@@ -59,5 +59,5 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 
 Write to **contact@devemperor.net**. Cantional is open source: the code, the
 [list of changes](https://github.com/DevEmperor/Cantional/blob/main/CHANGELOG.md) and the description of
-the [Cantio format](https://github.com/DevEmperor/Cantional/blob/main/spec/cantio.md) are on
+the [Canti format](https://github.com/DevEmperor/Cantional/blob/main/spec/canti.md) are on
 [GitHub](https://github.com/DevEmperor/Cantional).

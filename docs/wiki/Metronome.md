@@ -8,7 +8,7 @@ example **76**. On a phone it is in the **⋯ More** menu.
 ## Tempo
 
 The metronome starts with the tempo and time signature of the song (the lines `{tempo: …}` and
-`{time: …}`, see [The Cantio format](Cantio-format)). To change the tempo:
+`{time: …}`, see [The Canti format](Canti-format)). To change the tempo:
 
 - **−** and **+** (Slower, Faster) move it by one beat per minute,
 - the slider goes from 30 to 240,

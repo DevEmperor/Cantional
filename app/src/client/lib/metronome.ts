@@ -106,4 +106,4 @@ export class TapTempo {
 export const METERS = ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8'] as const;
 
 // Reading time signatures is shared with the chart, which groups the beat dots the same way.
-export { accentPattern, groupingsFor, meterText, parseMeter, type Meter } from '@cantional/cantio';
+export { accentPattern, groupingsFor, meterText, parseMeter, type Meter } from '@cantional/canti';

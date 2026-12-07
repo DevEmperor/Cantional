@@ -72,7 +72,7 @@
   }
 
   const count = $derived(items.filter((i) => i.include).length);
-  const dialectName: Record<string, string> = { songselect: 'SongSelect', chordpro: 'ChordPro', cantio: 'Cantio', plain: 'Text' };
+  const dialectName: Record<string, string> = { songselect: 'SongSelect', chordpro: 'ChordPro', canti: 'Canti', plain: 'Text' };
 </script>
 
 <Sheet bind:open title={t('import.title')} wide onclose={() => (items = [])}>
@@ -116,7 +116,7 @@
   >
     <IconUpload size={26} />
     <span>{busy ? t('common.loading') : ssOpened && !items.length ? t('import.ssDrop') : t('import.choose')}</span>
-    <span class="muted small">.cho .chordpro .pro .txt .cantio .zip</span>
+    <span class="muted small">.cho .chordpro .pro .txt .canti .zip</span>
   </div>
 
   <form class="songselect" onsubmit={searchSongSelect}>
@@ -133,7 +133,7 @@
     bind:this={input}
     type="file"
     multiple
-    accept=".cho,.chordpro,.chopro,.crd,.pro,.txt,.cantio,.onsong,.zip,text/plain"
+    accept=".cho,.chordpro,.chopro,.crd,.pro,.txt,.canti,.cantio,.onsong,.zip,text/plain"
     hidden
     onchange={(e) => {
       const fl = (e.currentTarget as HTMLInputElement).files;

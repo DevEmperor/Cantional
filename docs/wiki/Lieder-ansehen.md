@@ -19,7 +19,7 @@ Liedtext (etwa ein Hinweis vor der ersten Strophe) fehlen in der Karte.
 
 Zwischen den Zeilen zeigt das Liedblatt die Hinweise für die Band, jeden in seiner eigenen Farbe:
 Kommentare, Hinweise für einzelne Instrumente, wer singt, und die Dynamik mit kleiner Lautstärkeanzeige
-oder Gabel (siehe [Das Cantio-Format](Das-Cantio-Format#für-die-band)). Jeder Punkt hinter einem Akkord
+oder Gabel (siehe [Das Canti-Format](Das-Canti-Format#für-die-band)). Jeder Punkt hinter einem Akkord
 zählt einen weiteren Schlag: **G • • •** dauert vier Schläge.
 
 In der Leiste oben findest du von links nach rechts:
@@ -43,7 +43,7 @@ Darüberfahren mit der Maus.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/de/song-phone.webp" width="300" alt="Ein Lied auf dem Handy"><br><sub>Ein Lied auf dem Handy</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Cantio exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
+    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Canti exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
   </tr>
 </table>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { importText, keyChoices, parse, parseKey, setMetaInText, songInfo, suggestCapo, sungText, languages as songLanguages, type Notation } from '@cantional/cantio';
+  import { importText, keyChoices, parse, parseKey, setMetaInText, songInfo, suggestCapo, sungText, languages as songLanguages, type Notation } from '@cantional/canti';
   import { BASE_CSS, profileCss, renderSong, sectionLabel, type RenderMode, type RenderNote } from '@cantional/render';
   import { NOTE_COLORS, layerId, type Annotation, type NoteColor, type NoteData, type PrefData, type SetData, type SongData } from '@cantional/sync';
   import AnnotationBar from '../components/AnnotationBar.svelte';
@@ -38,7 +38,7 @@
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
-  import { exportSong, flowText, renderTexts } from '../lib/songs.ts';
+  import { exportSong, flowText, renameOldMarker, renderTexts } from '../lib/songs.ts';
   import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
   import { squeezeFoot, unsqueeze } from '../lib/squeeze.ts';
@@ -76,6 +76,11 @@
   const text = $derived(entity?.data?.text ?? '');
   const song = $derived(parse(text));
   const canEdit = $derived(!!entity && store.canWrite(entity.room, 'song'));
+  // An old song still marked {cantio: 1} gets the format's new name when it is opened.
+  $effect(() => {
+    const room = entity?.room;
+    if (room && songId) untrack(() => renameOldMarker(room, songId));
+  });
 
   const pref = $derived.by((): PrefData => {
     store.version;
@@ -1365,7 +1370,7 @@
     <li><button class="list-row" onclick={print}><IconPrint size={18} />{t('song.print')}</button></li>
     <li class="keys-only"><button class="list-row" onclick={() => { moreOpen = false; shortcuts.open = true; }}><IconKeyboard size={18} />{t('keys.title')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'chordpro')}><IconDownload size={18} />{t('song.exportChordPro')}</button></li>
-    <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'cantio')}><IconDownload size={18} />{t('song.exportCantio')}</button></li>
+    <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'canti')}><IconDownload size={18} />{t('song.exportCanti')}</button></li>
     {#if entity && entity.room !== 'local'}
       <li><button class="list-row" onclick={openHistory}><IconHistory size={18} />{t('song.history')}</button></li>
     {/if}

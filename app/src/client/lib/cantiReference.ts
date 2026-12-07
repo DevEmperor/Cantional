@@ -1,4 +1,4 @@
-// The Cantio quick reference in the editor: what to write and what it does, with an example per line.
+// The Canti quick reference in the editor: what to write and what it does, with an example per line.
 // The examples can be inserted at the cursor; "…" marks where the own text goes.
 
 export interface RefItem {
@@ -13,7 +13,7 @@ export interface RefGroup {
   items: RefItem[];
 }
 
-export const CANTIO_REFERENCE: RefGroup[] = [
+export const CANTI_REFERENCE: RefGroup[] = [
   {
     de: 'Angaben zum Lied',
     en: 'Song details',

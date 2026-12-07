@@ -89,15 +89,15 @@ print window. More in [Notes](Notes#show-hide-and-print).
 
 - **⋯ More** and **Export as ChordPro** saves a `.cho` file in plain ChordPro, which other chord apps such
   as OnSong, SongbookPro or ChordPro itself can read.
-- **⋯ More** and **Export as Cantio** saves the song exactly as it is stored in Cantional, with section
-  ids, song orders, translations and cues (see [The Cantio format](Cantio-format)). Another Cantional
-  user can import the file.
+- **⋯ More** and **Export as Canti** saves a `.canti` file, the song exactly as it is stored in
+  Cantional, with section ids, song orders, translations and cues (see [The Canti format](Canti-format)).
+  Another Cantional user can import the file.
 
 ## A copy of a whole library
 
 Under **Settings**, **Data**, **Backup copy** has one download button per library (**Download
 "Personal"**, and one per team). Each downloads a complete copy of that library as a JSON file: all songs
-in Cantio format, all sets, and your personal settings and styles. Keep it as a backup, or before
+in Canti format, all sets, and your personal settings and styles. Keep it as a backup, or before
 deleting a team.
 
 ## Share a style

@@ -6,7 +6,7 @@ const WIKI = 'https://github.com/DevEmperor/Cantional/wiki/';
 const PAGES = {
   start: ['Home', 'Anleitung'],
   gettingStarted: ['Getting-started', 'Erste-Schritte'],
-  cantio: ['Cantio-format', 'Das-Cantio-Format'],
+  canti: ['Canti-format', 'Das-Canti-Format'],
   keys: ['Keyboard', 'Tastatur'],
 } as const;
 

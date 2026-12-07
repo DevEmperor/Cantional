@@ -11,7 +11,7 @@ export type Role = 'owner' | 'admin' | 'planner' | 'editor' | 'musician' | 'view
 export const ROLES: readonly Role[] = ['owner', 'admin', 'planner', 'editor', 'musician', 'viewer'];
 
 export interface SongData {
-  /** Cantio source text. */
+  /** Canti source text. */
   text: string;
   /** The file as it was imported, so the original version can be restored. */
   origin?: { text: string; source: string; file?: string; at: number };

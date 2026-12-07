@@ -16,7 +16,7 @@ bestimmte Verfügbarkeit zusagen. Funktionen können sich ändern, hinzukommen o
 funktioniert Cantional mit den Liedern, die auf deinem Gerät liegen, weiter.
 
 Der Quellcode ist frei (AGPL-3.0 für die App, MIT für die Bibliotheken, CC BY 4.0 für die Beschreibung des
-Cantio-Formats). Diese Bedingungen regeln nur die Nutzung des Dienstes unter cantional.app, nicht die Nutzung
+Canti-Formats). Diese Bedingungen regeln nur die Nutzung des Dienstes unter cantional.app, nicht die Nutzung
 des Quellcodes.
 
 ## 2. Dein Konto

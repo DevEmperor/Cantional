@@ -3,7 +3,7 @@
 // sideways, and every page is a window onto that flow, one page wide. So the preview shows exactly what
 // comes out of the printer, a song can be shrunk until it fits one page, and the page numbers work in
 // every browser (page margin boxes do not).
-import { parse } from '@cantional/cantio';
+import { parse } from '@cantional/canti';
 import { BASE_CSS, profileCss, renderSong, type RenderMode, type RenderOptions, type StyleProfile } from '@cantional/render';
 import type { Annotation, SetItem } from '@cantional/sync';
 import { paintAnnotations } from './annotations.svelte.ts';

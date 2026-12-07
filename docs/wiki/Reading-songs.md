@@ -17,7 +17,7 @@ same name, and parts without lyrics (a cue before the first verse, for example) 
 
 Between the lines the chart shows the hints for the band, each in its own colour: comments, cues for
 single instruments, who sings, and dynamics with a small volume display or a hairpin (see
-[The Cantio format](Cantio-format#for-the-band)). A dot after a chord counts one more beat: **G • • •**
+[The Canti format](Canti-format#for-the-band)). A dot after a chord counts one more beat: **G • • •**
 lasts four beats.
 
 The bar at the top holds, from left to right:
@@ -41,7 +41,7 @@ them with the mouse.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-phone.webp" width="300" alt="A song on a phone"><br><sub>A song on a phone</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, Duplicate, Print or save as PDF, Export as ChordPro, Export as Cantio, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, Duplicate, Print or save as PDF, Export as ChordPro, Export as Canti, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
   </tr>
 </table>
 

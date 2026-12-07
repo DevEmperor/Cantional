@@ -1,4 +1,4 @@
-import { parse, serializeSection, songInfo, type Song } from '@cantional/cantio';
+import { parse, serializeSection, songInfo, type Song } from '@cantional/canti';
 import type { ChangeSummary, SetData, SongData } from './protocol.ts';
 
 function sectionMap(song: Song): Map<string, string> {

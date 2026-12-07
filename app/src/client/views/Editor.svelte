@@ -14,19 +14,19 @@
     transposeChord,
     transposeKey,
     type Key,
-  } from '@cantional/cantio';
+  } from '@cantional/canti';
   import { BASE_CSS, profileCss, renderSong } from '@cantional/render';
   import type { SongData } from '@cantional/sync';
   import { onMount } from 'svelte';
   import { createEditor, insertAtCursor, replaceDoc, type EditorView } from '../lib/cm.ts';
   import { t } from '../lib/i18n.svelte.ts';
-  import CantioReference from '../components/CantioReference.svelte';
+  import CantiReference from '../components/CantiReference.svelte';
   import { IconBack, IconCheck, IconHelp, IconLink, IconMinus, IconPlus } from '../lib/icons.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { currentProfile } from '../lib/profiles.ts';
   import { back } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
-  import { renderTexts } from '../lib/songs.ts';
+  import { renameOldMarker, renderTexts } from '../lib/songs.ts';
   import { store } from '../lib/store.svelte.ts';
   import { debounce } from '../lib/util.ts';
   import { IS_MAC, withMod } from '../lib/shortcuts.svelte.ts';
@@ -81,7 +81,9 @@
   });
 
   onMount(() => {
-    text = entity?.data?.text ?? '';
+    // An old song still marked {cantio: 1} gets the format's new name before it is edited.
+    renameOldMarker(room, id);
+    text = store.get<SongData>(room, 'song', id)?.data?.text ?? '';
     if (host)
       view = createEditor(host, text, (value) => {
         text = value;
@@ -237,7 +239,7 @@
   </div>
 </div>
 
-<CantioReference bind:open={refOpen} oninsert={(text) => view && insertAtCursor(view, text)} />
+<CantiReference bind:open={refOpen} oninsert={(text) => view && insertAtCursor(view, text)} />
 
 <style>
   .editor {

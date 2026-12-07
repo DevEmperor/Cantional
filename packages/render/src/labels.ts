@@ -1,4 +1,4 @@
-import { parseSectionLabel, type Section, type SectionType } from '@cantional/cantio';
+import { parseSectionLabel, type Section, type SectionType } from '@cantional/canti';
 
 export interface RenderTexts {
   types: Record<SectionType, string>;
@@ -40,7 +40,7 @@ const TYPES_EN: Record<SectionType, string> = {
 
 export const TEXTS_EN: RenderTexts = {
   types: TYPES_EN,
-  // As in the Cantio ids, so the song map and the song order use the same names.
+  // As in the Canti ids, so the song map and the song order use the same names.
   short: { intro: 'I', verse: 'V', prechorus: 'PC', chorus: 'C', bridge: 'B', interlude: 'IL', instrumental: 'INS', outro: 'O', tag: 'T', vamp: 'VA' },
   key: 'Key',
   capo: 'Capo',

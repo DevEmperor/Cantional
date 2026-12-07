@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { foldText, keyChoices, parse, parseKey } from '@cantional/cantio';
+  import { foldText, keyChoices, parse, parseKey } from '@cantional/canti';
   import type { SetData, SetItem, SongData } from '@cantional/sync';
   import Sheet from '../components/Sheet.svelte';
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';

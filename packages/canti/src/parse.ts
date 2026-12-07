@@ -87,8 +87,14 @@ const BREAKS: Record<string, 'column' | 'page' | 'physical_page'> = {
   new_physical_page: 'physical_page',
 };
 
+/** `{canti: 1}` marks a Canti file; `{cantio: 1}` is the same marker from before the format was renamed. */
+export function isFormatMarker(name: string): boolean {
+  return name === 'canti' || name === 'cantio';
+}
+
 const OTHER_KNOWN = new Set([
   'meta',
+  'canti',
   'cantio',
   'chorus',
   'flow',
@@ -403,7 +409,7 @@ export function parse(text: string, opts: ParseOptions = {}): Song {
     const d = trimmed.startsWith('{') && trimmed.endsWith('}') ? parseDirective(trimmed) : null;
     if (d) {
       const { name, selector, value } = d;
-      if (name === 'cantio') {
+      if (isFormatMarker(name)) {
         song.formatVersion = Number(value) || 1;
         continue;
       }
@@ -551,7 +557,7 @@ export function parse(text: string, opts: ParseOptions = {}): Song {
   resolveFlows(song, diag);
 
   if (footer || (labelComments > 0 && song.meta.some((m) => m.name === 'ccli'))) song.dialect = 'songselect';
-  else if (song.formatVersion !== undefined) song.dialect = 'cantio';
+  else if (song.formatVersion !== undefined) song.dialect = 'canti';
   else song.dialect = 'chordpro';
 
   if (!song.meta.some((m) => m.name === 'title' && m.value)) diag('warning', 'missing-title', 'The song has no title', 0);

@@ -17,7 +17,7 @@ particular availability. Features may change, be added or be removed. Without in
 working with the songs stored on your device.
 
 The source code is free (AGPL-3.0 for the app, MIT for the libraries, CC BY 4.0 for the description of the
-Cantio format). These terms only cover using the service at cantional.app, not using the source code.
+Canti format). These terms only cover using the service at cantional.app, not using the source code.
 
 ## 2. Your account
 

@@ -1,6 +1,6 @@
 *Deutsch: [Lieder bearbeiten](Lieder-bearbeiten)*
 
-Songs in Cantional are plain text in the [Cantio format](Cantio-format), an extension of ChordPro.
+Songs in Cantional are plain text in the [Canti format](Canti-format), an extension of ChordPro.
 You write the text with the chords in square brackets, and the preview shows the finished chart while
 you type.
 
@@ -35,10 +35,10 @@ library: in your personal library always, in a team with the role Editor, Planne
   everyone. To play in another key just for yourself, use [Key and capo](Key-and-capo) instead.
 - **Format help** opens the quick reference: every kind of line with an example and what it does, coloured
   like the editor. **+** inserts the example at the cursor; replace the … with your own text. *Full
-  description in the guide* opens [The Cantio format](Cantio-format).
+  description in the guide* opens [The Canti format](Canti-format).
 
 <p align="center">
-  <img src="images/en/editor-reference.webp" width="760" alt="The window Cantio format quick reference over the editor: examples such as {tempo: 80} or [C:2] [Am:2] [F:4] with their explanation and a plus button each">
+  <img src="images/en/editor-reference.webp" width="760" alt="The window Canti format quick reference over the editor: examples such as {tempo: 80} or [C:2] [Am:2] [F:4] with their explanation and a plus button each">
 </p>
 
 On a computer and on tablets, also held upright, the text and the preview sit side by side. On a phone

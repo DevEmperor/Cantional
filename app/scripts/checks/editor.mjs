@@ -1,7 +1,8 @@
 // The song editor's typing helps, with real input: brackets that close themselves ("[" gives "[]" with the
 // cursor between, the "]" typed anyway steps over the one already there, Backspace takes an empty pair,
 // a selection gets the brackets around it), and a section start that adds its end below, also when "{"
-// already put its "}" there. In a temporary song of the test account's personal library, deleted again.
+// already put its "}" there. A song from before the format was renamed gets {canti: 1} instead of
+// {cantio: 1} when it is opened. In temporary songs of the test account's personal library, deleted again.
 // Development server only (reads the app's store).
 //
 //   node app/scripts/checks/editor.mjs
@@ -72,6 +73,23 @@ r.check('The cursor waits on the empty line between', (await lastLines(3)) === '
 
 await key('Escape', 'Escape', 27);
 await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${SONG}'))()`);
+await sleep(500);
+
+// A song from before the format was renamed: its {cantio: 1} becomes {canti: 1} the first time it is
+// opened, in the song view and in the editor, and nothing else changes.
+const OLD = 'CheckEditor00002';
+const OLD_TEXT = '{cantio: 1}\n{title: Prüflied alt}\n\n[C]La la';
+const stored = () => evaluate(`(async () => (await ${STORE}).get('${personal}', 'song', '${OLD}')?.data?.text)()`);
+for (const [path, where] of [[`/song/${personal}/${OLD}`, 'the song'], [`/song/${personal}/${OLD}/edit`, 'the editor']]) {
+  await evaluate(`(async () => (await ${STORE}).put('${personal}', 'song', '${OLD}', { text: ${JSON.stringify(OLD_TEXT)} }))()`);
+  await b.go(path, 2500);
+  const now = await stored();
+  r.check(`Opening ${where} renames {cantio: 1} to {canti: 1}`, now === OLD_TEXT.replace('{cantio: 1}', '{canti: 1}'), JSON.stringify(now));
+}
+const first = await evaluate(`document.querySelector('.cm-content .cm-line')?.textContent`);
+r.check('The editor shows the new name', first === '{canti: 1}', JSON.stringify(first));
+await b.go('/library', 1500);
+await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${OLD}'))()`);
 await sleep(500);
 b.close();
 r.done('editor.txt');

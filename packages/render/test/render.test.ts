@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from '@cantional/cantio';
+import { parse } from '@cantional/canti';
 import { describe, expect, it } from 'vitest';
 import { TEXTS_DE, TEXTS_EN, beatsHtml, profileCss, renderSong, sanitizeProfile, stageProfile, type RenderNote } from '../src/index.ts';
 
@@ -21,7 +21,7 @@ describe('renderSong', () => {
   });
 
   it('follows the default flow and localizes labels', () => {
-    const r = renderSong(parse(example('grosser-gott.cantio')), { flow: '', texts: TEXTS_DE, notation: 'german' });
+    const r = renderSong(parse(example('grosser-gott.canti')), { flow: '', texts: TEXTS_DE, notation: 'german' });
     expect(r.steps).toEqual(['I', 'V1', 'V2', 'V1']);
     expect(r.html).toContain('Strophe 1');
     expect(r.html).toContain('Tonart F');
@@ -29,7 +29,7 @@ describe('renderSong', () => {
   });
 
   it('shows translations and filters instrument cues', () => {
-    const song = parse(example('grosser-gott.cantio'));
+    const song = parse(example('grosser-gott.canti'));
     const both = renderSong(song, { languages: ['', 'en'], instrument: 'bass' }).html;
     expect(both).toContain('<div class="ct-trans" lang="en">');
     expect(both).toContain('sceptre');
@@ -73,7 +73,7 @@ describe('profiles', () => {
 });
 
 describe('notes', () => {
-  const song = parse(example('grosser-gott.cantio'));
+  const song = parse(example('grosser-gott.canti'));
   const render = (notes: RenderNote[], flow: string | null = '') => renderSong(song, { flow, texts: TEXTS_DE, notes }).html;
 
   it('shows song notes under the title and section notes above the section', () => {
@@ -175,6 +175,7 @@ describe('lyrics only', () => {
     const lyrics = (line: string) => renderSong(parse(`{start_of_verse}\n${line}\n{end_of_verse}`), { mode: 'lyrics' }).html.match(/<div[^>]* class="ct-line">(.*?)<\/div>/)?.[1];
     expect(lyrics('Den [G]Kö - [A] [D]nig,    [C]Hal - le - [D]lu - ja')).toBe('Den König, Halleluja');
     expect(lyrics('[G]Kö-[A]nig   Herr - du')).toBe('König Herr - du');
+    expect(lyrics('captive [Em]Is [Bm/F#]- [F#m]ra - [Bm]el')).toBe('captive Israel');
     // Without chords too: only the words, one space apart.
     expect(lyrics('  Herr,    du bist gut  ')).toBe('Herr, du bist gut');
   });
@@ -275,6 +276,14 @@ describe('syllables written apart with a hyphen', () => {
     expect(h).toContain(`<span class="ct-c ct-join"><span class="ct-ch">D/F#</span><span class="ct-syl">be${dash()}</span></span><span class="ct-c"><span class="ct-ch">G</span>ten</span>`);
     // "an - be" belongs together too, so the line never breaks inside the word.
     expect(h).toContain(`<span class="ct-w">an${dash()}<span class="ct-c ct-join">`);
+  });
+
+  it('puts a chord written on the hyphen over a hyphen of its own, in one word', () => {
+    // `[Bm/F#]- ` is what chords above the words become when a chord stands over the hyphen.
+    const h = line('captive [Em]Is [Bm/F#]- [F#m]ra - [Bm]el');
+    expect(h).toContain(
+      `<span class="ct-w"><span class="ct-c"><span class="ct-ch">Em</span>Is</span><span class="ct-c ct-mid"><span class="ct-ch">Bm/F#</span><span class="ct-syl">${dash()}</span></span><span class="ct-c ct-join"><span class="ct-ch">F#m</span>`,
+    );
   });
 
   it('keeps a hyphen written without spaces tight', () => {

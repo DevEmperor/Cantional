@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.0 – 2026-12-07
+
+- **The format is now called Canti** (Italian for "songs"), instead of Cantio. New songs begin with `{canti: 1}`, and "Export as Canti" saves `.canti` files. Songs that still begin with `{cantio: 1}` are read as before and get `{canti: 1}` the first time someone who may change them opens them (shared like any other change, so it shows once in the version history). Files exported earlier as `.cantio` can still be imported. The format help, the description (`spec/canti.md`), the README and the guide use the new name; the guide pages are now "Das Canti-Format" and "The Canti format".
+- A chord standing on the hyphen between two syllables (`[Em]Is [Bm/F#]- [F#m]ra - [Bm]el`, which is what chords written above the words become when one stands over the hyphen) now joins the syllables too: "Lyrics only" reads "Israel", and with chords the chord stands over a hyphen of its own like one between the syllables, and the word no longer breaks there. The same for chords standing between a syllable and its hyphen.
+- For developers: the package is now `@cantional/canti` in `packages/canti`. The editor check (`app/scripts/checks/editor.mjs`) also checks the renaming of old songs, the "Lyrics only" check a chord on the hyphen.
+
 ## 0.25.1 – 2026-12-07
 
 - **Lyrics only shows the words as sung.** Syllables written apart with a hyphen for chords are whole words again, without the hyphen: `Den [G]Kö - [A] [D]nig` reads "Den König", `an - [D/F#]be - [G]ten` "anbeten", and `Hal - le - [D]lu - ja` "Halleluja" (the further syllables of a split word belong to it too). The room left in the text for wide chords is gone: one space between words, none at the start of a line. A dash with no chord next to it (`Herr - du`) stays, and so does one before a capital (`[G]Jesus-[A]Christus`). The same on paper when printing lyrics only.

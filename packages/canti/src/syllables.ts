@@ -86,31 +86,62 @@ export function joinHyphens(pieces: LyricPiece[], sung = false): LyricPiece[] {
   for (let i = 0; i < out.length; i++) {
     const p = out[i];
     if (!isSyllable(p)) continue;
-    let j = i + 1;
-    let hy: { text: string; spaced: boolean; w?: number } | null = null;
-    if (isSpace(out[j]) && out[j + 1]?.chord === undefined && DASH.test(out[j + 1]?.text ?? '') && isSpace(out[j + 2])) {
-      hy = { text: out[j + 1].text, spaced: true, w: out[j + 1].w };
-      j += 3;
-    } else if (p.chord !== undefined && /[^\s\-‐–][-‐–]$/.test(p.text)) {
-      hy = { text: p.text.slice(-1), spaced: false };
-    }
-    if (!hy) continue;
+    if (joinSpaced(out, i, sung)) continue;
+    // "[G]Kö-[A]nig": a hyphen right after a syllable that carries a chord.
+    if (p.chord === undefined || !/[^\s\-‐–][-‐–]$/.test(p.text)) continue;
+    const hy = { text: p.text.slice(-1), spaced: false };
     // Chords between the syllables, then the next syllable.
-    let k = j;
+    let k = i + 1;
     while (out[k] && out[k].chord !== undefined && isBlank(out[k].text)) k++;
     if (!isSyllable(out[k])) continue;
-    // A plain "Herr - du" without any chord stays as written.
-    if (p.chord === undefined && k === j && out[k].chord === undefined) continue;
     if (sung && newWord(p.text, out[k].text)) continue;
-    const syllable = hy.spaced ? p.text : p.text.slice(0, -1);
-    if (k > j) {
-      for (let m = j; m < k; m++) out[m] = { ...out[m], text: '', join: true, mid: { text: hy.text, w: m === j ? hy.w : undefined } };
+    const syllable = p.text.slice(0, -1);
+    if (k > i + 1) {
+      for (let m = i + 1; m < k; m++) out[m] = { ...out[m], text: '', join: true, mid: { text: hy.text } };
       out[i] = { ...p, text: syllable, join: true };
     } else out[i] = { ...p, text: syllable, join: true, hy };
-    if (hy.spaced) out.splice(i + 1, 3);
   }
   if (sung) joinChains(out);
   return out;
+}
+
+/**
+ * " - " between the syllable at `i` and the next one, with chords anywhere in the gap: after the hyphen
+ * (`Kö - [A] [D]nig`), before it, or on the hyphen itself (`[Em]Is [Bm/F#]- [F#m]ra`, which is what chords
+ * written above the words become when one stands over the hyphen). Joins them and says whether it did.
+ */
+function joinSpaced(out: LyricPiece[], i: number, sung: boolean): boolean {
+  const p = out[i];
+  let k = i + 1;
+  let dash = -1;
+  let before = false;
+  let after = false;
+  for (; k < out.length; k++) {
+    const t = out[k].text;
+    // A chord with no text of its own.
+    if (t === '') continue;
+    if (isBlank(t)) {
+      if (dash < 0) before = true;
+      else after = true;
+      continue;
+    }
+    if (dash < 0 && DASH.test(t)) {
+      dash = k;
+      continue;
+    }
+    break;
+  }
+  if (dash < 0 || !before || !after || !isSyllable(out[k])) return false;
+  const chords = out.slice(i + 1, k).filter((g) => g.chord !== undefined);
+  // A plain "Herr - du" without any chord stays as written.
+  if (p.chord === undefined && !chords.length && out[k].chord === undefined) return false;
+  if (sung && newWord(p.text, out[k].text)) return false;
+  const hy = { text: out[dash].text, spaced: true, w: out[dash].w };
+  // Each chord between the syllables stands over a hyphen of its own; without one the hyphen fills the gap.
+  const mids = chords.map((c, n) => ({ ...c, text: '', join: true, mid: { text: hy.text, w: n === 0 ? hy.w : undefined } }));
+  out[i] = mids.length ? { ...p, join: true } : { ...p, join: true, hy };
+  out.splice(i + 1, k - i - 1, ...mids);
+  return true;
 }
 
 /** "Hal - le - [D]lu - ja": a syllable written apart with a plain hyphen next to a joined word is part of it. */

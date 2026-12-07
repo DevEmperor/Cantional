@@ -1,6 +1,6 @@
 *English: [Editing songs](Editing-songs)*
 
-Lieder sind in Cantional einfacher Text im [Cantio-Format](Das-Cantio-Format), einer Erweiterung von
+Lieder sind in Cantional einfacher Text im [Canti-Format](Das-Canti-Format), einer Erweiterung von
 ChordPro. Du schreibst den Text mit den Akkorden in eckigen Klammern, und die Vorschau zeigt schon beim
 Tippen das fertige Liedblatt.
 
@@ -38,10 +38,10 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
   stattdessen [Tonart und Capo](Tonart-und-Capo).
 - **Format-Hilfe** öffnet die Kurzreferenz: jede Art von Zeile mit einem Beispiel und dem, was sie
   bewirkt, eingefärbt wie im Editor. **+** fügt das Beispiel an der Cursorposition ein; an die Stelle von
-  … kommt dein eigener Text. *Ausführlich in der Anleitung* öffnet [Das Cantio-Format](Das-Cantio-Format).
+  … kommt dein eigener Text. *Ausführlich in der Anleitung* öffnet [Das Canti-Format](Das-Canti-Format).
 
 <p align="center">
-  <img src="images/de/editor-reference.webp" width="760" alt="Das Fenster „Kurzreferenz Cantio-Format“ über dem Editor: Beispiele wie {tempo: 80} oder [C:2] [Am:2] [F:4] mit Erklärung und je einem Plus-Knopf">
+  <img src="images/de/editor-reference.webp" width="760" alt="Das Fenster „Kurzreferenz Canti-Format“ über dem Editor: Beispiele wie {tempo: 80} oder [C:2] [Am:2] [F:4] mit Erklärung und je einem Plus-Knopf">
 </p>
 
 Am Computer und auf Tablets, auch hochkant, stehen Text und Vorschau nebeneinander. Auf dem Handy

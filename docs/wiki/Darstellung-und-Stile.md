@@ -37,7 +37,7 @@ deine Geräte. Einstellungen für „dieses Gerät“ bleiben auf dem Gerät, au
 
 Viele Lieder sind einmal aufgeschrieben, werden aber in einem längeren Ablauf gespielt, zum Beispiel
 `Intro, Strophe 1, Refrain, Strophe 2, Refrain, Bridge, Refrain, Refrain`. Im Lied ist das die Zeile
-`{flow: …}` (siehe [Das Cantio-Format](Das-Cantio-Format#ablauf)). Unter **Ablauf** wählst du:
+`{flow: …}` (siehe [Das Canti-Format](Das-Canti-Format#ablauf)). Unter **Ablauf** wählst du:
 
 - **Standard**: den üblichen Ablauf des Liedes, angezeigt mit seinen Teilen, zum Beispiel
   *Standard: I V1 V2 V1*,
@@ -53,7 +53,7 @@ noch einmal ausgeschrieben, damit du nie zurückspringen musst.
 
 ### Sprache
 
-Enthält ein Lied eine Übersetzung (siehe [Das Cantio-Format](Das-Cantio-Format#übersetzungen)), wähle
+Enthält ein Lied eine Übersetzung (siehe [Das Canti-Format](Das-Canti-Format#übersetzungen)), wähle
 **Original**, die andere Sprache (zum Beispiel **EN**) oder **Original und EN**. Dann steht die Übersetzung
 unter jedem Teil des Originals, in ihrem eigenen Stil (kleiner und kursiv, wenn dein Stil nichts anderes
 festlegt).

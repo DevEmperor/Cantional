@@ -8,7 +8,7 @@ Beispiel **76**. Auf dem Handy steckt es im Menü **⋯ Mehr**.
 ## Tempo
 
 Das Metronom startet mit Tempo und Taktart des Liedes (die Zeilen `{tempo: …}` und `{time: …}`, siehe
-[Das Cantio-Format](Das-Cantio-Format)). So änderst du das Tempo:
+[Das Canti-Format](Das-Canti-Format)). So änderst du das Tempo:
 
 - **−** und **+** (Langsamer, Schneller) verschieben es um einen Schlag pro Minute,
 - der Schieberegler reicht von 30 bis 240,

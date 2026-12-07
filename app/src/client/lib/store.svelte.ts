@@ -1,4 +1,4 @@
-import { parse, searchText, songInfo } from '@cantional/cantio';
+import { parse, searchText, songInfo } from '@cantional/canti';
 import {
   canWrite,
   type Author,

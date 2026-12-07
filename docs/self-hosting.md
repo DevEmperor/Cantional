@@ -83,7 +83,7 @@ Versions follow [semantic versioning](https://semver.org); all packages share on
 
 ## The user guide
 
-The guide is the repository's [GitHub wiki](https://github.com/DevEmperor/Cantional/wiki), one page per topic in English and German. The app links to it (Settings → Help, the sidebar, the start page for new users, the editor's Cantio reference; page names in `app/src/client/lib/help.ts`).
+The guide is the repository's [GitHub wiki](https://github.com/DevEmperor/Cantional/wiki), one page per topic in English and German. The app links to it (Settings → Help, the sidebar, the start page for new users, the editor's Canti reference; page names in `app/src/client/lib/help.ts`).
 
 - The pages are written in `docs/wiki/` (English: `Home.md`, `Songs.md` …; German: `Anleitung.md`, `Lieder.md` …; both in `_Sidebar.md`). Every change that users can see updates the matching pages in both languages in the same commit.
 - The pictures in `docs/wiki/images/<locale>/` are taken by `node app/scripts/wiki-shots.mjs [name …]` against the local development server, signed in as the first test account. It adds the public-domain songs from `app/scripts/wiki-seed.json` to the test team first. Retake every picture a change shows up on, in both languages.
@@ -92,9 +92,9 @@ The guide is the repository's [GitHub wiki](https://github.com/DevEmperor/Cantio
 ## Repository layout
 
 ```
-spec/              Cantio format description and example songs (CC BY 4.0)
+spec/              Canti format description and example songs (CC BY 4.0)
 packages/
-  cantio/          parser, serializer, transposer, importers (MIT)
+  canti/           parser, serializer, transposer, importers (MIT)
   render/          HTML rendering, notes and style profiles (MIT)
   sync/            sync protocol, three-way merge, change summaries (MIT)
 app/               web app and Cloudflare Worker (AGPL-3.0)

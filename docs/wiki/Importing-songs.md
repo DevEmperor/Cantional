@@ -17,7 +17,7 @@ many songs at once. Cantional understands:
 | --- | --- |
 | `.cho` `.chordpro` `.chopro` `.crd` `.pro` | ChordPro: CCLI SongSelect, SongbookPro, OnSong, other chord apps |
 | `.txt` | Text with the chords on their own line above the lyrics, or ChordPro saved as text |
-| `.cantio` | Songs exported from Cantional |
+| `.canti` `.cantio` | Songs exported from Cantional (`.cantio`: from before the format was renamed) |
 | `.onsong` | OnSong files |
 | `.zip` | An archive with any of the above, for example a whole songbook |
 

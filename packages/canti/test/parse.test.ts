@@ -75,8 +75,8 @@ describe('parser', () => {
   });
 
   it('keeps explicit ids, attributes and translations', () => {
-    const song = parse(read('grosser-gott.cantio'));
-    expect(song.dialect).toBe('cantio');
+    const song = parse(read('grosser-gott.canti'));
+    expect(song.dialect).toBe('canti');
     const ids = song.sections.map((s) => `${s.id}${s.lang ? '-' + s.lang : ''}`);
     expect(ids).toEqual(['I', 'V1', 'V1-en', 'V2']);
     expect(song.sections[1].attrs).toEqual({ id: 'V1', energy: '2' });
@@ -208,8 +208,8 @@ describe('serializer', () => {
   });
 
   it('writes plain ChordPro without extensions', () => {
-    const cp = toChordPro(read('grosser-gott.cantio'));
-    expect(cp).not.toContain('{cantio');
+    const cp = toChordPro(read('grosser-gott.canti'));
+    expect(cp).not.toContain('{canti');
     expect(cp).not.toContain('[F:4]');
     expect(cp).toContain('{x_flow: I V1 V2 V1}');
     expect(cp).toContain('{start_of_verse: Intro}');

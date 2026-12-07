@@ -1,7 +1,7 @@
 <script lang="ts">
-  // Quick reference of the Cantio format for the editor: one example per line, coloured like the editor,
+  // Quick reference of the Canti format for the editor: one example per line, coloured like the editor,
   // with a button that inserts it at the cursor.
-  import { CANTIO_REFERENCE, highlight } from '../lib/cantioReference.ts';
+  import { CANTI_REFERENCE, highlight } from '../lib/cantiReference.ts';
   import { helpUrl } from '../lib/help.ts';
   import { i18n, t } from '../lib/i18n.svelte.ts';
   import { IconExternal, IconPlus } from '../lib/icons.ts';
@@ -21,7 +21,7 @@
 
 <Sheet bind:open title={t('editor.helpTitle')} wide>
   <p class="hint intro">{oninsert ? t('ref.intro') : t('ref.introRead')}</p>
-  {#each CANTIO_REFERENCE as group}
+  {#each CANTI_REFERENCE as group}
     <section class="group">
       <h2>{group[lang]}</h2>
       <ul>
@@ -38,7 +38,7 @@
     </section>
   {/each}
   {#snippet footer()}
-    <a class="btn quiet" href={helpUrl('cantio')} target="_blank" rel="noopener">{t('help.cantio')}<IconExternal size={14} /></a>
+    <a class="btn quiet" href={helpUrl('canti')} target="_blank" rel="noopener">{t('help.canti')}<IconExternal size={14} /></a>
     <span class="grow"></span>
     <button class="btn" onclick={() => (open = false)}>{t('common.close')}</button>
   {/snippet}

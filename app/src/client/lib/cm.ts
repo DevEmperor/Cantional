@@ -1,4 +1,4 @@
-// CodeMirror setup for Cantio text. Only loaded by the editor.
+// CodeMirror setup for Canti text. Only loaded by the editor.
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { EditorState, Prec, RangeSetBuilder, type Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, drawSelection, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';

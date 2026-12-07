@@ -1,8 +1,8 @@
-*English: [The Cantio format](Cantio-format)*
+*English: [The Canti format](Canti-format)*
 
-Jedes Lied in Cantional ist ein kurzer Text in **Cantio**, einer offenen Erweiterung von
+Jedes Lied in Cantional ist ein kurzer Text in **Canti**, einer offenen Erweiterung von
 [ChordPro](https://www.chordpro.org). Jede ChordPro-Datei – auch der Download aus CCLI SongSelect – ist
-schon gültiges Cantio. Cantio ergänzt, was Bands brauchen: Kennungen für Abschnitte, einen Ablauf,
+schon gültiges Canti. Canti ergänzt, was Bands brauchen: Kennungen für Abschnitte, einen Ablauf,
 Schläge, Übersetzungen, Dynamik und Hinweise für einzelne Instrumente. Du schreibst es im
 [Editor](Lieder-bearbeiten); diese Seite erklärt jeden Teil mit Beispielen.
 
@@ -187,4 +187,6 @@ Exportierst du ein Lied **als ChordPro** (siehe [Drucken und exportieren](Drucke
 schreibt Cantional reines ChordPro, das andere Programme lesen können.
 
 Die vollständige technische Beschreibung steht in
-[spec/cantio.md](https://github.com/DevEmperor/Cantional/blob/main/spec/cantio.md) (CC BY 4.0).
+[spec/canti.md](https://github.com/DevEmperor/Cantional/blob/main/spec/canti.md) (CC BY 4.0). Bis
+Cantional 0.25 hieß das Format Cantio; ältere Lieder mit `{cantio: 1}` in der ersten Zeile bekommen beim
+ersten Öffnen von selbst `{canti: 1}`.

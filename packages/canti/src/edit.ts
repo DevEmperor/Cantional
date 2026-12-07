@@ -1,10 +1,18 @@
-import { parseDirective } from './parse.ts';
+import { isFormatMarker, parseDirective } from './parse.ts';
 
 /**
- * Sets a metadata directive (e.g. `title`) in Cantio or ChordPro source text and keeps
+ * Songs written before the format was renamed begin with `{cantio: 1}`: the same marker under the new
+ * name, `{canti: 1}`, and everything else as written. The text stays the same when there is nothing to rename.
+ */
+export function renameFormatMarker(text: string): string {
+  return text.replace(/^([ \t]*)\{([ \t]*)cantio([ \t]*[:}])/m, '$1{$2canti$3');
+}
+
+/**
+ * Sets a metadata directive (e.g. `title`) in Canti or ChordPro source text and keeps
  * everything else exactly as written. The first directive with that name (or an alias
  * such as `{t: …}`) and no selector is replaced; without one, the directive is inserted
- * after a leading `{cantio: …}` marker, or at the very top.
+ * after a leading `{canti: …}` marker, or at the very top.
  */
 export function setMetaInText(text: string, name: string, value: string): string {
   // Braces would end the directive early.
@@ -21,7 +29,7 @@ export function setMetaInText(text: string, name: string, value: string): string
     }
   }
   let at = 0;
-  while (at < lines.length && parseDirective(lines[at].trim())?.name === 'cantio') at++;
+  while (at < lines.length && isFormatMarker(parseDirective(lines[at].trim())?.name ?? '')) at++;
   lines.splice(at, 0, `{${name}: ${clean}}`);
   return lines.join('\n');
 }

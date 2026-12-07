@@ -92,15 +92,15 @@ schaltest du im Druckfenster **Notizen mitdrucken** aus. Mehr dazu unter
 
 - **⋯ Mehr** und **Als ChordPro exportieren** speichert eine `.cho`-Datei in reinem ChordPro, die andere
   Akkord-Apps wie OnSong, SongbookPro oder ChordPro selbst lesen können.
-- **⋯ Mehr** und **Als Cantio exportieren** speichert das Lied genau so, wie es in Cantional gespeichert
-  ist, mit Abschnittskennungen, Abläufen, Übersetzungen und Hinweisen (siehe
-  [Das Cantio-Format](Das-Cantio-Format)). Andere Cantional-Nutzer können die Datei importieren.
+- **⋯ Mehr** und **Als Canti exportieren** speichert eine `.canti`-Datei, das Lied genau so, wie es in
+  Cantional gespeichert ist, mit Abschnittskennungen, Abläufen, Übersetzungen und Hinweisen (siehe
+  [Das Canti-Format](Das-Canti-Format)). Andere Cantional-Nutzer können die Datei importieren.
 
 ## Eine Kopie einer ganzen Bibliothek
 
 Unter **Einstellungen**, **Daten** steht bei **Sicherungskopie** ein Knopf zum Herunterladen pro
 Bibliothek (**„Persönlich“ herunterladen** und je einer pro Team). Jeder lädt eine vollständige Kopie
-dieser Bibliothek als JSON-Datei herunter: alle Lieder im Cantio-Format, alle Sets und deine persönlichen
+dieser Bibliothek als JSON-Datei herunter: alle Lieder im Canti-Format, alle Sets und deine persönlichen
 Einstellungen und Stile. Heb sie als Sicherung auf, oder lade sie herunter, bevor du ein Team löschst.
 
 ## Einen Stil weitergeben

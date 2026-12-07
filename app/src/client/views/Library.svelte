@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { foldText } from '@cantional/cantio';
+  import { foldText } from '@cantional/canti';
   import type { SongData } from '@cantional/sync';
   import { t, tn } from '../lib/i18n.svelte.ts';
   import { IconBack, IconCheck, IconDisplay, IconPlus, IconRestore, IconSearch, IconTrash, IconUpload } from '../lib/icons.ts';

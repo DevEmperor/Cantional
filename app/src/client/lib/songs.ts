@@ -1,4 +1,4 @@
-import { importText, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/cantio';
+import { importText, renameFormatMarker, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/canti';
 import { TEXTS_DE, TEXTS_EN, shortLabel } from '@cantional/render';
 import type { SetData, SongData } from '@cantional/sync';
 import { i18n } from './i18n.svelte.ts';
@@ -7,6 +7,17 @@ import { downloadFile, fileSafe, uid } from './util.ts';
 
 export function renderTexts() {
   return i18n.locale === 'de' ? TEXTS_DE : TEXTS_EN;
+}
+
+/**
+ * Songs written before the format was renamed begin with `{cantio: 1}`: the first time one is opened by
+ * someone who may change it, the marker becomes `{canti: 1}`, shared like any other change.
+ */
+export function renameOldMarker(room: string, id: string) {
+  const e = store.get<SongData>(room, 'song', id);
+  if (!e?.data || e.deleted || !store.canWrite(room, 'song')) return;
+  const text = renameFormatMarker(e.data.text);
+  if (text !== e.data.text) store.put<SongData>(room, 'song', id, { ...e.data, text });
 }
 
 /** A song order with the short names the song map shows ("I S1 S2 S1" in German), not the source ids. */
@@ -64,7 +75,8 @@ export interface ImportItem {
   include: boolean;
 }
 
-const TEXT_EXT = /\.(cho|chordpro|chopro|crd|pro|txt|cantio|onsong|chord)$/i;
+// .cantio: files exported before the format was renamed to Canti.
+const TEXT_EXT = /\.(cho|chordpro|chopro|crd|pro|txt|canti|cantio|onsong|chord)$/i;
 
 async function decode(buf: Uint8Array): Promise<string> {
   let text = new TextDecoder('utf-8').decode(buf);
@@ -103,7 +115,7 @@ export function analyzeImport(name: string, text: string, room: string): ImportI
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
   const duplicate = songs.find((s) => (ccli && s.meta?.ccli === ccli) || (s.meta?.title && norm(s.meta.title) === norm(title)));
   let finalText = result.text;
-  if (!info.meta.some((m) => m.name === 'title')) finalText = finalText.replace('{cantio: 1}\n', `{cantio: 1}\n{title: ${title}}\n`);
+  if (!info.meta.some((m) => m.name === 'title')) finalText = finalText.replace('{canti: 1}\n', `{canti: 1}\n{title: ${title}}\n`);
   return { file: name, original: text, result: { ...result, text: finalText }, title, duplicate, include: !duplicate };
 }
 
@@ -125,8 +137,8 @@ export function commitImport(room: string, items: ImportItem[]): string[] {
 
 // ---------- Export (printing: lib/print.ts) ----------
 
-export function exportSong(meta: SongMeta | undefined, text: string, format: 'cantio' | 'chordpro') {
+export function exportSong(meta: SongMeta | undefined, text: string, format: 'canti' | 'chordpro') {
   const name = fileSafe(meta?.title ?? 'song');
   if (format === 'chordpro') downloadFile(`${name}.cho`, toChordPro(text));
-  else downloadFile(`${name}.cantio`, text);
+  else downloadFile(`${name}.canti`, renameFormatMarker(text));
 }
