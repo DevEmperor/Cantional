@@ -40,6 +40,21 @@ describe('renderSong', () => {
     expect(en).not.toContain('Stärke');
   });
 
+  it('shows a cue for several instruments to each of them', () => {
+    const song = parse('{title: T}\n{cue-drums+bass: Einstieg}\n{cue-guitar+keys+vocals: leise}\n{cue-band: alle raus}\n{cue-piano: allein}\nLa');
+    const de = renderSong(song, { texts: TEXTS_DE }).html;
+    expect(de).toContain('<span class="ct-cue-inst">Schlagzeug und Bass</span> Einstieg');
+    expect(de).toContain('<span class="ct-cue-inst">Gitarre, Keys und Gesang</span> leise');
+    expect(renderSong(song).html).toContain('<span class="ct-cue-inst">Drums and Bass</span> Einstieg');
+    const bass = renderSong(song, { instrument: 'bass' }).html;
+    expect(bass).toContain('Einstieg');
+    expect(bass).not.toContain('leise');
+    expect(bass).toContain('alle raus');
+    expect(renderSong(song, { instrument: 'keys' }).html).toContain('allein');
+    expect(renderSong(song, { instrument: 'guitar' }).html).not.toContain('Einstieg');
+    expect(renderSong(song, { instrument: 'none' }).html).not.toContain('ct-cue');
+  });
+
   it('transposes with capo and shows the shape key', () => {
     const r = renderSong(parse('{title: T}\n{key: Bb}\n[Bb]a [F]b'), { capo: 3 });
     expect(r.html).toContain('Capo 3 (shapes G)');
@@ -206,12 +221,33 @@ describe('chord lengths', () => {
     expect(h).toContain('class="ct-beats ct-beats-n" title="16 beats" aria-label="16 beats">16</span>');
     expect(h).toContain('>1.5</span>');
     // Chords over no syllable are marked, so they are spaced like a chord line; a chord over a word is not.
+    // A chord with beats keeps a beat's room before the next chord.
     const bare = renderSong(parse('{title: T}\n[G:4] [C2:4] For - [D]ever')).html;
-    expect(bare).toContain('<span class="ct-c ct-bare"><span class="ct-ch">G');
-    expect(bare).toContain('<span class="ct-c ct-bare"><span class="ct-ch">C2');
+    expect(bare).toContain('<span class="ct-c ct-bare ct-beat"><span class="ct-ch">G');
+    expect(bare).toContain('<span class="ct-c ct-bare ct-beat"><span class="ct-ch">C2');
     expect(bare).toContain('<span class="ct-c"><span class="ct-ch">D</span>ever');
+    expect(renderSong(parse('{title: T}\n[G:2]Herr [D]du')).html).toContain('<span class="ct-c ct-beat"><span class="ct-ch">G');
     // Above the lyrics as well.
     expect(h).toContain(`<span class="ct-ch">F<span class="ct-beats" title="4 beats" aria-label="4 beats">${dot.repeat(3)}</span></span>Herr`);
+  });
+
+  it('groups the dots like the beats of the time signature', () => {
+    const dot = '<span class="ct-dot">•</span>';
+    const gap = '<span class="ct-dot ct-dot-bar">•</span>';
+    const dots = (time: string, chord: string) => {
+      const h = renderSong(parse(`{title: T}\n{time: ${time}}\n${chord}`)).html;
+      return /class="ct-beats"[^>]*>((?:<span class="ct-dot[^"]*">•<\/span>)*)/.exec(h)?.[1];
+    };
+    // 6/8: three and three, the chord counting as the first of its group (Em ••  •••).
+    expect(dots('6/8', '[|] [Em:6] [|]')).toBe(dot.repeat(2) + gap + dot.repeat(2));
+    expect(dots('3/4', '[G:6]')).toBe(dot.repeat(2) + gap + dot.repeat(2));
+    expect(dots('7/8:2+2+3', '[C:7]')).toBe(dot + gap + dot + gap + dot.repeat(2));
+    expect(dots('4/4', '[G:8]')).toBe(dot.repeat(3) + gap + dot.repeat(3));
+    // A whole bar of 12/8 still as dots, two bars of 6/8 as a number.
+    expect(dots('12/8', '[D:12]')).toBe((dot.repeat(2) + gap).repeat(3) + dot.repeat(2));
+    expect(renderSong(parse('{title: T}\n{time: 6/8}\n[D:12]')).html).toContain('ct-beats-n');
+    // Over the words as well.
+    expect(dots('6/8', '[Em:6]Stille')).toBe(dot.repeat(2) + gap + dot.repeat(2));
   });
 });
 
@@ -241,7 +277,7 @@ describe('syllables written apart with a hyphen', () => {
     const h = line('[A/E]Preis [E7] und [A]Ruhm');
     expect(h).toContain('<span class="ct-c ct-bare ct-gap"><span class="ct-ch">E7</span> </span>und');
     const intro = line('[G:4] [C2:4] For [D]ever');
-    expect(intro).toContain('<span class="ct-c ct-bare"><span class="ct-ch">G');
+    expect(intro).toContain('<span class="ct-c ct-bare ct-beat"><span class="ct-ch">G');
     expect(intro).not.toContain('ct-gap');
   });
 

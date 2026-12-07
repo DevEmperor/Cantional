@@ -14,6 +14,8 @@ export interface RenderTexts {
   /** How strong a section is played (energy=1…5), "{n}" is the level. */
   energy?: string;
   instruments: Record<string, string>;
+  /** Joins the last two instruments of a cue for several ("Drums and Bass"). */
+  and?: string;
 }
 
 const TYPES_EN: Record<SectionType, string> = {
@@ -59,6 +61,7 @@ export const TEXTS_EN: RenderTexts = {
     band: 'Band',
     tech: 'Tech',
   },
+  and: 'and',
 };
 
 export const TEXTS_DE: RenderTexts = {
@@ -93,6 +96,7 @@ export const TEXTS_DE: RenderTexts = {
     band: 'Band',
     tech: 'Technik',
   },
+  and: 'und',
 };
 
 /**

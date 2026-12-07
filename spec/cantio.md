@@ -24,7 +24,7 @@ The reference implementation is [`packages/cantio`](../packages/cantio) (TypeScr
 
 A directive is a line `{name}` or `{name: value}`. ChordPro also allows `{name value}`.
 
-**Selectors.** A directive may end in `-selector`: `{comment-guitar: …}`. A selector of two or three lowercase letters (optionally with a region, `pt-br`) that is not an instrument name is a **language**; anything else is an instrument or user, as in ChordPro.
+**Selectors.** A directive may end in `-selector`: `{comment-guitar: …}`. A selector of two or three lowercase letters (optionally with a region, `pt-br`) that is not an instrument name is a **language**; anything else is an instrument or user, as in ChordPro. Several instruments are joined with `+` (Cantio): `{cue-drums+bass: …}` applies to each of them.
 
 **Attributes.** Section starts may carry `key="value"` attributes: `{start_of_verse id=V1 label="Strophe 1" energy=2}`. Values without spaces need no quotes. `{start_of_verse: Label}` (ChordPro) is the same as `label="Label"`.
 
@@ -92,7 +92,7 @@ A label is shown as written. A label that only names type and number (`Verse 2`,
 
 ## 6. Lyrics and chords
 
-- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio); the chord counts as the first beat, so readers may show `[G:4]` as G followed by three dots.
+- `[G]` puts a chord before the following text. `[G:4]` adds the number of beats (Cantio); the chord counts as the first beat, so readers may show `[G:4]` as G followed by three dots. Beats are counted in the unit of `{time}` (eighths in 6/8). Readers should group the dots like the beats of the time signature, starting with the chord: `[Em:6]` in 6/8 as Em • •  • • •, `[C:7]` in `7/8:2+2+3` as C •  • •  • • •, `[G:8]` in 4/4 as G • • •  • • • •.
 - A hyphen between syllables, written ` - ` (or `-` right after a syllable that carries a chord), splits a word to place chords on its syllables: `Den [G]Kö - [A] [D]nig`. Readers should keep the syllables together as one word, set the hyphen in the middle of the gap to the next syllable when a chord is wider than its syllable, and give each chord standing between the syllables (`[A]` above) a hyphen of its own. A dash with no chord around it (`Herr - du`) is ordinary text. A chord with no syllable of its own between two words (`Preis [E7] und`) is best centred in the gap between them.
 - `[*Coda]` is an annotation: shown in the chord row, never transposed.
 - `[N.C.]`, `[x]`, `[|]`, `[%]` are markers and are not transposed.
@@ -133,6 +133,7 @@ ChordPro readers ignore sections whose selector does not apply, so translations 
 | Directive | Meaning |
 |---|---|
 | `{cue-drums: only hi-hat}` | cue for one instrument (`drums`, `bass`, `guitar`, `keys`, `vocals`, `tech` …); without selector for everybody |
+| `{cue-drums+bass: come in}` | cue for several instruments; shown to each of them. `band` means everybody; `keyboard` and `piano` belong to `keys` |
 | `{voice: women}` | who sings the following lines; `{voice}` ends it |
 | `{dynamics: mf only piano}` | dynamics from here on (short `{dyn: …}`), see below |
 | `{slide_break}` | slide change for projection |

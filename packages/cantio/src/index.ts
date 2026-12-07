@@ -10,3 +10,4 @@ export * from './info.ts';
 export * from './plaintext.ts';
 export * from './convert.ts';
 export * from './edit.ts';
+export * from './meter.ts';

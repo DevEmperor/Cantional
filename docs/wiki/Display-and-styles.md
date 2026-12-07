@@ -60,7 +60,8 @@ says otherwise).
 
 Songs can contain cues for single instruments, for example *Drums: cymbals only* or *Keys: alone in
 verse 1*. Choose your instrument (**Drums**, **Bass**, **Guitar**, **Keys**, **Vocals**, **Tech**) to see
-only your cues, **Show all** to see every cue, or **Show none**.
+only your cues, **Show all** to see every cue, or **Show none**. A cue for several instruments, such as
+*Drums and Bass: come in*, is shown to each of them, and a cue for everybody always.
 
 ### Other directions
 

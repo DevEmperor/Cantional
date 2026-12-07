@@ -72,7 +72,7 @@ The details appear under the title. Title, writers, CCLI number, tags and the ly
 | `A - [D]men` `Glo - [A] [D]ri - [G]a` | Syllables split with a hyphen stay one word and don't break across lines. When a chord is wider than its syllable, the hyphen stands in the middle of the gap to the next syllable; a chord between the syllables (the A here) stands over a hyphen of its own. `Glo-[G]ry` without spaces works the same |
 | `and [A/E]praise [E7] and [A]glory` | A chord with no syllable of its own between two words stands in the middle of the gap |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Chords with quality and bass note, as in ChordPro |
-| `[G:4]` | The chord lasts four beats. The chord itself is the first beat and every further beat is a dot after it, spaced like a chord of its own (G • • •; `[G:2]` is G •), so the band can count along; after the first bar of four a new group starts. Long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
+| `[G:4]` | The chord lasts four beats. The chord itself is the first beat and every further beat is a dot after it, spaced like a chord of its own (G • • •; `[G:2]` is G •), so the band can count along. The dots are grouped like the beats of the [time signature](#song-details), the chord being the first beat: in 4/4 a new group starts after four beats (`[G:8]` is G • • •  • • • •), in 6/8 after every three (`[Em:6]` is Em • •  • • •), in `7/8:2+2+3` after two, two and three. Beats are counted in the unit of the time signature, in 6/8 in eighths. Long or uneven lengths such as `[G:16]` or `[G:1.5]` appear as a small number |
 | `[(G)]` | Optional chord, shown in brackets |
 | `[*Coda]` | A note in the chord row; never transposed |
 | `[N.C.]` `[%]` `[\|]` `[x]` | Markers for no chord, repeat, bar line and the like; never transposed |
@@ -147,11 +147,13 @@ translations.
 | You write | It means |
 | --- | --- |
 | `{cue-drums: only hi-hat}` | A cue for one instrument: `drums`, `bass`, `guitar`, `keys`, `vocals`, `tech` |
+| `{cue-drums+bass: come in}` | A cue for several instruments, joined with `+`. It reads "Drums and Bass come in", and each of them sees it |
 | `{cue: everyone out}` | A cue for everybody |
 | `{voice: women}` … `{voice}` | Who sings the following lines, until `{voice}` |
 | `{dynamics: mf < ff band builds up}` | How loud to play from here on, getting louder or softer, with a note; see [Dynamics](#dynamics) |
 
-Musicians choose under **Display → Instrument cues** whose cues they see. How strong a whole section is
+Musicians choose under **Display → Instrument cues** whose cues they see; cues for `band`
+(`{cue-band: …}`) are for everybody, and `piano` and `keyboard` belong to the keys. How strong a whole section is
 played is set with `energy=` at its start (see [Sections](#sections)).
 
 ### Dynamics

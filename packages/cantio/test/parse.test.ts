@@ -88,6 +88,13 @@ describe('parser', () => {
     expect(song.diagnostics.filter((d) => d.severity !== 'info')).toEqual([]);
   });
 
+  it('reads a cue for several instruments joined by +', () => {
+    const song = parse('{title: T}\n{cue-drums+bass: Einstieg}\nLa');
+    const cue = song.sections[0].lines.find((l) => l.kind === 'cue');
+    expect(cue).toMatchObject({ kind: 'cue', selector: 'drums+bass', text: 'Einstieg' });
+    expect(serialize(song)).toContain('{cue-drums+bass: Einstieg}');
+  });
+
   it('reads the SongSelect dialect', () => {
     const song = parse(read('amazing-grace.songselect.cho'));
     expect(song.dialect).toBe('songselect');

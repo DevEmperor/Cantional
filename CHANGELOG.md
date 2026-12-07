@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.0 – 2026-12-07
+
+- **Cues for several instruments at once:** `{cue-drums+bass: Einstieg}` reads "Drums and Bass Einstieg" (three or more: "Guitar, Keys and Vocals"). Under Display, Instrument cues, each of the named instruments sees it. A cue for `band` is now shown to everybody, also to those who chose their own instrument, and cues for `piano` or `keyboard` to the keys.
+- Beat dots look the same everywhere: over a word they now stand as far apart as in a chord line (they used to be squeezed together there), and a chord with dots keeps a beat's room before the next chord.
+- The dots are grouped like the beats of the song's time signature. In 6/8 `[Em:6]` is Em • •  • • • (three and three, the chord counting as the first) instead of four and two; in 3/4 the groups are threes, in `7/8:2+2+3` two, two and three, in 4/4 fours as before. A whole bar of 12/8 is shown as dots too.
+- Described in the format help, the Cantio description, the guide and the README.
+- For developers: a browser check for beat dots and cues (`app/scripts/checks/cues.mjs`). Reading time signatures moved from the metronome into the Cantio package, so the metronome and the chart group the beats the same way.
+
 ## 0.24.1 – 2026-12-07
 
 - Syllables written apart with a hyphen (`Den [G]Kö - [A] [D]nig`, `an - [D/F#]be - [G]ten`, `[G]Kö-[A]nig`) are set like in a songbook. The hyphen stands in the middle of the gap to the next syllable, also when the chord above is wider than its syllable (it used to stick to the syllable, with an empty gap behind it). A chord between the syllables stands centred over a hyphen of its own. The syllables stay one word, so a line no longer breaks inside it. Notes on the chart stay at their words.

@@ -148,7 +148,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{meta: author …}` `{meta: scripture Ps 96,1-3}` `{meta: language de}` | Further details |
 | `[G]Amazing [C]grace` | A chord before the word it belongs to |
 | `Glo - [A] [D]ri - [G]a` | Syllables split with a hyphen stay one word; the hyphen stands in the middle of the gap, a chord between the syllables gets one of its own |
-| `[G:4]` | The chord lasts four beats; the chart shows the chord plus one dot per further beat (G • • •), each spaced like a chord, to count along |
+| `[G:4]` | The chord lasts four beats; the chart shows the chord plus one dot per further beat (G • • •), each spaced like a chord, to count along, grouped like the time signature (in 6/8: Em • •  • • •) |
 | `[(G)]` | Optional chord |
 | `[*Coda]` | Note in the chord row; never transposed |
 | `[N.C.]` `[%]` `[\|]` | No chord, repeat, bar line |
@@ -158,6 +158,7 @@ Songs in Cantional are plain text in **Cantio**, an open extension of [ChordPro]
 | `{flow-short: V1 C B C}` | A named alternative order |
 | `{start_of_verse-en id=V1}` | English translation of verse 1 |
 | `{cue-drums: only hi-hat}` | A cue for one instrument (`drums`, `bass`, `guitar`, `keys`, `vocals`, `tech`) |
+| `{cue-drums+bass: come in}` | A cue for several instruments, shown to each of them |
 | `{voice: women}` | Who sings the next lines |
 | `{dynamics: p < ff band builds up}` | Dynamics from `ppp` to `fff`, louder (`<`) or softer (`>`), with a note; drawn with small volume bars or a hairpin |
 | `energy=1` … `energy=5` | How strong a section is played (section attribute); five small bars after the section name |

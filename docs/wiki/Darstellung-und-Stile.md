@@ -63,7 +63,8 @@ festlegt).
 Lieder können Hinweise für einzelne Instrumente enthalten, zum Beispiel *Schlagzeug: nur Becken* oder
 *Keys: in Strophe 1 allein*. Wähle dein Instrument (**Schlagzeug**, **Bass**, **Gitarre**, **Keys**,
 **Gesang**, **Technik**), um nur deine Hinweise zu sehen, **Alle zeigen**, um jeden Hinweis zu sehen, oder
-**Keine zeigen**.
+**Keine zeigen**. Ein Hinweis für mehrere Instrumente, etwa *Schlagzeug und Bass: Einstieg*, erscheint bei
+jedem davon, ein Hinweis für alle immer.
 
 ### Weitere Hinweise
 

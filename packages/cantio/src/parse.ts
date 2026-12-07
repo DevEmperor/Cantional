@@ -163,7 +163,8 @@ interface RawDirective {
   value?: string;
 }
 
-const DIRECTIVE_RE = /^\{\s*([A-Za-z_][\w!-]*)\s*(?::\s*([\s\S]*?)|\s+([\s\S]*?))?\s*\}$/;
+// A selector may name several instruments joined by "+": {cue-drums+bass: …}.
+const DIRECTIVE_RE = /^\{\s*([A-Za-z_][\w!+-]*)\s*(?::\s*([\s\S]*?)|\s+([\s\S]*?))?\s*\}$/;
 
 export function parseDirective(trimmed: string): RawDirective | null {
   const m = DIRECTIVE_RE.exec(trimmed);

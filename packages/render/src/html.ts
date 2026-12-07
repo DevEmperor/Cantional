@@ -3,6 +3,7 @@ import {
   getFlow,
   makeDisplay,
   metaValue,
+  parseMeter,
   songInfo,
   translationsOf,
   type Display,
@@ -46,6 +47,8 @@ export interface RenderOptions extends Omit<DisplayOptions, 'songKey'> {
   notes?: RenderNote[];
   /** Mark every word and chord with `data-a` so annotations can stick to it. */
   anchors?: boolean;
+  /** How the beat dots of a chord are grouped ([3, 3] in 6/8); by default from the song's {time}. */
+  beatGroups?: number[];
 }
 
 export interface RenderNote {
@@ -169,17 +172,25 @@ function joinHyphens(pieces: Piece[]): Piece[] {
 
 /**
  * How long a chord lasts (`[G:4]`), so it can be counted: the chord itself is the first beat and every
- * further beat is a dot (`[C:2]` → C •, `[C:4]` → C •••); after the first bar of four a new group starts.
+ * further beat is a dot (`[C:2]` → C •, `[C:4]` → C •••). The dots are grouped like the beats of the
+ * song's time signature (`groups`, from {time}): in 4/4 a new group starts after a bar of four, in 6/8
+ * after every three (`[Em:6]` → Em ••  •••), in 7/8:2+2+3 after two, two and three.
  * A number for long or uneven lengths; nothing for one beat or when the song does not say.
  */
-export function beatsHtml(n: number | undefined, texts?: Pick<RenderTexts, 'beats'>): string {
+export function beatsHtml(n: number | undefined, texts?: Pick<RenderTexts, 'beats'>, groups: number[] = [4]): string {
   if (n === undefined || !(n > 0)) return '';
   const label = esc((texts?.beats ?? '{n} beats').replace('{n}', String(n)));
-  if (Number.isInteger(n) && n <= 8) {
+  const parts = groups.filter((g) => Number.isInteger(g) && g > 0);
+  if (!parts.length) parts.push(4);
+  const bar = parts.reduce((s, g) => s + g, 0);
+  // Up to two bars of four, or one longer bar (12/8).
+  if (Number.isInteger(n) && n <= Math.max(8, bar)) {
     if (n === 1) return '';
-    // One element per dot, so each stands apart like a chord of its own; the first of the second bar
-    // (beat 5) gets more room.
-    const dots = Array.from({ length: n - 1 }, (_, i) => `<span class="ct-dot${i === 3 ? ' ct-dot-bar' : ''}">•</span>`).join('');
+    // Beats (counted from 0, the chord) on which a group begins.
+    const starts = new Set<number>();
+    for (let at = 0, k = 0; at < n; at += parts[k++ % parts.length]) starts.add(at);
+    // One element per dot, so each stands apart like a chord of its own; the first of a group gets more room.
+    const dots = Array.from({ length: n - 1 }, (_, i) => `<span class="ct-dot${starts.has(i + 1) ? ' ct-dot-bar' : ''}">•</span>`).join('');
     return `<span class="ct-beats" title="${label}" aria-label="${label}">${dots}</span>`;
   }
   return `<span class="ct-beats ct-beats-n" title="${label}" aria-label="${label}">${esc(String(n))}</span>`;
@@ -263,7 +274,7 @@ function wrapWords(text: string, a: string | undefined): string {
 }
 
 /** Render one lyrics line with chords above the words. */
-function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: string, texts?: RenderTexts): string {
+function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: string, texts?: RenderTexts, groups?: number[]): string {
   const hasChords = segments.some((s) => s.chord !== undefined);
   if (mode === 'lyrics' || !hasChords) {
     const text = segments.map((s) => s.text).join('');
@@ -272,7 +283,7 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
   }
   const chordOnly = segments.every((s) => isBlank(s.text));
   if (mode === 'chords' || chordOnly) {
-    const chords = segments.filter((s) => s.chord !== undefined).map((s, i) => `<span class="ct-ch"${anchorAttr(a, i)}>${esc(d.chord(s))}${beatsHtml(s.beats, texts)}</span>`);
+    const chords = segments.filter((s) => s.chord !== undefined).map((s, i) => `<span class="ct-ch"${anchorAttr(a, i)}>${esc(d.chord(s))}${beatsHtml(s.beats, texts, groups)}</span>`);
     return `<div class="ct-line ct-chordline">${chords.join('')}</div>`;
   }
   // Split segment texts into pieces at whitespace; only the first piece carries the chord.
@@ -304,11 +315,14 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
     `<span class="ct-hy${h.spaced !== false ? ' ct-hy-sp' : ''}"${h.w !== undefined && h.w >= 0 ? anchorAttr(a, h.w) : ''}>${esc(h.text)}</span>`;
   const pieceHtml = (p: Piece): string => {
     if (p.chord === undefined) return esc(p.text) + (p.hy ? dash(p.hy) : '');
-    const ch = `<span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beatsHtml(p.beats, texts)}</span>`;
-    if (p.mid) return `<span class="ct-c ct-mid">${ch}<span class="ct-syl">${dash(p.mid)}</span></span>`;
-    if (p.hy) return `<span class="ct-c ct-join">${ch}<span class="ct-syl">${esc(p.text)}${dash(p.hy)}</span></span>`;
+    const beats = beatsHtml(p.beats, texts, groups);
+    const ch = `<span class="ct-ch">${esc(p.chord) || '&nbsp;'}${beats}</span>`;
+    // A chord with beats keeps a beat's room before the next chord, so its last dot does not touch it.
+    const b = beats ? ' ct-beat' : '';
+    if (p.mid) return `<span class="ct-c ct-mid${b}">${ch}<span class="ct-syl">${dash(p.mid)}</span></span>`;
+    if (p.hy) return `<span class="ct-c ct-join${b}">${ch}<span class="ct-syl">${esc(p.text)}${dash(p.hy)}</span></span>`;
     // A chord over no syllable ("[G:4] [C:4] For…") is spaced like one of a chord line.
-    return `<span class="ct-c${isBlank(p.text) ? ' ct-bare' : ''}${p.gap ? ' ct-gap' : ''}">${ch}${esc(p.text) || '&#8203;'}</span>`;
+    return `<span class="ct-c${isBlank(p.text) ? ' ct-bare' : ''}${p.gap ? ' ct-gap' : ''}${b}">${ch}${esc(p.text) || '&#8203;'}</span>`;
   };
 
   // Group pieces that belong to one word, so a word with a chord inside never breaks.
@@ -347,6 +361,34 @@ function renderLyrics(segments: Segment[], d: Display, mode: RenderMode, a?: str
   return `<div class="ct-line ct-has-chords">${html}</div>`;
 }
 
+/** The instruments a selector names, as written: `drums+bass` → drums, bass. */
+function selectorParts(selector: string): string[] {
+  return selector.split('+').map((s) => s.trim()).filter(Boolean);
+}
+
+/** Names that mean the same part as an instrument of the Display choice. */
+const SAME_PART: Record<string, string> = { keyboard: 'keys', piano: 'keys' };
+
+/**
+ * Whether a cue or comment written for some instruments is shown to someone who chose `inst` under
+ * Display: when it names their instrument among others, or the whole band.
+ */
+function forInstrument(selector: string | undefined, inst: string | undefined): boolean {
+  if (!selector || !inst) return true;
+  if (inst === 'none') return false;
+  return selectorParts(selector).some((s) => {
+    const k = s.toLowerCase();
+    return k === 'band' || (SAME_PART[k] ?? k) === inst;
+  });
+}
+
+/** "Schlagzeug", "Schlagzeug und Bass", "Schlagzeug, Bass und Gitarre". */
+function instrumentNames(selector: string, texts: RenderTexts): string {
+  const names = [...new Set(selectorParts(selector).map((s) => texts.instruments[s.toLowerCase()] ?? s))];
+  if (names.length < 2) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} ${texts.and ?? 'and'} ${names[names.length - 1]}`;
+}
+
 function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts, a?: string): string {
   const mode = opts.mode ?? 'full';
   // "Lyrics only" is the words alone: no cues for instruments, comments, voices or dynamics.
@@ -356,16 +398,14 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
   if ((l.kind === 'comment' && hide.comments) || (l.kind === 'voice' && hide.voices) || (l.kind === 'dynamics' && hide.dynamics)) return '';
   switch (l.kind) {
     case 'lyrics':
-      return renderLyrics(l.segments, d, mode, a, texts);
+      return renderLyrics(l.segments, d, mode, a, texts, opts.beatGroups);
     case 'comment': {
-      if (l.selector && opts.instrument && opts.instrument !== l.selector) return '';
+      if (!forInstrument(l.selector, opts.instrument)) return '';
       return `<div class="ct-comment ct-comment-${l.style}"${anchorAttr(a, 0)}>${esc(l.text)}</div>`;
     }
     case 'cue': {
-      const inst = opts.instrument;
-      if (inst === 'none') return '';
-      if (inst && l.selector && l.selector !== inst) return '';
-      const name = l.selector ? texts.instruments[l.selector] ?? l.selector : '';
+      if (opts.instrument === 'none' || !forInstrument(l.selector, opts.instrument)) return '';
+      const name = l.selector ? instrumentNames(l.selector, texts) : '';
       return `<div class="ct-cue"${l.selector ? ` data-inst="${esc(l.selector)}"` : ''}${anchorAttr(a, 0)}>${name ? `<span class="ct-cue-inst">${esc(name)}</span> ` : ''}${esc(l.text)}</div>`;
     }
     case 'voice':
@@ -420,6 +460,7 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
   const info = songInfo(song);
   const german = song.meta.some((m) => m.name === 'notation' && m.value.toLowerCase() === 'german');
   const d = makeDisplay({ ...opts, songKey: info.key, german });
+  opts = { ...opts, beatGroups: opts.beatGroups ?? parseMeter(info.time).groups };
 
   let flowSpec: Parameters<typeof expandFlow>[1] = null;
   if (opts.flow === '') flowSpec = getFlow(song, '') ?? null;

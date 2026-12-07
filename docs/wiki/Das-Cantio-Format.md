@@ -72,7 +72,7 @@ die [Suche](Lieder#suchen).
 | `Den [G]Kö - [A] [D]nig` `an - [D/F#]be - [G]ten` | Silben, mit Bindestrich getrennt, bleiben ein Wort und brechen nicht um. Ist ein Akkord breiter als seine Silbe, steht der Strich mittig in der Lücke bis zur nächsten Silbe; ein Akkord zwischen den Silben (hier das A) steht über einem eigenen Strich. `Kö-[A]nig` ohne Leerzeichen geht genauso |
 | `und [A/E]Preis [E7] und [A]Ruhm` | Ein Akkord ohne eigene Silbe zwischen zwei Wörtern steht mittig in der Lücke |
 | `[Em7]` `[Gsus4]` `[D/F#]` `[Cmaj7]` | Akkorde mit Zusatz und Basston, wie in ChordPro |
-| `[G:4]` | Der Akkord dauert vier Schläge. Der Akkord selbst ist der erste Schlag, jeder weitere ein Punkt dahinter, mit Abstand wie ein eigener Akkord (G • • •; `[G:2]` ist G •), damit die Band mitzählen kann; nach dem ersten Takt beginnt eine neue Gruppe. Lange oder krumme Längen wie `[G:16]` oder `[G:1.5]` erscheinen als kleine Zahl |
+| `[G:4]` | Der Akkord dauert vier Schläge. Der Akkord selbst ist der erste Schlag, jeder weitere ein Punkt dahinter, mit Abstand wie ein eigener Akkord (G • • •; `[G:2]` ist G •), damit die Band mitzählen kann. Die Punkte stehen in Gruppen wie die Schläge der [Taktart](#angaben-zum-lied), mit dem Akkord als erstem Schlag: in 4/4 beginnt nach vier Schlägen eine neue Gruppe (`[G:8]` ist G • • •  • • • •), in 6/8 nach je drei (`[Em:6]` ist Em • •  • • •), in `7/8:2+2+3` nach zwei, zwei und drei. Gezählt wird in der Einheit der Taktart, in 6/8 also in Achteln. Lange oder krumme Längen wie `[G:16]` oder `[G:1.5]` erscheinen als kleine Zahl |
 | `[(G)]` | Optionaler Akkord, in Klammern angezeigt |
 | `[*Coda]` | Eine Notiz in der Akkordzeile; wird nie transponiert |
 | `[N.C.]` `[%]` `[\|]` `[x]` | Zeichen für „kein Akkord“, Wiederholung, Taktstrich und Ähnliches; werden nie transponiert |
@@ -154,11 +154,13 @@ Unter **Darstellung → Sprache** wählt jeder Musiker das Original, die Überse
 | Du schreibst | Bedeutung |
 | --- | --- |
 | `{cue-drums: nur Hi-Hat}` | Ein Hinweis für ein Instrument: `drums` (Schlagzeug), `bass` (Bass), `guitar` (Gitarre), `keys` (Keys), `vocals` (Gesang), `tech` (Technik) |
+| `{cue-drums+bass: Einstieg}` | Ein Hinweis für mehrere Instrumente, mit `+` verbunden. Er erscheint als „Schlagzeug und Bass Einstieg“ und jedes davon sieht ihn |
 | `{cue: alle aus}` | Ein Hinweis für alle |
 | `{voice: Frauen}` … `{voice}` | Wer die folgenden Zeilen singt, bis `{voice}` |
 | `{dynamics: mf < ff Band baut auf}` | Wie laut ab hier gespielt wird, lauter oder leiser werden, mit Hinweis; siehe [Dynamik](#dynamik) |
 
-Unter **Darstellung → Hinweise für Instrumente** wählt jeder Musiker, wessen Hinweise er sieht. Wie kräftig
+Unter **Darstellung → Hinweise für Instrumente** wählt jeder Musiker, wessen Hinweise er sieht; Hinweise
+mit `band` (`{cue-band: …}`) sieht jeder, und `piano` und `keyboard` gehören zu den Keys. Wie kräftig
 ein ganzer Abschnitt gespielt wird, legt `energy=` an seinem Anfang fest (siehe [Abschnitte](#abschnitte)).
 
 ### Dynamik

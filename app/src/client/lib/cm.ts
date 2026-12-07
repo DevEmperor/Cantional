@@ -22,7 +22,7 @@ function build(view: EditorView): DecorationSet {
         b.add(line.from + lead, line.to, remark);
       } else if (trimmed.startsWith('{')) {
         if (/^\{\s*(start|end)_of_|^\{\s*(so|eo)[cvbtg]\b/.test(trimmed)) b.add(line.from, line.from, sectionLine);
-        const m = /^\{\s*([\w!-]+)/.exec(trimmed);
+        const m = /^\{\s*([\w!+-]+)/.exec(trimmed);
         const end = text.lastIndexOf('}');
         if (m) {
           const nameStart = line.from + lead + trimmed.indexOf(m[1]);

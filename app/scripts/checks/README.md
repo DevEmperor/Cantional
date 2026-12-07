@@ -16,6 +16,7 @@ Most need the local development server (`npm run dev`, http://localhost:5180) wi
 | `bar.mjs` | The song bar: title cut or not, tools with names or as icons, at 8 widths in German and English, with and without the set list | development server |
 | `keys.mjs` | Every keyboard shortcut, pressed as a real key, with what it should have done | development server |
 | `editor.mjs` | The song editor's typing helps: brackets that close themselves, stepping over, Backspace on an empty pair, brackets around a selection, the section end added below (in a temporary song, deleted again) | development server |
+| `cues.mjs` | Beat dots measured in the chart: as far apart over a word as in a chord line, a beat's room before the next chord, grouped in threes in 6/8; cues for several instruments (`{cue-drums+bass: …}`) named in full and shown to each of them under Display; on a phone nothing runs over (in temporary songs, deleted again) | development server |
 | `textpages.mjs` | Text pages of a set: the set's list, playing a long page page by page and on to the next song, text size, short card and skipping, the list while playing, printing, writing a page (saved by itself) in a temporary set that is deleted again | development server |
 | `update.mjs` | The update notice when a new version goes live: how fast it appears on open pages (with and without a sync connection), and that it does not come back after "Reload" | a production build swapped for a newer one, or the live app around a deploy |
 
