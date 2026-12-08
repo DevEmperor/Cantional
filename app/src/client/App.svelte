@@ -90,7 +90,7 @@
     const v = view;
     if (!store.ready) return 'Cantional';
     const song = (room: string, id: string) => {
-      const e = store.get<SongData>(room, 'song', id) ?? store.findSong(id);
+      const e = store.findSong(id, room);
       return e ? e.meta?.title || t('song.untitled') : '';
     };
     const set = (room: string, id: string) => store.get<SetData>(room, 'set', id)?.data;

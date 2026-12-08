@@ -43,7 +43,7 @@ Darüberfahren mit der Maus.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/de/song-phone.webp" width="300" alt="Ein Lied auf dem Handy"><br><sub>Ein Lied auf dem Handy</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Canti exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
+    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, In andere Bibliothek verschieben, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Canti exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
   </tr>
 </table>
 

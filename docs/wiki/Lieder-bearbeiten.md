@@ -96,6 +96,19 @@ So ein gemeinsames Lied entsteht, wenn du ein Lied aus deiner persönlichen Bibl
 hinzufügst (siehe [Sets planen](Sets-planen#lieder-hinzufügen)): Das Team bekommt das Lied selbst, damit
 alle dort es öffnen können.
 
+## In eine andere Bibliothek verschieben
+
+**⋯ Mehr → In andere Bibliothek verschieben** bringt ein Lied zum Beispiel aus deiner persönlichen
+Bibliothek in ein Team. Wähle die Bibliothek und tippe auf **Verschieben**: Das Lied liegt dann dort und
+nicht mehr in der bisherigen. Es bleibt dasselbe Lied: Sets, die es verwenden, finden es weiter, und deine
+persönlichen Notizen und Capo-Einstellungen gelten weiter. Zur Auswahl stehen die Bibliotheken, in denen
+du Lieder anlegen darfst; *schon dort* heißt, dass das Lied dort bereits liegt und nur hier entfernt wird.
+Verschiebst du ein Lied aus einem Team heraus, sieht es dort niemand mehr, der nicht auch in der neuen
+Bibliothek ist, auch nicht in den Sets des Teams. **Rückgängig** in der Meldung danach holt es zurück.
+
+Löschst du ein Lied, das auch in einer anderen Bibliothek liegt, kommt nur die Kopie in den Papierkorb, die
+du gerade geöffnet hast; das Fenster zum Löschen sagt dir, wo das Lied bleibt.
+
 ## Duplizieren
 
 **⋯ Mehr → Duplizieren** legt eine eigene Kopie mit eigenem Titel an, zum Beispiel für ein anderes

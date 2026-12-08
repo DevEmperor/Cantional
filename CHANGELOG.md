@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.27.0 – 2026-12-08
+
+- **Move a song to another library:** ⋯ More, "Move to another library", for example from your personal library into a team. Choose the library and Move: the song is then there and no longer in the previous one. It stays the same song, so sets that use it still find it, and personal notes and capo settings still apply. Libraries that already have the song are marked "already there". Moving a song out of a team says that people who are only in that team no longer see it. Undo in the notice brings it back.
+- Sets find a song in another library when its copy in the set's own library was deleted or moved away (they used to say "Song not found").
+- The delete window says what really happens: "It disappears for everyone in the team" only in a team, and for a song that is also in other libraries, where it stays. Deleting only ever removes the copy you have open.
+- Described in the guide (Editing songs).
+- For developers: a browser check for moving songs (`app/scripts/checks/move.mjs`).
+
 ## 0.26.1 – 2026-12-07
 
 - The set list while playing (beside the song or over it) no longer has rounded corners, a border all round and an inner margin: it borrowed them by mistake from the app's cards. It now runs straight to the edges of the window, with only the line towards the song, and the line under its title reaches across the whole list.

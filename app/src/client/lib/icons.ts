@@ -59,6 +59,7 @@ export { default as IconUndo } from '@lucide/svelte/icons/undo-2';
 export { default as IconRedo } from '@lucide/svelte/icons/redo-2';
 export { default as IconLock } from '@lucide/svelte/icons/lock';
 export { default as IconCopy } from '@lucide/svelte/icons/copy';
+export { default as IconMoveTo } from '@lucide/svelte/icons/folder-input';
 export { default as IconLogout } from '@lucide/svelte/icons/log-out';
 export { default as IconLink } from '@lucide/svelte/icons/link';
 export { default as IconCalendar } from '@lucide/svelte/icons/calendar';

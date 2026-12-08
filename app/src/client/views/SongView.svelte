@@ -21,6 +21,7 @@
     IconKeyboard,
     IconMinus,
     IconMore,
+    IconMoveTo,
     IconNext,
     IconPlus,
     IconPrint,
@@ -71,7 +72,7 @@
   const entity = $derived.by(() => {
     store.version;
     if (textPage) return undefined;
-    return store.get<SongData>(songRoom, 'song', songId) ?? store.findSong(songId);
+    return store.findSong(songId, songRoom);
   });
   const text = $derived(entity?.data?.text ?? '');
   const song = $derived(parse(text));
@@ -882,6 +883,60 @@
     navigate(`/song/${target}/${newId}/edit`);
   }
 
+  // ---------- Move to another library ----------
+  /** Libraries the song can go to: those where this person may add songs. */
+  const moveTargets = $derived.by(() => {
+    store.version;
+    const from = entity?.room;
+    return from ? store.rooms.filter((r) => r.id !== from && store.canWrite(r.id, 'song')) : [];
+  });
+  let moveOpen = $state(false);
+  let moveTo = $state<string | null>(null);
+  /** Whether a library already holds this song (the same song, linked). */
+  const holds = (roomId: string) => {
+    const e = store.get<SongData>(roomId, 'song', songId);
+    return !!e?.data && !e.deleted;
+  };
+  /**
+   * The song goes to another library and leaves this one. It keeps its id, so it stays the same song:
+   * sets that use it find it there, and personal notes and capo choices still apply.
+   */
+  function moveSong() {
+    const target = moveTo;
+    if (!entity?.data || !target || target === entity.room) return;
+    const source = entity.room;
+    const created = !holds(target);
+    if (created) store.put<SongData>(target, 'song', songId, $state.snapshot(entity.data) as SongData);
+    store.remove(source, 'song', songId);
+    moveOpen = false;
+    moveTo = null;
+    const title = song.meta.find((m) => m.name === 'title')?.value || t('song.untitled');
+    toast(t('song.moved', { song: title, target: roomLabel(target) }), 'success', {
+      action: {
+        label: t('common.undo'),
+        run: () => {
+          store.restore(source, 'song', songId);
+          if (created) store.remove(target, 'song', songId);
+          if (!item) navigate(`/song/${source}/${songId}`, { replace: true });
+        },
+      },
+    });
+    // In a set the song stays where it is in the list; on its own page the address names its library.
+    if (!item) navigate(`/song/${target}/${songId}`, { replace: true });
+  }
+
+  /** A team's library (not the personal one, not this device's). */
+  const isTeamRoom = (id: string) => {
+    const r = store.room(id);
+    return !!r && !r.personal && id !== 'local';
+  };
+
+  /** Other libraries that keep the song when it is deleted here. */
+  const keptIn = $derived.by(() => {
+    store.version;
+    return entity ? store.linkedRooms(songId, entity.room).map(roomLabel) : [];
+  });
+
   function remove() {
     if (!entity) return;
     store.remove(entity.room, 'song', songId);
@@ -1367,6 +1422,9 @@
     {#if entity?.data}
       <li><button class="list-row" onclick={duplicate}><IconCopy size={18} />{t('song.duplicate')}</button></li>
     {/if}
+    {#if canEdit && moveTargets.length}
+      <li><button class="list-row" onclick={() => { moreOpen = false; moveTo = null; moveOpen = true; }}><IconMoveTo size={18} />{t('song.move')}</button></li>
+    {/if}
     <li><button class="list-row" onclick={print}><IconPrint size={18} />{t('song.print')}</button></li>
     <li class="keys-only"><button class="list-row" onclick={() => { moreOpen = false; shortcuts.open = true; }}><IconKeyboard size={18} />{t('keys.title')}</button></li>
     <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'chordpro')}><IconDownload size={18} />{t('song.exportChordPro')}</button></li>
@@ -1417,8 +1475,34 @@
 
 <PrintSheet bind:open={printOpen} job={printJob} team={entity?.room} />
 
+<Sheet bind:open={moveOpen} title={t('song.moveTitle')}>
+  {#if entity}
+    <p>{t('song.moveText', { source: roomLabel(entity.room) })}</p>
+    <ul class="list targets" role="radiogroup" aria-label={t('song.moveTitle')}>
+      {#each moveTargets as r (r.id)}
+        <li>
+          <button class="list-row" role="radio" aria-checked={moveTo === r.id} onclick={() => (moveTo = r.id)}>
+            <span class="grow title">{roomLabel(r.id)}</span>
+            {#if holds(r.id)}<span class="muted small">{t('song.moveThere')}</span>{/if}
+            {#if moveTo === r.id}<IconCheck size={18} />{/if}
+          </button>
+        </li>
+      {/each}
+    </ul>
+    {#if isTeamRoom(entity.room)}<p class="hint">{t('song.moveTeamGone', { source: roomLabel(entity.room) })}</p>{/if}
+  {/if}
+  {#snippet footer()}
+    <button class="btn" onclick={() => (moveOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn primary" disabled={!moveTo} onclick={moveSong}>{t('song.moveConfirm')}</button>
+  {/snippet}
+</Sheet>
+
 <Sheet bind:open={deleteOpen} title={t('song.deleteTitle')}>
-  <p>{t('song.deleteText')}</p>
+  <p>
+    {t('song.deleteText')}
+    {#if entity && isTeamRoom(entity.room)}{t('song.deleteTeam')}{/if}
+    {#if keptIn.length}{t('song.deleteKept', { rooms: keptIn.join(', ') })}{/if}
+  </p>
   {#snippet footer()}
     <button class="btn" autofocus onclick={() => (deleteOpen = false)}>{t('common.cancel')}</button>
     <button class="btn danger" onclick={remove}>{t('common.delete')}</button>
@@ -1761,6 +1845,11 @@
   }
   .danger {
     color: var(--danger);
+  }
+  /* The library chosen to move the song to. */
+  .targets .list-row[aria-checked='true'] {
+    color: var(--accent);
+    font-weight: 700;
   }
   .center {
     text-align: center;

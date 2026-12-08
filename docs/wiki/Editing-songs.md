@@ -88,6 +88,19 @@ arrive in your copy. The editor says so as well.
 You get such a shared song when you add a song from your personal library to a team's set (see
 [Sets](Sets#adding-songs)): the team receives the song itself, so everyone there can open it.
 
+## Moving to another library
+
+**⋯ More → Move to another library** takes a song, for example, from your personal library into a team.
+Choose the library and tap **Move**: the song is then there and no longer in the previous one. It stays
+the same song: sets that use it still find it, and your personal notes and capo settings still apply. You
+can choose the libraries where you may add songs; *already there* means the song is in that library
+already and is only removed here. When you move a song out of a team, nobody there sees it any more who
+is not also in the new library, not even in the team's sets. **Undo** in the notice that follows brings it
+back.
+
+When you delete a song that is also in another library, only the copy you have open goes to the trash;
+the delete window tells you where the song stays.
+
 ## Duplicate
 
 **⋯ More → Duplicate** makes a separate copy with its own title, for example for another arrangement or

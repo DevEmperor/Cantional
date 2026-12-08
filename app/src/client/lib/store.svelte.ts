@@ -428,17 +428,21 @@ class Store {
     return out;
   }
 
-  /** Find a song in any room (set items may point to another library). */
+  /**
+   * Find a song in any room (set items may point to another library), first in `room`. A copy that is
+   * not deleted comes first: a song moved to another library is still found by the sets that use it.
+   */
   findSong(id: string, room?: string): LocalEntity<SongData> | undefined {
-    if (room) {
-      const e = this.get<SongData>(room, 'song', id);
-      if (e) return e;
-    }
+    const live = (e?: LocalEntity<SongData>) => !!e?.data && !e.deleted;
+    const own = room ? this.get<SongData>(room, 'song', id) : undefined;
+    if (live(own)) return own;
+    let any = own;
     for (const r of this.rooms) {
       const e = this.get<SongData>(r.id, 'song', id);
-      if (e) return e;
+      if (live(e)) return e;
+      any ??= e;
     }
-    return undefined;
+    return any;
   }
 
   on(fn: (e: ChangeEvent) => void): () => void {
