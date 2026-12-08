@@ -813,6 +813,8 @@
     historyOpen = true;
     preview = null;
     history = [];
+    // Songs only on this device have no history on the server (only, maybe, their imported original).
+    if (entity?.room === 'local') return;
     try {
       const res: any = await store.request(entity!.room, { t: 'history', op: uid(12), kind: 'song', id: songId });
       history = res.revisions ?? [];
@@ -838,7 +840,7 @@
     const o = entity?.data?.origin;
     if (!o || !entity?.data) return;
     store.put<SongData>(entity.room, 'song', songId, { ...entity.data, text: importText(o.text).text });
-    moreOpen = false;
+    historyOpen = false;
     toast(t('song.originalRestored'), 'success');
   }
 
@@ -873,6 +875,7 @@
    */
   let versionOpen = $state(false);
   let versionName = $state('');
+  let exportOpen = $state(false);
   function newVersion() {
     const name = versionName.replace(/[{}]/g, '').trim();
     if (!entity?.data || !name) return;
@@ -1430,13 +1433,9 @@
     {/if}
     <li><button class="list-row" onclick={print}><IconPrint size={18} />{t('song.print')}</button></li>
     <li class="keys-only"><button class="list-row" onclick={() => { moreOpen = false; shortcuts.open = true; }}><IconKeyboard size={18} />{t('keys.title')}</button></li>
-    <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'chordpro')}><IconDownload size={18} />{t('song.exportChordPro')}</button></li>
-    <li><button class="list-row" onclick={() => exportSong(entity?.meta, text, 'canti')}><IconDownload size={18} />{t('song.exportCanti')}</button></li>
-    {#if entity && entity.room !== 'local'}
+    <li><button class="list-row" onclick={() => { moreOpen = false; exportOpen = true; }}><IconDownload size={18} />{t('song.export')}</button></li>
+    {#if entity && (entity.room !== 'local' || (canEdit && entity.data?.origin))}
       <li><button class="list-row" onclick={openHistory}><IconHistory size={18} />{t('song.history')}</button></li>
-    {/if}
-    {#if canEdit && entity?.data?.origin}
-      <li><button class="list-row" onclick={restoreOriginal}><IconRestore size={18} />{t('song.restoreOriginal')}</button></li>
     {/if}
     {#if canEdit}
       <li><button class="list-row danger" onclick={() => { moreOpen = false; deleteOpen = true; }}><IconTrash size={18} />{t('common.delete')}</button></li>
@@ -1465,18 +1464,46 @@
   {#if preview}
     {#if previewOf}<p class="muted small">{previewOf.by?.name ? t('song.versionBy', { when: formatTime(previewOf.at), who: previewOf.by.name }) : formatTime(previewOf.at)}</p>{/if}
     <div class="rev ct ct-view" style:--ct-size="16px" style:--ct-cols="1" style:--ct-colw="auto">{@html previewHtml}</div>
-  {:else if history.length}
-    <ul class="list">
-      {#each history as h (h.rev)}
-        <li><button class="list-row" onclick={() => showRevision(h.rev)}><span class="grow">{formatTime(h.at)}</span><span class="muted small">{h.by?.name ?? ''}</span></button></li>
-      {/each}
-    </ul>
   {:else}
-    <p class="muted">{t('common.loading')}</p>
+    {#if entity?.room !== 'local'}
+      {#if history.length}
+        <ul class="list">
+          {#each history as h (h.rev)}
+            <li><button class="list-row" onclick={() => showRevision(h.rev)}><span class="grow">{formatTime(h.at)}</span><span class="muted small">{h.by?.name ?? ''}</span></button></li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('common.loading')}</p>
+      {/if}
+    {/if}
+    <!-- The song as it was imported, before anyone changed it here. -->
+    {#if canEdit && entity?.data?.origin}
+      <div class="origin">
+        <p class="hint">{t('song.originalHint')}</p>
+        <button class="btn" onclick={restoreOriginal}><IconRestore size={16} />{t('song.restoreOriginal')}</button>
+      </div>
+    {/if}
   {/if}
 </Sheet>
 
 <PrintSheet bind:open={printOpen} job={printJob} team={entity?.room} />
+
+<Sheet bind:open={exportOpen} title={t('song.exportTitle')}>
+  <ul class="list menu">
+    <li>
+      <button class="list-row export" onclick={() => { exportOpen = false; exportSong(entity?.meta, text, 'canti'); }}>
+        <IconDownload size={18} />
+        <span class="grow"><span class="title">{t('song.exportCanti')}</span><span class="sub">{t('song.exportCantiHint')}</span></span>
+      </button>
+    </li>
+    <li>
+      <button class="list-row export" onclick={() => { exportOpen = false; exportSong(entity?.meta, text, 'chordpro'); }}>
+        <IconDownload size={18} />
+        <span class="grow"><span class="title">{t('song.exportChordPro')}</span><span class="sub">{t('song.exportChordProHint')}</span></span>
+      </button>
+    </li>
+  </ul>
+</Sheet>
 
 <Sheet bind:open={versionOpen} title={t('song.newVersion')}>
   <form id="new-version" onsubmit={(e) => { e.preventDefault(); newVersion(); }}>
@@ -1863,6 +1890,33 @@
   }
   .danger {
     color: var(--danger);
+  }
+  /* Restoring the imported original, under the version history. */
+  .origin {
+    display: grid;
+    justify-items: start;
+    gap: var(--s2);
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
+  }
+  /* Export: the format and, under it, what it is for, in full (list rows otherwise cut their lines). */
+  .export {
+    align-items: flex-start;
+    padding-block: var(--s3);
+  }
+  .export :global(svg) {
+    flex: none;
+    margin-top: 0.15em;
+  }
+  .export .grow {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .export .sub {
+    font-weight: 400;
+    white-space: normal;
   }
   /* The library chosen to move the song to. */
   .targets .list-row[aria-checked='true'] {

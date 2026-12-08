@@ -76,7 +76,7 @@ dem Handy steht dort auch die Auswahl **Tonart für alle**, damit in der Zeile P
   Bibliothek). Bei Überschriften und Notizen steht dafür der Mülleimer am rechten Rand.
 - Gibt es ein Lied in mehreren Fassungen (gleicher Titel, eigener Name wie *Akustisch*, siehe
   [Lieder bearbeiten](Lieder-bearbeiten#fassungen)), wählst du nach einem Tipp auf **⌄** unter **Fassung**,
-  welche in diesem Set gespielt wird. Ihr Name steht dann neben dem Titel.
+  welche in diesem Set gespielt wird. Ihr Name steht dann in der grauen Zeile unter dem Titel.
 
 **Ein Lied aus deiner persönlichen Bibliothek:** Öffne es und wähle **⋯ Mehr → Zu einem Set hinzufügen**.
 Dort stehen alle Sets, die du bearbeiten darfst, auch die des Teams. Gehört das Set zu einem Team,

@@ -90,11 +90,14 @@ schaltest du im Druckfenster **Notizen mitdrucken** aus. Mehr dazu unter
 
 ## Ein Lied als Datei exportieren
 
-- **⋯ Mehr** und **Als ChordPro exportieren** speichert eine `.cho`-Datei in reinem ChordPro, die andere
-  Akkord-Apps wie OnSong, SongbookPro oder ChordPro selbst lesen können.
-- **⋯ Mehr** und **Als Canti exportieren** speichert eine `.canti`-Datei, das Lied genau so, wie es in
-  Cantional gespeichert ist, mit Abschnittskennungen, Abläufen, Übersetzungen und Hinweisen (siehe
-  [Das Canti-Format](Das-Canti-Format)). Andere Cantional-Nutzer können die Datei importieren.
+**⋯ Mehr → Exportieren** fragt nach dem Format:
+
+- **Canti (.canti)** speichert das Lied genau so, wie es in Cantional gespeichert ist, mit
+  Abschnittskennungen, Abläufen, dem Namen der Fassung, Übersetzungen und Hinweisen (siehe
+  [Das Canti-Format](Das-Canti-Format)). Andere Cantional-Nutzer können die Datei importieren; als
+  Sicherung eines einzelnen Liedes taugt sie auch.
+- **ChordPro (.cho)** speichert reines ChordPro, das andere Akkord-Apps wie OnSong, SongbookPro oder
+  ChordPro selbst lesen können. Was nur Cantional kennt, wird weggelassen oder als Kommentar geschrieben.
 
 ## Eine Kopie einer ganzen Bibliothek
 

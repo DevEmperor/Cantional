@@ -466,10 +466,11 @@
           {#if it.type === 'song'}
             {@const original = s?.meta?.key}
             <div class="main">
-              <a class="song-title" href={playHref(it.id)}>{s?.meta?.title ?? t('sets.missingSong')}{#if s?.meta?.version}<span class="song-version">{s.meta.version}</span>{/if}</a>
-              <!-- What is special about this song today, in one quiet line: its order here, the note, and the original key if it is played in another one. -->
-              {#if it.flow || it.notes || (it.key && original && it.key !== original)}
+              <a class="song-title" href={playHref(it.id)}>{s?.meta?.title ?? t('sets.missingSong')}</a>
+              <!-- What is special about this song today, in one quiet line: the version played, its order here, the note, and the original key if it is played in another one. -->
+              {#if s?.meta?.version || it.flow || it.notes || (it.key && original && it.key !== original)}
                 <span class="about">
+                  {#if s?.meta?.version}<span>{s.meta.version}</span>{/if}
                   {#if it.flow}<span class="flow">{it.flow}</span>{/if}
                   {#if it.notes}<span>{it.notes}</span>{/if}
                   {#if it.key && original && it.key !== original}<span>{t('song.original')}: {original}</span>{/if}

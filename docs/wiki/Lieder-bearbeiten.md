@@ -114,7 +114,7 @@ du gerade geöffnet hast; das Fenster zum Löschen sagt dir, wo das Lied bleibt.
 Für einen anderen Gottesdienst ein anderes Arrangement, eine akustische Fassung oder eine für die Jugend:
 **⋯ Mehr → Neue Fassung** fragt nach einem Namen (zum Beispiel *Akustisch*) und legt eine Kopie an, die
 denselben Titel behält. Der Name steht im Text als eigene Zeile unter dem Titel, `{version: Akustisch}`,
-und überall neben dem Titel: im Liedkopf, in der Liederliste, in Sets und im gedruckten Ablauf. Die neue
+und beim Titel: im Liedkopf, in der Liederliste, in der Planung eines Sets und im gedruckten Ablauf. Die neue
 Fassung öffnet sich im Editor; ändere dort, was anders sein soll. Ab dann sind die Fassungen unabhängig
 voneinander. Darfst du in der Bibliothek keine Lieder anlegen, landet die neue Fassung in deiner
 persönlichen Bibliothek.
@@ -135,8 +135,8 @@ wie sie gespielt aussah, nicht als Quelltext. **Diese Fassung wiederherstellen**
 zu ihr zurück, **Zurück** führt wieder zur Liste. Wiederherstellen ist eine Änderung wie jede andere: Alle
 bekommen sie, und die aktuelle Fassung bleibt im Verlauf.
 
-**⋯ Mehr → Importierte Originalfassung wiederherstellen** holt das Lied genau so zurück, wie es
-importiert wurde (siehe [Lieder importieren](Lieder-importieren)).
+Unter der Liste steht bei importierten Liedern **Importierte Originalfassung wiederherstellen**: Das holt
+das Lied genau so zurück, wie es importiert wurde (siehe [Lieder importieren](Lieder-importieren)).
 
 Ganz unten im Menü **Mehr** steht, wer das Lied zuletzt geändert hat und wann.
 

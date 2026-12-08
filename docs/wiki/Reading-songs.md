@@ -41,7 +41,7 @@ them with the mouse.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-phone.webp" width="300" alt="A song on a phone"><br><sub>A song on a phone</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, New version, Move to another library, Print or save as PDF, Export as ChordPro, Export as Canti, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, New version, Move to another library, Print or save as PDF, Export, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
   </tr>
 </table>
 

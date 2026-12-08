@@ -38,7 +38,7 @@
       .filter((i) => i.type === 'song' && i.songId)
       .map((i) => {
         const s = store.findSong(i.songId!, i.roomId);
-        return { title: s?.meta?.title ?? t('sets.missingSong'), version: s?.meta?.version, key: i.key || s?.meta?.key };
+        return { title: s?.meta?.title ?? t('sets.missingSong'), key: i.key || s?.meta?.key };
       });
   });
 
@@ -196,7 +196,7 @@
         {#if nextSongs.length}
           <ol class="setlist">
             {#each nextSongs as s, i}
-              <li><span class="pos">{i + 1}</span><span class="grow song-title">{s.title}{#if s.version}<span class="song-version">{s.version}</span>{/if}</span>{#if s.key}<span class="key">{s.key}</span>{/if}</li>
+              <li><span class="pos">{i + 1}</span><span class="grow song-title">{s.title}</span>{#if s.key}<span class="key">{s.key}</span>{/if}</li>
             {/each}
           </ol>
           <a class="btn primary play" href={`/set/${next.room}/${next.id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>

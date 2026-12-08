@@ -23,7 +23,7 @@ kannst viele Lieder auf einmal importieren. Cantional versteht:
 | `.zip` | Ein Archiv mit Dateien der obigen Arten, zum Beispiel ein ganzes Liederbuch |
 
 Die Datei bleibt so, wie sie importiert wurde, beim Lied gespeichert. Geht eine Bearbeitung schief, holt
-**Mehr → Importierte Originalfassung wiederherstellen** sie zurück (siehe
+**Mehr → Versionsverlauf → Importierte Originalfassung wiederherstellen** sie zurück (siehe
 [Lieder bearbeiten](Lieder-bearbeiten#versionen)).
 
 ## CCLI SongSelect

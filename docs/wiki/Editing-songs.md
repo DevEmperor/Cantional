@@ -105,8 +105,8 @@ the delete window tells you where the song stays.
 
 Another arrangement for another service, an acoustic version or one for the youth service: **⋯ More →
 New version** asks for a name (for example *Acoustic*) and makes a copy that keeps the same title. The
-name is a line of its own under the title in the text, `{version: Acoustic}`, and appears beside the
-title everywhere: in the chart, in the song list, in sets and in the printed running order. The new
+name is a line of its own under the title in the text, `{version: Acoustic}`, and appears with the
+title: in the chart, in the song list, when planning a set and in the printed running order. The new
 version opens in the editor; change there what should be different. From then on the versions are
 independent of each other. If you may not create songs in the library, the new version goes into your
 personal library.
@@ -130,8 +130,8 @@ source text. **Restore this version** at the bottom of the window goes back to i
 the list. Restoring is a change like any other: everyone gets it, and the current version stays in the
 history.
 
-**⋯ More → Restore the imported original** goes back to the song exactly as it was imported (see
-[Importing songs](Importing-songs)).
+For imported songs, **Restore the imported original** stands under the list: it goes back to the song
+exactly as it was imported (see [Importing songs](Importing-songs)).
 
 The bottom of the **More** menu shows who changed the song last and when.
 

@@ -87,11 +87,13 @@ print window. More in [Notes](Notes#show-hide-and-print).
 
 ## Export a song as a file
 
-- **⋯ More** and **Export as ChordPro** saves a `.cho` file in plain ChordPro, which other chord apps such
-  as OnSong, SongbookPro or ChordPro itself can read.
-- **⋯ More** and **Export as Canti** saves a `.canti` file, the song exactly as it is stored in
-  Cantional, with section ids, song orders, translations and cues (see [The Canti format](Canti-format)).
-  Another Cantional user can import the file.
+**⋯ More → Export** asks for the format:
+
+- **Canti (.canti)** saves the song exactly as it is stored in Cantional, with section ids, song orders,
+  its version name, translations and cues (see [The Canti format](Canti-format)). Another Cantional user
+  can import the file; it is also a good backup of a single song.
+- **ChordPro (.cho)** saves plain ChordPro, which other chord apps such as OnSong, SongbookPro or ChordPro
+  itself can read. What only Cantional knows is left out or written as a comment.
 
 ## A copy of a whole library
 

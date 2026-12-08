@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.1 – 2026-12-08
+
+- The name of a song's version is quieter: in the song list and when planning a set it stands as plain grey text in the line under the title (in the set together with the order and the note), no longer as a framed label beside it. The start page's next service and the set list while playing no longer show it; the printed running order has it in the line under the title. The chart keeps it under the title.
+- **Export** is one entry in ⋯ More: it asks whether to save the song as Canti (as stored in Cantional) or as ChordPro (for other apps), each with what it is for.
+- **Restore the imported original** moved from ⋯ More into the version history, under the list of versions (also for songs only on this device).
+- The guide describes it.
+
 ## 0.28.0 – 2026-12-08
 
 - **Versions of a song:** ⋯ More, "New version" (in place of "Duplicate") asks for a name such as "Acoustic" and makes a copy that keeps the title. The name is a line of its own under the title, `{version: Acoustic}`, and appears beside the title everywhere: in the chart (for the band, not with "lyrics only"), in the song list (versions stand together, sorted by name), in sets, in the set list while playing, in the printed running order and in the browser tab. The new version opens in the editor and is independent of the original from then on.

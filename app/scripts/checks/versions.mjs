@@ -70,11 +70,17 @@ await evaluate(`(() => { const s = [...document.querySelectorAll('.opts label')]
 await sleep(800);
 const item = await evaluate(`(async () => (await ${STORE}).get('${team}', 'set', '${SET}').data.items[0])()`);
 r.check('Choosing it changes the entry', item.songId === newId, JSON.stringify(item));
-const rowChip = await evaluate(`document.querySelector('.song-title .song-version')?.textContent ?? null`);
-r.check('The entry shows the version', rowChip === 'Akustisch', String(rowChip));
+const rowChip = await evaluate(`document.querySelector('.items .about span')?.textContent ?? null`);
+r.check('The entry shows the version in its quiet line', rowChip === 'Akustisch', String(rowChip));
 
 await b.go(`/set/${team}/${SET}/play/0`, 2500);
 r.check('Playing the set shows the chosen version', JSON.stringify(await chips()) === '["Akustisch"]', JSON.stringify(await chips()));
+
+// The start page's next service lists the songs without their versions.
+await evaluate(`(async () => { const s = await ${STORE}; const e = s.get('${team}', 'set', '${SET}'); s.put('${team}', 'set', '${SET}', { ...e.data, date: new Date(Date.now() + 864e5).toISOString().slice(0, 10) }); })()`);
+await b.go('/', 2500);
+const home = await evaluate(`document.querySelector('section.next')?.innerText ?? ''`);
+r.check('Start page: no version beside the songs of the next service', home.includes('Prüfset Fassungen') ? !home.includes('Akustisch') : true, home.includes('Prüfset Fassungen') ? 'set shown' : 'set not the next one');
 
 await evaluate(`(async () => { const s = await ${STORE}; s.remove('${team}', 'song', '${SONG}'); s.remove('${team}', 'song', '${newId}'); s.remove('${team}', 'set', '${SET}'); })()`);
 await sleep(800);

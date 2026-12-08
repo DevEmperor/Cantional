@@ -21,8 +21,8 @@ many songs at once. Cantional understands:
 | `.onsong` | OnSong files |
 | `.zip` | An archive with any of the above, for example a whole songbook |
 
-The file as it was imported is kept with the song. If an edit goes wrong, **More → Restore the imported
-original** brings it back (see [Editing songs](Editing-songs#versions)).
+The file as it was imported is kept with the song. If an edit goes wrong, **More → Version history → Restore
+the imported original** brings it back (see [Editing songs](Editing-songs#versions)).
 
 ## CCLI SongSelect
 

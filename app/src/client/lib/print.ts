@@ -120,9 +120,7 @@ function pageCss(profile: StyleProfile, paper: PaperSize): string {
 .pp-ov li{break-inside:avoid;border-top:1px solid rgba(128,128,128,.45)}
 .pp-ov .song{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:.1em .6em;align-items:baseline;padding:.5em 0}
 .pp-ov .n{font-weight:700;color:var(--ct-meta-color)}
-.pp-ov .t{font-family:var(--ct-title-font);font-weight:var(--ct-title-weight);font-size:1.12em}
-.pp-ov .t .ct-version{margin:0 0 0 .5em;font-family:var(--ct-meta-font);font-size:.72em;vertical-align:.12em}
-.pp-ov .k{font-weight:700;min-width:2.4em;text-align:center;padding:0 .4em;border:1px solid rgba(128,128,128,.7);border-radius:4px}
+.pp-ov .t{font-family:var(--ct-title-font);font-weight:var(--ct-title-weight);font-size:1.12em}.pp-ov .k{font-weight:700;min-width:2.4em;text-align:center;padding:0 .4em;border:1px solid rgba(128,128,128,.7);border-radius:4px}
 .pp-ov .sub{grid-column:2/-1;font-size:.88em;color:var(--ct-meta-color)}
 .pp-ov .heading{font-weight:700;padding:.9em 0 .35em}
 .pp-ov .note{padding:.45em 0 .45em 2.4em;font-style:italic;color:var(--ct-meta-color)}
@@ -145,12 +143,11 @@ function overviewHtml(set: PrintSet): string {
         const sub = [r.who, r.minutes && tn('text.minutes', r.minutes), r.music && `${t('text.musicLabel')} ${r.music}`].filter(Boolean).map((s) => esc(s as string));
         return `<li class="text"><span class="t">${esc(r.title)}</span>${sub.length ? `<span class="sub">${sub.join(', ')}</span>` : ''}</li>`;
       }
-      const sub = [r.flow && t('print.ovFlow', { flow: r.flow }), r.key && r.original && r.key !== r.original && t('print.ovOriginal', { key: r.original }), r.notes]
+      const sub = [r.version, r.flow && t('print.ovFlow', { flow: r.flow }), r.key && r.original && r.key !== r.original && t('print.ovOriginal', { key: r.original }), r.notes]
         .filter(Boolean)
         .map((s) => `<span>${esc(s as string)}</span>`)
         .join('<br>');
-      const version = r.version ? `<span class="ct-version">${esc(r.version)}</span>` : '';
-      return `<li class="song"><span class="n">${r.n}</span><span class="t">${esc(r.title)}${version}</span>${r.key ? `<span class="k">${esc(r.key)}</span>` : '<span></span>'}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`;
+      return `<li class="song"><span class="n">${r.n}</span><span class="t">${esc(r.title)}</span>${r.key ? `<span class="k">${esc(r.key)}</span>` : '<span></span>'}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`;
     })
     .join('');
   return (

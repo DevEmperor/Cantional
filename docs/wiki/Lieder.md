@@ -30,7 +30,7 @@ deiner persönlichen Bibliothek an. Dieselben Knöpfe gibt es unter [Sets](Sets-
 Ein Lied kann in mehreren Bibliotheken zugleich liegen, zum Beispiel in deiner persönlichen Bibliothek und
 in einem Team. Es bleibt trotzdem ein Lied: Eine Änderung in einer Bibliothek kommt auch in den anderen an.
 Nur **Neue Fassung** macht daraus eine eigene Fassung, mit demselben Titel und einem eigenen Namen wie
-*Akustisch*, der in der Liste neben dem Titel steht. Siehe
+*Akustisch*, der in der Liste unter dem Titel steht. Siehe
 [Lieder bearbeiten](Lieder-bearbeiten#ein-lied-mehrere-bibliotheken).
 
 ## Suchen

@@ -72,7 +72,7 @@ everyone** is there too, so the line has room for the title.
   Headings and notes have the bin at their right edge for that.
 - When a song has several versions (same title, a name of its own such as *Acoustic*, see
   [Editing songs](Editing-songs#versions-of-a-song)), choose which one this set plays after a tap on **⌄**,
-  under **Version**. Its name then stands beside the title.
+  under **Version**. Its name then stands in the grey line under the title.
 
 **A song from your personal library:** open it and choose **⋯ More → Add to a set**. All sets you may
 edit are listed, also the team's. When the set belongs to a team, the team gets the song itself, so
