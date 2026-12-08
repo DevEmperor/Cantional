@@ -31,24 +31,93 @@ export function flowText(song: Song, flow: Flow): string {
     .join(' ');
 }
 
+/**
+ * A new song: a small song that works as it is, with remark lines (#) that explain each part where it
+ * stands. Remarks never show in the chart; the writer deletes them when they are no longer needed.
+ */
 export function newSongText(): string {
-  const de = i18n.locale === 'de';
-  return [
-    `{title: ${de ? 'Neues Lied' : 'New song'}}`,
-    '{key: G}',
-    '{tempo: 72}',
-    '{time: 4/4}',
-    '',
-    `{start_of_verse: ${de ? 'Strophe 1' : 'Verse 1'}}`,
-    '[G]',
-    '{end_of_verse}',
-    '',
-    `{start_of_chorus: ${de ? 'Refrain' : 'Chorus'}}`,
-    '[C]',
-    '{end_of_chorus}',
-    '',
-  ].join('\n');
+  return i18n.locale === 'de' ? NEW_SONG_DE : NEW_SONG_EN;
 }
+
+const NEW_SONG_DE = `# Willkommen! Zeilen mit # sind Hinweise nur für dich: Sie erscheinen nicht im Liedblatt.
+# Lösch sie, sobald du sie nicht mehr brauchst. Mehr steht in der Format-Hilfe oben.
+
+# Angaben zum Lied. Die Tonart braucht Cantional zum Transponieren.
+{title: Neues Lied}
+{key: G}
+{tempo: 72}
+{time: 4/4}
+# Bei Bedarf: {artist: …}, {ccli: …} und für eine eigene Fassung {version: Akustisch}.
+
+# Ein Abschnitt beginnt mit {start_of_…} und endet mit {end_of_…}.
+# Schreib nur den Anfang und drück Enter: Das Ende ergänzt Cantional. Oder nimm oben „Abschnitt einfügen“.
+{start_of_intro}
+# Nur Akkorde. Die Zahl nach dem Doppelpunkt sind Schläge: [G:4] wird zu G • • •
+[G:4] [C:4] [D:4] [G:4]
+{end_of_intro}
+
+{start_of_verse: Strophe 1}
+# Der Akkord steht in eckigen Klammern direkt vor der Silbe, auf der er gespielt wird.
+# Die Akkorde der Tonart kannst du auch oben in der Leiste antippen.
+[G]Hier steht die [C]erste Zeile [G]deines Liedes,
+und hier die [D]zweite. Zeilen ganz ohne Akkord gehen auch.
+{end_of_verse}
+
+{start_of_chorus: Refrain}
+# Ist ein Akkord länger als seine Silbe, trenn das Wort mit „ - “. Bei „Nur Text“ steht es wieder ganz da.
+[C]Hier singt die [G]ganze Ge - [D]mein - [G]de
+{end_of_chorus}
+
+{start_of_verse: Strophe 2}
+# {comment: …} ist ein Hinweis für alle, {cue-drums: …} einer nur für das Schlagzeug.
+{comment: Leise beginnen}
+{cue-drums: nur Becken}
+[G]Die zweite Strophe [D]kommt [G]hierhin.
+{end_of_verse}
+
+# Der Ablauf, in dem ihr spielt: I = Intro, S1 = Strophe 1, R = Refrain.
+{flow: I S1 R S2 R}
+`;
+
+const NEW_SONG_EN = `# Welcome! Lines starting with # are notes just for you: they never show in the chart.
+# Delete them once you no longer need them. There is more in the format help at the top.
+
+# Details of the song. Cantional needs the key to transpose.
+{title: New song}
+{key: G}
+{tempo: 72}
+{time: 4/4}
+# If you need them: {artist: …}, {ccli: …}, and for a version of your own {version: Acoustic}.
+
+# A section starts with {start_of_…} and ends with {end_of_…}.
+# Write just the start and press Enter: Cantional adds the end. Or use “Insert section” at the top.
+{start_of_intro}
+# Chords only. The number after the colon is beats: [G:4] becomes G • • •
+[G:4] [C:4] [D:4] [G:4]
+{end_of_intro}
+
+{start_of_verse: Verse 1}
+# The chord goes in square brackets right before the syllable it is played on.
+# You can also tap the chords of the key in the bar at the top.
+[G]Here is the [C]first line [G]of your song,
+and here the [D]second. Lines without any chord work too.
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+# When a chord lasts longer than its syllable, split the word with " - ". "Lyrics only" joins it again.
+[C]Here the whole [G]con - gre - [D]ga - [G]tion sings
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+# {comment: …} is a direction for everyone, {cue-drums: …} one for the drums only.
+{comment: Start quietly}
+{cue-drums: cymbals only}
+[G]The second verse [D]goes [G]here.
+{end_of_verse}
+
+# The order you play in: I = intro, V1 = verse 1, C = chorus.
+{flow: I V1 C V2 C}
+`;
 
 /** Create a song and return its id. */
 /** `draft`: a new song opened in the editor reaches the others only when the editor is done. */

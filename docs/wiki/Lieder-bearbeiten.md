@@ -12,7 +12,11 @@ Schriftgröße, Notizen –, stellst du im Lied selbst ein, nicht hier.
 Öffne ein Lied und tippe in seiner Leiste auf **Bearbeiten**. Den Knopf gibt es nur, wenn du in dieser
 Bibliothek Lieder ändern darfst: in deiner persönlichen Bibliothek immer, in einem Team mit der Rolle
 Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Rollen#rollen)).
-**Neues Lied** unter [Lieder](Lieder) öffnet den Editor mit einem leeren Lied.
+**Neues Lied** unter [Lieder](Lieder) öffnet den Editor mit einem kleinen Beispiel-Lied: Intro, zwei
+Strophen, Refrain und Ablauf, schon richtig geschrieben. Zeilen, die mit `#` beginnen, erklären jeweils den
+Teil darunter, zum Beispiel *„# Der Akkord steht in eckigen Klammern direkt vor der Silbe“*. Solche Zeilen
+erscheinen nie im Liedblatt; lösch sie, sobald du sie nicht mehr brauchst. Eigene Notizen im Quelltext
+kannst du auf dieselbe Weise schreiben.
 
 <p align="center">
   <img src="images/de/editor.webp" width="760" alt="Der Editor am Computer: links der Quelltext von Großer Gott, wir loben dich mit farbigen Anweisungen, rechts das fertige Liedblatt">
@@ -27,10 +31,10 @@ Bearbeiter, Planer, Admin oder Besitzer (siehe [Teams und Rollen](Teams-und-Roll
   nur über die vorhandene. Die Rücktaste zwischen einer leeren Klammer löscht beide, und markierter Text
   bekommt die Klammern drumherum.
 - **Abschnitt einfügen** setzt Anfang und Ende eines Abschnitts (Strophe, Refrain, Bridge …) an die
-  Stelle des Cursors. Einen Anfang selbst zu tippen geht auch: Sobald du ihn mit `}` schließt, zum
-  Beispiel `{start_of_chorus: Refrain}`, erscheint darunter das passende `{end_of_chorus}`, und der
-  Cursor wartet in der leeren Zeile dazwischen. Hat der Abschnitt weiter unten schon sein Ende, kommt
-  nichts dazu.
+  Stelle des Cursors. Einen Anfang selbst zu tippen geht auch: Sobald du ihn mit `}` schließt oder am
+  Ende der Zeile **Enter** drückst, zum Beispiel nach `{start_of_chorus: Refrain}`, erscheint darunter das
+  passende `{end_of_chorus}`, und der Cursor wartet in der leeren Zeile dazwischen, wie ein HTML-Editor
+  ein Tag schließt. Hat der Abschnitt weiter unten schon sein Ende, macht Enter nur eine neue Zeile.
 - Die Knöpfe daneben sind die **Akkorde der Tonart**: Tippe einen an, und er wird an der Cursorstelle
   eingefügt, zum Beispiel `[Em]`.
 - **− Transponieren +** verschiebt jeden Akkord im Quelltext des Liedes um einen Halbton und ändert die

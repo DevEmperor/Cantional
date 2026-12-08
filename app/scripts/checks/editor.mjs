@@ -71,6 +71,22 @@ r.check('A section start still adds its end below, the "}" from "{" included', s
 await type('Refrain');
 r.check('The cursor waits on the empty line between', (await lastLines(3)) === '{soc}\nRefrain\n{eoc}', JSON.stringify(await lastLines(3)));
 
+// Enter at the end of a section start whose "}" came by itself with the "{" adds the end as well.
+await key('ArrowDown', 'ArrowDown', 40);
+await key('End', 'End', 35);
+await enter();
+await enter();
+await type('{start_of_bridge: Brücke');
+await enter();
+r.check('Enter after a section start adds its end below', (await lastLines(3)) === '{start_of_bridge: Brücke}\n\n{end_of_bridge}', JSON.stringify(await lastLines(3)));
+await type('Brückentext');
+r.check('…with the cursor on the empty line between', (await lastLines(3)) === '{start_of_bridge: Brücke}\nBrückentext\n{end_of_bridge}', JSON.stringify(await lastLines(3)));
+// Where the section is already closed, Enter is an ordinary new line.
+await key('ArrowUp', 'ArrowUp', 38);
+await key('End', 'End', 35);
+await enter();
+r.check('Enter after a closed section start only adds a line', (await lastLines(4)) === '{start_of_bridge: Brücke}\n\nBrückentext\n{end_of_bridge}', JSON.stringify(await lastLines(4)));
+
 await key('Escape', 'Escape', 27);
 await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${SONG}'))()`);
 await sleep(500);
@@ -90,6 +106,24 @@ const first = await evaluate(`document.querySelector('.cm-content .cm-line')?.te
 r.check('The editor shows the new name', first === '{canti: 1}', JSON.stringify(first));
 await b.go('/library', 1500);
 await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${OLD}'))()`);
+await sleep(500);
+
+// A new song: a small song that works as it is, its parts explained in remark lines that never show.
+await evaluate(`(async () => { (await ${STORE}).activeRoom = '${personal}'; })()`);
+await sleep(300);
+await evaluate(`[...document.querySelectorAll('button')].find((x) => x.textContent.includes('Neues Lied'))?.click()`);
+await sleep(2000);
+const newId = /\/song\/[^/]+\/([^/]+)\/edit$/.exec(await evaluate('location.pathname'))?.[1];
+const remarks = (await text()).split('\n').filter((l) => l.startsWith('#')).length;
+r.check('"Neues Lied" opens the editor with an explained example', !!newId && remarks >= 10, `${remarks} remark lines`);
+const hints = await evaluate(`document.querySelectorAll('.diags li').length`);
+r.check('The example song has no hints (nothing wrong in it)', hints === 0, String(hints));
+await b.go(`/song/${personal}/${newId}`, 2500);
+const chart = await evaluate(`(() => { const root = document.querySelector('.chart')?.shadowRoot ?? document; return { labels: [...root.querySelectorAll('.ct-label-full')].map((l) => l.textContent), text: root.querySelector('.ct-body')?.textContent ?? '', map: [...root.querySelectorAll('.ct-map-item')].map((m) => m.textContent) }; })()`);
+r.check('Its chart: intro, verse, chorus, verse in the order written in {flow}', JSON.stringify(chart.map) === '["I","S1","R","S2","R"]', JSON.stringify(chart.map));
+r.check('No remark shows in the chart', !chart.text.includes('Willkommen') && !chart.text.includes('#'), chart.text.slice(0, 80));
+await b.shot('new-song-chart.png');
+await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${newId}'))()`);
 await sleep(500);
 b.close();
 r.done('editor.txt');

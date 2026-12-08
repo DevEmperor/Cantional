@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.0 – 2026-12-08
+
+- **A new song explains itself.** "New song" opens a small example song instead of an almost empty one: song details, an intro of chords with beats, two verses, a chorus with a word split for a chord, a comment and a cue for the drums, and a song order. Lines starting with `#` explain each part where it stands ("# The chord goes in square brackets right before the syllable it is played on"); they never show in the chart, and the example is free of hints. Delete them once you no longer need them.
+- **Enter closes a section**, as an HTML editor closes a tag: pressing Enter at the end of a section start such as `{start_of_chorus: Chorus}` adds an empty line and `{end_of_chorus}` below, with the cursor on the empty line, also when the `}` came by itself with the `{`. Where the section is already closed further down, Enter is an ordinary new line.
+- Described in the guide (Editing songs, Songs, the Canti format pages now also mention `#` notes).
+- For developers: the editor check also covers Enter and the example song.
+
 ## 0.28.1 – 2026-12-08
 
 - The name of a song's version is quieter: in the song list and when planning a set it stands as plain grey text in the line under the title (in the set together with the order and the note), no longer as a framed label beside it. The start page's next service and the set list while playing no longer show it; the printed running order has it in the line under the title. The chart keeps it under the title.

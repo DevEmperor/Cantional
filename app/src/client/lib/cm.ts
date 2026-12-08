@@ -72,28 +72,63 @@ function sectionEnds(before: string): string[] | null {
   return short ? ends.reverse() : ends;
 }
 
+/** Whether the section opened on line `lineNo` is closed further down, before the next one starts. */
+function closedBelow(view: EditorView, lineNo: number, ends: string[]): boolean {
+  const doc = view.state.doc;
+  for (let n = lineNo + 1; n <= doc.lines; n++) {
+    const t = doc.line(n).text.replace(/\s+/g, '').toLowerCase();
+    if (ends.includes(t)) return true;
+    if (/^\{(start_of_|so[cvbtg](\W|$))/.test(t)) break;
+  }
+  return false;
+}
+
+/** Ends the section start `before` (its line up to the "}") on `line` and adds its end below, the cursor between. */
+function closeSection(view: EditorView, line: { from: number; to: number }, before: string, ends: string[]) {
+  view.dispatch({
+    changes: { from: line.from, to: line.to, insert: `${before}}\n\n${ends[0]}` },
+    selection: { anchor: line.from + before.length + 2 },
+    scrollIntoView: true,
+    userEvent: 'input.type',
+  });
+}
+
 const autoCloseSection = EditorView.inputHandler.of((view, from, to, text) => {
   if (text !== '}' || from !== to) return false;
   const line = view.state.doc.lineAt(from);
   // Nothing after the cursor, or only the "}" that typing "{" put there (see autoPairs).
   const rest = line.text.slice(from - line.from);
   if (rest.trim() && rest.trim() !== '}') return false;
-  const ends = sectionEnds(line.text.slice(0, from - line.from));
-  if (!ends) return false;
-  const doc = view.state.doc;
-  for (let n = line.number + 1; n <= doc.lines; n++) {
-    const t = doc.line(n).text.replace(/\s+/g, '').toLowerCase();
-    if (ends.includes(t)) return false;
-    if (/^\{(start_of_|so[cvbtg](\W|$))/.test(t)) break;
-  }
-  view.dispatch({
-    changes: { from, to: rest.trim() ? line.to : from, insert: `}\n\n${ends[0]}` },
-    selection: { anchor: from + 2 },
-    scrollIntoView: true,
-    userEvent: 'input.type',
-  });
+  const before = line.text.slice(0, from - line.from);
+  const ends = sectionEnds(before);
+  if (!ends || closedBelow(view, line.number, ends)) return false;
+  closeSection(view, line, before, ends);
   return true;
 });
+
+// Enter at the end of a section start does the same, also when its "}" came by itself with the "{" (as an
+// HTML editor closes a tag): `{start_of_verse: Strophe 1}` and Enter give the empty line and the end below.
+const enterClosesSection = Prec.high(
+  keymap.of([
+    {
+      key: 'Enter',
+      run: (view) => {
+        const { state } = view;
+        const sel = state.selection.main;
+        if (state.selection.ranges.length > 1 || !sel.empty) return false;
+        const line = state.doc.lineAt(sel.head);
+        const rest = line.text.slice(sel.head - line.from).trim();
+        if (rest && rest !== '}') return false;
+        // The start without its "}" (and without spaces after it).
+        const before = line.text.slice(0, sel.head - line.from).replace(/\s+$/, '').replace(/\}$/, '');
+        const ends = sectionEnds(before);
+        if (!ends || closedBelow(view, line.number, ends)) return false;
+        closeSection(view, line, before, ends);
+        return true;
+      },
+    },
+  ]),
+);
 
 // Brackets close themselves, as in code editors: "[" gives "[]" with the cursor between, ready for the
 // chord (also right before a word, where chords go), "{" gives "{}" for a directive. Selected text gets the
@@ -163,6 +198,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (text: 
         history(),
         drawSelection(),
         pairBackspace,
+        enterClosesSection,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.lineWrapping,
         highlighter,

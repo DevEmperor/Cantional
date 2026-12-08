@@ -11,7 +11,11 @@ text size, notes – are set in the song itself, not here.
 
 Open a song and tap **Edit** in its bar. The button is only there if you may change songs in that
 library: in your personal library always, in a team with the role Editor, Planner, Admin or Owner (see
-[Teams](Teams#roles)). **New song** under [Songs](Songs) opens the editor with an empty song.
+[Teams](Teams#roles)). **New song** under [Songs](Songs) opens the editor with a small example song: intro, two verses, chorus
+and song order, already written correctly. Lines starting with `#` each explain the part below them, for
+example *"# The chord goes in square brackets right before the syllable it is played on"*. Such lines
+never show in the chart; delete them once you no longer need them. You can write notes of your own in the
+source the same way.
 
 <p align="center">
   <img src="images/en/editor.webp" width="760" alt="The editor on a computer: the source text with coloured directives on the left, the finished chart on the right">
@@ -26,9 +30,10 @@ library: in your personal library always, in a team with the role Editor, Planne
   already there. Backspace between an empty pair deletes both, and selected text gets the brackets around
   it.
 - **Insert section** puts the start and end of a section (Verse, Chorus, Bridge …) at the cursor.
-  Typing a start yourself works too: as soon as you close it with `}`, for example
-  `{start_of_chorus: Chorus}`, the matching `{end_of_chorus}` appears below and the cursor waits on the
-  empty line between. If the section already has its end further down, nothing is added.
+  Typing a start yourself works too: as soon as you close it with `}` or press **Enter** at the end of
+  the line, for example after `{start_of_chorus: Chorus}`, the matching `{end_of_chorus}` appears below
+  and the cursor waits on the empty line between, as an HTML editor closes a tag. If the section already
+  has its end further down, Enter just makes a new line.
 - The chips next to it are the **Chords of the key**: tap one to insert it at the cursor, for example
   `[Em]`.
 - **− Transpose +** moves every chord in the song's source by a semitone and changes the song's key, for

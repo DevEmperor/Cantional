@@ -104,6 +104,7 @@ language) and can have its own look in your [style](Display-and-styles#your-own-
 | `energy=1` … `energy=5` | How strong the section is played, for example `energy=2` quiet, `energy=5` full band; shown as five small bars after the section name |
 | `{chorus}` | Repeat the last chorus here |
 | `{comment: Quiet}` | A comment shown in the chart |
+| `# just for me` | A note in the source only: lines starting with `#` never show in the chart. A new song explains itself this way |
 
 **Ids.** Every section has a short id, which the song map and the song order use. When you leave it out,
 Cantional assigns it: verses `V1`, `V2` …, the chorus `C`, the pre-chorus `PC`, the bridge `B`, the intro

@@ -55,7 +55,8 @@ field opens it.
 ## Open, add, import
 
 - Tap a song to open it: [Reading songs](Reading-songs).
-- **New song** opens the editor with an empty song: [Editing songs](Editing-songs).
+- **New song** opens the editor with a small example song that explains each part:
+  [Editing songs](Editing-songs).
 - **Import** opens the import window: [Importing songs](Importing-songs). On a computer you can also drop
   files anywhere onto the song list.
 

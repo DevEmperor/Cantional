@@ -105,6 +105,7 @@ Refrain …) jeweils in der Sprache, in der man Cantional gerade nutzt. Jede Art
 | `energy=1` … `energy=5` | Wie kräftig der Abschnitt gespielt wird, zum Beispiel `energy=2` leise, `energy=5` volle Band; erscheint als fünf kleine Balken hinter dem Abschnittsnamen |
 | `{chorus}` | Hier den letzten Refrain wiederholen |
 | `{comment: Leise}` | Ein Kommentar, der im Liedblatt erscheint |
+| `# nur für mich` | Eine Notiz nur im Quelltext: Zeilen, die mit `#` beginnen, erscheinen nie im Liedblatt. Ein neues Lied erklärt sich so selbst |
 
 **Kennungen.** Jeder Abschnitt hat eine kurze Kennung, die die Ablaufkarte und der Ablauf verwenden.
 Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Refrain `C`, der Pre-Chorus

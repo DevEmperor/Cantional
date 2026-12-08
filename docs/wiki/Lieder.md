@@ -57,7 +57,8 @@ dem Suchfeld.
 ## Öffnen, anlegen, importieren
 
 - Tippe auf ein Lied, um es zu öffnen: [Lieder ansehen](Lieder-ansehen).
-- **Neues Lied** öffnet den Editor mit einem leeren Lied: [Lieder bearbeiten](Lieder-bearbeiten).
+- **Neues Lied** öffnet den Editor mit einem kleinen Beispiel-Lied, das jeden Teil erklärt:
+  [Lieder bearbeiten](Lieder-bearbeiten).
 - **Importieren** öffnet das Importfenster: [Lieder importieren](Lieder-importieren). Am Computer kannst du
   Dateien auch einfach irgendwo auf die Liederliste ziehen.
 
