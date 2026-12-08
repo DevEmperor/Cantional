@@ -36,7 +36,7 @@ funktioniert alles auch dann, wenn das WLAN in der Kirche streikt.
 | [Darstellung und Stile](Darstellung-und-Stile) | Schriftgröße, Seiten oder Scrollen, nur Text, Ablauf, Übersetzungen, Hinweise für Instrumente, Stile |
 | [Notizen](Notizen) | Zeichnen, markieren und schreiben im Lied, für dich oder fürs Team |
 | [Metronom](Metronom) | Tempo, Tempo tippen, Taktarten, Einzählen, lautloser Modus |
-| [Lieder bearbeiten](Lieder-bearbeiten) | Der Editor, Abschnitte, Akkorde, Quelle transponieren, Versionen, Duplizieren, Löschen |
+| [Lieder bearbeiten](Lieder-bearbeiten) | Der Editor, Abschnitte, Akkorde, Quelle transponieren, Versionen, Fassungen, Verschieben, Löschen |
 | [Das Canti-Format](Das-Canti-Format) | Wie Lieder geschrieben werden: Akkorde, Abschnitte, Ablauf, Übersetzungen, Hinweise |
 | [Sets planen](Sets-planen) | Gottesdienste planen: Lieder, Überschriften, Notizen, Tonart für alle, Ablauf, das Set spielen |
 | [Teams und Rollen](Teams-und-Rollen) | Team anlegen, per Link einladen, Rollen, Mitglieder, Team-Einstellungen |

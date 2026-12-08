@@ -55,7 +55,7 @@ help.
 There is no save button. Cantional saves on your device while you type, so nothing is lost, and the
 bar shows **Not shared yet**. The others get your change only when you tap **Done** (or leave the editor
 with **‹**): all of it at once, with one notice such as *"Anna changed: order"* and one entry in the
-[version history](#versions), instead of one per pause in typing. A new or duplicated song likewise
+[version history](#versions), instead of one per pause in typing. A new song or a new version likewise
 appears for the others with **Done**, already with its title. If you are offline, the change waits on
 the device and is sent as soon as you are online again.
 
@@ -78,8 +78,8 @@ The same song can be in your personal library and in one or more teams. It is st
 change it in one library, the change reaches every other library where you may edit songs, and with
 them every set that uses it. A team member's change also arrives in your personal copy.
 
-The editor tells you where else the song is: *"Same song also in: Worship Team. Changes apply everywhere;
-use “Duplicate” for a version of your own."*
+The editor tells you where else the song is: *"This song is also in Worship Team. Changes apply
+everywhere. For a version of your own, use “New version” under “More”."*
 
 If you may not change songs in one of these libraries (for example as a Musician in another team), that
 library keeps the previous version until someone who may edit there is online, and its changes still
@@ -101,12 +101,26 @@ back.
 When you delete a song that is also in another library, only the copy you have open goes to the trash;
 the delete window tells you where the song stays.
 
-## Duplicate
+## Versions of a song
 
-**⋯ More → Duplicate** makes a separate copy with its own title, for example for another arrangement or
-a version for the youth service. The copy opens in the editor; give it a new title there. From then on
-the two versions are independent. If you may not create songs in the library, the copy goes into your
+Another arrangement for another service, an acoustic version or one for the youth service: **⋯ More →
+New version** asks for a name (for example *Acoustic*) and makes a copy that keeps the same title. The
+name is a line of its own under the title in the text, `{version: Acoustic}`, and appears beside the
+title everywhere: in the chart, in the song list, in sets and in the printed running order. The new
+version opens in the editor; change there what should be different. From then on the versions are
+independent of each other. If you may not create songs in the library, the new version goes into your
 personal library.
+
+To rename a version, change its `{version: …}` line in the editor; that only renames it. You can give the
+original song a name that way too, such as `{version: Band}`. Cantional recognises versions by their
+title: they stand together in the song list, and in a set you choose for each entry which version is
+played (see [Sets](Sets#adding-songs)).
+
+If a service only needs another key, another order or a note, you need no version of your own: set that
+for the entry in the set, and the song stays one song.
+
+(Not to be confused with the [version history](#versions) below, which lists the saved states of one
+song.)
 
 ## Versions
 

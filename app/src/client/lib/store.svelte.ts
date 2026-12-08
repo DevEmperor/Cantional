@@ -23,7 +23,8 @@ export const LOCAL_ROOM = 'local';
 export const ALL_ROOMS = '*';
 // 2: tempo values such as "84 BPM" are understood (recompute stored song details).
 // 3: first line and search use the words as sung ("Kö - [A]nig" → König).
-const META_VERSION = 3;
+// 4: the name of a song's version ({version: …}).
+const META_VERSION = 4;
 
 export interface User {
   id: string;
@@ -39,6 +40,8 @@ export interface User {
 export interface SongMeta {
   v: number;
   title: string;
+  /** Name of this version of the song ({version: Akustisch}); versions share the title. */
+  version?: string;
   key?: string;
   artist: string;
   firstLine: string;
@@ -91,6 +94,7 @@ export function computeMeta(text: string): SongMeta {
   return {
     v: META_VERSION,
     title: info.title,
+    version: info.version,
     key: info.key,
     artist: [...info.artists, ...info.authors].join(', '),
     firstLine: info.firstLine,

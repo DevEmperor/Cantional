@@ -409,9 +409,12 @@ export function renderSong(song: Song, opts: RenderOptions = {}): RenderResult {
     if (info.tempo) meta.push(`<span class="ct-m-tempo">${info.tempo} ${esc(texts.tempo)}</span>`);
     if (info.time) meta.push(`<span class="ct-m-time">${esc(info.time)}</span>`);
     const sub = [info.subtitle, info.artists.join(', ')].filter(Boolean).join(', ');
+    // The name of this version ({version: Akustisch}) leads the line under the title; for the band, so
+    // not in "lyrics only".
+    const version = info.version && !lyricsOnly ? `<span class="ct-version">${esc(info.version)}</span>` : '';
     parts.push(
       `<header class="ct-head"><h1 class="ct-title"${opts.anchors ? ' data-a="T"' : ''}>${esc(info.title)}</h1>` +
-        (sub ? `<div class="ct-sub">${esc(sub)}</div>` : '') +
+        (sub || version ? `<div class="ct-sub">${version}${esc(sub)}</div>` : '') +
         // Key, capo, tempo and time are for the band, not for the words.
         (meta.length && !lyricsOnly ? `<div class="ct-meta">${meta.join('')}</div>` : '') +
         `</header>`,

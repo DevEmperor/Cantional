@@ -44,6 +44,7 @@ Kommentar für dich selbst und wird nicht angezeigt.
 | Du schreibst | Bedeutung |
 | --- | --- |
 | `{title: Lobe den Herren}` | Titel (Pflicht) |
+| `{version: Akustisch}` | Name dieser Fassung, etwa für ein anderes Arrangement. Alle Fassungen eines Liedes behalten denselben Titel; der Name steht neben ihm (siehe [Fassungen](Lieder-bearbeiten#fassungen)) |
 | `{subtitle: …}` | Untertitel |
 | `{artist: …}` | Interpret |
 | `{composer: …}` `{lyricist: …}` `{arranger: …}` | Wer die Musik und den Text geschrieben hat, wer es arrangiert hat |

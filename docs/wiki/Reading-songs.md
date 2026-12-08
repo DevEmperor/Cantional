@@ -31,7 +31,7 @@ The bar at the top holds, from left to right:
 | **Notes** | Draw and write on the chart: [Notes](Notes) |
 | Metronome with the tempo | [Metronome](Metronome) |
 | **⛶** | Full screen |
-| **⋯ More** | Add to a set, duplicate, print, export, version history, delete |
+| **⋯ More** | Add to a set, new version, move to another library, print, export, version history, delete |
 
 On a phone the bar is shorter: **Notes**, **Metronome** and **Full screen** are in the **More** menu.
 When there is not enough room for the whole song title, on a tablet held upright for example, the
@@ -41,7 +41,7 @@ them with the mouse.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/en/song-phone.webp" width="300" alt="A song on a phone"><br><sub>A song on a phone</sub></td>
-    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, Duplicate, Move to another library, Print or save as PDF, Export as ChordPro, Export as Canti, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
+    <td align="center" width="50%"><img src="images/en/song-more.webp" width="300" alt="The More menu: Add to a set, Notes, Metronome, Full screen, New version, Move to another library, Print or save as PDF, Export as ChordPro, Export as Canti, Version history, Delete"><br><sub>The <b>More</b> menu</sub></td>
   </tr>
 </table>
 

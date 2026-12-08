@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { importText, parse, renameFormatMarker, serialize, setMetaInText } from '../src/index.ts';
+import { importText, parse, renameFormatMarker, searchText, serialize, setMetaInText, songInfo } from '../src/index.ts';
 
 const title = (text: string) => parse(text).meta.find((m) => m.name === 'title')?.value;
 
@@ -28,6 +28,24 @@ describe('setMetaInText', () => {
 
   it('drops braces from the value', () => {
     expect(title(setMetaInText('{title: A}', 'title', 'B {x}'))).toBe('B x');
+  });
+});
+
+describe('versions of a song', () => {
+  it('reads {version: …} beside the title and writes it back', () => {
+    const song = parse('{canti: 1}\n{title: O du fröhliche}\n{version: Akustisch}\n[C]La');
+    expect(songInfo(song).title).toBe('O du fröhliche');
+    expect(songInfo(song).version).toBe('Akustisch');
+    expect(song.diagnostics.filter((d) => d.code === 'unknown-directive')).toEqual([]);
+    expect(serialize(song)).toContain('{title: O du fröhliche}\n{version: Akustisch}\n');
+    // ChordPro does not know it: there it is a meta value.
+    expect(serialize(song, { target: 'chordpro' })).toContain('{meta: version Akustisch}');
+    expect(searchText(song)).toContain('akustisch');
+  });
+
+  it('puts a new version name under the title', () => {
+    expect(setMetaInText('{canti: 1}\n{title: T}\n{key: G}\n[C]La', 'version', 'Jugend')).toBe('{canti: 1}\n{title: T}\n{version: Jugend}\n{key: G}\n[C]La');
+    expect(setMetaInText('{canti: 1}\n{title: T}\n{version: Alt}', 'version', 'Neu')).toBe('{canti: 1}\n{title: T}\n{version: Neu}');
   });
 });
 

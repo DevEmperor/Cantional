@@ -1,6 +1,6 @@
 export * from './types.ts';
 export * from './chord.ts';
-export { parse, parseDirective, parseAttrs, parseDynamics, parseFlowItems, resolveFlowToken, getFlow, isLanguageSelector, META_DIRECTIVES } from './parse.ts';
+export { parse, parseDirective, parseAttrs, parseDynamics, parseFlowItems, resolveFlowToken, getFlow, isLanguageSelector, isFormatMarker, CANTI_META, META_DIRECTIVES } from './parse.ts';
 export type { ParseOptions } from './parse.ts';
 export * from './sections.ts';
 export * from './serialize.ts';

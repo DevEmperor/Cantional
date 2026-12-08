@@ -4,6 +4,8 @@ import type { Song } from './types.ts';
 export interface SongInfo {
   title: string;
   subtitle?: string;
+  /** Name of this version of the song ({version: Akustisch}); the title is the same for all its versions. */
+  version?: string;
   artists: string[];
   authors: string[];
   key?: string;
@@ -65,6 +67,7 @@ export function songInfo(song: Song): SongInfo {
   return {
     title: metaValue(song, 'title') ?? '',
     subtitle: metaValue(song, 'subtitle'),
+    version: metaValue(song, 'version'),
     artists: metaValues(song, 'artist'),
     authors: [
       ...metaValues(song, 'author'),
@@ -103,7 +106,7 @@ export function foldText(s: string): string {
 /** Text used for full-text search: title, authors, all lyrics as sung (all languages), so "König" finds `Kö - [A]nig`. */
 export function searchText(song: Song): string {
   const parts: string[] = [];
-  for (const m of song.meta) if (['title', 'subtitle', 'artist', 'author', 'lyricist', 'composer', 'tag', 'theme', 'ccli'].includes(m.name)) parts.push(m.value);
+  for (const m of song.meta) if (['title', 'subtitle', 'version', 'artist', 'author', 'lyricist', 'composer', 'tag', 'theme', 'ccli'].includes(m.name)) parts.push(m.value);
   for (const s of song.sections) {
     for (const l of s.lines) {
       if (l.kind === 'lyrics') parts.push(sungText(l.segments));

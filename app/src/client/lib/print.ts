@@ -24,7 +24,7 @@ export interface PrintSong {
 }
 
 export type OverviewRow =
-  | { kind: 'song'; n: number; title: string; key?: string; original?: string; flow?: string; notes?: string }
+  | { kind: 'song'; n: number; title: string; version?: string; key?: string; original?: string; flow?: string; notes?: string }
   | { kind: 'heading'; text: string }
   | { kind: 'note'; text: string }
   | { kind: 'text'; title: string; who?: string; minutes?: number; music?: string };
@@ -121,6 +121,7 @@ function pageCss(profile: StyleProfile, paper: PaperSize): string {
 .pp-ov .song{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:.1em .6em;align-items:baseline;padding:.5em 0}
 .pp-ov .n{font-weight:700;color:var(--ct-meta-color)}
 .pp-ov .t{font-family:var(--ct-title-font);font-weight:var(--ct-title-weight);font-size:1.12em}
+.pp-ov .t .ct-version{margin:0 0 0 .5em;font-family:var(--ct-meta-font);font-size:.72em;vertical-align:.12em}
 .pp-ov .k{font-weight:700;min-width:2.4em;text-align:center;padding:0 .4em;border:1px solid rgba(128,128,128,.7);border-radius:4px}
 .pp-ov .sub{grid-column:2/-1;font-size:.88em;color:var(--ct-meta-color)}
 .pp-ov .heading{font-weight:700;padding:.9em 0 .35em}
@@ -148,7 +149,8 @@ function overviewHtml(set: PrintSet): string {
         .filter(Boolean)
         .map((s) => `<span>${esc(s as string)}</span>`)
         .join('<br>');
-      return `<li class="song"><span class="n">${r.n}</span><span class="t">${esc(r.title)}</span>${r.key ? `<span class="k">${esc(r.key)}</span>` : '<span></span>'}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`;
+      const version = r.version ? `<span class="ct-version">${esc(r.version)}</span>` : '';
+      return `<li class="song"><span class="n">${r.n}</span><span class="t">${esc(r.title)}${version}</span>${r.key ? `<span class="k">${esc(r.key)}</span>` : '<span></span>'}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`;
     })
     .join('');
   return (

@@ -46,7 +46,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 - Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
 - Build sets for services: drag the songs into order with a finger, pen or mouse, add headings and notes, set the key for everyone and the song order (`V1 C V2 C B C`) per song.
 - Write **text pages** for what is said between the songs – a welcome, lead-ins, a reading, a prayer – with bold, italics, subheadings, lists, quotes and stage directions, who speaks, how long and the music underneath. They are turned like songs while playing; the band can see them as a short card or skip them.
-- One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Duplicate a song to keep a version of your own, or move it to another library (from your personal one into a team, for example); move a set to another team at any time.
+- One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Make a new version of a song for another arrangement (it keeps the title and gets a name such as "Acoustic"), or move it to another library (from your personal one into a team, for example); move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus") once the editor is done, and each song keeps its history.
 - Past services move into an archive by themselves; anyone can also put a set away just for themselves.
 - Print or save as PDF with a live preview: chords and lyrics, lyrics only or chords only, text size, columns, margins, A4 or Letter, each song fitted on one page or the songs one after another, page numbers, and a running order of the set as the first page or on its own.
@@ -102,7 +102,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs and the team's notes, musicians read and keep their own settings and notes, viewers only read. Personal choices such as capo or notes for "only me" never change anything for others.
 
-**I use a song in my personal library and in two teams. Do I have to change it three times?** No. When you add a song to a team's set, the team gets the same song, not a copy that goes its own way. A change in any of these libraries reaches all the others where you may edit songs, and so every set that uses it. The editor shows where else the song lives. If you want a version that stays apart (another arrangement, another occasion), use **Duplicate**.
+**I use a song in my personal library and in two teams. Do I have to change it three times?** No. When you add a song to a team's set, the team gets the same song, not a copy that goes its own way. A change in any of these libraries reaches all the others where you may edit songs, and so every set that uses it. The editor shows where else the song lives. If you want a version that stays apart (another arrangement, another occasion), use **New version**: it keeps the title and gets a name of its own, such as "Acoustic".
 
 **How do notes on the chart work?** Tap **Notes** in the song. Draw with the pen or the highlighter, tap with the text tool to write, erase marks with the eraser, and undo anything. With the select tool, tap a mark or draw a loop around several to move, recolour or delete them together. The right end of the toolbar shows who sees what you draw: "Only for you", or a switch between you and the team if you may edit the team's songs. With an Apple Pencil, fingers don't draw; in scroll mode two fingers scroll. Each mark is attached to the nearest word or chord, so it moves with it when the layout changes, on paper too. In the print window you can choose whether notes are printed.
 
@@ -145,6 +145,7 @@ Songs in Cantional are plain text in **Canti**, an open extension of [ChordPro](
 | You write | It means |
 |---|---|
 | `{title: …}` `{artist: …}` `{key: G}` `{tempo: 84}` `{time: 3/4}` `{ccli: 1234567}` | Song details (as in ChordPro) |
+| `{version: Acoustic}` | The name of this version of the song (another arrangement, another occasion); the title stays the same for all versions |
 | `{meta: author …}` `{meta: scripture Ps 96,1-3}` `{meta: language de}` | Further details |
 | `[G]Amazing [C]grace` | A chord before the word it belongs to |
 | `Glo - [A] [D]ri - [G]a` | Syllables split with a hyphen stay one word; the hyphen stands in the middle of the gap, a chord between the syllables gets one of its own. "Lyrics only" shows the whole word (Gloria) |

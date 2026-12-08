@@ -124,6 +124,19 @@ describe('dynamics', () => {
   });
 });
 
+describe('versions of a song', () => {
+  const src = '{title: O du fröhliche}\n{version: Akustisch}\n{artist: Johannes Falk}\n{key: G}\n[G]O du';
+  it('shows the version name at the start of the line under the title', () => {
+    expect(renderSong(parse(src)).html).toContain('<div class="ct-sub"><span class="ct-version">Akustisch</span>Johannes Falk</div>');
+    expect(renderSong(parse('{title: T}\n{version: Jugend}\n[G]O')).html).toContain('<div class="ct-sub"><span class="ct-version">Jugend</span></div>');
+  });
+  it('leaves it out with lyrics only, which is for the words', () => {
+    const h = renderSong(parse(src), { mode: 'lyrics' }).html;
+    expect(h).not.toContain('ct-version');
+    expect(h).toContain('Johannes Falk');
+  });
+});
+
 describe('lyrics only', () => {
   const src = [
     '{title: Lied}',

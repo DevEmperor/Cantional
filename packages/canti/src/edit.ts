@@ -12,7 +12,8 @@ export function renameFormatMarker(text: string): string {
  * Sets a metadata directive (e.g. `title`) in Canti or ChordPro source text and keeps
  * everything else exactly as written. The first directive with that name (or an alias
  * such as `{t: …}`) and no selector is replaced; without one, the directive is inserted
- * after a leading `{canti: …}` marker, or at the very top.
+ * after the title (`{version: …}` belongs beside it), else after a leading `{canti: …}` marker,
+ * or at the very top.
  */
 export function setMetaInText(text: string, name: string, value: string): string {
   // Braces would end the directive early.
@@ -28,8 +29,12 @@ export function setMetaInText(text: string, name: string, value: string): string
       return lines.join('\n');
     }
   }
-  let at = 0;
-  while (at < lines.length && isFormatMarker(parseDirective(lines[at].trim())?.name ?? '')) at++;
+  const title = name === 'title' ? -1 : lines.findIndex((l) => {
+    const d = l.trim().startsWith('{') ? parseDirective(l.trim()) : null;
+    return d?.name === 'title' && !d.selector;
+  });
+  let at = title + 1;
+  if (title < 0) while (at < lines.length && isFormatMarker(parseDirective(lines[at].trim())?.name ?? '')) at++;
   lines.splice(at, 0, `{${name}: ${clean}}`);
   return lines.join('\n');
 }

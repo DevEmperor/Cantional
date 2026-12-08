@@ -38,16 +38,16 @@
       .filter((i) => i.type === 'song' && i.songId)
       .map((i) => {
         const s = store.findSong(i.songId!, i.roomId);
-        return { title: s?.meta?.title ?? t('sets.missingSong'), key: i.key || s?.meta?.key };
+        return { title: s?.meta?.title ?? t('sets.missingSong'), version: s?.meta?.version, key: i.key || s?.meta?.key };
       });
   });
 
   const recent = $derived.by(() => {
     store.version;
-    const out: Array<{ room: string; id: string; title: string; key?: string; artist: string; at: number }> = [];
+    const out: Array<{ room: string; id: string; title: string; version?: string; key?: string; artist: string; at: number }> = [];
     for (const r of store.rooms) {
       for (const e of store.list<SongData>(r.id, 'song'))
-        out.push({ room: r.id, id: e.id, title: e.meta?.title || t('song.untitled'), key: e.meta?.key, artist: e.meta?.artist || e.meta?.firstLine || '', at: e.at });
+        out.push({ room: r.id, id: e.id, title: e.meta?.title || t('song.untitled'), version: e.meta?.version, key: e.meta?.key, artist: e.meta?.artist || e.meta?.firstLine || '', at: e.at });
     }
     return out.sort((a, b) => b.at - a.at).slice(0, 6);
   });
@@ -196,7 +196,7 @@
         {#if nextSongs.length}
           <ol class="setlist">
             {#each nextSongs as s, i}
-              <li><span class="pos">{i + 1}</span><span class="grow song-title">{s.title}</span>{#if s.key}<span class="key">{s.key}</span>{/if}</li>
+              <li><span class="pos">{i + 1}</span><span class="grow song-title">{s.title}{#if s.version}<span class="song-version">{s.version}</span>{/if}</span>{#if s.key}<span class="key">{s.key}</span>{/if}</li>
             {/each}
           </ol>
           <a class="btn primary play" href={`/set/${next.room}/${next.id}/play/0`}><IconPlay size={18} />{t('sets.play')}</a>
@@ -233,7 +233,7 @@
         {#each recent as s (s.room + s.id)}
           <li>
             <a class="list-row" href={`/song/${s.room}/${s.id}`}>
-              <span class="grow"><span class="title song-title">{s.title}</span><span class="sub">{s.artist}</span></span>
+              <span class="grow"><span class="title song-title">{s.title}</span><span class="sub">{#if s.version}<span class="song-version lead">{s.version}</span>{/if}{s.artist}</span></span>
               {#if s.key}<span class="key">{s.key}</span>{/if}
             </a>
           </li>

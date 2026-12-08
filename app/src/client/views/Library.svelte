@@ -74,9 +74,12 @@
       : store.list<SongData>(room, 'song', { deleted: showTrash });
     if (q) list = list.filter((e) => matches(e, q));
     const title = (e: LocalEntity) => e.meta?.title || '';
+    // Versions of a song share its title: they stand together, the one without a name first.
+    const byTitle = (a: LocalEntity, b: LocalEntity) =>
+      title(a).localeCompare(title(b), undefined, { sensitivity: 'base' }) || (a.meta?.version ?? '').localeCompare(b.meta?.version ?? '', undefined, { sensitivity: 'base' });
     if (sort === 'recent') list.sort((a, b) => b.at - a.at);
-    else if (sort === 'key') list.sort((a, b) => (a.meta?.key ?? '~').localeCompare(b.meta?.key ?? '~') || title(a).localeCompare(title(b)));
-    else list.sort((a, b) => title(a).localeCompare(title(b), undefined, { sensitivity: 'base' }));
+    else if (sort === 'key') list.sort((a, b) => (a.meta?.key ?? '~').localeCompare(b.meta?.key ?? '~') || byTitle(a, b));
+    else list.sort(byTitle);
     return list;
   });
   /** Nothing in this library at all (not merely nothing found): then there is nothing to search or sort. */
@@ -212,7 +215,7 @@
           {:else if showTrash}
             <div class="list-row">
               <span class="grow">
-                <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
+                <span class="title song-title">{r.e.meta?.title || t('song.untitled')}{#if r.e.meta?.version}<span class="song-version">{r.e.meta.version}</span>{/if}</span>
                 {#if all}<span class="sub">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
               </span>
               <button class="btn small" onclick={() => store.restore(r.e.room, 'song', r.e.id)}><IconRestore size={16} />{t('library.restore')}</button>
@@ -223,7 +226,7 @@
               <span class="grow">
                 <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
                 <!-- With "All" on a phone the library stands here instead of beside the title, which it would squeeze. -->
-                <span class="sub"><span class="who">{who}</span>{#if all}<span class="lib-under">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}</span>
+                <span class="sub">{#if r.e.meta?.version}<span class="song-version lead">{r.e.meta.version}</span>{/if}<span class="who">{who}</span>{#if all}<span class="lib-under">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}</span>
               </span>
               {#if all}<span class="lib">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
               {#if r.e.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}

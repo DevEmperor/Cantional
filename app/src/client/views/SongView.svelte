@@ -867,19 +867,22 @@
   }
 
   /**
-   * Own version of this song (other title, other arrangement for another occasion). The copy
-   * goes into the same library, or the personal one if the user may not add songs there.
+   * A new version of this song (another arrangement for another occasion): a copy with the same title
+   * and a name of its own ({version: Akustisch}), independent of this one from then on. It goes into the
+   * same library, or the personal one if the user may not add songs there.
    */
-  function duplicate() {
-    if (!entity?.data) return;
-    moreOpen = false;
+  let versionOpen = $state(false);
+  let versionName = $state('');
+  function newVersion() {
+    const name = versionName.replace(/[{}]/g, '').trim();
+    if (!entity?.data || !name) return;
+    versionOpen = false;
     const target = store.canWrite(entity.room, 'song') ? entity.room : store.prefRoom;
-    const title = song.meta.find((m) => m.name === 'title')?.value ?? t('song.untitled');
     const { origin: _, ...data } = $state.snapshot(entity.data) as SongData;
     const newId = uid();
-    // A draft: the team sees the copy once it has its own title (editor "Done").
-    store.put<SongData>(target, 'song', newId, { ...data, text: setMetaInText(data.text, 'title', `${title} (${t('sets.copy')})`) }, { hold: true });
-    toast(target === entity.room ? t('song.duplicated') : t('song.duplicatedPersonal'), 'success');
+    // A draft: the team sees the new version when the editor is done.
+    store.put<SongData>(target, 'song', newId, { ...data, text: setMetaInText(data.text, 'version', name) }, { hold: true });
+    toast(t(target === entity.room ? 'song.versionMade' : 'song.versionMadePersonal', { version: name }), 'success');
     navigate(`/song/${target}/${newId}/edit`);
   }
 
@@ -1420,7 +1423,7 @@
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; metro?.openSheet(); }}><IconMetronome size={18} />{t('metro.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; toggleFullscreen(); }}><IconFullscreen size={18} />{t('song.fullscreen')}</button></li>
     {#if entity?.data}
-      <li><button class="list-row" onclick={duplicate}><IconCopy size={18} />{t('song.duplicate')}</button></li>
+      <li><button class="list-row" onclick={() => { moreOpen = false; versionName = ''; versionOpen = true; }}><IconCopy size={18} />{t('song.newVersion')}</button></li>
     {/if}
     {#if canEdit && moveTargets.length}
       <li><button class="list-row" onclick={() => { moreOpen = false; moveTo = null; moveOpen = true; }}><IconMoveTo size={18} />{t('song.move')}</button></li>
@@ -1474,6 +1477,21 @@
 </Sheet>
 
 <PrintSheet bind:open={printOpen} job={printJob} team={entity?.room} />
+
+<Sheet bind:open={versionOpen} title={t('song.newVersion')}>
+  <form id="new-version" onsubmit={(e) => { e.preventDefault(); newVersion(); }}>
+    <p>{t('song.newVersionText', { title: song.meta.find((m) => m.name === 'title')?.value || t('song.untitled') })}</p>
+    <label class="field"><span>{t('song.versionName')}</span>
+      <!-- svelte-ignore a11y_autofocus -->
+      <input class="input" bind:value={versionName} placeholder={t('song.versionPlaceholder')} maxlength="60" autofocus />
+    </label>
+    {#if info.version}<p class="hint">{t('song.versionOf', { version: info.version })}</p>{/if}
+  </form>
+  {#snippet footer()}
+    <button class="btn" onclick={() => (versionOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn primary" type="submit" form="new-version" disabled={!versionName.trim()}>{t('song.versionCreate')}</button>
+  {/snippet}
+</Sheet>
 
 <Sheet bind:open={moveOpen} title={t('song.moveTitle')}>
   {#if entity}

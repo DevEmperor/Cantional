@@ -347,6 +347,7 @@ export const BASE_CSS = `
 .ct-title{display:var(--ct-title-display);font-family:var(--ct-title-font);font-stretch:var(--ct-title-stretch);font-size:var(--ct-title-size);color:var(--ct-title-color);background:var(--ct-title-bg);font-weight:var(--ct-title-weight);font-style:var(--ct-title-style);text-transform:var(--ct-title-transform);margin:0;line-height:1.15}
 .ct-sub,.ct-meta{display:var(--ct-meta-display);font-family:var(--ct-meta-font);font-stretch:var(--ct-meta-stretch);font-size:var(--ct-meta-size);color:var(--ct-meta-color);background:var(--ct-meta-bg);font-weight:var(--ct-meta-weight);font-style:var(--ct-meta-style);text-transform:var(--ct-meta-transform);margin-top:.3em}
 .ct-meta{display:flex;flex-wrap:wrap;gap:.15em 1.1em}
+.ct-version{display:inline-block;margin-right:.6em;padding:0 .5em;border:1px solid currentColor;border-radius:5px;font-weight:700;line-height:1.5;white-space:nowrap}
 .ct-map{display:var(--ct-map-display);flex-wrap:wrap;gap:.85em .45em;margin:0 0 1.4em}
 .ct-map-item{position:relative;font-family:var(--ct-map-font);font-stretch:var(--ct-map-stretch);font-size:var(--ct-map-size);font-weight:var(--ct-map-weight);font-style:var(--ct-map-style);text-transform:var(--ct-map-transform);line-height:1.7;border-radius:5px;padding:.15em .65em;min-width:2.7em;border:1px solid currentColor;background:var(--ct-map-bg);color:var(--ct-map-color);cursor:pointer;opacity:.85}
 .ct-map-item::after{content:"";position:absolute;inset:-.42em -.2em}

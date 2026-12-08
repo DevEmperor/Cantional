@@ -1,4 +1,4 @@
-import { META_DIRECTIVES } from './parse.ts';
+import { CANTI_META, META_DIRECTIVES } from './parse.ts';
 import { parseSectionLabel } from './sections.ts';
 import type { FlowItem, Line, Section, SectionType, Segment, Song } from './types.ts';
 
@@ -13,6 +13,7 @@ const META_ORDER = [
   'title',
   'sorttitle',
   'subtitle',
+  'version',
   'artist',
   'composer',
   'lyricist',
@@ -173,7 +174,7 @@ export function serialize(song: Song, opts: SerializeOptions = {}): string {
 
   const meta = [...song.meta].sort((a, b) => metaRank(a.name) - metaRank(b.name));
   for (const m of meta) {
-    if (m.via === 'directive' && META_DIRECTIVES.has(m.name)) out.push(`{${m.name}${sel(m.selector)}: ${m.value}}`);
+    if (m.via === 'directive' && META_DIRECTIVES.has(m.name) && !(cp && CANTI_META.has(m.name))) out.push(`{${m.name}${sel(m.selector)}: ${m.value}}`);
     else out.push(`{meta${sel(m.selector)}: ${m.name} ${m.value}}`);
   }
   for (const l of song.head) out.push(serializeLine(l, target));

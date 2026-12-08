@@ -175,6 +175,19 @@
     return it.songId ? store.findSong(it.songId, it.roomId) : undefined;
   }
 
+  /**
+   * Versions of the song of an entry that this set can use: songs of the set's library with the same
+   * title, told apart by their {version: …}; the one without a name first.
+   */
+  function versionsOf(it: SetItem) {
+    const s = songOf(it);
+    const title = foldText(s?.meta?.title ?? '');
+    if (!s || !title) return [];
+    const list = store.list<SongData>(room, 'song').filter((e) => foldText(e.meta?.title ?? '') === title);
+    if (!list.some((e) => e.id === s.id)) list.push(s);
+    return list.sort((a, b) => (a.meta?.version ?? '').localeCompare(b.meta?.version ?? '', undefined, { sensitivity: 'base' }));
+  }
+
   /** Link to the entry `id` in play mode, or undefined when this device does not play it. */
   function playHref(itemId: string): string | undefined {
     const n = playIndexOf(data, itemId);
@@ -247,7 +260,7 @@
     const pool = store.list<SongData>(room, 'song');
     return pool
       .filter((s) => !q || foldText(s.meta?.title ?? '').includes(q) || (s.meta?.search ?? '').includes(q))
-      .sort((a, b) => (a.meta?.title ?? '').localeCompare(b.meta?.title ?? ''))
+      .sort((a, b) => (a.meta?.title ?? '').localeCompare(b.meta?.title ?? '') || (a.meta?.version ?? '').localeCompare(b.meta?.version ?? ''))
       .slice(0, 60);
   });
   function addSong(songId: string) {
@@ -357,7 +370,7 @@
       }
       const s = songOf(i);
       const original = s?.meta?.key;
-      rows.push({ kind: 'song', n: ++n, title: s?.meta?.title ?? t('sets.missingSong'), key: i.key || original, original, flow: i.flow, notes: i.notes });
+      rows.push({ kind: 'song', n: ++n, title: s?.meta?.title ?? t('sets.missingSong'), version: s?.meta?.version, key: i.key || original, original, flow: i.flow, notes: i.notes });
       if (!s?.data) continue;
       const team = teamRoomOf(s.room)?.id;
       const layers = annotationLayers(s.id, team);
@@ -453,7 +466,7 @@
           {#if it.type === 'song'}
             {@const original = s?.meta?.key}
             <div class="main">
-              <a class="song-title" href={playHref(it.id)}>{s?.meta?.title ?? t('sets.missingSong')}</a>
+              <a class="song-title" href={playHref(it.id)}>{s?.meta?.title ?? t('sets.missingSong')}{#if s?.meta?.version}<span class="song-version">{s.meta.version}</span>{/if}</a>
               <!-- What is special about this song today, in one quiet line: its order here, the note, and the original key if it is played in another one. -->
               {#if it.flow || it.notes || (it.key && original && it.key !== original)}
                 <span class="about">
@@ -474,7 +487,15 @@
               {#if it.key || original}<span class="key phone-only">{it.key || original}</span>{/if}
               <button class="icon-btn fold" onclick={() => (openItem = open ? null : it.id)} aria-expanded={open} aria-label={t('sets.details')} title={t('sets.details')}><IconExpand size={20} /></button>
               {#if open}
+                {@const versions = versionsOf(it)}
                 <div class="opts">
+                  {#if versions.length > 1}
+                    <label class="field"><span>{t('sets.version')}</span>
+                      <select class="input" value={it.songId} onchange={(e) => updateItem(i, { songId: (e.currentTarget as HTMLSelectElement).value, roomId: room })}>
+                        {#each versions as v (v.id)}<option value={v.id}>{v.meta?.version || t('sets.versionPlain')}</option>{/each}
+                      </select>
+                    </label>
+                  {/if}
                   <label class="field phone-only"><span>{t('sets.keyForAll')}</span>
                     <select class="input" value={it.key ?? ''} onchange={(e) => updateItem(i, { key: (e.currentTarget as HTMLSelectElement).value || undefined })}>
                       <option value="">{original ?? '–'}</option>
@@ -546,7 +567,7 @@
     {#each candidates as c (c.id)}
       <li>
         <button class="list-row pick" onclick={() => addSong(c.id)}>
-          <span class="grow"><span class="title">{c.meta?.title}</span><span class="sub">{c.meta?.artist || c.meta?.firstLine}</span></span>
+          <span class="grow"><span class="title">{c.meta?.title}</span><span class="sub">{#if c.meta?.version}<span class="song-version lead">{c.meta.version}</span>{/if}{c.meta?.artist || c.meta?.firstLine}</span></span>
           {#if c.meta?.key}<span class="key">{c.meta.key}</span>{/if}
           <IconPlus size={18} />
         </button>

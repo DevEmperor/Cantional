@@ -61,10 +61,10 @@
     let num = 0;
     return set.items.map((it) => {
       const n = order.indexOf(it.id);
-      if (it.type === 'text') return { it, n, num: 0, title: it.title || t('text.untitled'), key: '' };
-      if (it.type !== 'song' || !it.songId) return { it, n: -1, num: 0, title: it.title ?? '', key: '' };
+      if (it.type === 'text') return { it, n, num: 0, title: it.title || t('text.untitled'), version: undefined, key: '' };
+      if (it.type !== 'song' || !it.songId) return { it, n: -1, num: 0, title: it.title ?? '', version: undefined, key: '' };
       const song = store.findSong(it.songId, it.roomId);
-      return { it, n, num: ++num, title: song?.meta?.title || t('sets.missingSong'), key: it.key ?? song?.meta?.key ?? '' };
+      return { it, n, num: ++num, title: song?.meta?.title || t('sets.missingSong'), version: song?.meta?.version, key: it.key ?? song?.meta?.key ?? '' };
     });
   });
 
@@ -120,7 +120,7 @@
           <li>
             <button class="song" class:text={r.it.type === 'text'} aria-current={r.n === index} onclick={() => go(r.n)}>
               {#if r.it.type === 'text'}<span class="n" aria-hidden="true"><IconTextPage size={16} /></span>{:else}<span class="n">{r.num}</span>{/if}
-              <span class="title grow">{r.title}</span>
+              <span class="title grow">{r.title}{#if r.version}<span class="song-version">{r.version}</span>{/if}</span>
               {#if r.key}<span class="key">{r.key}</span>{/if}
             </button>
           </li>

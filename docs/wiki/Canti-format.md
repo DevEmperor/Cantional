@@ -44,6 +44,7 @@ shown.
 | You write | It means |
 | --- | --- |
 | `{title: Amazing Grace}` | Title (needed) |
+| `{version: Acoustic}` | Name of this version, for another arrangement, for example. All versions of a song keep the same title; the name stands beside it (see [Versions of a song](Editing-songs#versions-of-a-song)) |
 | `{subtitle: …}` | Subtitle |
 | `{artist: …}` | Performer |
 | `{composer: …}` `{lyricist: …}` `{arranger: …}` | Who wrote the music and the words, who arranged it |

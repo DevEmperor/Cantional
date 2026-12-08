@@ -91,7 +91,9 @@
     if (!store.ready) return 'Cantional';
     const song = (room: string, id: string) => {
       const e = store.findSong(id, room);
-      return e ? e.meta?.title || t('song.untitled') : '';
+      if (!e) return '';
+      const title = e.meta?.title || t('song.untitled');
+      return e.meta?.version ? `${title} (${e.meta.version})` : title;
     };
     const set = (room: string, id: string) => store.get<SetData>(room, 'set', id)?.data;
     let name = '';

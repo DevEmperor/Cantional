@@ -49,7 +49,7 @@ Im Set: **Tonart für alle** neben dem Lied. Siehe [Sets planen](Sets-planen#ton
 
 **Ich nutze ein Lied in meiner persönlichen Bibliothek und in zwei Teams. Muss ich es dreimal ändern?**
 Nein. Es ist in allen dasselbe Lied. Eine Änderung in einer Bibliothek kommt in allen anderen an, in
-denen du Lieder bearbeiten darfst. Willst du eine Fassung, die getrennt bleibt, nimm **Duplizieren**.
+denen du Lieder bearbeiten darfst. Willst du eine Fassung, die getrennt bleibt, nimm **Neue Fassung** unter **Mehr**.
 Siehe [Lieder bearbeiten](Lieder-bearbeiten#ein-lied-mehrere-bibliotheken).
 
 **Kann die Band dem Umblättern der Lobpreisleitung folgen?**
@@ -99,7 +99,7 @@ Im Stromsparmodus erlauben manche Geräte Apps nicht, den Bildschirm anzulassen.
 
 **Ich kann ein Lied nicht ändern / es gibt keinen Knopf „Bearbeiten“.**
 Deine Rolle im Team erlaubt es nicht (siehe [Teams und Rollen](Teams-und-Rollen#rollen)). Bitte einen
-Admin des Teams um die Rolle Bearbeiter oder Planer, oder leg dir mit **Duplizieren** eine eigene Fassung
+Admin des Teams um die Rolle Bearbeiter oder Planer, oder leg dir mit **Neue Fassung** eine eigene Fassung
 in deiner persönlichen Bibliothek an.
 
 **Ich höre kein Metronom.**

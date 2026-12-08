@@ -72,7 +72,12 @@ export const META_DIRECTIVES: ReadonlySet<string> = new Set([
   'capo',
   'ccli',
   'ccli_license',
+  // Canti: the name of one version of a song ({version: Akustisch}), beside the title, which stays the same.
+  'version',
 ]);
+
+/** Metadata directives of Canti that ChordPro does not know: written as `{meta: name value}` there. */
+export const CANTI_META: ReadonlySet<string> = new Set(['version']);
 
 const COMMENT_STYLES: Record<string, CommentStyle> = {
   comment: 'normal',

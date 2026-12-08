@@ -111,9 +111,13 @@ export function analyzeImport(name: string, text: string, room: string): ImportI
   const info = result.song;
   const title = info.meta.find((m) => m.name === 'title')?.value || name.replace(/\.[^.]+$/, '');
   const ccli = info.meta.find((m) => m.name === 'ccli')?.value;
+  const version = info.meta.find((m) => m.name === 'version' && !m.selector)?.value ?? '';
   const songs = store.list<SongData>(room, 'song');
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
-  const duplicate = songs.find((s) => (ccli && s.meta?.ccli === ccli) || (s.meta?.title && norm(s.meta.title) === norm(title)));
+  // Another version of a song ({version: …}) is not the same song, even with the same title or CCLI number.
+  const duplicate = songs.find(
+    (s) => norm(s.meta?.version ?? '') === norm(version) && ((ccli && s.meta?.ccli === ccli) || (s.meta?.title && norm(s.meta.title) === norm(title))),
+  );
   let finalText = result.text;
   if (!info.meta.some((m) => m.name === 'title')) finalText = finalText.replace('{canti: 1}\n', `{canti: 1}\n{title: ${title}}\n`);
   return { file: name, original: text, result: { ...result, text: finalText }, title, duplicate, include: !duplicate };

@@ -27,7 +27,8 @@ and a tablet beside the title, on a phone under the title (a song that lives in 
 </p>
 
 A song can live in several libraries at once, for example in your personal library and in a team. It is
-still one song: a change in one library reaches the others. Only **Duplicate** makes a separate version.
+still one song: a change in one library reaches the others. Only **New version** makes a separate
+version, with the same title and a name of its own such as *Acoustic*, shown beside the title in the list.
 See [Editing songs](Editing-songs#one-song-many-libraries).
 
 ## Search

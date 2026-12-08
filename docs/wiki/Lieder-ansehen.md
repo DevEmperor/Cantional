@@ -33,7 +33,7 @@ In der Leiste oben findest du von links nach rechts:
 | **Notizen** | Auf dem Liedblatt zeichnen und schreiben: [Notizen](Notizen) |
 | Metronom mit dem Tempo | [Metronom](Metronom) |
 | **⛶** | Vollbild |
-| **⋯ Mehr** | Zu einem Set hinzufügen, duplizieren, drucken, exportieren, Versionsverlauf, löschen |
+| **⋯ Mehr** | Zu einem Set hinzufügen, neue Fassung, in andere Bibliothek verschieben, drucken, exportieren, Versionsverlauf, löschen |
 
 Auf dem Handy ist die Leiste kürzer: **Notizen**, **Metronom** und **Vollbild** stecken im Menü **Mehr**.
 Reicht der Platz nicht für den ganzen Liedtitel, etwa auf einem Tablet im Hochformat, zeigen die Knöpfe
@@ -43,7 +43,7 @@ Darüberfahren mit der Maus.
 <table>
   <tr>
     <td align="center" width="50%"><img src="images/de/song-phone.webp" width="300" alt="Ein Lied auf dem Handy"><br><sub>Ein Lied auf dem Handy</sub></td>
-    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Duplizieren, In andere Bibliothek verschieben, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Canti exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
+    <td align="center" width="50%"><img src="images/de/song-more.webp" width="300" alt="Das Menü Mehr: Zu einem Set hinzufügen, Notizen, Metronom, Vollbild, Neue Fassung, In andere Bibliothek verschieben, Drucken oder als PDF speichern, Als ChordPro exportieren, Als Canti exportieren, Versionsverlauf, Löschen"><br><sub>Das Menü <b>Mehr</b></sub></td>
   </tr>
 </table>
 

@@ -19,6 +19,7 @@ export const CANTI_REFERENCE: RefGroup[] = [
     en: 'Song details',
     items: [
       { code: '{title: Herr aller Zeit}', de: 'Titel des Liedes', en: 'Title of the song' },
+      { code: '{version: Akustisch}', de: 'Name dieser Fassung, etwa für ein anderes Arrangement. Alle Fassungen behalten denselben Titel; eine neue legst du mit „Neue Fassung“ unter „Mehr“ an', en: 'Name of this version, for another arrangement, for example. All versions keep the same title; make a new one with “New version” under “More”' },
       { code: '{artist: …}', de: 'Interpret. Ebenso {composer: …}, {lyricist: …}, {copyright: …}', en: 'Performer. Likewise {composer: …}, {lyricist: …}, {copyright: …}' },
       { code: '{key: C}', de: 'Originaltonart, nötig zum Transponieren. Moll schreibst du als Am', en: 'Original key, needed for transposing. Write minor as Am' },
       { code: '{tempo: 80}', de: 'Tempo in Schlägen pro Minute, für das Metronom', en: 'Tempo in beats per minute, for the metronome' },

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.28.0 – 2026-12-08
+
+- **Versions of a song:** ⋯ More, "New version" (in place of "Duplicate") asks for a name such as "Acoustic" and makes a copy that keeps the title. The name is a line of its own under the title, `{version: Acoustic}`, and appears beside the title everywhere: in the chart (for the band, not with "lyrics only"), in the song list (versions stand together, sorted by name), in sets, in the set list while playing, in the printed running order and in the browser tab. The new version opens in the editor and is independent of the original from then on.
+- In a set, an entry can switch between the versions of its song: tap ⌄ and choose under "Version". Songs with the same title in the set's library count as versions of one song.
+- Importing: another version of a song (different `{version}`) is no longer taken for a duplicate.
+- Canti format: new directive `{version: …}`, written as `{meta: version …}` in plain ChordPro. In the format help, the Canti description, the README and the guide.
+- For developers: a browser check for versions (`app/scripts/checks/versions.mjs`).
+
 ## 0.27.0 – 2026-12-08
 
 - **Move a song to another library:** ⋯ More, "Move to another library", for example from your personal library into a team. Choose the library and Move: the song is then there and no longer in the previous one. It stays the same song, so sets that use it still find it, and personal notes and capo settings still apply. Libraries that already have the song are marked "already there". Moving a song out of a team says that people who are only in that team no longer see it. Undo in the notice brings it back.

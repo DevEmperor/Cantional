@@ -33,6 +33,7 @@ A directive is a line `{name}` or `{name: value}`. ChordPro also allows `{name v
 | Directive | Meaning |
 |---|---|
 | `title`, `subtitle`, `sorttitle` | as ChordPro |
+| `version` | Canti: the name of this version of the song (`{version: Acoustic}`), for another arrangement or occasion. Versions of a song keep the same title; readers show the name beside it and may treat songs with the same title as versions of one song. Written as `{meta: version …}` in plain ChordPro |
 | `artist` | performer |
 | `composer`, `lyricist`, `arranger` | as ChordPro |
 | `copyright`, `album`, `year` | as ChordPro |

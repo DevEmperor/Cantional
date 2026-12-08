@@ -59,7 +59,7 @@ Einen Knopf zum Speichern gibt es nicht. Cantional speichert auf deinem Gerät, 
 nichts verloren geht, und die Leiste zeigt **Noch nicht geteilt**. Die anderen bekommen deine Änderung
 erst, wenn du auf **Fertig** tippst (oder den Editor mit **‹** verlässt): alles auf einmal, mit einem
 einzigen Hinweis wie *„Anna hat geändert: Ablauf“* und einem Eintrag im [Versionsverlauf](#versionen),
-statt bei jeder Tipp-Pause. Ein neues oder dupliziertes Lied erscheint bei den anderen ebenfalls erst mit
+statt bei jeder Tipp-Pause. Ein neues Lied oder eine neue Fassung erscheint bei den anderen ebenfalls erst mit
 **Fertig**, dann gleich mit seinem Titel. Bist du offline, wartet die Änderung auf dem Gerät und wird
 gesendet, sobald du wieder online bist.
 
@@ -85,8 +85,8 @@ trotzdem ein einziges Lied: Änderst du es in einer Bibliothek, kommt die Änder
 Bibliothek an, in der du Lieder bearbeiten darfst, und damit in jedem Set, das es verwendet. Auch die
 Änderung eines Teammitglieds kommt in deiner persönlichen Kopie an.
 
-Der Editor sagt dir, wo das Lied sonst noch ist: *„Gleiches Lied auch in: Lobpreisteam. Änderungen gelten
-überall; eine eigene Fassung bekommst du mit „Duplizieren“.“*
+Der Editor sagt dir, wo das Lied sonst noch ist: *„Dieses Lied steht auch in Lobpreisteam. Änderungen
+gelten überall. Eine eigene Fassung bekommst du mit „Neue Fassung“ unter „Mehr“.“*
 
 Darfst du in einer dieser Bibliotheken keine Lieder ändern (zum Beispiel als Musiker in einem anderen
 Team), behält diese Bibliothek die bisherige Fassung, bis jemand online ist, der dort bearbeiten darf.
@@ -109,12 +109,23 @@ Bibliothek ist, auch nicht in den Sets des Teams. **Rückgängig** in der Meldun
 Löschst du ein Lied, das auch in einer anderen Bibliothek liegt, kommt nur die Kopie in den Papierkorb, die
 du gerade geöffnet hast; das Fenster zum Löschen sagt dir, wo das Lied bleibt.
 
-## Duplizieren
+## Fassungen
 
-**⋯ Mehr → Duplizieren** legt eine eigene Kopie mit eigenem Titel an, zum Beispiel für ein anderes
-Arrangement oder eine Fassung für den Jugendgottesdienst. Die Kopie öffnet sich im Editor; gib ihr dort
-einen neuen Titel. Ab dann sind die beiden Fassungen unabhängig voneinander. Darfst du in der Bibliothek
-keine Lieder anlegen, landet die Kopie in deiner persönlichen Bibliothek.
+Für einen anderen Gottesdienst ein anderes Arrangement, eine akustische Fassung oder eine für die Jugend:
+**⋯ Mehr → Neue Fassung** fragt nach einem Namen (zum Beispiel *Akustisch*) und legt eine Kopie an, die
+denselben Titel behält. Der Name steht im Text als eigene Zeile unter dem Titel, `{version: Akustisch}`,
+und überall neben dem Titel: im Liedkopf, in der Liederliste, in Sets und im gedruckten Ablauf. Die neue
+Fassung öffnet sich im Editor; ändere dort, was anders sein soll. Ab dann sind die Fassungen unabhängig
+voneinander. Darfst du in der Bibliothek keine Lieder anlegen, landet die neue Fassung in deiner
+persönlichen Bibliothek.
+
+Den Namen einer Fassung änderst du im Editor in der Zeile `{version: …}`; das benennt sie nur um. Auch dem
+ursprünglichen Lied kannst du so einen Namen geben, etwa `{version: Band}`. Fassungen erkennt Cantional am
+gleichen Titel: Sie stehen in der Liederliste untereinander, und in einem Set wählst du bei jedem Eintrag,
+welche Fassung gespielt wird (siehe [Sets planen](Sets-planen#lieder-hinzufügen)).
+
+Brauchst du für einen Gottesdienst nur eine andere Tonart, einen anderen Ablauf oder eine Notiz, ist keine
+eigene Fassung nötig: Das legst du im Set für diesen Eintrag fest, und das Lied bleibt eines.
 
 ## Versionen
 

@@ -35,7 +35,7 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 | [Display and styles](Display-and-styles) | Text size, pages or scrolling, lyrics only, song order, translations, instrument cues, styles |
 | [Notes](Notes) | Drawing, highlighting and writing on the chart, for you or for the team |
 | [Metronome](Metronome) | Tempo, tap tempo, time signatures, count-in, silent mode |
-| [Editing songs](Editing-songs) | The editor, sections, chords, transposing the source, versions, duplicating, deleting |
+| [Editing songs](Editing-songs) | The editor, sections, chords, transposing the source, version history, versions of a song, moving, deleting |
 | [The Canti format](Canti-format) | How songs are written: chords, sections, song order, translations, cues |
 | [Sets](Sets) | Planning services: songs, headings, notes, key for everyone, order, playing the set |
 | [Teams](Teams) | Creating a team, inviting by link, roles, members, team settings |

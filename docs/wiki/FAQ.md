@@ -44,7 +44,7 @@ In the set: **Key for everyone** beside the song. See [Sets](Sets#key-for-everyo
 
 **I use a song in my personal library and in two teams. Do I have to change it three times?**
 No. It is one song in all of them. A change in one library reaches all the others where you may edit
-songs. If you want a version that stays apart, use **Duplicate**. See
+songs. If you want a version that stays apart, use **New version** under **More**. See
 [Editing songs](Editing-songs#one-song-many-libraries).
 
 **Can the band follow the leader's page turns?**
@@ -91,7 +91,7 @@ devices don't allow apps to keep the screen on.
 
 **I can't change a song / there is no Edit button.**
 Your role in the team doesn't allow it (see [Teams](Teams#roles)). Ask an admin of the team for the role
-Editor or Planner, or use **Duplicate** to make your own version in your personal library.
+Editor or Planner, or use **New version** to make your own version in your personal library.
 
 **I hear no metronome.**
 Check that the phone isn't on silent and that **Audible click** is on, then tap **Start** again. See
