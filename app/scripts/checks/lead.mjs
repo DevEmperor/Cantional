@@ -1,8 +1,9 @@
-// "Band folgt mir", with two people at once: Anna (who may plan) leads a set, Ben plays it on his own
-// device. Ben's device changes the song with Anna's, he can stop following and follow again, somewhere else
-// he gets a notice that takes him along, and when Anna stops (or leaves the set) the leading ends. Someone
-// who may not plan sets sees no "Band folgt mir". In a temporary set of the test team, deleted again.
-// Development server only (reads the app's store).
+// "Band folgt mir", with two people at once: Anna (who may plan) leads a set with the button in the bar, Ben
+// plays it on his own device. Ben's device changes the song with Anna's; his button says whom he follows and
+// stops or resumes following; somewhere else he gets a notice that takes him along; when Anna stops (or
+// leaves the set, or her device vanishes) the leading ends. Someone who may not plan sets has no button
+// while nobody leads. In a temporary set of the test team, deleted again. Development server only (reads the
+// app's store). Pictures: lead-anna.png, lead-ben.png, lead-ben-phone.png, lead-notice.png.
 //
 //   node app/scripts/checks/lead.mjs
 import { BASE, browser, report, signIn, sleep } from './cdp.mjs';
@@ -30,7 +31,9 @@ const STORE = `(async () => (await import(performance.getEntriesByType('resource
 const click = (b, text) =>
   b.evaluate(`(() => { const x = [...document.querySelectorAll('button, a')].find((e) => (e.textContent + ' ' + (e.getAttribute('aria-label') ?? '')).trim().includes(${JSON.stringify(text)}) && e.offsetParent); if (!x) return false; x.click(); return true; })()`);
 const path = (b) => b.evaluate('location.pathname');
-const bar = (b) => b.evaluate(`document.querySelector('.lead-bar')?.innerText.replace(/\\s+/g, ' ').trim() ?? null`);
+/** The "Band folgt mir" button in the bar: its label and whether it is pressed, or null when there is none. */
+const btn = (b) => b.evaluate(`(() => { const x = document.querySelector('.bar .tool.lead'); return x ? x.getAttribute('aria-label') + (x.getAttribute('aria-pressed') === 'true' ? ' [on]' : ' [off]') : null; })()`);
+const press = (b) => b.evaluate(`document.querySelector('.bar .tool.lead')?.click()`);
 /** Waits until `fn` gives `want` (at most ms), and returns what it gave and how long it took. */
 async function until(fn, want, ms = 4000) {
   const t0 = Date.now();
@@ -43,6 +46,7 @@ async function until(fn, want, ms = 4000) {
   return { got, ms: null };
 }
 const play = (n) => `/set/${team}/${SET}/play/${n}`;
+const planner = ['owner', 'admin', 'planner'].includes(benRole);
 
 for (const b of [A, B]) {
   await b.size(1280, 800, false);
@@ -55,44 +59,47 @@ await sleep(1500);
 await A.go(play(0), 2500);
 await B.go(play(0), 2500);
 
-// Ben may not plan sets: no "Band folgt mir" for him.
-if (!['owner', 'admin', 'planner'].includes(benRole)) {
-  await click(B, 'Mehr');
+if (!planner) r.check(`Ben (${benRole}) has no "Band folgt mir" while nobody leads`, (await btn(B)) === null, String(await btn(B)));
+r.check('Anna has "Band folgt mir" in the bar, not pressed', (await btn(A)) === 'Band folgt mir [off]', String(await btn(A)));
+r.check('…and no longer in ⋯ Mehr', await (async () => {
+  await click(A, 'Mehr');
   await sleep(400);
-  const offered = await B.evaluate(`[...document.querySelectorAll('dialog[open] button')].some((x) => x.textContent.includes('Band folgt mir'))`);
-  r.check(`Ben (${benRole}) is not offered "Band folgt mir"`, !offered);
-  await B.evaluate(`document.querySelector('dialog[open] [aria-label="Schließen"]')?.click()`);
+  const inMenu = await A.evaluate(`[...document.querySelectorAll('dialog[open] button')].some((x) => x.textContent.includes('Band folgt'))`);
+  await A.evaluate(`document.querySelector('dialog[open] [aria-label="Schließen"]')?.click()`);
   await sleep(300);
-}
+  return !inMenu;
+})());
 
 // Anna leads.
-await click(A, 'Mehr');
-await sleep(400);
-r.check('Anna is offered "Band folgt mir"', await click(A, 'Band folgt mir'));
+await press(A);
 await sleep(500);
-r.check('Anna sees that the band follows her', ((await bar(A)) ?? '').includes('Die Band folgt dir'), String(await bar(A)));
+r.check('Pressed, the button shows that the band follows her', (await btn(A)) === 'Band folgt mir [on]', String(await btn(A)));
+r.check('No extra strip under the bar', (await A.evaluate(`!!document.querySelector('.lead-bar')`)) === false);
 await A.shot('lead-anna.png');
-const benBar = await until(() => bar(B), (x) => !!x && x.includes('Du folgst'));
-r.check('Ben sees whom he follows', benBar.ms !== null, String(benBar.got));
+const benBtn = await until(() => btn(B), (x) => x === 'Folgt Anna [on]');
+r.check('Ben’s button says whom he follows', benBtn.ms !== null, String(benBtn.got));
+await B.shot('lead-ben.png');
 
 await click(A, 'Nächstes');
 const moved = await until(() => path(B), (p) => p === play(1));
 r.check('Ben changes the song with Anna', moved.ms !== null, `${moved.got}${moved.ms !== null ? ` after ${moved.ms} ms` : ''}`);
 await B.size(390, 844, true);
-await sleep(500);
+await sleep(600);
+r.check('On the phone the bar still fits, the button as an icon', await B.evaluate(`(() => { const bar = document.querySelector('.bar'); return bar.scrollWidth <= bar.clientWidth + 1 && !!document.querySelector('.bar .tool.lead'); })()`));
 await B.shot('lead-ben-phone.png');
 await B.size(1280, 800, false);
-
-// Ben stops following, then follows again.
-await click(B, 'Nicht folgen');
 await sleep(300);
+
+// Ben stops following, then follows again, with the same button.
+await press(B);
+await sleep(300);
+r.check('Pressed again, Ben no longer follows', (await btn(B)) === 'Folgen [off]', String(await btn(B)));
 await click(A, 'Nächstes');
 await sleep(1500);
 r.check('Not following, Ben stays where he is', (await path(B)) === play(1), await path(B));
-r.check('…and his strip offers to follow again', ((await bar(B)) ?? '').includes('Wieder folgen'), String(await bar(B)));
-await click(B, 'Wieder folgen');
+await press(B);
 const back = await until(() => path(B), (p) => p === play(2));
-r.check('"Wieder folgen" takes him to Anna’s song', back.ms !== null, String(back.got));
+r.check('Following again takes him to Anna’s song', back.ms !== null, String(back.got));
 
 // Somewhere else, Ben gets a notice and is not pulled away.
 await B.go('/library', 2000);
@@ -106,37 +113,32 @@ await B.evaluate(`document.querySelector('.toast.lead .act')?.click()`);
 const joined = await until(() => path(B), (p) => p === play(1));
 r.check('"Mitgehen" takes him to the set at Anna’s song', joined.ms !== null, String(joined.got));
 
-// Anna stops: the strip goes away on Ben's device.
-await click(A, 'Beenden');
-const ended = await until(() => bar(B), (x) => x === null);
-r.check('When Anna stops, Ben’s strip goes away', ended.ms !== null, String(ended.got));
+// Anna stops with her button.
+await press(A);
+const ended = await until(() => btn(B), (x) => (planner ? x === 'Band folgt mir [off]' : x === null));
+r.check('When Anna stops, Ben no longer follows', ended.ms !== null, String(ended.got));
 await click(A, 'Nächstes');
 await sleep(1500);
-r.check('…and he no longer changes songs with her', (await path(B)) === play(1), await path(B));
+r.check('…and stays where he is', (await path(B)) === play(1), await path(B));
 
-// Leaving the set ends leading as well: going back in the app, and leaving the page altogether.
+// Leaving the set ends leading as well: going back in the app, leaving the page, a device that vanishes.
 const lead = async () => {
-  await click(A, 'Mehr');
-  await sleep(400);
-  await click(A, 'Band folgt mir');
-  return (await until(() => bar(B), (x) => !!x && x.includes('Du folgst'))).ms !== null;
+  await press(A);
+  return (await until(() => btn(B), (x) => x === 'Folgt Anna [on]')).ms !== null;
 };
+const over = (ms) => until(() => btn(B), (x) => x !== 'Folgt Anna [on]', ms);
 await lead();
 await click(A, 'Zurück');
-const left = await until(() => bar(B), (x) => x === null);
-r.check('When Anna goes back from the set, the leading ends', left.ms !== null, String(left.got));
+r.check('When Anna goes back from the set, the leading ends', (await over(4000)).ms !== null);
 await A.go(play(0), 2500);
 await lead();
 await A.go('/library', 1500);
-const gone = await until(() => bar(B), (x) => x === null, 8000);
-r.check('When Anna leaves the page, the leading ends', gone.ms !== null, `${gone.got}${gone.ms !== null ? ` after ${gone.ms} ms` : ''}`);
-
-// The leading device simply vanishes (battery, network): the server notices the lost connection.
+r.check('When Anna leaves the page, the leading ends', (await over(8000)).ms !== null);
 await A.go(play(0), 2500);
 await lead();
 A.close();
-const lost = await until(() => bar(B), (x) => x === null, 30000);
-r.check('When Anna’s device vanishes, the server ends the leading', lost.ms !== null, `${lost.got}${lost.ms !== null ? ` after ${lost.ms} ms` : ''}`);
+const lost = await over(30000);
+r.check('When Anna’s device vanishes, the server ends the leading', lost.ms !== null, lost.ms !== null ? `after ${lost.ms} ms` : String(lost.got));
 
 const A2 = await browser('lead-anna2', { cookie: anna.cookie });
 await A2.go('/library', 3000);

@@ -80,8 +80,21 @@
   let unfollowed = $state(0);
   const following = $derived(!!leadHere && unfollowed !== leadHere.since);
 
+  /** The button in the bar: its words for this device's part (leading, following, not following). */
+  const leadText = $derived.by(() => {
+    if (leading) return { label: t('lead.start'), title: t('lead.leading') };
+    const name = leadHere?.by.name ?? '';
+    if (leadHere && following) return { label: t('lead.followingShort', { name }), title: t('lead.following', { name }) };
+    if (leadHere) return { label: t('lead.follow'), title: t('lead.notFollowing', { name }) };
+    return { label: t('lead.start'), title: t('lead.startTitle') };
+  });
+  function toggleLead() {
+    if (leading) stopLeading();
+    else if (leadHere) unfollowed = following ? leadHere.since : 0;
+    else startLeading();
+  }
+
   function startLeading() {
-    moreOpen = false;
     if (!setRoom || !setId || !item) return;
     if (!store.sendLead(setRoom, setId, item.id)) {
       toast(t('lead.offline'), 'error');
@@ -1154,6 +1167,13 @@
       {:else}
         <span class="grow"></span>
       {/if}
+      <!-- "Band folgt mir" in the bar itself: those who plan the set start and end leading here; while
+           someone else leads, the same button says whom this device follows and stops or resumes it. -->
+      {#if set && (leading || leadHere || canEditSet)}
+        <button class="tool lead" class:on={leading || following} aria-pressed={leading || following} onclick={toggleLead} aria-label={leadText.label} title={leadText.title}>
+          <IconLead size={20} /><span class="tool-label">{leadText.label}</span>
+        </button>
+      {/if}
       <!-- A text page: its text size, "edit" for those who plan the set, and full screen. -->
       {#if textPage}
       <button class="tool" onclick={() => (settings.textScale = Math.max(0.5, Math.round((settings.textScale - 0.1) * 10) / 10))} aria-label={t('display.smaller')} title={tip('display.smaller', '−')}>
@@ -1206,23 +1226,6 @@
   </header>
   {#if noteMode && entity}
     <AnnotationBar {editor} teamName={canTeamNote && teamRoom ? roomLabel(teamRoom.id) : undefined} ondone={toggleNoteMode} />
-  {/if}
-
-  <!-- "Band folgt mir": who leads, and a way out for leader and followers. -->
-  {#if chrome && (leading || leadHere)}
-    <div class="lead-bar" class:off={!leading && !following} role="status">
-      <IconLead size={16} />
-      {#if leading}
-        <span class="grow">{t('lead.leading')}</span>
-        <button class="btn small" onclick={stopLeading}>{t('lead.end')}</button>
-      {:else if following}
-        <span class="grow">{t('lead.following', { name: leadHere?.by.name ?? '' })}</span>
-        <button class="btn small" onclick={() => (unfollowed = leadHere?.since ?? 0)}>{t('lead.unfollow')}</button>
-      {:else}
-        <span class="grow">{t('lead.notFollowing', { name: leadHere?.by.name ?? '' })}</span>
-        <button class="btn small" onclick={() => (unfollowed = 0)}>{t('lead.follow')}</button>
-      {/if}
-    </div>
   {/if}
 
   {#if !entity && !textPage}
@@ -1496,13 +1499,6 @@
 
 <Sheet bind:open={moreOpen} title={t('common.more')}>
   <ul class="list menu">
-    {#if set && canEditSet}
-      <li>
-        <button class="list-row" onclick={() => (leading ? ((moreOpen = false), stopLeading()) : startLeading())}>
-          <IconLead size={18} />{leading ? t('lead.stop') : t('lead.start')}
-        </button>
-      </li>
-    {/if}
     <li><button class="list-row" onclick={() => { moreOpen = false; addOpen = true; }}><IconPlus size={18} />{t('song.addToSet')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; metro?.openSheet(); }}><IconMetronome size={18} />{t('metro.title')}</button></li>
@@ -1940,30 +1936,6 @@
   }
   .pager.nav button:disabled {
     opacity: 0.35;
-  }
-  /* Who leads the set: a quiet strip under the bar, in the accent's soft tone while the songs change together. */
-  .lead-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    padding: 4px 8px 4px 14px;
-    background: var(--accent-soft);
-    border-bottom: 1px solid var(--border);
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-  .lead-bar :global(svg) {
-    flex: none;
-    color: var(--accent);
-  }
-  .lead-bar.off {
-    background: var(--surface-2);
-  }
-  .lead-bar.off :global(svg) {
-    color: var(--muted);
-  }
-  .lead-bar .btn {
-    min-height: 40px;
   }
   .setnav {
     position: sticky;

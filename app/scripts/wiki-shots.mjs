@@ -132,8 +132,8 @@ const SHOTS = [
   { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong')` },
   { name: 'play', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2` },
   { name: 'play-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/0` },
-  // "Band folgt mir" turned on: the strip under the bar on the leader's device (ends when the shot closes).
-  { name: 'set-lead', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2`, run: `await __w.press('common.more'); await __w.press('lead.start'); await __w.sleep(500)` },
+  // "Band folgt mir" turned on with its button in the bar, on the leader's device (ends when the shot closes).
+  { name: 'set-lead', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2`, run: `await __w.press('lead.start'); await __w.sleep(500)` },
   // The text page of the Christmas set (see TEXT_PAGE): its window, opened by its link, and while playing.
   { name: 'text-page', size: 'desktop', route: `/set/${TEAM}/DemoChristmasSet?text=WikiTextPage1`, run: `await __w.sleep(600)` },
   { name: 'text-page-play', size: 'tablet', route: `/set/${TEAM}/DemoChristmasSet/play/2` },

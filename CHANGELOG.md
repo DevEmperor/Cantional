@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.1 – 2026-12-10
+
+- "Band follows me" moved from ⋯ More to a button of its own in the bar (on a phone just its sign), and the strip under the bar is gone, so the song keeps its room. The button shows the state: highlighted while you lead (tap to stop); on the others' devices "Following Anna", highlighted (tap to stop following), or "Follow" (tap to follow again). While someone leads, the button of other planners shows the following; someone else can lead once the leader has stopped.
+- The guide (Sets, "Band follows me") and its picture show the button.
+
 ## 0.30.0 – 2026-12-10
 
 - **Band follows me.** Whoever may plan sets (planner, admin, owner) turns it on while playing a set: ⋯ More, "Band follows me". From then on every device that plays the same set changes the song as soon as they do, text pages included, within about a quarter of a second; within a song everyone keeps turning their own pages. A strip under the bar says "The band follows you" with Stop on the leader's device and "You follow Anna" with "Don't follow" / "Follow again" on the others. Whoever is elsewhere in the app, in the editor for example, is not pulled away: a notice says what the leader is playing, with "Join". It ends with Stop, when the leader leaves the set or closes the app (the server also notices a device that vanishes), and when someone else starts leading, they lead from then on. Nothing of it is stored; it needs a connection.

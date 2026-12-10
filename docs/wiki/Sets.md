@@ -186,22 +186,23 @@ device at once.
 
 ### Band follows me
 
-Whoever may plan sets (Planner, Admin, Owner) can take the others along while playing: **⋯ More → Band
-follows me**. From then on every device that plays the same set changes the song as soon as you do, also to
-a text page. Within a song everyone still turns their own pages, as each screen has its own. The laptop at
-the projector with **Lyrics only** follows too, without anyone clicking along.
+Whoever may plan sets (Planner, Admin, Owner) can take the others along while playing: with the button
+**Band follows me** at the top of the bar (on a phone just the radio tower sign). From then on every device
+that plays the same set changes the song as soon as you do, also to a text page. Within a song everyone
+still turns their own pages, as each screen has its own. The laptop at the projector with **Lyrics only**
+follows too, without anyone clicking along.
 
 <p align="center">
-  <img src="images/en/set-lead.webp" width="760" alt="Playing a set with Band follows me: under the bar the strip The band follows you, with Stop">
+  <img src="images/en/set-lead.webp" width="760" alt="Playing a set with Band follows me: the button Band follows me at the top of the bar is highlighted">
 </p>
 
-- On your device the strip under the bar says *"The band follows you"*; **Stop** there turns it off.
-- The others see *"You follow Anna."* With **Don't follow** someone stays where they are, to look ahead,
-  for example; **Follow again** jumps back to your song.
+- On your device the button is highlighted while the band follows you; a tap on it ends it.
+- The others see **Following Anna** in the same place, highlighted too. A tap, and they stop following (the
+  button then says **Follow**), to look ahead, for example; another tap jumps back to your song.
 - Whoever is not in the set right now, in the editor, for example, is not pulled away. A notice at the
   bottom says *"Anna is now playing “Holy, Holy, Holy” from “Sunday Service”"* with **Join**.
-- It ends when you choose **Stop**, leave the set or close the app. When someone else turns on "Band
-  follows me", they lead from then on.
+- It ends when you tap the button again, leave the set or close the app. While you lead, other planners
+  see the following on their button; someone else can lead once you have stopped.
 - It needs an internet connection. Whoever is offline stays where they are and simply plays on.
 
 ## Duplicate, move, delete, print

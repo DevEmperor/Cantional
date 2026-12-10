@@ -197,23 +197,25 @@ auf jedem Gerät.
 
 ### Band folgt mir
 
-Wer Sets planen darf (Planer, Admin, Besitzer), kann beim Spielen die anderen mitnehmen: **⋯ Mehr → Band
-folgt mir**. Ab dann wechselt jedes Gerät, das dasselbe Set spielt, mit dir das Lied, sobald du es tust,
-auch zu einer Textseite. Umgeblättert wird innerhalb eines Liedes weiter von jedem selbst, weil jeder je
-nach Bildschirm andere Seiten hat. Auch der Laptop am Beamer mit **Nur Text** folgt so, ohne dass jemand
-mitklicken muss.
+Wer Sets planen darf (Planer, Admin, Besitzer), kann beim Spielen die anderen mitnehmen: mit dem Knopf
+**Band folgt mir** oben in der Leiste (auf dem Handy nur das Funkturm-Zeichen). Ab dann wechselt jedes
+Gerät, das dasselbe Set spielt, mit dir das Lied, sobald du es tust, auch zu einer Textseite. Umgeblättert
+wird innerhalb eines Liedes weiter von jedem selbst, weil jeder je nach Bildschirm andere Seiten hat. Auch
+der Laptop am Beamer mit **Nur Text** folgt so, ohne dass jemand mitklicken muss.
 
 <p align="center">
-  <img src="images/de/set-lead.webp" width="760" alt="Ein Set spielen mit Band folgt mir: unter der Leiste der Streifen Die Band folgt dir mit Beenden">
+  <img src="images/de/set-lead.webp" width="760" alt="Ein Set spielen mit Band folgt mir: der Knopf Band folgt mir oben in der Leiste ist hervorgehoben">
 </p>
 
-- Bei dir steht unter der Leiste *„Die Band folgt dir“*; **Beenden** dort schaltet es wieder aus.
-- Bei den anderen steht *„Du folgst Anna.“* Mit **Nicht folgen** bleibt jemand, wo er ist, etwa um
-  vorauszuschauen; **Wieder folgen** springt zu deinem Lied zurück.
+- Bei dir ist der Knopf hervorgehoben, solange die Band dir folgt; ein Tipp darauf beendet es.
+- Bei den anderen steht an derselben Stelle **Folgt Anna**, ebenfalls hervorgehoben. Ein Tipp darauf, und
+  sie folgen nicht mehr (der Knopf heißt dann **Folgen**), etwa um vorauszuschauen; ein weiterer Tipp
+  springt zu deinem Lied zurück.
 - Wer gerade nicht im Set ist, zum Beispiel im Editor, wird nicht herausgerissen. Unten erscheint der
   Hinweis *„Anna spielt jetzt „Großer Gott“ aus „Sonntagsgottesdienst““* mit **Mitgehen**.
-- Es endet, wenn du **Beenden** wählst, das Set verlässt oder die App schließt. Schaltet jemand anderes
-  „Band folgt mir“ ein, führt ab dann er.
+- Es endet, wenn du den Knopf noch einmal antippst, das Set verlässt oder die App schließt. Solange du
+  führst, zeigt der Knopf bei anderen Planern das Folgen; führen kann erst wieder jemand anderes, wenn du
+  aufgehört hast.
 - Es braucht eine Internetverbindung. Wer offline ist, bleibt, wo er ist, und spielt einfach weiter.
 
 ## Duplizieren, verschieben, löschen, drucken
