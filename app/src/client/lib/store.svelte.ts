@@ -6,6 +6,7 @@ import {
   type ClientMessage,
   type Entity,
   type EntityKind,
+  type Lead,
   type Role,
   type RoomInfo,
   type ServerMessage,
@@ -169,6 +170,7 @@ class Connection {
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       this.reset();
+      this.store.forgetLead(this.roomId);
       if (ev.code === 4003 || ev.code === 4004) {
         void this.store.refreshSession();
         return;
@@ -234,6 +236,8 @@ class Store {
   online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
   /** Whether the browser promised not to evict our data (null = unknown/unsupported). */
   persisted = $state<boolean | null>(null);
+  /** Who plays a set for the others to follow ("Band folgt mir"), per library; live only, never stored. */
+  leads = $state<Record<string, Lead | null>>({});
 
   private entities = new Map<string, LocalEntity>();
   private conns = new Map<string, Connection>();
@@ -633,6 +637,20 @@ class Store {
     for (const e of this.entities.values()) if (e.room === room && e.pending) this.flushOne(e);
   }
 
+  /**
+   * Lead the others in `room`: this device now plays entry `item` of set `set` (null: stop leading).
+   * False when there is no connection to send it.
+   */
+  sendLead(room: string, set: string, item: string | null): boolean {
+    const c = this.conns.get(room);
+    return !!c?.synced && c.send({ t: 'lead', set, item });
+  }
+
+  /** The connection to a library is gone: what we knew about someone leading there no longer holds. */
+  forgetLead(room: string) {
+    if (this.leads[room]) this.leads[room] = null;
+  }
+
   /** Ask the room for something (history, old revision). */
   request(room: string, msg: Extract<ClientMessage, { t: 'history' | 'revision' }>): Promise<ServerMessage> {
     const c = this.conns.get(room);
@@ -719,6 +737,9 @@ class Store {
         if (msg.merged && e.kind === 'song') this.scheduleLink();
         break;
       }
+      case 'lead':
+        this.leads[room] = msg.lead;
+        break;
       case 'change':
         this.applyServer(room, msg.entity);
         this.setSeq(room, Math.max(this.roomSeq(room), msg.entity.seq));

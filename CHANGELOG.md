@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 – 2026-12-10
+
+- **Band follows me.** Whoever may plan sets (planner, admin, owner) turns it on while playing a set: ⋯ More, "Band follows me". From then on every device that plays the same set changes the song as soon as they do, text pages included, within about a quarter of a second; within a song everyone keeps turning their own pages. A strip under the bar says "The band follows you" with Stop on the leader's device and "You follow Anna" with "Don't follow" / "Follow again" on the others. Whoever is elsewhere in the app, in the editor for example, is not pulled away: a notice says what the leader is playing, with "Join". It ends with Stop, when the leader leaves the set or closes the app (the server also notices a device that vanishes), and when someone else starts leading, they lead from then on. Nothing of it is stored; it needs a connection.
+- Described in the guide (Sets, "Band follows me", with a picture) and the README.
+- For developers: a browser check with two people at once (`app/scripts/checks/lead.mjs`).
+
 ## 0.29.0 – 2026-12-08
 
 - **A new song explains itself.** "New song" opens a small example song instead of an almost empty one: song details, an intro of chords with beats, two verses, a chorus with a word split for a chord, a comment and a cue for the drums, and a song order. Lines starting with `#` explain each part where it stands ("# The chord goes in square brackets right before the syllable it is played on"); they never show in the chart, and the example is free of hints. Delete them once you no longer need them.

@@ -19,6 +19,7 @@
     IconFullscreen,
     IconHistory,
     IconKeyboard,
+    IconLead,
     IconMinus,
     IconMore,
     IconMoveTo,
@@ -34,7 +35,7 @@
     IconTrash,
   } from '../lib/icons.ts';
   import SetDrawer from '../components/SetDrawer.svelte';
-  import { playItems } from '../lib/setplay.ts';
+  import { playIndexOf, playItems } from '../lib/setplay.ts';
   import { TEXT_PAGE_CSS, textPageHtml } from '../lib/textpage.ts';
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
@@ -68,6 +69,63 @@
   /** The entry on screen; a new one starts at the top. */
   const viewKey = $derived(item?.id ?? songId);
   const canEditSet = $derived(!!setRoom && store.canWrite(setRoom, 'set'));
+
+  // ---------- "Band folgt mir": one device leads, the others in the library follow ----------
+  /** This device leads: every entry it goes to reaches the others who play this set. */
+  let leading = $state(false);
+  /** Someone else leads this set (or this person on another device). */
+  const lead = $derived(setRoom && setId && !leading ? store.leads[setRoom] : null);
+  const leadHere = $derived(lead && lead.set === setId ? lead : null);
+  /** "Nicht folgen" was chosen for the leading that began at this time. */
+  let unfollowed = $state(0);
+  const following = $derived(!!leadHere && unfollowed !== leadHere.since);
+
+  function startLeading() {
+    moreOpen = false;
+    if (!setRoom || !setId || !item) return;
+    if (!store.sendLead(setRoom, setId, item.id)) {
+      toast(t('lead.offline'), 'error');
+      return;
+    }
+    leading = true;
+  }
+  function stopLeading() {
+    if (leading && setRoom && setId) store.sendLead(setRoom, setId, null);
+    leading = false;
+  }
+  // Each entry the leader goes to, and again after the connection was lost and came back.
+  $effect(() => {
+    const id = item?.id;
+    const online = setRoom ? store.room(setRoom)?.status : undefined;
+    if (!leading || !setRoom || !setId || !id || online === 'offline' || online === 'connecting') return;
+    untrack(() => store.sendLead(setRoom, setId, id));
+  });
+  // Another device took over: the last one to change the song leads.
+  $effect(() => {
+    const other = setRoom ? store.leads[setRoom] : null;
+    if (leading && other && other.set === setId && other.by.id !== store.user?.id) {
+      untrack(() => {
+        leading = false;
+        toast(t('lead.taken', { name: other.by.name }), 'info');
+      });
+    }
+  });
+  // Following: go where the leader is (an entry this device skips, such as a text page, keeps it where it is).
+  $effect(() => {
+    if (!following || !leadHere || !set?.data || !setRoom || !setId) return;
+    const n = playIndexOf(set.data, leadHere.item);
+    if (n >= 0 && n !== untrack(() => index)) navigate(`/set/${setRoom}/${setId}/play/${n}`, { replace: true });
+  });
+  // Leaving the set ends leading: going elsewhere in the app, and closing or leaving the page (the server
+  // also ends it when the leading device's connection goes, which it may only notice later).
+  onMount(() => {
+    const leave = () => stopLeading();
+    addEventListener('pagehide', leave);
+    return () => {
+      removeEventListener('pagehide', leave);
+      stopLeading();
+    };
+  });
 
   const entity = $derived.by(() => {
     store.version;
@@ -1150,6 +1208,23 @@
     <AnnotationBar {editor} teamName={canTeamNote && teamRoom ? roomLabel(teamRoom.id) : undefined} ondone={toggleNoteMode} />
   {/if}
 
+  <!-- "Band folgt mir": who leads, and a way out for leader and followers. -->
+  {#if chrome && (leading || leadHere)}
+    <div class="lead-bar" class:off={!leading && !following} role="status">
+      <IconLead size={16} />
+      {#if leading}
+        <span class="grow">{t('lead.leading')}</span>
+        <button class="btn small" onclick={stopLeading}>{t('lead.end')}</button>
+      {:else if following}
+        <span class="grow">{t('lead.following', { name: leadHere?.by.name ?? '' })}</span>
+        <button class="btn small" onclick={() => (unfollowed = leadHere?.since ?? 0)}>{t('lead.unfollow')}</button>
+      {:else}
+        <span class="grow">{t('lead.notFollowing', { name: leadHere?.by.name ?? '' })}</span>
+        <button class="btn small" onclick={() => (unfollowed = 0)}>{t('lead.follow')}</button>
+      {/if}
+    </div>
+  {/if}
+
   {#if !entity && !textPage}
     <div class="missing">
       <p>{t('song.notFound')}</p>
@@ -1421,6 +1496,13 @@
 
 <Sheet bind:open={moreOpen} title={t('common.more')}>
   <ul class="list menu">
+    {#if set && canEditSet}
+      <li>
+        <button class="list-row" onclick={() => (leading ? ((moreOpen = false), stopLeading()) : startLeading())}>
+          <IconLead size={18} />{leading ? t('lead.stop') : t('lead.start')}
+        </button>
+      </li>
+    {/if}
     <li><button class="list-row" onclick={() => { moreOpen = false; addOpen = true; }}><IconPlus size={18} />{t('song.addToSet')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={toggleNoteMode}><IconNote size={18} />{noteMode ? t('notes.done') : t('notes.title')}</button></li>
     <li class="show-sm"><button class="list-row" onclick={() => { moreOpen = false; metro?.openSheet(); }}><IconMetronome size={18} />{t('metro.title')}</button></li>
@@ -1858,6 +1940,30 @@
   }
   .pager.nav button:disabled {
     opacity: 0.35;
+  }
+  /* Who leads the set: a quiet strip under the bar, in the accent's soft tone while the songs change together. */
+  .lead-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 4px 8px 4px 14px;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .lead-bar :global(svg) {
+    flex: none;
+    color: var(--accent);
+  }
+  .lead-bar.off {
+    background: var(--surface-2);
+  }
+  .lead-bar.off :global(svg) {
+    color: var(--muted);
+  }
+  .lead-bar .btn {
+    min-height: 40px;
   }
   .setnav {
     position: sticky;

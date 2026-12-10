@@ -15,6 +15,7 @@ import {
   type ClientMessage,
   type Entity,
   type EntityKind,
+  type Lead,
   type Role,
   type ServerMessage,
   type SetData,
@@ -27,7 +28,12 @@ interface Attachment {
   name: string;
   role: Role;
   personal: boolean;
+  /** This connection (one device), so leading ends with the device that leads. */
+  conn?: string;
 }
+
+/** The lead as kept here: with the connection that leads, which the others never see. */
+type StoredLead = Lead & { conn: string };
 
 type Row = {
   kind: EntityKind;
@@ -95,6 +101,7 @@ export class Room extends DurableObject<Env> {
       name: decodeURIComponent(request.headers.get('X-User-Name') ?? ''),
       role: (request.headers.get('X-Role') ?? 'viewer') as Role,
       personal: request.headers.get('X-Personal') === '1',
+      conn: crypto.randomUUID(),
     };
     if (!att.userId) return new Response('Missing user', { status: 400 });
     const pair = new WebSocketPair();
@@ -156,6 +163,8 @@ export class Room extends DurableObject<Env> {
           return this.history(ws, msg);
         case 'revision':
           return this.revision(ws, msg);
+        case 'lead':
+          return this.lead(ws, att, msg);
         default:
           this.send(ws, { t: 'error', code: 'unknown-message', message: 'Unknown message' });
       }
@@ -170,8 +179,18 @@ export class Room extends DurableObject<Env> {
   }
 
   override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
+    // The leading device went away (app closed, connection lost): nobody leads any more. Read before the
+    // socket is closed here, while its attachment is still there.
+    let conn: string | undefined;
+    try {
+      conn = (ws.deserializeAttachment() as Attachment | null)?.conn;
+    } catch {
+      conn = undefined;
+    }
     if (code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code)) ws.close(code, reason);
     else ws.close();
+    const lead = this.storedLead();
+    if (lead && conn && lead.conn === conn) this.endLead(ws);
   }
 
   override async webSocketError(ws: WebSocket): Promise<void> {
@@ -219,6 +238,51 @@ export class Room extends DurableObject<Env> {
     }
     if (batch.length) this.send(ws, { t: 'batch', entities: batch });
     this.send(ws, { t: 'synced', seq });
+    // Someone leads right now: a device that comes (back) follows at once.
+    const lead = this.storedLead();
+    if (lead && lead.conn !== att.conn) {
+      const leading = this.ctx.getWebSockets().some((s) => (s.deserializeAttachment() as Attachment | null)?.conn === lead.conn);
+      if (leading) this.send(ws, { t: 'lead', lead: publicLead(lead) });
+      else this.endLead();
+    }
+  }
+
+  // ---------- Leading ("Band folgt mir") ----------
+
+  /**
+   * A device that may change the sets plays one for the others to follow: every entry it goes to reaches
+   * the other devices in this library at once. Kept only while that device is connected, never in history.
+   */
+  private lead(ws: WebSocket, att: Attachment, msg: Extract<ClientMessage, { t: 'lead' }>) {
+    if (!canWrite(att.role, 'set', att.personal)) throw new ProtocolError('forbidden', 'No permission to lead');
+    // Entries of a set have shorter ids than songs and sets ("s1" in older sets).
+    if (!ID_RE.test(msg.set) || (msg.item !== null && !/^[A-Za-z0-9_-]{1,64}$/.test(msg.item))) throw new ProtocolError('invalid', 'Invalid id');
+    const current = this.storedLead();
+    if (msg.item === null) {
+      // Ends only its own leading, not someone else's that came after.
+      if (current && current.conn === att.conn) this.endLead(ws);
+      return;
+    }
+    const now = Date.now();
+    const same = current && current.conn === att.conn && current.set === msg.set;
+    const lead: StoredLead = { set: msg.set, item: msg.item, by: { id: att.userId, name: att.name }, since: same ? current.since : now, at: now, conn: att.conn ?? '' };
+    this.setKv('lead', JSON.stringify(lead));
+    this.broadcast({ t: 'lead', lead: publicLead(lead) }, ws);
+  }
+
+  private storedLead(): StoredLead | null {
+    const v = this.getKv('lead');
+    if (!v) return null;
+    try {
+      return JSON.parse(v) as StoredLead;
+    } catch {
+      return null;
+    }
+  }
+
+  private endLead(except?: WebSocket) {
+    this.setKv('lead', '');
+    this.broadcast({ t: 'lead', lead: null }, except);
   }
 
   private checkWrite(att: Attachment, kind: EntityKind, id: string) {
@@ -479,6 +543,11 @@ export class Room extends DurableObject<Env> {
       }
     }
   }
+}
+
+/** The lead as the others get it: without the connection. */
+function publicLead({ conn: _, ...lead }: StoredLead): Lead {
+  return lead;
 }
 
 function toEntity(r: Row): Entity {

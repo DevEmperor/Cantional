@@ -168,7 +168,21 @@ export type ClientMessage =
   | { t: 'delete'; op: string; kind: EntityKind; id: string }
   | { t: 'restore'; op: string; kind: EntityKind; id: string }
   | { t: 'history'; op: string; kind: EntityKind; id: string }
-  | { t: 'revision'; op: string; kind: EntityKind; id: string; rev: number };
+  | { t: 'revision'; op: string; kind: EntityKind; id: string; rev: number }
+  /** "Band folgt mir": the entry of set `set` this device plays now; `item: null` ends leading. Not stored. */
+  | { t: 'lead'; set: string; item: string | null };
+
+/**
+ * Someone plays set `set` for the others to follow: they are at entry `item` (an item id, as the number in
+ * a play link differs between devices). `since`: when this leading began, `at`: the last change.
+ */
+export interface Lead {
+  set: string;
+  item: string;
+  by: Author;
+  since: number;
+  at: number;
+}
 
 export interface RoomInfo {
   id: string;
@@ -186,6 +200,8 @@ export type ServerMessage =
   | { t: 'change'; entity: Entity; summary: ChangeSummary }
   | { t: 'history'; op: string; revisions: Array<{ rev: number; by: Author | null; at: number }> }
   | { t: 'revision'; op: string; rev: number; data: unknown }
+  /** Who leads in this library now (null: nobody); sent to everyone but the leading device. */
+  | { t: 'lead'; lead: Lead | null }
   | { t: 'error'; op?: string; code: string; message: string };
 
 /** Who may change what. */

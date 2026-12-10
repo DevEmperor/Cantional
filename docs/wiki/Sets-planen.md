@@ -195,6 +195,27 @@ auf jedem Gerät.
   <img src="images/de/set-drawer-pinned.webp" width="760" alt="Die Liste des Sets links als Spalte angeheftet, das aktuelle Lied Großer Gott hervorgehoben, das Lied daneben">
 </p>
 
+### Band folgt mir
+
+Wer Sets planen darf (Planer, Admin, Besitzer), kann beim Spielen die anderen mitnehmen: **⋯ Mehr → Band
+folgt mir**. Ab dann wechselt jedes Gerät, das dasselbe Set spielt, mit dir das Lied, sobald du es tust,
+auch zu einer Textseite. Umgeblättert wird innerhalb eines Liedes weiter von jedem selbst, weil jeder je
+nach Bildschirm andere Seiten hat. Auch der Laptop am Beamer mit **Nur Text** folgt so, ohne dass jemand
+mitklicken muss.
+
+<p align="center">
+  <img src="images/de/set-lead.webp" width="760" alt="Ein Set spielen mit Band folgt mir: unter der Leiste der Streifen Die Band folgt dir mit Beenden">
+</p>
+
+- Bei dir steht unter der Leiste *„Die Band folgt dir“*; **Beenden** dort schaltet es wieder aus.
+- Bei den anderen steht *„Du folgst Anna.“* Mit **Nicht folgen** bleibt jemand, wo er ist, etwa um
+  vorauszuschauen; **Wieder folgen** springt zu deinem Lied zurück.
+- Wer gerade nicht im Set ist, zum Beispiel im Editor, wird nicht herausgerissen. Unten erscheint der
+  Hinweis *„Anna spielt jetzt „Großer Gott“ aus „Sonntagsgottesdienst““* mit **Mitgehen**.
+- Es endet, wenn du **Beenden** wählst, das Set verlässt oder die App schließt. Schaltet jemand anderes
+  „Band folgt mir“ ein, führt ab dann er.
+- Es braucht eine Internetverbindung. Wer offline ist, bleibt, wo er ist, und spielt einfach weiter.
+
 ## Duplizieren, verschieben, löschen, drucken
 
 Oben in einem Set steht neben **Spielen** der Knopf **⋯ Mehr**. Er öffnet ein Menü:
