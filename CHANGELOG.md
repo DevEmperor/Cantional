@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.31.0 – 2026-12-10
+
+- **A whole set at once, not one song after another.** While playing a set, the print window of a song starts with "Scope": "This song" or "Whole set". With "Whole set" and "Lyrics only" you get the words of all songs as one PDF, in the key and order of the set.
+- **Export a whole set.** The set's ⋯ More has "Export", and while playing, the Export window shows the song and, below it, the whole set:
+  - "Lyrics (.txt)": just the words of all songs in the order of the set, as plain text for whoever makes the slides. Every part is there once under its name (Verse 1, Chorus), with the song's order ("Order: V1 C V2 C"); syllables split for chords are whole words again, and parts without words such as an intro are left out.
+  - "Canti (.zip)" and "ChordPro (.zip)": every song of the set as a file of its own in one ZIP, numbered in the order of the set.
+- The song bar falls back to icons as soon as its tools no longer fit, also in a set on an iPad in portrait, where the "Band follows" button had pushed them over the edge.
+- Described in the guide (Printing and exporting, Sets, with a picture) and the README.
+- For developers: a browser check for printing and exporting a whole set (`app/scripts/checks/setfiles.mjs`).
+
 ## 0.30.2 – 2026-12-10
 
 - The "Band follows me" button in the bar is smaller: it says just "Band follows" (screen readers still hear the full name), sits a little tighter, and its highlight is a low pill inside the tap area instead of the full bar height. It still takes a finger as easily as the other buttons.

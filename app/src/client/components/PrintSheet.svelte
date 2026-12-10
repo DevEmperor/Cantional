@@ -22,11 +22,18 @@
   import { store } from '../lib/store.svelte.ts';
   import Sheet from './Sheet.svelte';
 
-  let { open = $bindable(false), job, team }: { open?: boolean; job: PrintJob | null; team?: string } = $props();
+  // `setJob`: opened from a song of a set, the window can also print the whole set ("Ganzes Set").
+  let { open = $bindable(false), job, setJob = null, team }: { open?: boolean; job: PrintJob | null; setJob?: PrintJob | null; team?: string } = $props();
 
-  const isSet = $derived(!!job?.set);
-  const songCount = $derived(job?.songs.filter((s) => !s.page).length ?? 0);
-  const hasTextPages = $derived(!!job?.songs.some((s) => s.page));
+  let wholeSet = $state(false);
+  // Each time the window opens it starts with what it was opened for: the song.
+  $effect(() => {
+    if (open) wholeSet = false;
+  });
+  const active = $derived(wholeSet && setJob ? setJob : job);
+  const isSet = $derived(!!active?.set);
+  const songCount = $derived(active?.songs.filter((s) => !s.page).length ?? 0);
+  const hasTextPages = $derived(!!active?.songs.some((s) => s.page));
   let license = $state('');
   let laid = $state<Laid | null>(null);
   let busy = $state(false);
@@ -63,10 +70,10 @@
 
   // Lay the pages out again whenever a choice changes; a short pause collects quick clicks.
   $effect(() => {
-    if (!open || !job) return;
+    if (!open || !active) return;
     const choice = currentChoice();
     settings.printProfileId;
-    const full = { ...job, license: license || undefined };
+    const full = { ...active, license: license || undefined };
     busy = true;
     const timer = setTimeout(async () => {
       if (!host) return;
@@ -136,6 +143,15 @@
     </div>
 
     <div class="controls">
+      {#if setJob}
+        <div class="field">
+          <span>{t('print.scope')}</span>
+          <div class="segmented">
+            <button type="button" aria-pressed={!wholeSet} onclick={() => (wholeSet = false)}>{t('print.scope.song')}</button>
+            <button type="button" aria-pressed={wholeSet} onclick={() => (wholeSet = true)}>{t('print.scope.set')}</button>
+          </div>
+        </div>
+      {/if}
       {#if isSet}
         <label class="field">
           <span>{t('print.what')}</span>

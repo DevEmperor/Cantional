@@ -54,7 +54,7 @@ export function storageSet(key: string, value: unknown) {
   }
 }
 
-export function downloadFile(name: string, content: string, type = 'text/plain;charset=utf-8') {
+export function downloadFile(name: string, content: string | Uint8Array<ArrayBuffer>, type = 'text/plain;charset=utf-8') {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

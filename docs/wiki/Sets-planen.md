@@ -226,6 +226,9 @@ Oben in einem Set steht neben **Spielen** der Knopf **⋯ Mehr**. Er öffnet ein
   (eine Seite mit Reihenfolge, Tonarten und Notizen) und alle Lieder in Tonart und Ablauf des Sets, jedes
   auf einer eigenen Seite oder fortlaufend, dazu die Textseiten an ihrem Platz. Den Ablaufplan kannst du auch allein drucken (siehe
   [Drucken und exportieren](Drucken-und-exportieren#ein-ganzes-set-drucken)).
+- **Exportieren** speichert die Liedtexte aller Lieder als Textdatei, zum Beispiel für die, die die Folien
+  machen, oder alle Lieder als Canti- oder ChordPro-Dateien in einem ZIP (siehe
+  [Ein ganzes Set exportieren](Drucken-und-exportieren#ein-ganzes-set-exportieren)).
 - **Für mich ausblenden** legt das Set nur für dich ins Archiv (siehe [Das Archiv](#das-archiv)). Das kann
   jeder benutzen.
 - **Set duplizieren** legt eine Kopie an, zum Beispiel als Ausgangspunkt für den nächsten Sonntag.

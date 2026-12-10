@@ -213,6 +213,9 @@ At the top of a set, beside **Play**, is the button **⋯ More**. It opens a men
   with the order, keys and notes) and all songs in the key and order of the set, each on its own page or
   one after another, with the text pages in their place. The running order can also be printed on its own (see
   [Printing and exporting](Printing-and-exporting#print-a-whole-set)).
+- **Export** saves the words of all songs as a text file, for whoever makes the slides for example, or all
+  songs as Canti or ChordPro files in one ZIP (see
+  [Export a whole set](Printing-and-exporting#export-a-whole-set)).
 - **Hide for me** puts the set into the archive for you alone (see [The archive](#the-archive)). Everyone
   can use it.
 - **Duplicate set** makes a copy, for example as the starting point for next Sunday.

@@ -42,7 +42,8 @@ r.check('The list shows the text pages between the songs, numbered in play order
 const STATE = `(() => ({ path: location.pathname, title: document.querySelector('header.bar strong')?.textContent, count: document.querySelector('.count')?.textContent, pager: document.querySelector('.pager')?.textContent ?? '1 / 1', tools: [...document.querySelectorAll('header.bar .tool')].map((t) => t.getAttribute('aria-label')) }))()`;
 await b.go(`/set/${team}/${SET}/play/1`, 2000);
 const first = await evaluate(STATE);
-r.check('A text page plays in its place, with its own tools', first.title === 'Lange Moderation' && first.count === '2 / 4' && first.tools.join() === 'Kleiner,Größer,Bearbeiten,Vollbild', `${first.title}, ${first.count}, ${first.tools.join(' ')}`);
+// The tools of a text page, after "Band folgt mir", which those who plan the set have on every entry.
+r.check('A text page plays in its place, with its own tools', first.title === 'Lange Moderation' && first.count === '2 / 4' && first.tools.join() === 'Band folgt mir,Kleiner,Größer,Bearbeiten,Vollbild', `${first.title}, ${first.count}, ${first.tools.join(' ')}`);
 const total = Number(first.pager.split('/')[1]);
 const seen = await evaluate(`(async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

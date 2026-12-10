@@ -70,6 +70,10 @@ Das kann für eine PDF auf dem Tablet passen, braucht auf Papier aber viel Tinte
 Lieder des Sets in Tonart und Ablauf des Sets, jedes auf einer neuen Seite oder, mit **Lieder fortlaufend
 drucken**, direkt hintereinander.
 
+Das geht auch, während du das Set spielst: Im Druckfenster eines Liedes steht dann oben **Umfang** mit
+**Dieses Lied** und **Ganzes Set**. Mit **Ganzes Set** und **Inhalt: Nur Text** bekommst du zum Beispiel
+die Liedtexte aller Lieder als ein PDF.
+
 Davor steht der **Ablaufplan**: eine Seite mit Name, Datum, Uhrzeit, Ort und Notizen des Sets und darunter
 der Reihenfolge mit Überschriften, Notizen, den Liedern mit ihrer Tonart und dem Ablauf, wenn er für das
 Set geändert wurde. Weicht die Tonart vom Original ab, steht das Original darunter. Mit **Was gedruckt
@@ -98,6 +102,23 @@ schaltest du im Druckfenster **Notizen mitdrucken** aus. Mehr dazu unter
   Sicherung eines einzelnen Liedes taugt sie auch.
 - **ChordPro (.cho)** speichert reines ChordPro, das andere Akkord-Apps wie OnSong, SongbookPro oder
   ChordPro selbst lesen können. Was nur Cantional kennt, wird weggelassen oder als Kommentar geschrieben.
+
+## Ein ganzes Set exportieren
+
+In der Übersicht eines Sets steht unter **⋯ Mehr → Exportieren** alles für das ganze Set; spielst du das
+Set gerade, findest du es im Fenster **Exportieren** eines Liedes unter **Ganzes Set**:
+
+<p align="center">
+  <img src="images/de/set-export.webp" width="560" alt="Das Fenster Exportieren beim Spielen eines Sets: oben Dieses Lied mit Canti und ChordPro, darunter Ganzes Set mit Liedtexte, Canti und ChordPro als ZIP">
+</p>
+
+- **Liedtexte (.txt)**: nur die Texte aller Lieder in der Reihenfolge des Sets, ohne Akkorde, als
+  einfacher Text. Jeder Teil steht einmal unter seinem Namen (*Strophe 1*, *Refrain*), dazu der Ablauf
+  des Liedes, zum Beispiel *Ablauf: S1 R S2 R*. Silben, die für Akkorde getrennt sind, stehen wieder als
+  ganzes Wort da, und Teile ohne Text wie ein Intro fallen weg. Das ist gedacht für die, die im
+  Gottesdienst die Folien machen: Sie können den Text direkt in ihr Programm kopieren.
+- **Canti (.zip)** und **ChordPro (.zip)**: alle Lieder des Sets als einzelne Dateien in einem ZIP,
+  nummeriert in der Reihenfolge des Sets (*01 Lobe den Herren.cho*, *02 …*).
 
 ## Eine Kopie einer ganzen Bibliothek
 

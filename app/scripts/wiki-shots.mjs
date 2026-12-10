@@ -103,6 +103,8 @@ const SHOTS = [
   // Printing (the choices are remembered on the device, so each picture starts from the defaults)
   { name: 'print', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, settings: PRINT, run: `await __w.press('common.more'); await __w.press('song.print'); await __w.sleep(1800)` },
   { name: 'print-phone', size: 'phone', route: song('etgnBpaoajT2Piw2'), settings: PRINT, run: `await __w.press('common.more'); await __w.press('song.print'); await __w.sleep(1500); const b = document.querySelector('dialog[open] .body'); b.scrollTop += b.querySelector('.switch').getBoundingClientRect().top - b.querySelector('.preview-wrap').getBoundingClientRect().bottom - 4; await __w.sleep(300)` },
+  // Exporting while playing a set: this song, and the whole set.
+  { name: 'set-export', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001/play/0`, run: `await __w.press('common.more'); await __w.press('song.export'); await __w.sleep(500)` },
 
   // Annotations
   { name: 'annotations', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },

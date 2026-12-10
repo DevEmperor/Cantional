@@ -5,7 +5,7 @@
   import Sheet from '../components/Sheet.svelte';
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
   import { isHidden, isPast, setHidden } from '../lib/archive.ts';
-  import { IconArchive, IconBack, IconCopy, IconEdit, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTextPage, IconTrash, IconUnarchive } from '../lib/icons.ts';
+  import { IconArchive, IconBack, IconCopy, IconDownload, IconEdit, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTextPage, IconTrash, IconUnarchive } from '../lib/icons.ts';
   import { back, navigate, route } from '../lib/router.svelte.ts';
   import TextPageSheet from '../components/TextPageSheet.svelte';
   import { playIndexOf, playItems } from '../lib/setplay.ts';
@@ -13,9 +13,10 @@
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
   import { flowText } from '../lib/songs.ts';
-  import type { OverviewRow, PrintJob, PrintSong } from '../lib/print.ts';
+  import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
-  import { annotationLayers, renderNotesOf, teamRoomOf, textNotes } from '../lib/notes.ts';
+  import SetExportSheet from '../components/SetExportSheet.svelte';
+  import { setPrintJob } from '../lib/setfiles.ts';
   import { store } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { uid } from '../lib/util.ts';
@@ -351,38 +352,12 @@
   let printJob = $state<PrintJob | null>(null);
   function print() {
     if (!data) return;
-    const songs: PrintSong[] = [];
-    const rows: OverviewRow[] = [];
-    let n = 0;
-    for (const i of data.items) {
-      if (i.type === 'heading') {
-        if (i.title) rows.push({ kind: 'heading', text: i.title });
-        continue;
-      }
-      if (i.type === 'note') {
-        if (i.title) rows.push({ kind: 'note', text: i.title });
-        continue;
-      }
-      if (i.type === 'text') {
-        rows.push({ kind: 'text', title: i.title || t('text.untitled'), who: i.who, minutes: i.minutes, music: i.music });
-        songs.push({ text: '', page: $state.snapshot(i) as SetItem });
-        continue;
-      }
-      const s = songOf(i);
-      const original = s?.meta?.key;
-      rows.push({ kind: 'song', n: ++n, title: s?.meta?.title ?? t('sets.missingSong'), version: s?.meta?.version, key: i.key || original, original, flow: i.flow, notes: i.notes });
-      if (!s?.data) continue;
-      const team = teamRoomOf(s.room)?.id;
-      const layers = annotationLayers(s.id, team);
-      songs.push({
-        text: s.data.text,
-        opts: { targetKey: i.key, flow: i.flow ?? null, notation: settings.notation, unicode: settings.unicode, notes: renderNotesOf(textNotes(s.id, team)) },
-        annotations: [...layers.team, ...layers.me],
-      });
-    }
-    printJob = { songs, set: { title: data.title, when, notes: data.notes, rows } };
+    printJob = setPrintJob(data);
     printOpen = true;
   }
+
+  // Export: the lyrics of all songs for the slides, or the songs as files.
+  let exportOpen = $state(false);
 
   const songCount = $derived(data?.items.filter((i) => i.type === 'song').length ?? 0);
   const playCount = $derived(playItems(data).length);
@@ -582,6 +557,7 @@
 <Sheet bind:open={moreOpen} title={data?.title ?? t('common.more')}>
   <ul class="list menu">
     <li><button class="list-row" onclick={() => { moreOpen = false; print(); }}><IconPrint size={18} />{t('song.print')}</button></li>
+    <li><button class="list-row" onclick={() => { moreOpen = false; exportOpen = true; }}><IconDownload size={18} />{t('song.export')}</button></li>
     {#if data && entity && !isPast(entity)}
       <!-- Everyone, also without planning rights, can put a set away for themselves (past ones are archived anyway). -->
       <li>
@@ -610,6 +586,7 @@
 </Sheet>
 
 <PrintSheet bind:open={printOpen} job={printJob} team={room} />
+{#if data}<SetExportSheet bind:open={exportOpen} set={data} />{/if}
 
 <TextPageSheet bind:open={textOpen} item={textItem} {canEdit} playHref={textId ? playHref(textId) : undefined} onsave={saveText} onremove={removeText} onclose={textClosed} />
 

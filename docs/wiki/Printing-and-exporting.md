@@ -68,6 +68,10 @@ Open the set and choose **⋯ More**, then **Print or save as PDF**. All songs o
 key and order of the set, each starting on a new page or, with **Print songs one after another**, right
 after each other.
 
+You can do this while playing the set, too: the print window of a song then starts with **Scope**, with
+**This song** and **Whole set**. With **Whole set** and **Content: Lyrics only** you get, for example, the
+words of all songs as one PDF.
+
 They come after the **running order**: one page with the set's name, date, time, place and notes, and
 below it the order with headings, notes, the songs with their key, and the song order where it was
 changed for the set. If the key differs from the original, the original is shown below it. With **What
@@ -94,6 +98,23 @@ print window. More in [Notes](Notes#show-hide-and-print).
   can import the file; it is also a good backup of a single song.
 - **ChordPro (.cho)** saves plain ChordPro, which other chord apps such as OnSong, SongbookPro or ChordPro
   itself can read. What only Cantional knows is left out or written as a comment.
+
+## Export a whole set
+
+In the overview of a set, **⋯ More → Export** has everything for the whole set; while you play the set,
+you find it in the **Export** window of a song under **Whole set**:
+
+<p align="center">
+  <img src="images/en/set-export.webp" width="560" alt="The Export window while playing a set: at the top This song with Canti and ChordPro, below it Whole set with Lyrics, Canti and ChordPro as ZIP">
+</p>
+
+- **Lyrics (.txt)**: just the words of all songs in the order of the set, without chords, as plain text.
+  Every part is there once under its name (*Verse 1*, *Chorus*), with the song's order, for example
+  *Order: V1 C V2 C*. Syllables split for chords are whole words again, and parts without words, such as
+  an intro, are left out. It is meant for whoever makes the slides in the service: they can copy the
+  words straight into their program.
+- **Canti (.zip)** and **ChordPro (.zip)**: all songs of the set as single files in one ZIP, numbered in
+  the order of the set (*01 Lobe den Herren.cho*, *02 …*).
 
 ## A copy of a whole library
 

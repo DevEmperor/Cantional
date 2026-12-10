@@ -43,6 +43,8 @@
   import { exportSong, flowText, renameOldMarker, renderTexts } from '../lib/songs.ts';
   import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
+  import SetExportList from '../components/SetExportList.svelte';
+  import { setPrintJob } from '../lib/setfiles.ts';
   import { squeezeFoot, unsqueeze } from '../lib/squeeze.ts';
   import { dialogOpen, plain, shortcuts, typing, withMod } from '../lib/shortcuts.svelte.ts';
   import { store } from '../lib/store.svelte.ts';
@@ -646,7 +648,10 @@
     if (!bar || bar.hidden) return;
     bar.classList.remove('compact');
     const title = bar.querySelector<HTMLElement>('.title strong');
-    const cut = !!title && title.offsetWidth > 0 && title.scrollWidth > title.clientWidth + 1;
+    // A title hidden on purpose (phones in a set) does not count; one squeezed to nothing does, and so
+    // does a bar whose tools run over its edge.
+    const shown = !!title && getComputedStyle(title).display !== 'none';
+    const cut = (shown && title.scrollWidth > title.clientWidth + 1) || bar.scrollWidth > bar.clientWidth + 1;
     bar.classList.toggle('compact', cut);
     barCompact = cut;
   }
@@ -666,6 +671,7 @@
     canEdit;
     entity;
     textPage;
+    leadText.short;
     untrack(() => fitBar());
   });
 
@@ -1025,8 +1031,11 @@
 
   // The print window gets the song as it is played here; whether notes go on paper is chosen there.
   let printJob = $state<PrintJob | null>(null);
+  /** Playing a set: the print window can also take the whole set (all songs, its running order). */
+  let printSetJob = $state<PrintJob | null>(null);
   function print() {
     moreOpen = false;
+    printSetJob = set?.data ? setPrintJob(set.data) : null;
     printJob = {
       songs: [
         {
@@ -1565,9 +1574,10 @@
   {/if}
 </Sheet>
 
-<PrintSheet bind:open={printOpen} job={printJob} team={entity?.room} />
+<PrintSheet bind:open={printOpen} job={printJob} setJob={printSetJob} team={setRoom ?? entity?.room} />
 
-<Sheet bind:open={exportOpen} title={t('song.exportTitle')}>
+<Sheet bind:open={exportOpen} title={set?.data ? t('export.title') : t('song.exportTitle')}>
+  {#if set?.data}<h3 class="export-head">{t('export.thisSong')}</h3>{/if}
   <ul class="list menu">
     <li>
       <button class="list-row export" onclick={() => { exportOpen = false; exportSong(entity?.meta, text, 'canti'); }}>
@@ -1582,6 +1592,11 @@
       </button>
     </li>
   </ul>
+  <!-- In a set: all its songs at once, for instance the lyrics for whoever makes the slides. -->
+  {#if set?.data}
+    <h3 class="export-head">{t('export.wholeSet', { set: set.data.title })}</h3>
+    <SetExportList set={set.data} ondone={() => (exportOpen = false)} />
+  {/if}
 </Sheet>
 
 <Sheet bind:open={versionOpen} title={t('song.newVersion')}>
@@ -1661,14 +1676,15 @@
   .bar[hidden] {
     display: none;
   }
-  .title {
+  /* The song's title in the bar (only there: list rows in the windows have titles of their own). */
+  .bar .title {
     display: flex;
     flex-direction: column;
     min-width: 0;
     padding: 0 6px;
     line-height: 1.25;
   }
-  .title strong {
+  .bar .title strong {
     font-family: var(--font-title);
     font-weight: 600;
     font-size: 1.05rem;
@@ -1676,13 +1692,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .title .small {
+  .bar .title .small {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   /* In a set: the title is a button that opens the list of the set's songs. */
-  .set-list {
+  .bar .set-list {
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -1997,6 +2013,16 @@
     margin-top: var(--s4);
     padding-top: var(--s4);
     border-top: 1px solid var(--border);
+  }
+  /* In a set the export window has two parts: this song, and the whole set. */
+  .export-head {
+    margin: var(--s2) 0 var(--s1);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .export-head + .list {
+    margin-bottom: var(--s3);
   }
   /* Export: the format and, under it, what it is for, in full (list rows otherwise cut their lines). */
   .export {

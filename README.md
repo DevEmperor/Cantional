@@ -50,7 +50,8 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 - One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Make a new version of a song for another arrangement (it keeps the title and gets a name such as "Acoustic"), or move it to another library (from your personal one into a team, for example); move a set to another team at any time.
 - Every change shows up immediately with a short notice ("Anna changed the chorus") once the editor is done, and each song keeps its history.
 - Past services move into an archive by themselves; anyone can also put a set away just for themselves.
-- Print or save as PDF with a live preview: chords and lyrics, lyrics only or chords only, text size, columns, margins, A4 or Letter, each song fitted on one page or the songs one after another, page numbers, and a running order of the set as the first page or on its own.
+- Print or save as PDF with a live preview: chords and lyrics, lyrics only or chords only, text size, columns, margins, A4 or Letter, each song fitted on one page or the songs one after another, page numbers, and a running order of the set as the first page or on its own. A whole set prints from its overview or while playing it.
+- Export a song as Canti or ChordPro, or a whole set: the words of all its songs as one text file for whoever makes the slides, or all songs as files in a ZIP.
 
 **As a team**
 
@@ -97,7 +98,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Does it work without internet?** Yes. All songs and sets of your libraries are stored on your device. Changes you make offline are sent as soon as you are online again.
 
-**Where is my data stored?** On Cloudflare, in data centres within the EU. You can download a complete copy of every library under **Settings → Data**, and export single songs as ChordPro or Canti.
+**Where is my data stored?** On Cloudflare, in data centres within the EU. You can download a complete copy of every library under **Settings → Data**, and export songs and whole sets as ChordPro or Canti.
 
 **Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
 
