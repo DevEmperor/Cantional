@@ -1,7 +1,7 @@
 // The song editor's typing helps, with real input: brackets that close themselves ("[" gives "[]" with the
 // cursor between, the "]" typed anyway steps over the one already there, Backspace takes an empty pair,
 // a selection gets the brackets around it), and a section start that adds its end below, also when "{"
-// already put its "}" there. A song from before the format was renamed gets {canti: 1} instead of
+// already put its "}" there. A selection shows on the section lines too. A song from before the format was renamed gets {canti: 1} instead of
 // {cantio: 1} when it is opened. In temporary songs of the test account's personal library, deleted again.
 // Development server only (reads the app's store).
 //
@@ -86,6 +86,22 @@ await key('ArrowUp', 'ArrowUp', 38);
 await key('End', 'End', 35);
 await enter();
 r.check('Enter after a closed section start only adds a line', (await lastLines(4)) === '{start_of_bridge: Brücke}\n\nBrückentext\n{end_of_bridge}', JSON.stringify(await lastLines(4)));
+
+// Ctrl+A selects everything, and the selection shows on the grey lines that start and end a section too:
+// the editor draws it below the text, so their background has to be see-through.
+await key('a', 'KeyA', 65, 2);
+const selected = await evaluate(`(() => {
+  const sec = document.querySelector('.cm-line.cm-section');
+  const alpha = +(/rgba?\\(([^)]+)\\)/.exec(getComputedStyle(sec).backgroundColor)?.[1].split(',')[3] ?? 1);
+  const marks = [...document.querySelectorAll('.cm-selectionBackground')].map((m) => m.getBoundingClientRect());
+  const r = sec.getBoundingClientRect();
+  const under = marks.some((m) => m.top <= r.top + 1 && m.bottom >= r.bottom - 1 && m.width > r.width / 2);
+  return { alpha, under };
+})()`);
+r.check('Ctrl+A marks the section lines too', selected.under, JSON.stringify(selected));
+r.check('…and the selection shows through their background', selected.alpha < 0.5, JSON.stringify(selected));
+await b.shot('editor-select-all.png');
+await key('End', 'End', 35, 2);
 
 await key('Escape', 'Escape', 27);
 await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${SONG}'))()`);

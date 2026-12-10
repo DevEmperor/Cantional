@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.2 – 2026-12-10
+
+- In the song editor a selection shows on every line it covers, also on the grey lines that start and end a section (`{start_of_chorus}`, `{end_of_verse}`). They were always selected, copied and deleted with the rest, but their grey background hid the selection, so they looked left out. The grey stays as it was.
+- For developers: the editor check covers it (`app/scripts/checks/editor.mjs`).
+
 ## 0.31.1 – 2026-12-10
 
 - The lyrics file of a set gives the order of every song as the set plays it, also for a song without a written order that sings its chorus again ("Order: V1 C V2 C"), and only with the parts that have words below it (no intro). Parts come in the order they are first sung, and parts the set's order skips are left out.

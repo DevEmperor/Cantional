@@ -186,7 +186,8 @@ const theme = EditorView.theme({
   '.cm-directive': { color: 'var(--muted)' },
   '.cm-dname': { color: 'var(--code-name)', fontWeight: '600' },
   '.cm-remark': { color: 'var(--muted)', fontStyle: 'italic' },
-  '.cm-section': { backgroundColor: 'var(--surface-2)' },
+  // See-through: the selection is drawn below the text, and a solid line background hid it on these lines.
+  '.cm-section': { backgroundColor: 'var(--code-section)' },
 });
 
 export function createEditor(parent: HTMLElement, doc: string, onChange: (text: string) => void, extra: Extension[] = []): EditorView {

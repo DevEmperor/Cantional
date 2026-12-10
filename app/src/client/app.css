@@ -24,6 +24,9 @@
   --field-border: #8e8e98;
   /* Names of directives in the song editor ({title: …}). */
   --code-name: #2257c5;
+  /* Lines that start or end a section in the song editor: see-through, so a selection shows on them too
+     (the editor draws it below the text). Looks like --surface-2 on --surface. */
+  --code-section: rgba(24, 24, 60, 0.065);
   --focus: #2563eb;
   --ok: #1f7a4d;
   --warn: #a15c07;
@@ -69,6 +72,7 @@
     --border-strong: #404047;
     --field-border: #6c6c76;
     --code-name: #8ab4ff;
+    --code-section: rgba(255, 255, 255, 0.04);
     --warn: #e0a14a;
     --warn-soft: #2e2414;
     --danger: #f07467;
@@ -90,6 +94,7 @@
   --border-strong: #404047;
   --field-border: #6c6c76;
   --code-name: #8ab4ff;
+  --code-section: rgba(255, 255, 255, 0.04);
   --warn: #e0a14a;
   --warn-soft: #2e2414;
   --danger: #f07467;
