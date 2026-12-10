@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.1 – 2026-12-10
+
+- The lyrics file of a set gives the order of every song as the set plays it, also for a song without a written order that sings its chorus again ("Order: V1 C V2 C"), and only with the parts that have words below it (no intro). Parts come in the order they are first sung, and parts the set's order skips are left out.
+- For developers: two browser checks wait until their temporary set or song is deleted on the server before closing (a leftover test set stayed in the development team otherwise).
+
 ## 0.31.0 – 2026-12-10
 
 - **A whole set at once, not one song after another.** While playing a set, the print window of a song starts with "Scope": "This song" or "Whole set". With "Whole set" and "Lyrics only" you get the words of all songs as one PDF, in the key and order of the set.

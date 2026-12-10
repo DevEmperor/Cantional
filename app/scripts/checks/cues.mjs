@@ -6,7 +6,7 @@
 // the app's store).
 //
 //   node app/scripts/checks/cues.mjs
-import { browser, report, signIn } from './cdp.mjs';
+import { browser, report, signIn, sleep } from './cdp.mjs';
 
 const { cookie, me } = await signIn();
 const personal = me.rooms.find((r) => r.personal).id;
@@ -121,5 +121,7 @@ r.check('Phone: no line runs over', !wide);
 await b.shot('cues-phone.png');
 
 await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${SONG}'))()`);
+// Time for the deletion to reach the server before the browser goes.
+await sleep(1500);
 b.close();
 r.done('cues.txt');

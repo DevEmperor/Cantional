@@ -1,14 +1,14 @@
 // A whole set at once, not one song after another: for the print window (all its songs in the key and order
 // of the set, with its running order), and as files to pass on – the lyrics of every song for whoever makes
 // the slides, or the songs themselves as Canti or ChordPro files in one ZIP.
-import { getFlow, parse, parseFlowItems, renameFormatMarker, resolveFlowToken, songInfo, sungText, toChordPro } from '@cantional/canti';
-import { sectionLabel } from '@cantional/render';
+import { expandFlow, getFlow, parse, renameFormatMarker, songInfo, sungText, toChordPro, type Section } from '@cantional/canti';
+import { sectionLabel, shortLabel } from '@cantional/render';
 import type { SetData, SetItem } from '@cantional/sync';
 import { formatDate, t } from './i18n.svelte.ts';
 import { annotationLayers, renderNotesOf, teamRoomOf, textNotes } from './notes.ts';
 import type { OverviewRow, PrintJob, PrintSong } from './print.ts';
 import { settings } from './settings.svelte.ts';
-import { flowText, renderTexts } from './songs.ts';
+import { renderTexts } from './songs.ts';
 import { store } from './store.svelte.ts';
 import { downloadFile, fileSafe } from './util.ts';
 
@@ -73,18 +73,23 @@ export function setLyricsText(set: SetData): string {
     if (!s?.data) continue;
     const song = parse(s.data.text);
     out.push('', '', `${++n}. ${songInfo(song).title || t('song.untitled')}`);
-    // The order of this set (a named one of the song, or one written in the set), else the song's own; in
-    // the short names the app shows ("I S1 R S2" in German).
-    const written = (text: string) => parseFlowItems(text).map((x) => ({ ...x, id: resolveFlowToken(x.token, song.sections) }));
-    const flow = it.flow ? (getFlow(song, it.flow) ?? { name: '', raw: it.flow, items: written(it.flow), src: 0 }) : getFlow(song);
-    const order = flow?.items.length ? flowText(song, flow) : (it.flow ?? '');
-    if (order) out.push(t('export.order', { order }));
-    for (const sec of song.sections) {
-      if (sec.lang || sec.ref !== undefined) continue;
-      const lines = sec.lines.flatMap((l) => (l.kind === 'lyrics' ? [sungText(l.segments)] : [])).filter(Boolean);
-      if (!lines.length) continue;
-      out.push('', sectionLabel(sec, texts) || sec.id, ...lines);
+    // The order as the chart plays it in this set: a named order of the song or one written in the set,
+    // else the song's own, else its parts as written with their repeats (a chorus sung again).
+    const spec = it.flow ? (getFlow(song, it.flow) ?? it.flow) : (getFlow(song) ?? null);
+    let steps = expandFlow(song, spec);
+    if (!steps.length) steps = expandFlow(song, null);
+    // Every part once, in the order it is first sung; parts the order leaves out, and parts without words
+    // (an intro of chords), are not there.
+    const parts = new Map<string, { sec: Section; lines: string[] }>();
+    for (const { section: sec } of steps) {
+      if (parts.has(sec.id)) continue;
+      parts.set(sec.id, { sec, lines: sec.lines.flatMap((l) => (l.kind === 'lyrics' ? [sungText(l.segments)] : [])).filter(Boolean) });
     }
+    const name = (sec: Section) => sectionLabel(sec, texts) || sec.id;
+    // In the short names the app shows ("S1 R S2 R" in German), only parts that have words below.
+    const sung = steps.filter((st) => parts.get(st.section.id)?.lines.length);
+    if (sung.length > 1) out.push(t('export.order', { order: sung.map((st) => (shortLabel(st.section, texts) || name(st.section)) + (st.repeat > 1 ? `×${st.repeat}` : '')).join(' ') }));
+    for (const { sec, lines } of parts.values()) if (lines.length) out.push('', name(sec), ...lines);
   }
   return out.join('\n') + '\n';
 }

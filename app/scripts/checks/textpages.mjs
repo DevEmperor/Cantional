@@ -136,5 +136,7 @@ await sleep(400);
 r.check('A new page closed again without anything in it is left out', (await count()) === before, `${before} → ${await count()} entries`);
 
 await evaluate(`(async () => (await ${STORE}).remove('${team}', 'set', '${SET}'))()`);
+// Time for the deletion to reach the server before the browser goes (else the set stays for everyone).
+await sleep(2000);
 b.close();
 r.done('textpages.txt');

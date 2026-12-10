@@ -109,9 +109,9 @@ you find it in the **Export** window of a song under **Whole set**:
 </p>
 
 - **Lyrics (.txt)**: just the words of all songs in the order of the set, without chords, as plain text.
-  Every part is there once under its name (*Verse 1*, *Chorus*), with the song's order, for example
-  *Order: V1 C V2 C*. Syllables split for chords are whole words again, and parts without words, such as
-  an intro, are left out. It is meant for whoever makes the slides in the service: they can copy the
+  Every part is there once under its name (*Verse 1*, *Chorus*), with the order the set plays the song
+  in, for example *Order: V1 C V2 C*. Syllables split for chords are whole words again. Parts without
+  words, such as an intro, are left out, and so are parts the set's order skips. It is meant for whoever makes the slides in the service: they can copy the
   words straight into their program.
 - **Canti (.zip)** and **ChordPro (.zip)**: all songs of the set as single files in one ZIP, numbered in
   the order of the set (*01 Lobe den Herren.cho*, *02 …*).

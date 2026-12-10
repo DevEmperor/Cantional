@@ -113,9 +113,10 @@ Set gerade, findest du es im Fenster **Exportieren** eines Liedes unter **Ganzes
 </p>
 
 - **Liedtexte (.txt)**: nur die Texte aller Lieder in der Reihenfolge des Sets, ohne Akkorde, als
-  einfacher Text. Jeder Teil steht einmal unter seinem Namen (*Strophe 1*, *Refrain*), dazu der Ablauf
-  des Liedes, zum Beispiel *Ablauf: S1 R S2 R*. Silben, die für Akkorde getrennt sind, stehen wieder als
-  ganzes Wort da, und Teile ohne Text wie ein Intro fallen weg. Das ist gedacht für die, die im
+  einfacher Text. Jeder Teil steht einmal unter seinem Namen (*Strophe 1*, *Refrain*), dazu der Ablauf,
+  wie das Set das Lied spielt, zum Beispiel *Ablauf: S1 R S2 R*. Silben, die für Akkorde getrennt sind,
+  stehen wieder als ganzes Wort da. Teile ohne Text wie ein Intro fallen weg, ebenso Teile, die der Ablauf
+  im Set auslässt. Das ist gedacht für die, die im
   Gottesdienst die Folien machen: Sie können den Text direkt in ihr Programm kopieren.
 - **Canti (.zip)** und **ChordPro (.zip)**: alle Lieder des Sets als einzelne Dateien in einem ZIP,
   nummeriert in der Reihenfolge des Sets (*01 Lobe den Herren.cho*, *02 …*).

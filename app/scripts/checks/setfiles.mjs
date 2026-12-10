@@ -67,7 +67,11 @@ if (txt) {
   const text = readFileSync(txt, 'utf8');
   r.check('…with the set, its songs numbered in order, and their parts', /^Sunday Service\n/.test(text) && text.includes('\n1. Lobe den Herren\n') && text.includes('\n2. Großer Gott, wir loben dich\n') && /\nStrophe 1\n/.test(text), text.slice(0, 120).replace(/\n/g, ' | '));
   r.check('…the words only (no chords, no brackets, one space between words)', !/[[\]{}]/.test(text) && !/ {2}/.test(text) && text.includes('Lobe den Herren, den mächtigen König der Ehren;'), '');
-  r.check('…and the order of a song that has one, in the names the app shows (S1, not V1)', /Ablauf: I S1 S2/.test(text), (text.match(/Ablauf: .*/) ?? ['none'])[0]);
+  const orders = text.match(/Ablauf: .*/g) ?? [];
+  r.check('…the order in the names the app shows (S1, not V1), parts with words only (no intro)', orders.includes('Ablauf: S1 S2'), orders.join(' | '));
+  r.check('…also for a song without {flow} that sings its chorus again (Blessed Assurance)', orders.includes('Ablauf: S1 R S2 R'), orders.join(' | '));
+  r.check('…and the chorus written once', (text.split('\n3. Blessed Assurance\n')[1] ?? '').split('\n4. ')[0].split('\nRefrain\n').length === 2, '');
+  r.check('…no order for a song with a single part', !/\n1\. Lobe den Herren\nAblauf/.test(text), '');
   r.check('…parts without words (the intro of chords) left out', !/\nIntro\n/.test(text), '');
 }
 await click('Mehr');
