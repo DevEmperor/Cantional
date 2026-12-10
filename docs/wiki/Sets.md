@@ -187,13 +187,13 @@ device at once.
 ### Band follows me
 
 Whoever may plan sets (Planner, Admin, Owner) can take the others along while playing: with the button
-**Band follows me** at the top of the bar (on a phone just the radio tower sign). From then on every device
+**Band follows** at the top of the bar (on a phone just the radio tower sign). From then on every device
 that plays the same set changes the song as soon as you do, also to a text page. Within a song everyone
 still turns their own pages, as each screen has its own. The laptop at the projector with **Lyrics only**
 follows too, without anyone clicking along.
 
 <p align="center">
-  <img src="images/en/set-lead.webp" width="760" alt="Playing a set with Band follows me: the button Band follows me at the top of the bar is highlighted">
+  <img src="images/en/set-lead.webp" width="760" alt="Playing a set with Band follows me: the button Band follows at the top of the bar is highlighted">
 </p>
 
 - On your device the button is highlighted while the band follows you; a tap on it ends it.

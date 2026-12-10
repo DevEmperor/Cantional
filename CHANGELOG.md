@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.2 – 2026-12-10
+
+- The "Band follows me" button in the bar is smaller: it says just "Band follows" (screen readers still hear the full name), sits a little tighter, and its highlight is a low pill inside the tap area instead of the full bar height. It still takes a finger as easily as the other buttons.
+
 ## 0.30.1 – 2026-12-10
 
 - "Band follows me" moved from ⋯ More to a button of its own in the bar (on a phone just its sign), and the strip under the bar is gone, so the song keeps its room. The button shows the state: highlighted while you lead (tap to stop); on the others' devices "Following Anna", highlighted (tap to stop following), or "Follow" (tap to follow again). While someone leads, the button of other planners shows the following; someone else can lead once the leader has stopped.

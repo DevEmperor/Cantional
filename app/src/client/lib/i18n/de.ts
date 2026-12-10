@@ -194,6 +194,7 @@ const de: Record<string, string> = {
   'song.nextIs': 'Nächstes: {title}',
   'song.addToSet': 'Zu einem Set hinzufügen',
   'lead.start': 'Band folgt mir',
+  'lead.short': 'Band folgt',
   'lead.startTitle': 'Band folgt mir: Wer dieses Set spielt, wechselt mit dir das Lied',
   'lead.leading': 'Die Band folgt dir. Tippen zum Beenden',
   'lead.followingShort': 'Folgt {name}',

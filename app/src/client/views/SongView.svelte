@@ -82,11 +82,12 @@
 
   /** The button in the bar: its words for this device's part (leading, following, not following). */
   const leadText = $derived.by(() => {
-    if (leading) return { label: t('lead.start'), title: t('lead.leading') };
+    // `short` is what the bar shows; `label` says it in full for screen readers.
+    if (leading) return { short: t('lead.short'), label: t('lead.start'), title: t('lead.leading') };
     const name = leadHere?.by.name ?? '';
-    if (leadHere && following) return { label: t('lead.followingShort', { name }), title: t('lead.following', { name }) };
-    if (leadHere) return { label: t('lead.follow'), title: t('lead.notFollowing', { name }) };
-    return { label: t('lead.start'), title: t('lead.startTitle') };
+    if (leadHere && following) return { short: t('lead.followingShort', { name }), label: t('lead.followingShort', { name }), title: t('lead.following', { name }) };
+    if (leadHere) return { short: t('lead.follow'), label: t('lead.follow'), title: t('lead.notFollowing', { name }) };
+    return { short: t('lead.short'), label: t('lead.start'), title: t('lead.startTitle') };
   });
   function toggleLead() {
     if (leading) stopLeading();
@@ -1171,7 +1172,7 @@
            someone else leads, the same button says whom this device follows and stops or resumes it. -->
       {#if set && (leading || leadHere || canEditSet)}
         <button class="tool lead" class:on={leading || following} aria-pressed={leading || following} onclick={toggleLead} aria-label={leadText.label} title={leadText.title}>
-          <IconLead size={20} /><span class="tool-label">{leadText.label}</span>
+          <IconLead size={18} /><span class="tool-label">{leadText.short}</span>
         </button>
       {/if}
       <!-- A text page: its text size, "edit" for those who plan the set, and full screen. -->
@@ -1769,6 +1770,25 @@
   .bar .tool.on {
     background: var(--accent-soft);
     color: var(--accent);
+  }
+  /* "Band folgt": a little narrower than the other tools, and its highlight a low pill inside the full
+     tap height, so it does not stand out more than it needs to. */
+  .bar :global(.tool.lead) {
+    position: relative;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 0.85rem;
+  }
+  .bar .tool.lead.on {
+    background: transparent;
+  }
+  .bar .tool.lead.on::before {
+    content: '';
+    position: absolute;
+    inset: 8px 0;
+    z-index: -1;
+    border-radius: var(--r);
+    background: var(--accent-soft);
   }
   /* The annotation layer is placed inside the flow, so it moves with the pages. */
   .ct-flow {

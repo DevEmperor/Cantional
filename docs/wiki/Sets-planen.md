@@ -198,13 +198,13 @@ auf jedem Gerät.
 ### Band folgt mir
 
 Wer Sets planen darf (Planer, Admin, Besitzer), kann beim Spielen die anderen mitnehmen: mit dem Knopf
-**Band folgt mir** oben in der Leiste (auf dem Handy nur das Funkturm-Zeichen). Ab dann wechselt jedes
+**Band folgt** oben in der Leiste (auf dem Handy nur das Funkturm-Zeichen). Ab dann wechselt jedes
 Gerät, das dasselbe Set spielt, mit dir das Lied, sobald du es tust, auch zu einer Textseite. Umgeblättert
 wird innerhalb eines Liedes weiter von jedem selbst, weil jeder je nach Bildschirm andere Seiten hat. Auch
 der Laptop am Beamer mit **Nur Text** folgt so, ohne dass jemand mitklicken muss.
 
 <p align="center">
-  <img src="images/de/set-lead.webp" width="760" alt="Ein Set spielen mit Band folgt mir: der Knopf Band folgt mir oben in der Leiste ist hervorgehoben">
+  <img src="images/de/set-lead.webp" width="760" alt="Ein Set spielen mit Band folgt mir: der Knopf Band folgt oben in der Leiste ist hervorgehoben">
 </p>
 
 - Bei dir ist der Knopf hervorgehoben, solange die Band dir folgt; ein Tipp darauf beendet es.

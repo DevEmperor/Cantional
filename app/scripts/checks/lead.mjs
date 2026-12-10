@@ -75,6 +75,8 @@ await press(A);
 await sleep(500);
 r.check('Pressed, the button shows that the band follows her', (await btn(A)) === 'Band folgt mir [on]', String(await btn(A)));
 r.check('No extra strip under the bar', (await A.evaluate(`!!document.querySelector('.lead-bar')`)) === false);
+const size = await A.evaluate(`(() => { const x = document.querySelector('.bar .tool.lead'); const r = x.getBoundingClientRect(); return { text: x.querySelector('.tool-label').textContent, w: Math.round(r.width), h: Math.round(r.height), pill: getComputedStyle(x, '::before').height }; })()`);
+r.check('A short label ("Band folgt"), the highlight lower than the 44 px tap height', size.text === 'Band folgt' && size.h >= 44 && parseFloat(size.pill) < 34, JSON.stringify(size));
 await A.shot('lead-anna.png');
 const benBtn = await until(() => btn(B), (x) => x === 'Folgt Anna [on]');
 r.check('Ben’s button says whom he follows', benBtn.ms !== null, String(benBtn.got));
