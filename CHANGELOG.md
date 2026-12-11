@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0 – 2026-12-11
+
+- **Keep the last column when turning.** A new switch under Display and in Settings (with Pages, off at the start): turning on no longer moves a whole page but only so far that the column read last stays in front, with two columns exactly one. You can turn while you still sing its last lines instead of waiting for the last word. With one column nothing changes. Notes move along with their words.
+- **"Band follows me" stays on** until you turn it off in the set or close the app. Editing a song in between, or looking at the set's overview, no longer ends it: the others stay with the last song, and as soon as you are back in the set they follow you again. Leading another set ends it in the first one.
+- Described in the guide (Reading songs, Display and styles, Settings, Sets).
+- For developers: the pages check turns through every song with the new switch as well (`KEEP=1 node app/scripts/checks/pages.mjs`), and the lead check covers editing, the overview and another set.
+
 ## 0.31.2 – 2026-12-10
 
 - In the song editor a selection shows on every line it covers, also on the grey lines that start and end a section (`{start_of_chorus}`, `{end_of_verse}`). They were always selected, copied and deleted with the rest, but their grey background hid the selection, so they looked left out. The grey stays as it was.

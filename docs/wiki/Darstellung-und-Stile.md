@@ -20,6 +20,7 @@ Tippe in der Leiste eines Liedes auf **Darstellung**.
 | **Stilprofil** | Schriften, Farben und Aufbau des Liedblatts, siehe [Stile](#stile). **Anpassen** öffnet den Stil-Editor | dieses Gerät |
 | **Schriftgröße** | Kleiner oder größer, von 50 % bis 250 % | dieses Lied |
 | **Anordnung** | **Seiten** nebeneinander oder **Scrollen** nach unten in einer Spalte, siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) | dieses Gerät |
+| **Beim Weiterblättern letzte Spalte behalten** | Nur bei **Seiten**: Weiterblättern rückt nur so weit, dass die letzte Spalte vorne stehen bleibt, siehe [Lieder ansehen](Lieder-ansehen#seiten-oder-scrollen) | dieses Gerät |
 | **Inhalt** | **Akkorde und Text**, **Nur Text** (nur der Liedtext, für Sänger und für die Projektion, siehe [unten](#weitere-hinweise)) oder **Nur Akkorde** (die Akkordzeilen mit den Abschnittsnamen, für die Band) | dieses Lied |
 | **Ablauf** | Welcher Ablauf gespielt wird, siehe unten | dieses Lied |
 | **Sprache** | **Original**, eine Übersetzung oder **Original und** die Übersetzung darunter | dieses Lied |

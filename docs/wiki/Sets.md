@@ -201,8 +201,10 @@ follows too, without anyone clicking along.
   button then says **Follow**), to look ahead, for example; another tap jumps back to your song.
 - Whoever is not in the set right now, in the editor, for example, is not pulled away. A notice at the
   bottom says *"Anna is now playing “Holy, Holy, Holy” from “Sunday Service”"* with **Join**.
-- It ends when you tap the button again, leave the set or close the app. While you lead, other planners
-  see the following on their button; someone else can lead once you have stopped.
+- It stays on until you tap the button in the set again or close the app. If you go to the editor or
+  anywhere else in the app in between, the others stay with the last song, and as soon as you are back in
+  the set they follow you again. Leading another set ends it in the first one. While you lead, other
+  planners see the following on their button; someone else can lead once you have stopped.
 - It needs an internet connection. Whoever is offline stays where they are and simply plays on.
 
 ## Duplicate, move, delete, print

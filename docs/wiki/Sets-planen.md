@@ -213,9 +213,11 @@ der Laptop am Beamer mit **Nur Text** folgt so, ohne dass jemand mitklicken muss
   springt zu deinem Lied zurück.
 - Wer gerade nicht im Set ist, zum Beispiel im Editor, wird nicht herausgerissen. Unten erscheint der
   Hinweis *„Anna spielt jetzt „Großer Gott“ aus „Sonntagsgottesdienst““* mit **Mitgehen**.
-- Es endet, wenn du den Knopf noch einmal antippst, das Set verlässt oder die App schließt. Solange du
-  führst, zeigt der Knopf bei anderen Planern das Folgen; führen kann erst wieder jemand anderes, wenn du
-  aufgehört hast.
+- Es bleibt an, bis du den Knopf im Set noch einmal antippst oder die App schließt. Gehst du
+  zwischendurch in den Editor oder sonst wohin in der App, bleiben die anderen beim letzten Lied, und
+  sobald du wieder im Set bist, folgen sie dir weiter. Führst du ein anderes Set, endet es im ersten.
+  Solange du führst, zeigt der Knopf bei anderen Planern das Folgen; führen kann erst wieder jemand
+  anderes, wenn du aufgehört hast.
 - Es braucht eine Internetverbindung. Wer offline ist, bleibt, wo er ist, und spielt einfach weiter.
 
 ## Duplizieren, verschieben, löschen, drucken

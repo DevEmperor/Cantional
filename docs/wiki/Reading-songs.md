@@ -61,6 +61,12 @@ Cantional can show a song in two ways. You switch under **Display → Layout** o
 - **Scroll** (the default on phones): the song runs down in one column and you scroll as usual. On the
   small screen this holds together more than single pages do.
 
+With **Pages**, Cantional normally turns a whole page. So that you don't have to wait for the last word of
+the last column before turning, **Display** and Settings have **Keep the last column when turning**. Then
+the song moves on only so far that the column that was last stays in front, with two columns exactly
+one. You can turn while you still sing its last lines and then read on in the second column. With a
+single column nothing changes.
+
 <p align="center">
   <img src="images/en/song-scroll.webp" width="300" alt="The same song scrolling in one column on a phone">
 </p>

@@ -842,6 +842,8 @@ const de: Record<string, string> = {
   'settings.displayHint': 'Gilt für dieses Gerät. Stile werden zwischen deinen Geräten synchronisiert.',
   'settings.pagesHint': 'Das Lied wird in Seiten mit so vielen Spalten aufgeteilt, wie auf den Bildschirm passen. Geblättert wird seitlich.',
   'settings.scrollHint': 'Das Lied läuft in einer Spalte nach unten.',
+  'settings.keepColumn': 'Beim Weiterblättern letzte Spalte behalten',
+  'settings.keepColumnHint': 'Weiterblättern rückt nur so weit, dass die letzte Spalte vorne stehen bleibt. So kannst du blättern, während du ihre letzten Zeilen noch singst. Wirkt ab zwei Spalten.',
   'settings.textPages': 'Textseiten beim Spielen',
   'settings.textPages.full': 'Ganz zeigen',
   'settings.textPages.card': 'Nur kurze Karte',

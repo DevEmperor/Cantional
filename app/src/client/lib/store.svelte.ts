@@ -238,6 +238,12 @@ class Store {
   persisted = $state<boolean | null>(null);
   /** Who plays a set for the others to follow ("Band folgt mir"), per library; live only, never stored. */
   leads = $state<Record<string, Lead | null>>({});
+  /**
+   * The set this device leads ("Band folgt mir") and the entry it plays there. Kept here, not in the song
+   * view, so the leading goes on while the leader edits a song or looks elsewhere in the app; sent again
+   * when the connection comes back. Live only, never stored.
+   */
+  leading = $state<{ room: string; set: string; item: string } | null>(null);
 
   private entities = new Map<string, LocalEntity>();
   private conns = new Map<string, Connection>();
@@ -646,6 +652,25 @@ class Store {
     return !!c?.synced && c.send({ t: 'lead', set, item });
   }
 
+  /**
+   * Lead set `set` from entry `item` on, or go on to that entry while leading it. A device leads one set at a
+   * time: leading another ends the first. False when there is no connection to send it.
+   */
+  lead(room: string, set: string, item: string): boolean {
+    const l = this.leading;
+    if (l && (l.room !== room || l.set !== set)) this.stopLeading();
+    if (!this.sendLead(room, set, item)) return false;
+    this.leading = { room, set, item };
+    return true;
+  }
+
+  /** Stop leading, wherever this device leads. */
+  stopLeading() {
+    const l = this.leading;
+    if (l) this.sendLead(l.room, l.set, null);
+    this.leading = null;
+  }
+
   /** The connection to a library is gone: what we knew about someone leading there no longer holds. */
   forgetLead(room: string) {
     if (this.leads[room]) this.leads[room] = null;
@@ -702,6 +727,8 @@ class Store {
         c.synced = true;
         this.setStatus(room, 'synced');
         this.flushRoom(room);
+        // Leading here when the connection went: the server ended it then, so it begins again.
+        if (this.leading?.room === room) this.sendLead(room, this.leading.set, this.leading.item);
         this.version++;
         if (c.changedWhileAway) this.emit({ type: 'synced', room, count: c.changedWhileAway });
         // Copies that drifted apart while away (or before 0.7) become one song again.
@@ -739,6 +766,8 @@ class Store {
       }
       case 'lead':
         this.leads[room] = msg.lead;
+        // Someone else began to lead in this library (it has one leader at a time): this device no longer leads.
+        if (msg.lead && this.leading?.room === room && msg.lead.by.id !== this.user?.id) this.leading = null;
         break;
       case 'change':
         this.applyServer(room, msg.entity);
@@ -886,3 +915,7 @@ class Store {
 }
 
 export const store = new Store();
+
+// Closing or leaving the page ends "Band folgt mir" (the server also ends it when the leading device's
+// connection goes, which it may only notice later). Elsewhere in the app the leading goes on.
+if (typeof addEventListener !== 'undefined') addEventListener('pagehide', () => store.stopLeading());

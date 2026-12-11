@@ -1,9 +1,11 @@
 // "Band folgt mir", with two people at once: Anna (who may plan) leads a set with the button in the bar, Ben
 // plays it on his own device. Ben's device changes the song with Anna's; his button says whom he follows and
-// stops or resumes following; somewhere else he gets a notice that takes him along; when Anna stops (or
-// leaves the set, or her device vanishes) the leading ends. Someone who may not plan sets has no button
+// stops or resumes following; somewhere else he gets a notice that takes him along; when Anna edits a song
+// or looks at the set's overview she keeps leading; when Anna stops (or leads another set, closes the page,
+// or her device vanishes) the leading ends. Someone who may not plan sets has no button
 // while nobody leads. In a temporary set of the test team, deleted again. Development server only (reads the
-// app's store). Pictures: lead-anna.png, lead-ben.png, lead-ben-phone.png, lead-notice.png.
+// app's store). Pictures: lead-anna.png, lead-ben.png, lead-ben-phone.png, lead-notice.png,
+// lead-anna-after-edit.png.
 //
 //   node app/scripts/checks/lead.mjs
 import { BASE, browser, report, signIn, sleep } from './cdp.mjs';
@@ -123,16 +125,43 @@ await click(A, 'Nächstes');
 await sleep(1500);
 r.check('…and stays where he is', (await path(B)) === play(1), await path(B));
 
-// Leaving the set ends leading as well: going back in the app, leaving the page, a device that vanishes.
+// Elsewhere in the app the leading goes on (Jannis, 11.12.: it stays on until he turns it off in the set):
+// in the editor and on the set's overview Ben stays with the last song, and back in the set Anna leads on.
 const lead = async () => {
   await press(A);
   return (await until(() => btn(B), (x) => x === 'Folgt Anna [on]')).ms !== null;
 };
 const over = (ms) => until(() => btn(B), (x) => x !== 'Folgt Anna [on]', ms);
+/** Moves Anna's page within the app (as a link does), without loading it again. */
+const goA = (p) => A.evaluate(`(async () => (await import(performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes('/src/client/lib/router.svelte.ts')))).navigate(${JSON.stringify(p)}))()`);
 await lead();
+await click(A, 'Bearbeiten');
+await sleep(2000);
+r.check('Anna edits the song: Ben still follows her', (await path(A)).endsWith('/edit') && (await over(3000)).ms === null, `${await path(A)}, ${await btn(B)}`);
+await click(A, 'Fertig');
+await sleep(1500);
+r.check('Back from the editor, Anna still leads', (await path(A)) === play(2) && (await btn(A)) === 'Band folgt mir [on]', `${await path(A)}, ${await btn(A)}`);
+await A.shot('lead-anna-after-edit.png');
+await click(A, 'Vorheriges');
+const afterEdit = await until(() => path(B), (p) => p === play(1));
+r.check('…and Ben changes the song with her', afterEdit.ms !== null, String(afterEdit.got));
 await click(A, 'Zurück');
-r.check('When Anna goes back from the set, the leading ends', (await over(4000)).ms !== null);
+await sleep(1500);
+r.check('On the set’s overview Anna still leads', !(await path(A)).includes('/play/') && (await over(3000)).ms === null, `${await path(A)}, ${await btn(B)}`);
+await goA(play(0));
+const fromOverview = await until(() => path(B), (p) => p === play(0));
+r.check('…and when she plays from there, Ben follows', fromOverview.ms !== null && (await btn(A)) === 'Band folgt mir [on]', `${fromOverview.got}, ${await btn(A)}`);
+// Leading another set ends it in this one (a device leads one set at a time).
+await goA(`/set/${team}/DemoSundaySet001/play/0`);
+await sleep(1500);
+await press(A);
+r.check('When Anna leads another set, the leading of this one ends', (await over(4000)).ms !== null, String(await btn(B)));
+await press(A);
+await sleep(800);
+
+// What ends it as well: leaving the page (closing the app), and a device that vanishes.
 await A.go(play(0), 2500);
+r.check('Opened again, Anna does not lead (nothing is stored)', (await btn(A)) === 'Band folgt mir [off]', String(await btn(A)));
 await lead();
 await A.go('/library', 1500);
 r.check('When Anna leaves the page, the leading ends', (await over(8000)).ms !== null);

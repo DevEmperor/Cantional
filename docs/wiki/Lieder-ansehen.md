@@ -63,6 +63,13 @@ in den [Einstellungen](Einstellungen-und-Konto):
 - **Scrollen** (Voreinstellung auf dem Handy): Das Lied läuft in einer Spalte nach unten, und du scrollst
   wie gewohnt. Auf dem kleinen Bildschirm passt so mehr zusammen als auf einzelne Seiten.
 
+Bei **Seiten** blättert Cantional normalerweise eine ganze Seite weiter. Damit du nicht erst nach dem
+letzten Wort der letzten Spalte blättern musst, gibt es unter **Darstellung** und in den Einstellungen
+**Beim Weiterblättern letzte Spalte behalten**. Dann rückt das Lied nur so weit, dass die bisher letzte
+Spalte vorne stehen bleibt, bei zwei Spalten also um genau eine. Du kannst blättern, während du ihre
+letzten Zeilen noch singst, und liest danach in der zweiten Spalte weiter. Bei nur einer Spalte ändert
+sich nichts.
+
 <p align="center">
   <img src="images/de/song-scroll.webp" width="300" alt="Dasselbe Lied auf dem Handy, in einer Spalte zum Scrollen">
 </p>

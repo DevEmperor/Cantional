@@ -189,6 +189,9 @@
         </div>
         <span class="hint">{settings.pageMode === 'pages' ? t('settings.pagesHint') : t('settings.scrollHint')}</span>
       </div>
+      {#if settings.pageMode === 'pages'}
+        <label class="switch"><span class="text">{t('settings.keepColumn')}<small>{t('settings.keepColumnHint')}</small></span><input type="checkbox" bind:checked={settings.keepColumn} /></label>
+      {/if}
       <label class="field">
         <span>{t('settings.textPages')}</span>
         <select class="input" bind:value={settings.textPages}>

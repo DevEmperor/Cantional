@@ -842,6 +842,8 @@ const en: Record<string, string> = {
   'settings.displayHint': 'Applies to this device. Styles sync between your devices.',
   'settings.pagesHint': 'The song is split into pages with as many columns as fit on the screen. You turn pages sideways.',
   'settings.scrollHint': 'The song runs down in one column.',
+  'settings.keepColumn': 'Keep the last column when turning',
+  'settings.keepColumnHint': 'Turning on moves only so far that the last column stays in front, so you can turn while you still sing its last lines. Works with two columns or more.',
   'settings.textPages': 'Text pages while playing',
   'settings.textPages.full': 'Show in full',
   'settings.textPages.card': 'Short card only',

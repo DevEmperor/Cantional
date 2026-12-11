@@ -73,8 +73,11 @@
   const canEditSet = $derived(!!setRoom && store.canWrite(setRoom, 'set'));
 
   // ---------- "Band folgt mir": one device leads, the others in the library follow ----------
-  /** This device leads: every entry it goes to reaches the others who play this set. */
-  let leading = $state(false);
+  /**
+   * This device leads: every entry it goes to reaches the others who play this set. Kept in the store, so
+   * it stays on while the leader edits a song or is elsewhere in the app, until the button ends it.
+   */
+  const leading = $derived(!!setRoom && !!setId && store.leading?.room === setRoom && store.leading?.set === setId);
   /** Someone else leads this set (or this person on another device). */
   const lead = $derived(setRoom && setId && !leading ? store.leads[setRoom] : null);
   const leadHere = $derived(lead && lead.set === setId ? lead : null);
@@ -99,32 +102,27 @@
 
   function startLeading() {
     if (!setRoom || !setId || !item) return;
-    if (!store.sendLead(setRoom, setId, item.id)) {
-      toast(t('lead.offline'), 'error');
-      return;
-    }
-    leading = true;
+    if (!store.lead(setRoom, setId, item.id)) toast(t('lead.offline'), 'error');
   }
   function stopLeading() {
-    if (leading && setRoom && setId) store.sendLead(setRoom, setId, null);
-    leading = false;
+    if (leading) store.stopLeading();
   }
-  // Each entry the leader goes to, and again after the connection was lost and came back.
+  // Each entry the leader goes to, also when coming back to the set from the editor or elsewhere.
   $effect(() => {
     const id = item?.id;
     const online = setRoom ? store.room(setRoom)?.status : undefined;
     if (!leading || !setRoom || !setId || !id || online === 'offline' || online === 'connecting') return;
-    untrack(() => store.sendLead(setRoom, setId, id));
+    untrack(() => store.lead(setRoom, setId, id));
   });
-  // Another device took over: the last one to change the song leads.
+  // Another device took over (the store then ends this device's leading): say who leads now.
+  let wasLeading = untrack(() => leading);
   $effect(() => {
+    const now = leading;
     const other = setRoom ? store.leads[setRoom] : null;
-    if (leading && other && other.set === setId && other.by.id !== store.user?.id) {
-      untrack(() => {
-        leading = false;
-        toast(t('lead.taken', { name: other.by.name }), 'info');
-      });
-    }
+    untrack(() => {
+      if (wasLeading && !now && other && other.by.id !== store.user?.id) toast(t('lead.taken', { name: other.by.name }), 'info');
+      wasLeading = now;
+    });
   });
   // Following: go where the leader is (an entry this device skips, such as a text page, keeps it where it is).
   $effect(() => {
@@ -132,17 +130,6 @@
     const n = playIndexOf(set.data, leadHere.item);
     if (n >= 0 && n !== untrack(() => index)) navigate(`/set/${setRoom}/${setId}/play/${n}`, { replace: true });
   });
-  // Leaving the set ends leading: going elsewhere in the app, and closing or leaving the page (the server
-  // also ends it when the leading device's connection goes, which it may only notice later).
-  onMount(() => {
-    const leave = () => stopLeading();
-    addEventListener('pagehide', leave);
-    return () => {
-      removeEventListener('pagehide', leave);
-      stopLeading();
-    };
-  });
-
   const entity = $derived.by(() => {
     store.version;
     if (textPage) return undefined;
@@ -259,17 +246,41 @@
   const step = $derived(contentW + gap);
   /** Columns get at most this much wider than the style's column width when there are fewer of them. */
   const WIDEST = 1.6;
+  /**
+   * Columns one turn moves on: a whole screen, or with "keep the last column" (Settings) one less, so the
+   * column read last comes to the front and the page can be turned before its last line is sung.
+   */
+  const perTurn = $derived(settings.keepColumn && cols > 1 ? cols - 1 : cols);
+  /** The last column the song reaches on the strip of pages (0 = the first), measured in `measure`. */
+  let lastCol = $state(0);
+  /** How far the flow is moved for the page on screen; with whole screens a multiple of `step`. */
+  const shift = $derived(page * perTurn * (colW + gap));
 
   /**
-   * The page a part of the song stands on: its first piece, or with `end` its last one (a section can
-   * run over into the next column or page). Measured from the flow itself, whose left edge is where the
-   * first page begins; both move together with the pages, so the shift cancels out.
+   * How far right a part of the song stands on the strip of pages: its first piece, or with `end` its
+   * last one (a section can run over into the next column or page). Measured from the flow itself, whose
+   * left edge is where the first page begins; both move together with the pages, so the shift cancels out.
    */
-  function pageOf(el: HTMLElement, end = false): number {
+  function offsetOf(el: HTMLElement, end = false): number {
     if (!flow) return 0;
     const rects = el.getClientRects();
     const r = rects.length ? rects[end ? rects.length - 1 : 0] : el.getBoundingClientRect();
-    return Math.max(0, Math.floor((r.left - flow.getBoundingClientRect().left + 1) / step));
+    return r.left - flow.getBoundingClientRect().left;
+  }
+
+  /** The column a part of the song stands in (see offsetOf). */
+  function columnOf(el: HTMLElement, end = false): number {
+    return Math.max(0, Math.floor((offsetOf(el, end) + 1) / (colW + gap)));
+  }
+
+  /** The page that shows a part of the song, as far to the left as it can stand. */
+  function pageOf(el: HTMLElement): number {
+    return Math.min(pages - 1, Math.floor(columnOf(el) / perTurn));
+  }
+
+  /** How many pages the song needs when it reaches column `last`: every turn moves on by `perTurn`. */
+  function pagesTo(last: number): number {
+    return last < cols ? 1 : 1 + Math.ceil((last + 1 - cols) / perTurn);
   }
 
   /** The last part of the song: the end of the last section, or the source line under it (or the last paragraph of a text page). */
@@ -278,10 +289,10 @@
     return secs?.[secs.length - 1];
   }
 
-  /** How many pages the columns need, from where the song ends (scrollWidth can lag behind). */
+  /** How many screens full of columns the song needs, from where it ends (scrollWidth can lag behind). */
   function countPages(): number {
     const last = lastPart();
-    return last ? pageOf(last, true) + 1 : 1;
+    return last ? Math.max(0, Math.floor((offsetOf(last, true) + 1) / step)) + 1 : 1;
   }
 
   /**
@@ -331,13 +342,28 @@
     fewerCols = fewer;
     // The source line never gets a column of its own: the song is set a little tighter instead.
     if (flow) squeeze = squeezeFoot(flow, colW + gap);
-    pages = countPages();
+    const last = lastPart();
+    lastCol = last ? columnOf(last, true) : 0;
+    pages = pagesTo(lastCol);
     if (page > pages - 1) page = pages - 1;
   }
 
   function goPage(p: number) {
     page = Math.max(0, Math.min(pages - 1, p));
   }
+
+  // Turning "keep the last column" on or off (or a new number of columns) changes how far a turn goes:
+  // the page on screen keeps its first column where it can, and the pages are counted again.
+  let perTurnWas = untrack(() => perTurn);
+  $effect(() => {
+    const now = perTurn;
+    untrack(() => {
+      if (now === perTurnWas) return;
+      page = Math.floor((page * perTurnWas) / now);
+      perTurnWas = now;
+      measure();
+    });
+  });
 
   // Keep the reading position when the song changes under us.
   let anchor: { sid: string; step: string; top: number } | null = null;
@@ -1283,7 +1309,7 @@
           style:height={paged ? `${Math.max(100, vh - 2 * pad)}px` : undefined}
           style:column-width={paged ? `${colW}px` : undefined}
           style:column-gap={paged ? `${gap}px` : undefined}
-          style:transform={paged && (page || dragX) ? `translateX(${-page * step + dragX}px)` : undefined}
+          style:transform={paged && (page || dragX) ? `translateX(${-shift + dragX}px)` : undefined}
         >
           {@html chartHtml}
           {#if (settings.showNotes || noteMode) && !textPage}
@@ -1297,7 +1323,11 @@
               layoutKey={[result.html, vw, vh, cols, colW, paged, squeeze]}
               scrollMode={!paged}
               dark={isDarkColor(profile.page.background)}
-              pageClip={paged ? { index: page, step, width: contentW, over: Math.max(0, gap - pad) } : null}
+              pageClip={!paged
+                ? null
+                : perTurn < cols
+                  ? { index: page * perTurn, count: cols, step: colW + gap, width: colW, over: Math.max(0, gap - pad) }
+                  : { index: page, count: 1, step, width: contentW, over: Math.max(0, gap - pad) }}
             />
           {/if}
         </div>
@@ -1393,6 +1423,9 @@
       <button aria-pressed={settings.pageMode === 'scroll'} onclick={() => (settings.pageMode = 'scroll')}>{t('display.scroll')}</button>
     </div>
   </div>
+  {#if paged}
+    <label class="switch"><span class="text">{t('settings.keepColumn')}<small>{t('settings.keepColumnHint')}</small></span><input type="checkbox" bind:checked={settings.keepColumn} /></label>
+  {/if}
   <div class="field">
     <span>{t('display.content')}</span>
     <div class="segmented">

@@ -20,6 +20,7 @@ Tap **Display** in the bar of a song.
 | **Style profile** | Fonts, colours and layout of the chart, see [Styles](#styles). **Customize** opens the style editor | this device |
 | **Text size** | Smaller or larger, from 50 % to 250 % | this song |
 | **Layout** | **Pages** side by side or **Scroll** down in one column, see [Reading songs](Reading-songs#pages-or-scrolling) | this device |
+| **Keep the last column when turning** | Only with **Pages**: turning on moves only so far that the last column stays in front, see [Reading songs](Reading-songs#pages-or-scrolling) | this device |
 | **Content** | **Chords and lyrics**, **Lyrics only** (just the words, for singers and for projecting, see [below](#other-directions)) or **Chords only** (the chord rows with the section names, for the band) | this song |
 | **Order** | Which song order is played, see below | this song |
 | **Language** | **Original**, a translation, or **Original and** the translation below it | this song |

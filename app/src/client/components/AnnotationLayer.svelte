@@ -46,7 +46,7 @@
      * Pages mode: the page on screen, the distance from one page to the next, the width of a page's
      * columns, and how far a mark may reach beyond them without showing on the neighbouring page.
      */
-    pageClip?: { index: number; step: number; width: number; over: number } | null;
+    pageClip?: { index: number; count: number; step: number; width: number; over: number } | null;
   } = $props();
   const markerOpacity = $derived(dark ? 0.5 : 0.36);
 
@@ -70,13 +70,16 @@
   // A mark hangs on a word, but it may reach beyond its page: a circle around the first word of the
   // next page would show at the edge of this one. So marks of the pages not on screen are cut off
   // where the neighbouring page begins; those of the page on screen stay whole.
+  // With "keep the last column" the screen does not move by whole pages: then the pieces are columns,
+  // `count` of them on screen from `index` on.
   const pageOf = (p: Placed) => (pageClip ? Math.floor((p.ax + 1) / pageClip.step) : 0);
-  const clipPages = $derived(pageClip ? [...new Set(placed.map(pageOf))].filter((n) => n !== pageClip!.index) : []);
+  const onScreen = (n: number) => !pageClip || (n >= pageClip.index && n < pageClip.index + pageClip.count);
+  const clipPages = $derived(pageClip ? [...new Set(placed.map(pageOf))].filter((n) => !onScreen(n)) : []);
   const clipId = (n: number) => `ann-page-${n}`;
-  const clipOf = (p: Placed) => (pageClip && pageOf(p) !== pageClip.index ? `url(#${clipId(pageOf(p))})` : undefined);
+  const clipOf = (p: Placed) => (onScreen(pageOf(p)) ? undefined : `url(#${clipId(pageOf(p))})`);
   /** The same cut for a text box, as CSS (texts are elements, not part of the drawing). */
   function textClip(p: Placed): string | undefined {
-    if (!pageClip || pageOf(p) === pageClip.index) return undefined;
+    if (!pageClip || onScreen(pageOf(p))) return undefined;
     const from = pageOf(p) * pageClip.step - pageClip.over;
     const to = from + pageClip.width + 2 * pageClip.over;
     const left = Math.max(0, from - p.box.x);

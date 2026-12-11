@@ -14,6 +14,8 @@ export interface DeviceSettings {
   /** Size of buttons and texts of the interface (not the chart). */
   uiScale: number;
   pageMode: 'scroll' | 'pages';
+  /** Pages with two or more columns: turning on moves only so far that the last column stays in front. */
+  keepColumn: boolean;
   leftHanded: boolean;
   startPage: 'home' | 'library' | 'sets';
   keepAwake: boolean;
@@ -88,6 +90,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   locale: browserLocale,
   uiScale: 1,
   pageMode: phone ? 'scroll' : 'pages',
+  keepColumn: false,
   leftHanded: false,
   startPage: 'home',
   keepAwake: true,
