@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.1 – 2026-12-12
+
+- A note written high over the first line of a section, as high as the section name but over the words, hangs on those words now, not on the name: a section name counts only as far as the name itself reaches, not across its whole row. A note close beside the name still hangs at its end.
+- A highlight that wraps no longer colours the space left over at the end of the first line.
+- Described in the guide (Notes). For developers: the notes check covers both.
+
 ## 0.33.0 – 2026-12-12
 
 - **Handwritten notes stay whole.** Until now every stroke hung on its own nearest word, so a handwritten "softer" could fall apart when the words moved (another key, text size, a phone). Now strokes written one right after the other (within about a second and a half) and close to each other are one note: it hangs as a whole on one word and is selected, moved and deleted as a whole. A pause or another spot begins a new note.

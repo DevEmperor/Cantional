@@ -68,8 +68,8 @@ ausgewählte Notiz.
   soll. Die Notiz bleibt, wo sie ist, und folgt ab jetzt diesem Wort.
 - **Verschieben:** Ziehst du die Notiz selbst woandershin, hängt sie danach am Wort, das ihrer Mitte am
   nächsten liegt.
-- Was du über die Akkorde schreibst, hängt am Wort unter dem Akkord. Was du rechts neben einen
-  Abschnittsnamen setzt, hängt am Ende des Namens.
+- Was du über die Akkorde schreibst, hängt am Wort unter dem Akkord, auch wenn es so hoch steht wie der
+  Abschnittsname. Was du dicht rechts neben einen Abschnittsnamen setzt, hängt am Ende des Namens.
 
 ## Mehrere Notizen auswählen
 

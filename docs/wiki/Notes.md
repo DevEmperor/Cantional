@@ -64,8 +64,8 @@ Cantional shows this for the note you are writing, and with **Select** for every
 - **Hang it on another word:** with **Select**, drag the dot onto the word the note should hang on. The
   note stays where it is and follows that word from now on.
 - **Move it:** when you drag the note itself somewhere else, it hangs on the word nearest its middle.
-- What you write over the chords hangs on the word under the chord. What you place right of a section
-  name hangs at the end of the name.
+- What you write over the chords hangs on the word under the chord, even when it stands as high as the
+  section name. What you place close beside a section name hangs at the end of the name.
 
 ## Select several notes
 

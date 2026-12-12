@@ -293,6 +293,24 @@ if (layoutInfo.high && layoutInfo.low) {
   await b.shot('notes-columns.png');
 }
 
+// ---- Beside the section name, or high over the first line ----
+await evaluate(PUT([]));
+await open();
+await noteMode(true);
+await tool('Stift');
+const label = await evaluate(`(() => { const l = document.querySelector('.ct-flow .ct-label'); const n = [...l.children].filter((c) => !c.classList.contains('ct-label-end')).map((c) => c.getBoundingClientRect()).filter((q) => q.width); return { r: Math.max(...n.map((q) => q.right)), t: Math.min(...n.map((q) => q.top)), b: Math.max(...n.map((q) => q.bottom)) }; })()`);
+const zeile1 = await evaluate(`window.__w('Zeile')`);
+// A short word close beside "Strophe 1".
+await word(label.r + 10, (label.t + label.b) / 2, 2);
+await sleep(1800);
+// "leise" as high as the name, but over "Zeile mit", far from the name.
+await word(zeile1.l, (label.t + label.b) / 2 + 4, 4);
+items = await evaluate(ITEMS);
+const byNote = [...new Set(items.map((i) => i.group))].map((gr) => items.find((i) => i.group === gr).anchor);
+r.check('A note close beside a section name hangs at the end of the name', byNote[0]?.endsWith('~Le'), byNote[0]);
+r.check('A note as high as the name but over the words of the first line hangs on a word of that line', !!byNote[1] && byNote[1].startsWith(zeile1.key.replace(/~\d+$/, '~')), byNote[1]);
+await noteMode(false);
+
 // ---- Clean up ----
 await evaluate(`(async () => { const s = await ${STORE}; s.remove(s.prefRoom, 'note', 'a_${SONG}'); s.remove(s.prefRoom, 'pref', '${SONG}'); s.remove('${team}', 'song', '${SONG}'); })()`);
 await sleep(2000);

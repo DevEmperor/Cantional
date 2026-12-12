@@ -282,10 +282,12 @@ function extentOf(parts: Element[]): Extent | null {
 
 /**
  * What a word takes up on screen: with the chord above it, which belongs to it (a mark written over the
- * chords is about the word below them, not about the section name above the line).
+ * chords is about the word below them). A section name takes up just its name, not the whole width of
+ * its row: a mark close beside the name hangs on it, one high over the words of the first line on them.
  */
 function reachOf(el: HTMLElement): Extent | null {
-  return extentOf(el.matches('.ct-label, .ct-label-end') ? [el] : [el, ...el.querySelectorAll('.ct-c')]);
+  if (el.matches('.ct-label')) return extentOf([...el.children].filter((c) => !c.classList.contains('ct-label-end')));
+  return extentOf(el.matches('.ct-label-end') ? [el] : [el, ...el.querySelectorAll('.ct-c')]);
 }
 
 /** What a note hangs on, as shown while drawing: the word with its chord, or the section name as written. */
@@ -401,8 +403,15 @@ export function spanTexts(root: HTMLElement, span: readonly [string, string]): T
 function lineBands(texts: Text[], origin: { left: number; top: number }): Box[] {
   const rects: DOMRect[] = [];
   const range = document.createRange();
+  // The spaces between words are covered anyway (a band runs from its first word to its last); one left
+  // over at the end of a wrapped line would only stick out.
   for (const n of texts) {
-    range.selectNodeContents(n);
+    const t = n.textContent!;
+    const start = t.length - t.trimStart().length;
+    const end = t.trimEnd().length;
+    if (end <= start) continue;
+    range.setStart(n, start);
+    range.setEnd(n, end);
     for (const r of range.getClientRects()) if (r.width > 0.5 && r.height > 0) rects.push(r);
   }
   rects.sort((a, b) => a.top - b.top || a.left - b.left);
