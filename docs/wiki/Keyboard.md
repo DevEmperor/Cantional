@@ -43,6 +43,8 @@ Bluetooth page-turn pedals send the arrow keys or Page Up and Down, so they work
 | Ctrl+A | Select all notes of the layer |
 | Delete or Backspace | Delete the selection |
 | Esc | Clear the selection |
+| Ctrl+G | Join the selected notes into one |
+| Ctrl+Shift+G | Split the selected note into its strokes |
 
 ## Editing
 

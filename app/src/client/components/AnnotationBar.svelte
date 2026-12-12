@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ANNOTATION_COLORS } from '@cantional/sync';
   import { t } from '../lib/i18n.svelte.ts';
-  import { IconCheck, IconEraser, IconHighlighter, IconLock, IconPen, IconRedo, IconSelect, IconText, IconTrash, IconUndo } from '../lib/icons.ts';
+  import { IconCheck, IconEraser, IconGroup, IconHighlighter, IconLock, IconPen, IconRedo, IconSelect, IconText, IconTrash, IconUndo, IconUngroup } from '../lib/icons.ts';
   import { ANNOTATION_HEX, PEN_WIDTHS, annotationColor, type AnnotationEditor, type Tool } from '../lib/annotations.svelte.ts';
   import { HEX_COLOR } from '../lib/color.ts';
   import { toast } from '../lib/toasts.svelte.ts';
@@ -24,6 +24,9 @@
   function clear() {
     if (editor.clear()) toast(t('ann.cleared'), 'info', { action: { label: t('common.undo'), run: () => editor.undo() } });
   }
+
+  const groupLabel = $derived(editor.canMerge ? 'ann.merge' : 'ann.split');
+  const grouping = () => (editor.canMerge ? editor.merge() : editor.split());
 </script>
 
 <div class="annbar" role="toolbar" aria-label={t('ann.title')}>
@@ -38,6 +41,13 @@
   <div class="group">
     <button class="tb" onclick={() => editor.undo()} disabled={!editor.canUndo} aria-label={t('ann.undo')} title={t('ann.undo')}><IconUndo size={20} /></button>
     <button class="tb" onclick={() => editor.redo()} disabled={!editor.canRedo} aria-label={t('ann.redo')} title={t('ann.redo')}><IconRedo size={20} /></button>
+    <!-- Several notes chosen: join them into one; one note of several strokes: split it. (On phones in the
+         second row, where the line width stands with the pen.) -->
+    {#if editor.canMerge || editor.canSplit}
+      <button class="tb hide-sm" onclick={grouping} aria-label={t(groupLabel)} title={t(groupLabel)}>
+        {#if editor.canMerge}<IconGroup size={20} />{:else}<IconUngroup size={20} />{/if}
+      </button>
+    {/if}
     {#if editor.selected.length}
       <button class="tb danger" onclick={() => editor.deleteSelected()} aria-label={t('ann.deleteSelected')} title={t('ann.deleteSelected')}><IconTrash size={20} /></button>
     {:else}
@@ -77,16 +87,17 @@
     ></button>
   </div>
 
-  <ColorPicker
-    bind:open={pickOpen}
-    value={editor.color === 'ink' ? '#1d1a1f' : annotationColor(editor.color)}
-    onpick={(hex) => editor.recolor(hex as `#${string}`)}
-  />
-
-  <!-- One button cycles through thin, medium and thick (pen only). -->
+  <!-- One button cycles through thin, medium and thick (pen only). On phones the same place joins or
+       splits the chosen notes. -->
+  {#if editor.canMerge || editor.canSplit}
+    <button class="tb width show-sm" onclick={grouping} aria-label={t(groupLabel)} title={t(groupLabel)}>
+      {#if editor.canMerge}<IconGroup size={20} />{:else}<IconUngroup size={20} />{/if}
+    </button>
+  {/if}
   <button
     class="tb width"
     class:hidden={editor.tool !== 'pen'}
+    class:hide-sm={editor.canMerge || editor.canSplit}
     onclick={() => (editor.penWidth = PEN_WIDTHS[(widthIndex + 1) % PEN_WIDTHS.length])}
     aria-label={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
     title={`${t('ann.width')}: ${t('ann.w' + widthIndex)}`}
@@ -105,6 +116,13 @@
     <span class="layer only-me" title={t('ann.meHint')}><IconLock size={15} />{t('ann.onlyYou')}</span>
   {/if}
 </div>
+
+<!-- Outside the bar: a window of its own, which in the bar would take a gap of the second row. -->
+<ColorPicker
+  bind:open={pickOpen}
+  value={editor.color === 'ink' ? '#1d1a1f' : annotationColor(editor.color)}
+  onpick={(hex) => editor.recolor(hex as `#${string}`)}
+/>
 
 <style>
   .annbar {
@@ -250,7 +268,7 @@
       width: 28px;
     }
     .layer button {
-      padding: 0 6px;
+      padding: 0 5px;
     }
   }
 </style>

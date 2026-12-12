@@ -44,6 +44,8 @@ ohne Einrichtung (siehe [Lieder ansehen](Lieder-ansehen#seiten-und-lieder-wechse
 | Strg+A | Alle Notizen der Ebene auswählen |
 | Entf oder Rücktaste | Auswahl löschen |
 | Esc | Auswahl aufheben |
+| Strg+G | Ausgewählte Notizen zu einer zusammenfassen |
+| Strg+Umschalt+G | Ausgewählte Notiz in einzelne Striche trennen |
 
 ## Beim Bearbeiten
 

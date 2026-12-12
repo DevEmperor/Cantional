@@ -599,6 +599,9 @@ function validateAnnotations(items: unknown) {
       a.id.length <= 40 &&
       typeof a.anchor === 'string' &&
       a.anchor.length <= 160 &&
+      (a.group === undefined || (typeof a.group === 'string' && a.group.length <= 40)) &&
+      (a.span === undefined ||
+        (Array.isArray(a.span) && a.span.length === 2 && a.span.every((k) => typeof k === 'string' && k.length <= 160))) &&
       isAnnotationColor(a.color) &&
       ((a.type === 'ink' &&
         (a.tool === 'pen' || a.tool === 'marker') &&

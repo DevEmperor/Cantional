@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.33.0 – 2026-12-12
+
+- **Handwritten notes stay whole.** Until now every stroke hung on its own nearest word, so a handwritten "softer" could fall apart when the words moved (another key, text size, a phone). Now strokes written one right after the other (within about a second and a half) and close to each other are one note: it hangs as a whole on one word and is selected, moved and deleted as a whole. A pause or another spot begins a new note.
+- **You see what a note hangs on.** While drawing, the word of the note you are writing, and of every selected note, is tinted (with the chord above it, which belongs to it), with a dot under it and a dotted line to the note when it stands apart. With "Select", drag the dot onto another word: the note stays where it is and follows that word. A note written over the chords hangs on the word under the chord.
+- **Join and split.** While selecting, the bar offers "Join" for several notes and "Split" for one of several strokes (Ctrl+G, Ctrl+Shift+G); on phones in the second row, where the pen's line width stands.
+- **Highlights lie on their words.** A highlighter stroke along a line keeps its first and last word: it covers exactly these words, over two lines when the line wraps between them, and on paper these words are marked. A stroke that doesn't run along a line stays a drawn stroke.
+- **Notes stay in their column.** When a word moves so far that its note would stand over the next column's text or on the next page, the note is brought back into its own column, just as far as needed; over empty space it stays as drawn.
+- **Older notes are taken over once** when a song is first opened for drawing: strokes that touch become one note, highlighter strokes along a line lie on their words, and a notice says so. Devices with an older version still show the new notes, stroke by stroke.
+- A loop around notes may begin in the page's margin on the left or at the top. The notes toolbar keeps two rows on phones from 360 px again (with a team, the layer switch had slipped into a third row).
+- Described in the guide (Notes, Keyboard) with a new picture, and in the README.
+- For developers: annotation items have an optional `group` and, for highlights, `span` (validated by the server); a browser check draws with the mouse (`app/scripts/checks/notes.mjs`).
+
 ## 0.32.1 – 2026-12-12
 
 - **"Keep the last column when turning" works on scaled screens too.** In Firefox on a computer set to 125 % (or with the page zoomed), a turn went too far: the column read last was cut off at the left edge, and the page beside it stayed half empty. The browser measures such a screen with fractions (1092.8 px wide), the app counted with the rounded width, and where the columns just fitted the browser set one column less than the app counted with. The app now measures the exact width and tells the browser how many columns to set, so both always agree. On such screens you may now see one column more than before: as many as the style's column width allows, like everywhere else.

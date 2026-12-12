@@ -65,6 +65,8 @@ export const SHORTCUT_GROUPS: Array<{ title: string; rows: ShortcutRow[] }> = [
       { keys: [['ctrl', 'A']], what: 'keys.selectAll' },
       { keys: [['del'], ['backspace']], what: 'keys.deleteSelection' },
       { keys: [['esc']], what: 'keys.deselect' },
+      { keys: [['ctrl', 'G']], what: 'keys.merge' },
+      { keys: [['ctrl', 'shift', 'G']], what: 'keys.split' },
     ],
   },
   {

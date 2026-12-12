@@ -82,6 +82,11 @@ export function isAnnotationColor(c: unknown): c is AnnotationColor {
  * ("<section>~<occurrence>~<line>~<word>", "T" for the title) and all positions are
  * offsets from its top-left corner in em, so they follow the text through any style,
  * size or column layout.
+ *
+ * Since 0.33 the strokes of one note (a handwritten word, an arrow with text) share a `group`: all of
+ * them hang on the same anchor, so the note moves as one piece and nothing inside it shifts when the
+ * words around it move apart. Items without a group (older ones) are a note of their own each. Older
+ * versions ignore the field and still show the note, from the same anchor.
  */
 export interface InkAnnotation {
   id: string;
@@ -93,12 +98,21 @@ export interface InkAnnotation {
   anchor: string;
   /** x, y, x, y … in em. */
   points: number[];
+  /** The note the stroke belongs to (see above). */
+  group?: string;
+  /**
+   * A highlighter stroke laid over words of one line (0.33): the first and the last word's anchor. It
+   * is shown over exactly these words, also when the line wraps between them; `anchor` and `points`
+   * keep the stroke as drawn, for older versions and for when the words are gone.
+   */
+  span?: [string, string];
 }
 
 export interface TextAnnotation {
   id: string;
   type: 'text';
   color: AnnotationColor;
+  group?: string;
   anchor: string;
   x: number;
   y: number;

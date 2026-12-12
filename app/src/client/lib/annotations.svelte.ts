@@ -47,6 +47,14 @@ export class AnnotationEditor {
   selected = $state<string[]>([]);
   canUndo = $state(false);
   canRedo = $state(false);
+  /**
+   * Joining the selected notes into one and splitting one into its strokes: the drawing layer knows where
+   * everything stands, so it tells whether either is possible and does it (see AnnotationLayer).
+   */
+  canMerge = $state(false);
+  canSplit = $state(false);
+  merge: () => void = () => {};
+  split: () => void = () => {};
 
   private undoStack: Array<{ layer: Layer; items: Annotation[] }> = [];
   private redoStack: Array<{ layer: Layer; items: Annotation[] }> = [];
@@ -91,6 +99,11 @@ export class AnnotationEditor {
     this.redoStack = [];
     this.write(layer, items);
     this.update();
+  }
+
+  /** Replace the items of a layer without an undo step (notes from an older version taken over once). */
+  adopt(layer: Layer, items: Annotation[]) {
+    this.write(layer, items);
   }
 
   undo() {
@@ -259,18 +272,44 @@ export function findAnchor(flow: HTMLElement, key: string): HTMLElement | null {
   return flow.querySelector<HTMLElement>(`[data-a^="${CSS.escape(`${sid}~${occ}~${line}~`)}"]`) ?? q(`${sid}~${occ}~L`) ?? null;
 }
 
+type Extent = { left: number; top: number; right: number; bottom: number };
+
+function extentOf(parts: Element[]): Extent | null {
+  const rs = parts.map((p) => p.getBoundingClientRect()).filter((r) => r.width || r.height);
+  if (!rs.length) return null;
+  return { left: Math.min(...rs.map((r) => r.left)), top: Math.min(...rs.map((r) => r.top)), right: Math.max(...rs.map((r) => r.right)), bottom: Math.max(...rs.map((r) => r.bottom)) };
+}
+
+/**
+ * What a word takes up on screen: with the chord above it, which belongs to it (a mark written over the
+ * chords is about the word below them, not about the section name above the line).
+ */
+function reachOf(el: HTMLElement): Extent | null {
+  return extentOf(el.matches('.ct-label, .ct-label-end') ? [el] : [el, ...el.querySelectorAll('.ct-c')]);
+}
+
+/** What a note hangs on, as shown while drawing: the word with its chord, or the section name as written. */
+export function shownExtent(el: HTMLElement): Extent | null {
+  const label = el.closest('.ct-label');
+  return label ? extentOf([...label.querySelectorAll('.ct-label-full, .ct-label-short')]) : reachOf(el);
+}
+
 /** The anchor (word, chord, label, title) closest to a point in flow coordinates. */
 export function nearestAnchor(flow: HTMLElement, p: Point): { key: string; x: number; y: number } | null {
   const f = flow.getBoundingClientRect();
   let best: { key: string; x: number; y: number } | null = null;
   let bestD = Infinity;
   for (const el of flow.querySelectorAll<HTMLElement>('[data-a]')) {
+    const e = reachOf(el);
+    if (!e) continue;
+    // Offsets count from the anchored element itself; the distance from all it takes up.
     const r = el.getBoundingClientRect();
-    if (!r.width && !r.height) continue;
     const x = r.left - f.left;
     const y = r.top - f.top;
-    const dx = p.x < x ? x - p.x : p.x > x + r.width ? p.x - x - r.width : 0;
-    const dy = p.y < y ? y - p.y : p.y > y + r.height ? p.y - y - r.height : 0;
+    const x0 = e.left - f.left;
+    const y0 = e.top - f.top;
+    const dx = p.x < x0 ? x0 - p.x : p.x > e.right - f.left ? p.x - (e.right - f.left) : 0;
+    const dy = p.y < y0 ? y0 - p.y : p.y > e.bottom - f.top ? p.y - (e.bottom - f.top) : 0;
     // Words on the same line win over a slightly closer line above or below.
     const d = Math.hypot(dx, dy * 1.5);
     if (d < bestD) {
@@ -284,6 +323,145 @@ export function nearestAnchor(flow: HTMLElement, p: Point): { key: string; x: nu
     if (end && (end.width || end.height) && p.x >= end.left - f.left) best = { key: best.key + 'e', x: end.left - f.left, y: end.top - f.top };
   }
   return best;
+}
+
+// ---------- Notes and highlighted words ----------
+
+/** The note an item belongs to: its group, or for an item from before 0.33 the item alone. */
+export const noteOf = (item: Annotation): string => item.group ?? item.id;
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The box around all of `boxes`. */
+export function unionBox(boxes: Box[]): Box {
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+}
+
+/** How far apart two boxes are (0 when they touch or overlap). */
+export function boxGap(a: Box, b: Box): number {
+  const dx = Math.max(0, a.x - (b.x + b.w), b.x - (a.x + a.w));
+  const dy = Math.max(0, a.y - (b.y + b.h), b.y - (a.y + a.h));
+  return Math.hypot(dx, dy);
+}
+
+export const centreOf = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+
+/** A word's anchor key in its parts: the line ("<section>~<occurrence>~<line>") and the word's number. */
+function wordKey(key: string): { line: string; w: number } | null {
+  const i = key.lastIndexOf('~');
+  const w = Number(key.slice(i + 1));
+  return i > 0 && Number.isInteger(w) ? { line: key.slice(0, i), w } : null;
+}
+
+/** The anchored words from the first to the last key of `span` (one line), as far as they are still there. */
+function spanWords(root: HTMLElement, span: readonly [string, string]): HTMLElement[] {
+  const a = wordKey(span[0]);
+  const b = wordKey(span[1]);
+  if (!a || !b || a.line !== b.line) return [];
+  const lo = Math.min(a.w, b.w);
+  const hi = Math.max(a.w, b.w);
+  const els = [...root.querySelectorAll<HTMLElement>(`[data-a^="${CSS.escape(a.line + '~')}"]`)].filter((el) => {
+    const k = wordKey(el.dataset.a ?? '');
+    return !!k && k.line === a.line && k.w >= lo && k.w <= hi;
+  });
+  // A hyphen anchored inside its word counts with the word.
+  return els.filter((el) => !els.some((o) => o !== el && o.contains(el)));
+}
+
+/** The lyrics in `el` (not the chords above them); the chords where there is nothing else. */
+function wordTexts(el: Node, range?: Range): Text[] {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const all: Text[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.textContent && (!range || range.intersectsNode(n))) all.push(n as Text);
+  const words = all.filter((n) => !n.parentElement?.closest('.ct-ch'));
+  return words.some((n) => n.textContent!.trim()) ? words : all;
+}
+
+/**
+ * The text a highlight over `span` covers: the words with the spaces between them, without the chords
+ * above them (a line of chords only: the chords).
+ */
+export function spanTexts(root: HTMLElement, span: readonly [string, string]): Text[] {
+  const els = spanWords(root, span);
+  if (!els.length) return [];
+  const range = document.createRange();
+  range.setStartBefore(els[0]);
+  range.setEndAfter(els[els.length - 1]);
+  return wordTexts(range.commonAncestorContainer, range);
+}
+
+/** Boxes of text nodes on screen, one per screen line (a line can wrap between two words), relative to `origin`. */
+function lineBands(texts: Text[], origin: { left: number; top: number }): Box[] {
+  const rects: DOMRect[] = [];
+  const range = document.createRange();
+  for (const n of texts) {
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) if (r.width > 0.5 && r.height > 0) rects.push(r);
+  }
+  rects.sort((a, b) => a.top - b.top || a.left - b.left);
+  const bands: Array<{ l: number; r: number; t: number; b: number }> = [];
+  for (const r of rects) {
+    const mid = (r.top + r.bottom) / 2;
+    const band = bands.find((b) => mid > b.t && mid < b.b);
+    if (band) {
+      band.l = Math.min(band.l, r.left);
+      band.r = Math.max(band.r, r.right);
+      band.t = Math.min(band.t, r.top);
+      band.b = Math.max(band.b, r.bottom);
+    } else bands.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+  }
+  return bands.map((b) => ({ x: b.l - origin.left, y: b.t - origin.top, w: b.r - b.l, h: b.b - b.t }));
+}
+
+/** Where a highlight over `span` stands, one box per screen line, relative to `origin` (empty: the words are gone). */
+export function spanBands(root: HTMLElement, span: readonly [string, string], origin: { left: number; top: number }): Box[] {
+  const texts = spanTexts(root, span);
+  return texts.some((n) => n.textContent!.trim()) ? lineBands(texts, origin) : [];
+}
+
+/**
+ * The words a highlighter stroke runs along (points relative to `root`): those of one screen line it
+ * covers at least half of, or the one word it lies within. Null for a stroke that does not run along
+ * text (up and down, around something, in the margin): it stays a drawn stroke.
+ */
+export function snapSpan(root: HTMLElement, pts: Point[]): [string, string] | null {
+  if (!pts.length) return null;
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  if (x1 - x0 < 1.5 * (Math.max(...ys) - Math.min(...ys))) return null;
+  const midY = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const o = root.getBoundingClientRect();
+  const hits = new Map<string, Array<{ w: number; cover: number }>>();
+  for (const el of root.querySelectorAll<HTMLElement>('[data-a]')) {
+    const k = wordKey(el.dataset.a ?? '');
+    if (!k) continue;
+    for (const b of lineBands(wordTexts(el), o)) {
+      if (midY < b.y - 2 || midY > b.y + b.h + 2) continue;
+      const cover = Math.min(b.x + b.w, x1) - Math.max(b.x, x0);
+      if (cover > 0 && (cover >= b.w / 2 || (x0 >= b.x && x1 <= b.x + b.w))) {
+        const list = hits.get(k.line) ?? [];
+        list.push({ w: k.w, cover });
+        hits.set(k.line, list);
+      }
+    }
+  }
+  let best: [string, Array<{ w: number; cover: number }>] | null = null;
+  for (const entry of hits) {
+    const sum = (l: Array<{ cover: number }>) => l.reduce((a, h) => a + h.cover, 0);
+    if (!best || sum(entry[1]) > sum(best[1])) best = entry;
+  }
+  if (!best) return null;
+  const ws = best[1].map((h) => h.w);
+  return [`${best[0]}~${Math.min(...ws)}`, `${best[0]}~${Math.max(...ws)}`];
 }
 
 // ---------- Without measuring (print) ----------
@@ -333,6 +511,21 @@ export function annotationHtml(item: Annotation, markerOpacity = 0.36): string {
 /** Put annotations into a rendered chart (rendered with anchors). */
 export function paintAnnotations(root: HTMLElement, items: Annotation[], markerOpacity = 0.36) {
   for (const item of items) {
+    // A highlight lies on its words: their text is marked, wherever the printed line wraps.
+    if (item.type === 'ink' && item.span) {
+      const texts = spanTexts(root, item.span);
+      if (texts.some((n) => n.textContent!.trim())) {
+        for (const n of texts) {
+          const mark = document.createElement('mark');
+          mark.className = 'ct-ann-hl';
+          mark.style.setProperty('--hl', annotationColor(item.color));
+          mark.style.setProperty('--hl-a', String(markerOpacity));
+          n.replaceWith(mark);
+          mark.append(n);
+        }
+        continue;
+      }
+    }
     const el = findAnchor(root, item.anchor);
     if (!el) continue;
     el.classList.add('ct-ann-at');

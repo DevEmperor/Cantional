@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { annotationHtml, distToPolyline, inLasso, isDarkColor, pointInPolygon, simplify, smoothPath } from '../src/client/lib/annotations.svelte.ts';
+import { annotationHtml, boxGap, centreOf, distToPolyline, inLasso, isDarkColor, noteOf, pointInPolygon, simplify, smoothPath, unionBox } from '../src/client/lib/annotations.svelte.ts';
+
+describe('notes of several strokes', () => {
+  it('belong together by their group; older items are a note of their own', () => {
+    expect(noteOf({ id: 'a', type: 'ink', tool: 'pen', color: 'red', width: 0.1, anchor: 'T', points: [0, 0], group: 'g' })).toBe('g');
+    expect(noteOf({ id: 'a', type: 'text', color: 'red', anchor: 'T', x: 0, y: 0, text: 'x' })).toBe('a');
+  });
+
+  it('measure the room around and between strokes', () => {
+    const a = { x: 0, y: 0, w: 10, h: 10 };
+    const b = { x: 13, y: 14, w: 5, h: 5 };
+    expect(unionBox([a, b])).toEqual({ x: 0, y: 0, w: 18, h: 19 });
+    expect(centreOf(unionBox([a, b]))).toEqual({ x: 9, y: 9.5 });
+    expect(boxGap(a, b)).toBe(5);
+    expect(boxGap(a, { x: 5, y: 5, w: 10, h: 10 })).toBe(0);
+  });
+});
 
 describe('stroke geometry', () => {
   it('drops points on straight parts and keeps corners', () => {

@@ -55,6 +55,8 @@ export { default as IconPen } from '@lucide/svelte/icons/pen-line';
 export { default as IconHighlighter } from '@lucide/svelte/icons/highlighter';
 export { default as IconEraser } from '@lucide/svelte/icons/eraser';
 export { default as IconSelect } from '@lucide/svelte/icons/mouse-pointer-2';
+export { default as IconGroup } from '@lucide/svelte/icons/group';
+export { default as IconUngroup } from '@lucide/svelte/icons/ungroup';
 export { default as IconUndo } from '@lucide/svelte/icons/undo-2';
 export { default as IconRedo } from '@lucide/svelte/icons/redo-2';
 export { default as IconLock } from '@lucide/svelte/icons/lock';

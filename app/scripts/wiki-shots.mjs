@@ -110,6 +110,8 @@ const SHOTS = [
   { name: 'annotations', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
   { name: 'annotations-phone', size: 'phone', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes()` },
   { name: 'annotations-select', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes(); await __w.press('ann.select'); __w.key('a', { ctrlKey: true })` },
+  // One note tapped with "Select": the word it hangs on, its dot and the line to it.
+  { name: 'annotations-anchor', size: 'tablet', route: song('etgnBpaoajT2Piw2'), run: `await __w.notes(); await __w.press('ann.select'); await __w.tapNote(${JSON.stringify('nMvuE6EBmN')})` },
   { name: 'color-picker', size: 'phone', route: song('etgnBpaoajT2Piw2'), settings: { recentColors: RECENT }, run: `await __w.notes(); await __w.press('color.custom')` },
   { name: 'color-picker-accent', size: 'desktop', route: '/settings', settings: { recentColors: RECENT }, run: `await __w.press('color.custom')` },
 
@@ -218,13 +220,24 @@ window.__w = (() => {
     await press('notes.title');
     await sleep(400);
   }
+  // A tap with the mouse on a typed note (by its id), as the drawing layer gets it.
+  async function tapNote(id) {
+    const el = document.querySelector('.ann-text[data-key$="|' + id + '"]');
+    const layer = document.querySelector('.ann');
+    if (!el || !layer) return;
+    const r = el.getBoundingClientRect();
+    const at = { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1, pointerType: 'mouse', bubbles: true };
+    layer.dispatchEvent(new PointerEvent('pointerdown', at));
+    layer.dispatchEvent(new PointerEvent('pointerup', at));
+    await sleep(400);
+  }
   async function metronome() {
     const el = await find('metro.title');
     if (el) { el.click(); await sleep(600); return; }
     await press('common.more');
     await press('metro.title');
   }
-  return { sleep, mod, t, find, press, type, key, scrollSheet, team, all, notes, metronome };
+  return { sleep, mod, t, find, press, type, key, scrollSheet, team, all, notes, tapNote, metronome };
 })();
 // Test accounts are admins locally; normal users do not have this area.
 addEventListener('DOMContentLoaded', () => {
@@ -335,6 +348,14 @@ async function localize(locale) {
     };
     relabel(team, 'a_etgnBpaoajT2Piw2', (i) => (i.id === '4kCPjTjn7k' ? { ...i, text: d.piano, anchor: 'V1~1~Le', x: 0.6 } : i));
     relabel(me, 'a_etgnBpaoajT2Piw2', (i) => (i.id === 'nMvuE6EBmN' ? { ...i, text: d.softer } : i));
+    // The demo notes as 0.33 stores them: each a note of its own, the highlight lying on "Stärke." (so
+    // opening them to draw takes nothing over, and no notice shows on the pictures).
+    const notes = (room, id, spans) => {
+      const n = store.get(room, 'note', id)?.data;
+      if (n?.items?.some((i) => !i.group)) store.put(room, 'note', id, { ...n, items: n.items.map((i) => ({ ...i, group: i.group ?? i.id, ...(spans[i.id] ? { span: spans[i.id] } : {}) })) });
+    };
+    notes(team, 'a_etgnBpaoajT2Piw2', {});
+    notes(me, 'a_etgnBpaoajT2Piw2', { g8HifnZ2AC: ['V1~1~1~4', 'V1~1~1~4'] });
     const well = store.findSong('WikiItIsWell0001');
     if (well?.data) {
       const de = ${JSON.stringify(locale === 'de')};

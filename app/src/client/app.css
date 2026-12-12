@@ -839,6 +839,23 @@ dialog.sheet::backdrop {
   letter-spacing: normal;
   text-align: left;
 }
+/* Words under a highlighter stroke: a see-through layer of its colour over the text, like on screen
+   (no color-mix: older iPads print too). */
+.ct-ann-hl {
+  position: relative;
+  background: none;
+  color: inherit;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.ct-ann-hl::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hl);
+  opacity: var(--hl-a, 0.36);
+  pointer-events: none;
+}
 /* The pages themselves (size, margins, page breaks) come with their own styles, see lib/print.ts. */
 @media print {
   /* Paper is white: with "background graphics" on, the page grey would print as a grey block. */

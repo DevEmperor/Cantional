@@ -759,6 +759,7 @@
     if (mod && k === 'z') editor[e.shiftKey ? 'redo' : 'undo']();
     else if (mod && k === 'y') editor.redo();
     else if (mod && k === 'a') editor.selectAll();
+    else if (mod && k === 'g') editor[e.shiftKey ? 'split' : 'merge']();
     else if ((e.key === 'Delete' || e.key === 'Backspace') && editor.selected.length) editor.deleteSelected();
     else if (e.key === 'Escape' && editor.selected.length) editor.selected = [];
     else return false;
@@ -1332,6 +1333,7 @@
               layoutKey={[result.html, vw, vh, cols, colW, paged, squeeze]}
               scrollMode={!paged}
               dark={isDarkColor(profile.page.background)}
+              column={paged ? { step: colW + gap, width: colW } : null}
               pageClip={!paged
                 ? null
                 : perTurn < cols
