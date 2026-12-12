@@ -1,6 +1,6 @@
 # Browser checks
 
-Scripts that drive a headless Chromium through the app like a user and check what a unit test cannot:
+Scripts that drive a headless Chromium (one also a Firefox) through the app like a user and check what a unit test cannot:
 layout on real screen sizes, real key presses, the service worker, the update notice. Each prints one line
 per check (`OK` or `FAIL`) or a table, and exits with 1 when something failed. They are development tools;
 nothing here runs in the app.
@@ -12,7 +12,7 @@ Most need the local development server (`npm run dev`, http://localhost:5180) wi
 | Script | Checks | Against |
 | --- | --- | --- |
 | `legal.mjs` | Imprint, privacy policy and terms of use in both languages at 320, 390 and 1280 px; the links to them, only under Settings, About Cantional (also without an account) and nowhere else; open to accounts that have not confirmed their address; offline with a production build | development server, a production build (`BASE=http://localhost:5181`) or the live app |
-| `pages.mjs` | "Pages" mode: every line of every song visible on some page, no empty last page, the source line never alone, at 9 screen sizes and 5 text sizes (about half an hour); `MODE=lyrics` for "lyrics only", `KEEP=1` with "keep the last column when turning" (then also: the line read last before a turn is still on screen after it), `DEBUG=…` for one case with a picture | development server |
+| `pages.mjs` | "Pages" mode: every line of every song visible on some page, no empty last page, the source line never alone, the browser sets as many columns as the app counts with, at 9 screen sizes and 5 text sizes (about half an hour); `MODE=lyrics` for "lyrics only", `KEEP=1` with "keep the last column when turning" (then also: the line read last before a turn is still on screen after it), `BROWSER=firefox` in Firefox on a screen scaled to 125 %, `DEBUG=…` for one case with a picture | development server |
 | `bar.mjs` | The song bar: title cut or not, tools with names or as icons, at 8 widths in German and English, with and without the set list | development server |
 | `keys.mjs` | Every keyboard shortcut, pressed as a real key, with what it should have done | development server |
 | `editor.mjs` | The song editor's typing helps: brackets that close themselves, stepping over, Backspace on an empty pair, brackets around a selection, the section end added below; Enter at the end of a section start adds its end (not when it is closed already); an old song's `{cantio: 1}` renamed to `{canti: 1}` when the song or the editor is opened; "New song" gives the explained example song without hints, its remarks never in the chart (in temporary songs, deleted again) | development server |
@@ -36,6 +36,10 @@ Environment (see `cdp.mjs`, which the scripts share):
   address; against the live app the scripts look at it as a visitor without an account.
 - `CHECK_OUT`: where results, pictures and the browser profiles go, default `<tmp>/cantional-checks`.
 - `CHROMIUM`: the browser to start, default `chromium`.
+- `BROWSER=firefox`: a headless Firefox instead, driven over WebDriver BiDi (`bidi.mjs`), on a screen
+  scaled to 125 % (`SCALE` for another factor), so page widths have fractions as on many desktops. For
+  checks that only use the shared helpers (`pages.mjs`); the others send DevTools commands of their own.
+  `FIREFOX` sets the browser to start, default `firefox`.
 
 `legal.mjs` briefly marks the test account Clara as unconfirmed (through the admin area, as Anna) and puts
 her back afterwards; this only happens on the local server.

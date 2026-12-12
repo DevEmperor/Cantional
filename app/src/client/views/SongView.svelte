@@ -224,8 +224,14 @@
   let viewer: HTMLElement | undefined = $state();
   let chart: HTMLElement | undefined = $state();
   let flow: HTMLElement | undefined = $state();
-  let vw = $state(0);
-  let vh = $state(0);
+  /**
+   * The viewer's size as laid out, with its fractions: on a scaled screen (125 %, browser zoom) it is
+   * 1092.8 px wide, not the 1093 that clientWidth rounds to. The columns are counted from it, and a column
+   * worked out for a slightly wider screen than the real one did not fit as often as counted.
+   */
+  let box = $state<DOMRectReadOnly>();
+  const vw = $derived(box?.width ?? 0);
+  const vh = $derived(box?.height ?? 0);
   let page = $state(0);
   let pages = $state(1);
   /** How far the song is set tighter so its source line fits (see lib/squeeze.ts); 0 = as designed. */
@@ -311,11 +317,15 @@
 
   /**
    * Tries the song with `n` columns, set right on the flow so it can be measured at once; Svelte sets the
-   * same width afterwards through `cols`. Returns the number of pages.
+   * same count afterwards through `cols`. Returns the number of pages.
+   *
+   * The flow gets a number of columns, not a column width: from a width the browser works out the number
+   * itself, and where the columns just fit, rounding gave one column less than counted here (Firefox on a
+   * scaled screen), so every turn and every page count that goes by columns was off.
    */
   function tryCols(n: number): number {
     if (!flow) return 1;
-    flow.style.columnWidth = `${widthOf(n)}px`;
+    flow.style.columnCount = String(n);
     squeezeFoot(flow, widthOf(n) + gap);
     return countPages();
   }
@@ -337,7 +347,7 @@
       const widest = profile.page.columnWidth * fontPx * WIDEST;
       const n = Math.max(usedColumns(widthOf(fitCols)), Math.ceil((contentW + gap) / (widest + gap)));
       if (n < fitCols && tryCols(n) === 1) fewer = n;
-      flow.style.columnWidth = `${widthOf(fewer ?? fitCols)}px`;
+      flow.style.columnCount = String(fewer ?? fitCols);
     }
     fewerCols = fewer;
     // The source line never gets a column of its own: the song is set a little tighter instead.
@@ -1274,8 +1284,7 @@
       class="viewer"
       class:notemode={noteMode}
       bind:this={viewer}
-      bind:clientWidth={vw}
-      bind:clientHeight={vh}
+      bind:contentRect={box}
       onclick={onTap}
       onpointerdown={onPointerDown}
       onpointermove={onPointerMove}
@@ -1307,7 +1316,7 @@
           class:still={dragging || swapping || !motion}
           style:--turn="{turnMs}ms"
           style:height={paged ? `${Math.max(100, vh - 2 * pad)}px` : undefined}
-          style:column-width={paged ? `${colW}px` : undefined}
+          style:column-count={paged ? String(cols) : undefined}
           style:column-gap={paged ? `${gap}px` : undefined}
           style:transform={paged && (page || dragX) ? `translateX(${-shift + dragX}px)` : undefined}
         >

@@ -5,6 +5,8 @@
 //   BASE       the app to check (default http://localhost:5180, the development server)
 //   CHECK_OUT  where pictures, results and browser profiles go (default: <tmp>/cantional-checks)
 //   CHROMIUM   the browser to start (default: chromium)
+//   BROWSER    "firefox" for a headless Firefox instead, on a screen scaled to 125 % (see bidi.mjs); only
+//              for checks that use the shared helpers alone, not DevTools commands of their own (pages.mjs)
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -38,6 +40,7 @@ export async function signIn(index = 0) {
  * its page. With `cookie` the page is signed in.
  */
 export async function browser(name, { cookie } = {}) {
+  if (process.env.BROWSER === 'firefox') return (await import('./bidi.mjs')).firefox(name, { cookie, BASE, OUT, sleep });
   const dir = join(OUT, 'profile-' + name);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });

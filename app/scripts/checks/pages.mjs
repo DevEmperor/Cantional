@@ -1,14 +1,17 @@
 // "Pages" mode, checked independently of the code that lays it out: opens every song of the test account
 // in many screen and text sizes, turns through all pages with the arrow key like a user, and checks that
 // every line was fully on screen on some page, that the last page is not empty and that the source line
-// never stands alone (on a page or in a column). Also reports how far the source line had to be squeezed
-// and how many columns a one-page song leaves empty. With KEEP ("keep the last column when turning", in
-// Settings) also that the line read last before a turn is still on screen after it, wherever there are two
-// columns or more. Development server only (reads the app's store).
+// never stands alone (on a page or in a column), and that the browser set as many columns as the app
+// counts with. Also reports how far the source line had to be squeezed and how many columns a one-page
+// song leaves empty. With KEEP ("keep the last column when turning", in Settings) also that the line read
+// last before a turn is still on screen after it, wherever there are two columns or more. Development
+// server only (reads the app's store).
 //
 //   node app/scripts/checks/pages.mjs                 every song, size and text size (takes a while)
 //   MODE=lyrics node app/scripts/checks/pages.mjs     the same with "lyrics only"
 //   KEEP=1 node app/scripts/checks/pages.mjs          the same with "keep the last column when turning"
+//   BROWSER=firefox node app/scripts/checks/pages.mjs the same in Firefox on a screen scaled to 125 %
+//                                                     (page widths with fractions; SCALE for another)
 //   DEBUG=<songId>,<scale>,<width>,<height> [TO=n]    one case: picture after n page turns (default: last)
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,7 +52,7 @@ if (process.env.DEBUG) {
     const pager = () => (document.querySelector('.pager')?.textContent ?? '1 / 1').split('/').map((s) => +s.trim());
     for (let i = 0; i < ${process.env.TO ?? 12} && pager()[0] < pager()[1]; i++) { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); await new Promise((r) => setTimeout(r, 250)); }
     const flow = document.querySelector('.ct-flow');
-    return JSON.stringify({ pager: pager(), flowW: flow.clientWidth, colW: flow.style.columnWidth, inner: innerWidth + 'x' + innerHeight });
+    return JSON.stringify({ pager: pager(), flowW: flow.getBoundingClientRect().width, cols: flow.style.columnCount, inner: innerWidth + 'x' + innerHeight });
   })()`),
   );
   console.log(await b.shot('pages-debug.png'));
@@ -102,8 +105,11 @@ const CHECK = `(async () => {
   const flow = document.querySelector('.ct-flow');
   const foot = document.querySelector('.ct-flow .ct-foot');
   const level = !foot ? 0 : flow.style.fontSize ? 4 : flow.style.lineHeight ? 3 : flow.style.getPropertyValue('--ct-secgap') ? 2 : foot.style.marginTop ? 1 : 0;
-  const cw = parseFloat(flow.style.columnWidth) || flow.clientWidth;
-  const cols = Math.round((flow.clientWidth + 32) / (cw + 32));
+  const cols = +flow.style.columnCount || 1;
+  const cw = (flow.getBoundingClientRect().width + 32) / cols - 32;
+  // The browser set the columns the app counts with: every section is as wide as one of them (when the
+  // browser sets fewer, they are wider, and every turn by columns goes too far).
+  const asSet = [...document.querySelectorAll('.ct-flow .ct-sec')].every((el) => [...el.getClientRects()].every((r) => Math.abs(r.width - cw) < 1.5));
   const parts = [...document.querySelectorAll('.ct-flow .ct-sec, .ct-flow .ct-foot')];
   const range = document.createRange(); range.selectNodeContents(parts[parts.length - 1]);
   const tr = [...range.getClientRects()].filter((r) => r.width && r.height).pop();
@@ -113,7 +119,7 @@ const CHECK = `(async () => {
   const lastLine = [...document.querySelectorAll('.ct-flow .ct-line')].pop();
   const colOf = (el) => { const r = document.createRange(); r.selectNodeContents(el); const rs = [...r.getClientRects()].filter((x) => x.width && x.height); const x = rs.pop(); return x ? Math.floor((x.left - flow.getBoundingClientRect().left + 1) / (cw + 32)) : -1; };
   const footCol = !!foot && !!lastLine && colOf(foot) > colOf(lastLine);
-  return { total, startPage, reached: at[0], lines: lines.length, missing, emptyLast: perPage[perPage.length - 1] === 0, footAlone: !!foot && songPerPage[songPerPage.length - 1] === 0, footCol, carried, level, fontSize: flow.style.fontSize, cols, colW: Math.round(cw), used };
+  return { total, startPage, reached: at[0], lines: lines.length, missing, emptyLast: perPage[perPage.length - 1] === 0, footAlone: !!foot && songPerPage[songPerPage.length - 1] === 0, footCol, carried, asSet, level, fontSize: flow.style.fontSize, cols, colW: Math.round(cw), used };
 })()`;
 
 const rows = [];
@@ -128,7 +134,7 @@ for (const [name, w, h] of SIZES) {
       const r = await evaluate(CHECK);
       const row = { size: name, song: sid, scale, ...r };
       rows.push(row);
-      if (r.missing.length || r.emptyLast || r.footAlone || r.footCol || r.reached !== r.total || r.startPage !== 1 || (process.env.KEEP && r.cols > 1 && !r.carried)) bad.push(row);
+      if (r.missing.length || r.emptyLast || r.footAlone || r.footCol || !r.asSet || r.reached !== r.total || r.startPage !== 1 || (process.env.KEEP && r.cols > 1 && !r.carried)) bad.push(row);
     }
     await evaluate('window.__restore && window.__restore()');
   }

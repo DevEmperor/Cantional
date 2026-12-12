@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.1 – 2026-12-12
+
+- **"Keep the last column when turning" works on scaled screens too.** In Firefox on a computer set to 125 % (or with the page zoomed), a turn went too far: the column read last was cut off at the left edge, and the page beside it stayed half empty. The browser measures such a screen with fractions (1092.8 px wide), the app counted with the rounded width, and where the columns just fitted the browser set one column less than the app counted with. The app now measures the exact width and tells the browser how many columns to set, so both always agree. On such screens you may now see one column more than before: as many as the style's column width allows, like everywhere else.
+- For developers: the pages check also runs in Firefox on a screen scaled to 125 % (`BROWSER=firefox node app/scripts/checks/pages.mjs`, over WebDriver BiDi, `app/scripts/checks/bidi.mjs`) and checks that the browser set as many columns as the app counts with.
+
 ## 0.32.0 – 2026-12-11
 
 - **Keep the last column when turning.** A new switch under Display and in Settings (with Pages, off at the start): turning on no longer moves a whole page but only so far that the column read last stays in front, with two columns exactly one. You can turn while you still sing its last lines instead of waiting for the last word. With one column nothing changes. Notes move along with their words.
