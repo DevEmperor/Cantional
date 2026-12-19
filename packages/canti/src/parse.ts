@@ -86,6 +86,24 @@ const COMMENT_STYLES: Record<string, CommentStyle> = {
   highlight: 'highlight',
 };
 
+/** The start of a comment of any style (also with a selector) whose "}" may come on a later line. */
+const COMMENT_START = /^\{\s*(?:comment|comment_italic|comment_box|highlight|c|ci|cb)(?:-[\w!+-]+)?\s*[:\s]/i;
+
+/**
+ * Canti: a comment runs over several lines, up to the line that ends with its "}" (a Bible verse to read
+ * out, say), and keeps its line breaks. Returns that line, or -1 when an empty line, another directive or
+ * the end comes first: then the first line stays what it was without its "}", nothing is swallowed.
+ */
+export function commentEnd(lines: readonly string[], start: number): number {
+  if (!COMMENT_START.test(lines[start].trim()) || lines[start].trim().endsWith('}')) return -1;
+  for (let j = start + 1; j < lines.length; j++) {
+    const t = lines[j].trim();
+    if (!t || t.startsWith('{')) return -1;
+    if (t.endsWith('}') && !t.endsWith('\\}')) return j;
+  }
+  return -1;
+}
+
 const BREAKS: Record<string, 'column' | 'page' | 'physical_page'> = {
   column_break: 'column',
   new_page: 'page',
@@ -387,7 +405,7 @@ export function parse(text: string, opts: ParseOptions = {}): Song {
   for (let i = 0; i < lines.length; i++) {
     const n = i + 1;
     const line = lines[i];
-    const trimmed = line.trim();
+    let trimmed = line.trim();
 
     if (rawEnd) {
       const d = trimmed.startsWith('{') ? parseDirective(trimmed) : null;
@@ -409,6 +427,15 @@ export function parse(text: string, opts: ParseOptions = {}): Song {
     if (trimmed.startsWith('#')) {
       pushHeadOrLine({ kind: 'remark', text: trimmed.slice(1), src: n });
       continue;
+    }
+
+    // A comment over several lines is read as one directive (see commentEnd).
+    if (trimmed.startsWith('{') && !trimmed.endsWith('}') && COMMENT_START.test(trimmed)) {
+      const end = commentEnd(lines, i);
+      if (end > i) {
+        trimmed = [trimmed, ...lines.slice(i + 1, end + 1).map((l) => l.trim())].join('\n');
+        i = end;
+      } else diag('warning', 'unclosed-comment', 'Comment without its closing "}"', n);
     }
 
     const d = trimmed.startsWith('{') && trimmed.endsWith('}') ? parseDirective(trimmed) : null;
@@ -471,7 +498,7 @@ export function parse(text: string, opts: ParseOptions = {}): Song {
       if (name in COMMENT_STYLES) {
         const text = value ?? '';
         const c = cur as Section | null;
-        const lab = selector ? null : parseSectionLabel(text);
+        const lab = selector || text.includes('\n') ? null : parseSectionLabel(text);
         if (lab && (!c || !c.env)) {
           labelComments++;
           open({ type: lab.type, number: lab.number, label: text.trim(), src: n });

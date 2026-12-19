@@ -104,7 +104,24 @@ language) and can have its own look in your [style](Display-and-styles#your-own-
 | `energy=1` … `energy=5` | How strong the section is played, for example `energy=2` quiet, `energy=5` full band; shown as five small bars after the section name |
 | `{chorus}` | Repeat the last chorus here |
 | `{comment: Quiet}` | A comment shown in the chart |
+| `{comment: Isaiah 53:5` … `}` | A comment over several lines, see below |
 | `# just for me` | A note in the source only: lines starting with `#` never show in the chart. A new song explains itself this way |
+
+**Comments over several lines.** A Bible verse to read out or a longer announcement rarely fits on one
+line. Then just put the `}` at the end of the last line:
+
+```
+{comment: Isaiah 53:5
+But he was wounded for our transgressions,
+he was bruised for our iniquities.}
+```
+
+In the chart the lines show as you break them. This works with every comment, also `{comment_italic: …}`,
+`{comment_box: …}` and for one instrument (`{comment-drums: …}`). Square brackets inside are text, not
+chords. The comment has to end before the next empty line; without its `}` the editor points it out,
+and the first line stays a line of the song as before. Other chord apps get one comment per line in the
+ChordPro export. For longer spoken parts between the songs, sets have their own
+[text pages](Sets).
 
 **Ids.** Every section has a short id, which the song map and the song order use. When you leave it out,
 Cantional assigns it: verses `V1`, `V2` …, the chorus `C`, the pre-chorus `PC`, the bridge `B`, the intro

@@ -487,6 +487,7 @@ const de: Record<string, string> = {
   'diag.mismatched-end': 'Abschnittsende passt nicht zum Anfang',
   'diag.multiple-songs': 'Nur das erste Lied der Datei wird übernommen',
   'diag.unclosed-section': 'Abschnitt am Dateiende nicht geschlossen',
+  'diag.unclosed-comment': 'Kommentar ohne schließende „}“: Ein Kommentar über mehrere Zeilen endet mit „}“, vor der nächsten Leerzeile',
   'diag.songselect-footer': 'SongSelect-Fußtext in Felder übernommen',
   'diag.duplicate-id': 'Abschnittskennung „{id}“ doppelt',
   'diag.translation-without-original': 'Übersetzung „{id}“ ({lang}) ohne Original',

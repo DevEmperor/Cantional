@@ -26,6 +26,14 @@ A directive is a line `{name}` or `{name: value}`. ChordPro also allows `{name v
 
 **Selectors.** A directive may end in `-selector`: `{comment-guitar: …}`. A selector of two or three lowercase letters (optionally with a region, `pt-br`) that is not an instrument name is a **language**; anything else is an instrument or user, as in ChordPro. Several instruments are joined with `+` (Canti): `{cue-drums+bass: …}` applies to each of them.
 
+**Comments over several lines (Canti).** A comment (`comment`, `comment_italic`, `comment_box`, `highlight` and their short names, also with a selector) whose line does not end in `}` goes on in the next lines, up to the line that ends in `}`. Its text keeps these line breaks; each line is trimmed. An empty line or a line that starts with `{` before the `}` ends the search: the first line is then read as if the comment went on nowhere (as in ChordPro), and readers should warn. Lines inside the comment are its text, never lyrics or chords. Written as one `{comment: …}` per line in plain ChordPro.
+
+```
+{comment: Jesaja 53,5
+Aber er ist um unsrer Missetat willen verwundet
+und um unsrer Sünde willen zerschlagen.}
+```
+
 **Attributes.** Section starts may carry `key="value"` attributes: `{start_of_verse id=V1 label="Strophe 1" energy=2}`. Values without spaces need no quotes. `{start_of_verse: Label}` (ChordPro) is the same as `label="Label"`.
 
 ## 4. Metadata

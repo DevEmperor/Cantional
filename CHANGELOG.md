@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.34.0 – 2026-12-19
+
+- **Comments over several lines.** A comment may now run over several lines, a Bible verse to read out, for example: write the `}` at the end of the last line instead of the first. In the chart the lines show as you break them. This works with every kind of comment (`comment`, `comment_italic`, `comment_box`, `highlight`, the short names, and for one instrument). Square brackets inside are text, not chords: the editor doesn't colour them as chords, and transposing leaves them alone.
+- A comment without its `}` before the next empty line or the next directive gets a hint in the editor, and the song reads as before: nothing after it is swallowed.
+- Exported as ChordPro, such a comment becomes one comment per line, as other chord apps know only those.
+- Described in the format help (with an example to insert), the guide (The Canti format), the README and the format description (spec/canti.md).
+- For developers: `commentEnd` in `@cantional/canti`; unit tests and the editor check cover it.
+
 ## 0.33.1 – 2026-12-12
 
 - A note written high over the first line of a section, as high as the section name but over the words, hangs on those words now, not on the name: a section name counts only as far as the name itself reaches, not across its whole row. A note close beside the name still hangs at its end.

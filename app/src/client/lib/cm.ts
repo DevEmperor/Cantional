@@ -2,6 +2,7 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { EditorState, Prec, RangeSetBuilder, type Extension } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, drawSelection, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+import { commentEnd } from '@cantional/canti';
 
 const chord = Decoration.mark({ class: 'cm-chord' });
 const directive = Decoration.mark({ class: 'cm-directive' });
@@ -9,8 +10,28 @@ const dname = Decoration.mark({ class: 'cm-dname' });
 const remark = Decoration.mark({ class: 'cm-remark' });
 const sectionLine = Decoration.line({ class: 'cm-section' });
 
+/**
+ * The lines of comments written over several lines (see commentEnd): the first line of each, and the lines
+ * after it, which are the comment's text and not lyrics (brackets in a Bible verse are no chords).
+ */
+function commentBlocks(view: EditorView): { first: Set<number>; more: Set<number> } {
+  const lines = view.state.doc.toString().split('\n');
+  const first = new Set<number>();
+  const more = new Set<number>();
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trimStart().startsWith('{')) continue;
+    const end = commentEnd(lines, i);
+    if (end < 0) continue;
+    first.add(i + 1);
+    for (let j = i + 1; j <= end; j++) more.add(j + 1);
+    i = end;
+  }
+  return { first, more };
+}
+
 function build(view: EditorView): DecorationSet {
   const b = new RangeSetBuilder<Decoration>();
+  const comments = commentBlocks(view);
   for (const { from, to } of view.visibleRanges) {
     let pos = from;
     while (pos <= to) {
@@ -18,12 +39,15 @@ function build(view: EditorView): DecorationSet {
       const text = line.text;
       const trimmed = text.trimStart();
       const lead = text.length - trimmed.length;
-      if (trimmed.startsWith('#')) {
+      if (comments.more.has(line.number)) {
+        if (trimmed) b.add(line.from + lead, line.to, directive);
+      } else if (trimmed.startsWith('#')) {
         b.add(line.from + lead, line.to, remark);
       } else if (trimmed.startsWith('{')) {
         if (/^\{\s*(start|end)_of_|^\{\s*(so|eo)[cvbtg]\b/.test(trimmed)) b.add(line.from, line.from, sectionLine);
         const m = /^\{\s*([\w!+-]+)/.exec(trimmed);
-        const end = text.lastIndexOf('}');
+        // A comment that goes on in the next lines has its "}" there: its text runs to the end of this line.
+        const end = comments.first.has(line.number) ? text.length - 1 : text.lastIndexOf('}');
         if (m) {
           const nameStart = line.from + lead + trimmed.indexOf(m[1]);
           b.add(line.from + lead, nameStart, directive);

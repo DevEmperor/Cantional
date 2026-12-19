@@ -5,6 +5,7 @@
     chordToString,
     keyToString,
     letterIndex,
+    commentEnd,
     mod12,
     noteToString,
     parse,
@@ -162,12 +163,18 @@
     if (!view) return;
     const key = songKey;
     const target = key ? transposeKey(key, semis) : null;
-    const out = view.state.doc
-      .toString()
-      .split('\n')
-      .map((line) => {
+    const lines = view.state.doc.toString().split('\n');
+    // The further lines of a comment over several lines are its text, not lyrics with chords.
+    const inComment = new Set<number>();
+    for (let i = 0; i < lines.length; i++) {
+      const end = commentEnd(lines, i);
+      for (let j = i + 1; j <= end; j++) inComment.add(j);
+      if (end > i) i = end;
+    }
+    const out = lines
+      .map((line, i) => {
         if (/^\s*\{\s*key\s*:/i.test(line)) return target ? line.replace(/(\{\s*key\s*:\s*)([^}]*)(\})/i, `$1${keyToString(target)}$3`) : line;
-        if (/^\s*[{#]/.test(line)) return line;
+        if (/^\s*[{#]/.test(line) || inComment.has(i)) return line;
         return line.replace(/\[([^\]*][^\]]*)\]/g, (m, inner: string) => {
           const [name, beats] = inner.split(':');
           const c = parseChord(name);

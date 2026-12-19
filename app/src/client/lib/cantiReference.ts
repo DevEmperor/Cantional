@@ -52,6 +52,11 @@ export const CANTI_REFERENCE: RefGroup[] = [
       { code: '{chorus}', de: 'Den letzten Refrain hier wiederholen', en: 'Repeat the last chorus here' },
       { code: '{start_of_verse id=V2 label="Strophe 2" energy=4}', de: 'Eigene Kennung, Beschriftung und Stärke (1 leise bis 5 volle Band, als Balken hinter dem Namen)', en: 'Own id, label and strength (1 quiet to 5 full band, shown as bars after the name)' },
       { code: '{comment: Leise beginnen}', de: 'Kommentar, im Liedblatt sichtbar', en: 'Comment, shown in the chart' },
+      {
+        code: '{comment: Jesaja 53,5\nAber er ist um unsrer Missetat willen verwundet\nund um unsrer Sünde willen zerschlagen.}',
+        de: 'Ein Kommentar über mehrere Zeilen, etwa ein Bibelvers zum Vorlesen: Er endet mit der „}“ in einer späteren Zeile, vor der nächsten Leerzeile. Die Zeilen erscheinen so, wie du sie umbrichst',
+        en: 'A comment over several lines, a Bible verse to read out, for example: it ends with the “}” on a later line, before the next empty line. The lines show as you break them',
+      },
       { code: '# nur für mich', de: 'Kommentar nur im Quelltext, nicht im Liedblatt', en: 'Comment in the source only, not in the chart' },
     ],
   },

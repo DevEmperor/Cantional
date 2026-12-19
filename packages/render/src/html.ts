@@ -324,7 +324,8 @@ function renderLine(l: Line, d: Display, opts: RenderOptions, texts: RenderTexts
       return renderLyrics(l.segments, d, mode, a, texts, opts.beatGroups);
     case 'comment': {
       if (!forInstrument(l.selector, opts.instrument)) return '';
-      return `<div class="ct-comment ct-comment-${l.style}"${anchorAttr(a, 0)}>${esc(l.text)}</div>`;
+      // A comment over several lines keeps its line breaks as written.
+      return `<div class="ct-comment ct-comment-${l.style}"${anchorAttr(a, 0)}>${esc(l.text).replace(/\n/g, '<br>')}</div>`;
     }
     case 'cue': {
       if (opts.instrument === 'none' || !forInstrument(l.selector, opts.instrument)) return '';

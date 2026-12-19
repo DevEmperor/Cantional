@@ -125,6 +125,47 @@ describe('parser', () => {
     expect(toChordPro(serialize(song))).toContain('{comment_italic: pp nur Klavier}');
   });
 
+  it('reads a comment over several lines, up to the line with its closing brace', () => {
+    const text = [
+      '{title: T}',
+      '{start_of_verse}',
+      '{comment: "Fürwahr, er hat [unsere] Krankheit getragen',
+      '  auf sich geladen; ...',
+      'seine Wunden sind wir geheilt worden."}',
+      '[G]Herr, wir [C]preisen dich',
+      '{end_of_verse}',
+    ].join('\n');
+    const song = parse(text);
+    const lines = song.sections[0].lines;
+    expect(lines).toHaveLength(2);
+    // Line breaks as written, each line trimmed; brackets inside are text, not chords.
+    expect(lines[0]).toEqual({ kind: 'comment', style: 'normal', text: '"Fürwahr, er hat [unsere] Krankheit getragen\nauf sich geladen; ...\nseine Wunden sind wir geheilt worden."', selector: undefined, src: 3 });
+    expect(lines[1]).toMatchObject({ kind: 'lyrics', src: 6 });
+    expect(song.diagnostics.filter((d) => d.severity !== 'info')).toEqual([]);
+    // Written back as it was; ChordPro knows one-line comments only.
+    expect(serialize(song)).toContain('{comment: "Fürwahr, er hat [unsere] Krankheit getragen\nauf sich geladen; ...\nseine Wunden sind wir geheilt worden."}');
+    const cp = toChordPro(text);
+    expect(cp).toContain('{comment: "Fürwahr, er hat [unsere] Krankheit getragen}\n{comment: auf sich geladen; ...}\n{comment: seine Wunden sind wir geheilt worden."}');
+    // Every style and short name, with a selector too.
+    expect(parse('{ci-drums: erst\nleise}\n{cb: a\nb}').sections[0].lines.map((l) => l.kind === 'comment' && [l.style, l.selector, l.text])).toEqual([
+      ['italic', 'drums', 'erst\nleise'],
+      ['box', undefined, 'a\nb'],
+    ]);
+  });
+
+  it('never lets a comment without its closing brace swallow the song', () => {
+    for (const stop of ['', '{end_of_verse}']) {
+      const song = parse(['{title: T}', '{start_of_verse}', '{comment: ohne Ende', 'Zeile zwei', stop, '[G]Herr, wir [C]preisen dich', '{end_of_verse}'].join('\n'));
+      const lines = song.sections.flatMap((s) => s.lines).filter((l) => l.kind !== 'empty');
+      // As before: the line without "}" is a line of the song, and so is everything after it.
+      expect(lines[0]).toMatchObject({ kind: 'lyrics', src: 3 });
+      expect(lines.some((l) => l.kind === 'lyrics' && l.segments.some((g) => g.chord === 'G'))).toBe(true);
+      expect(song.diagnostics).toContainEqual(expect.objectContaining({ code: 'unclosed-comment', line: 3 }));
+    }
+    // A comment written on one line, or another directive, is untouched.
+    expect(parse('{comment: eins}\n{title: T}').diagnostics.some((d) => d.code === 'unclosed-comment')).toBe(false);
+  });
+
   it('reads German short names in a song order (S = Strophe, R = Refrain, Z = Zwischenspiel)', () => {
     // The unnamed first paragraph gets the id S1, but "S1" in an order means the first verse.
     const song = parse(

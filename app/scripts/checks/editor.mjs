@@ -1,7 +1,7 @@
 // The song editor's typing helps, with real input: brackets that close themselves ("[" gives "[]" with the
 // cursor between, the "]" typed anyway steps over the one already there, Backspace takes an empty pair,
 // a selection gets the brackets around it), and a section start that adds its end below, also when "{"
-// already put its "}" there. A selection shows on the section lines too. A song from before the format was renamed gets {canti: 1} instead of
+// already put its "}" there. A comment over two lines (chart, colours, transposing, the hint without "}"). A selection shows on the section lines too. A song from before the format was renamed gets {canti: 1} instead of
 // {cantio: 1} when it is opened. In temporary songs of the test account's personal library, deleted again.
 // Development server only (reads the app's store).
 //
@@ -102,6 +102,45 @@ r.check('Ctrl+A marks the section lines too', selected.under, JSON.stringify(sel
 r.check('…and the selection shows through their background', selected.alpha < 0.5, JSON.stringify(selected));
 await b.shot('editor-select-all.png');
 await key('End', 'End', 35, 2);
+
+// A comment over several lines (a Bible verse to read out): one comment in the chart with its line break.
+// In the editor its further lines are its text: no chords coloured there, and transposing leaves them alone.
+await enter();
+await enter();
+await type('{comment: Jes 53,4');
+await enter();
+await type('[A] bleibt');
+r.check('A comment typed over two lines ("{" put its "}" at the end)', (await lastLines(2)) === '{comment: Jes 53,4\n[A] bleibt}', JSON.stringify(await lastLines(2)));
+await sleep(900);
+const look = await evaluate(`(() => {
+  const lines = [...document.querySelectorAll('.cm-content .cm-line')];
+  const last = lines[lines.length - 1];
+  const com = [...document.querySelectorAll('.ct-prev .ct-comment')].find((c) => c.textContent.includes('Jes 53,4'));
+  return { chord: !!last.querySelector('.cm-chord'), directive: !!last.querySelector('.cm-directive'), html: com?.innerHTML ?? null, hints: [...document.querySelectorAll('.diags li')].map((li) => li.textContent) };
+})()`);
+r.check('In the chart it is one comment, with the line break', look.html === 'Jes 53,4<br>[A] bleibt', JSON.stringify(look.html));
+r.check('In the editor its second line is comment text, not a line with a chord', !look.chord && look.directive, JSON.stringify(look));
+r.check('No hint about it', !look.hints.some((h) => h.includes('Kommentar')), JSON.stringify(look.hints));
+await b.shot('editor-comment-lines.png');
+await evaluate(`[...document.querySelectorAll('.transpose .icon-btn')].pop().click()`);
+await sleep(500);
+const moved = await text();
+r.check('Transposing changes the chords but not the comment', /\[(G#|Ab)\]Lord/.test(moved) && moved.includes('{comment: Jes 53,4\n[A] bleibt}'), JSON.stringify(moved.slice(-60)));
+// Without its "}" (taken away) and an empty line after: a hint, and the song goes on as before.
+await key('End', 'End', 35, 2);
+await enter();
+await enter();
+await type('{comment: offen');
+await key('Delete', 'Delete', 46);
+await enter();
+await type('zweite Zeile');
+await enter();
+await enter();
+await sleep(900);
+const open = await evaluate(`[...document.querySelectorAll('.diags li')].map((li) => li.textContent)`);
+const unclosed = open.filter((h) => h.includes('Kommentar ohne schließende'));
+const tail = (await text()).split('\n').slice(-5);
+r.check('A comment without its "}" gets a hint, for its own line only', unclosed.length === 1 && tail.includes('{comment: offen') && !tail.some((l) => l.includes('}')), JSON.stringify({ unclosed, tail }));
 
 await key('Escape', 'Escape', 27);
 await evaluate(`(async () => (await ${STORE}).remove('${personal}', 'song', '${SONG}'))()`);

@@ -166,6 +166,7 @@ Songs in Cantional are plain text in **Canti**, an open extension of [ChordPro](
 | `{dynamics: p < ff band builds up}` | Dynamics from `ppp` to `fff`, louder (`<`) or softer (`>`), with a note; drawn with small volume bars or a hairpin |
 | `energy=1` … `energy=5` | How strong a section is played (section attribute); five small bars after the section name |
 | `{comment: Quiet}` | A comment shown in the chart |
+| `{comment: Isaiah 53:5` … `}` | A comment over several lines, such as a Bible verse to read out: it goes on up to the line that ends with `}`, and its lines show as you break them |
 | `{meta: notation german}` | Chords in German notation (`H`, `B`, `Fis`) |
 | `# …` | A comment in the source, not shown |
 

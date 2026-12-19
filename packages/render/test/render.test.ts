@@ -13,6 +13,11 @@ describe('renderSong', () => {
     expect(html).toContain('<span class="ct-c"><span class="ct-ch">C</span>grace</span>');
   });
 
+  it('keeps the line breaks of a comment over several lines', () => {
+    const { html } = renderSong(parse('{title: T}\n{comment: Jes 53,4\n<b>durch</b> seine Wunden}'));
+    expect(html).toContain('>Jes 53,4<br>&lt;b&gt;durch&lt;/b&gt; seine Wunden</div>');
+  });
+
   it('escapes everything that comes from the song', () => {
     const { html } = renderSong(parse('{title: <script>x</script>}\n[G]<b>bold</b>'));
     expect(html).not.toContain('<script>');

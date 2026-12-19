@@ -487,6 +487,7 @@ const en: Record<string, string> = {
   'diag.mismatched-end': 'Section end does not match its start',
   'diag.multiple-songs': 'Only the first song of the file is used',
   'diag.unclosed-section': 'Section not closed at the end of the file',
+  'diag.unclosed-comment': 'Comment without its closing “}”: a comment over several lines ends with “}”, before the next empty line',
   'diag.songselect-footer': 'SongSelect footer moved into fields',
   'diag.duplicate-id': 'Section id “{id}” used twice',
   'diag.translation-without-original': 'Translation “{id}” ({lang}) has no original',

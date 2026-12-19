@@ -87,6 +87,8 @@ export function serializeLine(l: Line, target: 'canti' | 'chordpro' = 'canti'): 
       return serializeSegments(l.segments, target);
     case 'comment': {
       const name = l.style === 'normal' ? 'comment' : l.style === 'italic' ? 'comment_italic' : l.style === 'box' ? 'comment_box' : 'highlight';
+      // ChordPro knows comments of one line only: one comment per line there.
+      if (cp && l.text.includes('\n')) return l.text.split('\n').map((t) => `{${name}${sel(l.selector)}: ${t}}`).join('\n');
       return `{${name}${sel(l.selector)}: ${l.text}}`;
     }
     case 'cue':

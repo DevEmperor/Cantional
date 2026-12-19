@@ -105,7 +105,24 @@ Refrain …) jeweils in der Sprache, in der man Cantional gerade nutzt. Jede Art
 | `energy=1` … `energy=5` | Wie kräftig der Abschnitt gespielt wird, zum Beispiel `energy=2` leise, `energy=5` volle Band; erscheint als fünf kleine Balken hinter dem Abschnittsnamen |
 | `{chorus}` | Hier den letzten Refrain wiederholen |
 | `{comment: Leise}` | Ein Kommentar, der im Liedblatt erscheint |
+| `{comment: Jesaja 53,5` … `}` | Ein Kommentar über mehrere Zeilen, siehe unten |
 | `# nur für mich` | Eine Notiz nur im Quelltext: Zeilen, die mit `#` beginnen, erscheinen nie im Liedblatt. Ein neues Lied erklärt sich so selbst |
+
+**Kommentare über mehrere Zeilen.** Ein Bibelvers zum Vorlesen oder eine längere Ansage passt selten in
+eine Zeile. Schreib die `}` dann einfach ans Ende der letzten Zeile:
+
+```
+{comment: Jesaja 53,5
+Aber er ist um unsrer Missetat willen verwundet
+und um unsrer Sünde willen zerschlagen.}
+```
+
+Im Liedblatt stehen die Zeilen so, wie du sie umbrichst. Das geht mit jedem Kommentar, auch mit
+`{comment_italic: …}`, `{comment_box: …}` und für ein Instrument (`{comment-drums: …}`). Eckige Klammern
+darin sind Text, keine Akkorde. Der Kommentar muss vor der nächsten Leerzeile enden; fehlt die `}`, weist
+der Editor darauf hin, und die erste Zeile steht wie bisher als Liedzeile da. Andere Akkord-Apps bekommen
+beim ChordPro-Export einen Kommentar je Zeile. Für längere gesprochene Teile zwischen den Liedern gibt es
+eigene [Textseiten](Sets-planen) im Set.
 
 **Kennungen.** Jeder Abschnitt hat eine kurze Kennung, die die Ablaufkarte und der Ablauf verwenden.
 Lässt du sie weg, vergibt Cantional sie selbst: Strophen `V1`, `V2` …, der Refrain `C`, der Pre-Chorus
