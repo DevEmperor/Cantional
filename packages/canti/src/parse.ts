@@ -285,7 +285,8 @@ export function parseFlowItems(value: string | undefined): FlowItem[] {
   return items;
 }
 
-const FOOTER_HINT = /^(?:CCLI\s+(?:Song|Songnummer|Licen[cs]e|Lizenz)\b|For use solely with the SongSelect|.*SongSelect®?\s+Terms of Use)/i;
+// English and German (CCLI-Liednummer, CCLI-Lizenznummer, "Nutzung ausschließlich im Rahmen der SongSelect®-Nutzungsbedingungen").
+const FOOTER_HINT = /^(?:CCLI[-\s]+(?:Song|Songnummer|Liednummer|Licen[cs]e|Lizenz|Lizenznummer)\b|For use solely with the SongSelect|.*SongSelect®?\s*(?:Terms of Use|-?Nutzungsbedingungen))/i;
 
 interface Footer {
   ccli?: string;
@@ -308,11 +309,11 @@ function splitFooter(lines: string[], title: string | undefined): { body: string
   const footer: Footer = { authors: [] };
   for (const l of para.slice(k)) {
     let m: RegExpExecArray | null;
-    if ((m = /^CCLI\s+(?:Song|Songnummer)\s*(?:#|Nr\.?|No\.?)?\s*:?\s*(\d+)/i.exec(l))) footer.ccli = m[1];
-    else if ((m = /^CCLI\s+(?:Licen[cs]e|Lizenz)\s*(?:#|Nr\.?|No\.?)?\s*:?\s*(\d+)/i.exec(l))) footer.license = m[1];
+    if ((m = /^CCLI[-\s]+(?:Song|Songnummer|Liednummer)\s*(?:#|Nr\.?|No\.?)?\s*:?\s*(\d+)/i.exec(l))) footer.ccli = m[1];
+    else if ((m = /^CCLI[-\s]+(?:Licen[cs]e|Lizenz|Lizenznummer)\s*(?:#|Nr\.?|No\.?)?\s*:?\s*(\d+)/i.exec(l))) footer.license = m[1];
     else if (/^(?:©|\(c\)|copyright\b)/i.test(l)) footer.copyright = l.replace(/^(?:©|\(c\)|copyright)\s*/i, '').trim();
     else if (/^(?:public domain|gemeinfrei|words: public domain.*)$/i.test(l)) footer.copyright = l;
-    else if (/For use solely|SongSelect|www\.ccli\.com|All rights reserved/i.test(l)) continue;
+    else if (/For use solely|SongSelect|www\.ccli\.com|All rights reserved|Alle Rechte vorbehalten/i.test(l)) continue;
     else if (title && l.toLowerCase() === title.toLowerCase()) continue;
     else footer.authors.push(...l.split(/\s*\|\s*/).map((a) => a.trim()).filter(Boolean));
   }

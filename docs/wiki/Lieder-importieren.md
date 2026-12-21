@@ -2,8 +2,8 @@
 
 Öffne **Lieder**, wähle die Bibliothek, in die die Lieder sollen (zum Beispiel dein Team; bei **Alle**
 landen sie in deiner persönlichen Bibliothek), und drück **Importieren** – auf dem Handy der Knopf mit
-dem Pfeil nach oben. Das Fenster **Lieder importieren** nimmt Dateien, eine Suche in CCLI SongSelect und
-eingefügten Text an.
+dem Pfeil nach oben. Das Fenster **Lieder importieren** nimmt Dateien (auch PDF-Akkordblätter und Fotos),
+eine Suche in CCLI SongSelect und eingefügten Text an.
 
 <p align="center">
   <img src="images/de/import.webp" width="760" alt="Das Fenster „Lieder importieren“: ein Feld zum Auswählen oder Hineinziehen von Dateien, die Suche in SongSelect und „Text einfügen“">
@@ -21,10 +21,55 @@ kannst viele Lieder auf einmal importieren. Cantional versteht:
 | `.canti` `.cantio` | Aus Cantional exportierte Lieder (`.cantio`: von vor der Umbenennung des Formats) |
 | `.onsong` | OnSong-Dateien |
 | `.zip` | Ein Archiv mit Dateien der obigen Arten, zum Beispiel ein ganzes Liederbuch |
+| `.pdf` | Akkordblätter: SongSelect („Chords“), PraiseCharts, Ultimate Guitar, aus Word, Pages oder LibreOffice (siehe [unten](#pdf-dateien-und-fotos)) |
+| `.jpg` `.png` und andere Bilder | Fotos und Scans von Liedblättern |
 
 Die Datei bleibt so, wie sie importiert wurde, beim Lied gespeichert. Geht eine Bearbeitung schief, holt
 **Mehr → Versionsverlauf → Importierte Originalfassung wiederherstellen** sie zurück (siehe
 [Lieder bearbeiten](Lieder-bearbeiten#versionen)).
+
+## PDF-Dateien und Fotos
+
+Ein Akkordblatt als PDF oder ein Foto davon wird zu einem richtigen Lied: Die Akkorde landen auf der
+Silbe, über der sie stehen, Titel, Autoren, Tonart, Tempo und Taktart kommen in die Angaben, Überschriften
+wie „Strophe 1“ oder „Chorus“ werden zu Abschnitten. Seitenzahlen, Logos und der wiederholte Titel oben
+auf Folgeseiten fallen weg, Copyright und CCLI-Angaben wandern wie bei ChordPro in die Angaben des Liedes.
+Alles wird auf deinem Gerät gelesen, nichts wird hochgeladen.
+
+<p align="center">
+  <img src="images/de/import-pdf-reading.webp" width="760" alt="Das Importfenster liest vier Dateien: oben „Wird gelesen“ mit dem Scan („Text wird erkannt … 36 %“) und zwei wartenden Dateien, darunter das fertige Lied aus der PDF">
+</p>
+
+- **PDF mit Text** (SongSelect, PraiseCharts, ein Textprogramm): kommt genau so an, wie es auf dem Blatt
+  steht, meist in einem Augenblick. Auch zweispaltige Blätter werden in der richtigen Reihenfolge gelesen.
+- **Scan oder Foto**: Hier liest eine Texterkennung das Bild. Das dauert ein paar Sekunden je Seite. Oben
+  im Fenster siehst du für jede Datei, wie weit sie ist, und kannst mit **Lesen abbrechen** aufhören. Beim
+  allerersten Bild lädt Cantional die Texterkennung einmal (etwa 9 MB), danach geht es auch ohne Internet.
+
+Lieder aus einem Bild sind mit *„Aus einem Bild gelesen: bitte kurz ansehen“* markiert, dazu steht, wie
+viele Wörter schwer zu lesen waren. **Ansehen** zeigt das Lied so, wie es in Cantional aussehen wird.
+Zeilen und Akkorde stimmen fast immer, aber ein einzelner Buchstabe oder ein Akkord kann danebenliegen.
+
+<p align="center">
+  <img src="images/de/import-pdf.webp" width="760" alt="Gefundene Lieder: Rock of Ages dreimal, als PDF, als PDF-Scan und als Foto (die beiden letzten mit „Aus einem Bild gelesen“), darunter die Notendatei mit dem Hinweis „Notenblatt (Lead Sheet)“">
+</p>
+
+<p align="center">
+  <img src="images/de/import-pdf-look.webp" width="760" alt="Ein Foto als Lied angesehen: Titel, Autoren, Tonart D, 84 BPM, 4/4 und die Strophe mit den Akkorden über den richtigen Silben">
+</p>
+
+So wird ein Foto gut:
+
+- Gerade von oben fotografieren, das ganze Blatt im Bild, gleichmäßiges Licht ohne Schatten.
+- Lieber nah genug, dass die Schrift scharf ist, als den halben Tisch mit im Bild.
+- Ein leicht schiefes Foto ist kein Problem, es wird vor dem Lesen gerade gerichtet.
+
+Auf sehr alten Geräten (iPads mit iPadOS 15) gehen PDFs mit Text, Fotos und Scans aber nicht: Cantional
+sagt das gleich beim Lesen. Nimm dafür ein neueres Gerät, die Lieder sind danach überall da.
+
+Nicht gelesen werden **Notenblätter** (Noten auf Notenlinien, bei SongSelect „Lead Sheet“ oder „Vocal
+Sheet“): Cantional nennt sie mit dem Grund und lässt sie aus. Nimm von demselben Lied das Akkordblatt
+(„Chords“). Findet Cantional auf einer Seite gar keinen Text, steht dort, was beim Fotografieren hilft.
 
 ## CCLI SongSelect
 
@@ -32,9 +77,10 @@ Hat eure Gemeinde eine CCLI-Lizenz, kannst du Lieder direkt aus SongSelect über
 
 1. Gib Titel, Autor oder CCLI-Nummer in **Lied in SongSelect suchen** ein und drück **In SongSelect
    suchen**. SongSelect öffnet sich in einem neuen Tab mit deiner Suche.
-2. Melde dich dort an, öffne das Lied und lade es als **ChordPro** herunter.
+2. Melde dich dort an, öffne das Lied und lade es als **ChordPro** herunter. Bietet dein SongSelect-Abo
+   kein ChordPro an, lade das Akkordblatt (**Chords**) als PDF herunter: Es kommt genauso gut an.
 3. Wechsle zurück zu Cantional. Das Importfenster ist noch offen und zeigt jetzt *„Heruntergeladene
-   ChordPro-Datei hier ablegen oder auswählen“*. Zieh die Datei hinein oder wähle sie aus.
+   Datei (ChordPro oder PDF) hier ablegen oder auswählen“*. Zieh die Datei hinein oder wähle sie aus.
 
 Den Text, den SongSelect ans Ende der Datei setzt (Copyright, CCLI-Nummer), verschiebt Cantional
 automatisch in die Angaben des Liedes. So erscheint er unter dem Titel und auf Ausdrucken statt im

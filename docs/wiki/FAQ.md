@@ -28,6 +28,11 @@ Jannis Zahn, as a private, non-profit project. Address and contact are in the
 Yes, see [Importing songs](Importing-songs#ccli-songselect). Your church needs a licence for copyrighted
 songs; Cantional keeps them private to your personal library or your team.
 
+**Can I import PDF files or photos of chord sheets?**
+Yes, see [PDF files and photos](Importing-songs#pdf-files-and-photos). A PDF with text comes in exactly;
+scans and photos are read by text recognition on your device and marked for a quick look. Sheet music
+(notes on staves) cannot be read this way.
+
 ## Using it
 
 **Does it work without internet?**

@@ -86,7 +86,7 @@ guide.
 ## 5. The next steps
 
 1. **Import your songs:** [Importing songs](Importing-songs). ChordPro files from SongSelect work
-   directly, and so does text with chords above the lyrics.
+   directly, and so do chord charts as PDF, photos of chord sheets and text with chords above the lyrics.
 2. **Create a team** and invite your band by link: [Teams](Teams).
 3. **Plan the next service:** [Sets](Sets).
 4. **On Sunday:** open the set, press **Play** and swipe from song to song: [Reading songs](Reading-songs).

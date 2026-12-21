@@ -14,6 +14,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ROCK_OF_AGES, makeSamples } from './sample-charts.mjs';
 
 const BASE = process.env.BASE ?? 'http://localhost:5180';
 const LOCALES = (process.env.LOCALES ?? 'en,de').split(',');
@@ -76,6 +77,31 @@ const SHOTS = [
     run: `await __w.team(); await __w.press('import.paste'); await __w.type('textarea', ${JSON.stringify(
       'Doxology\nKey - G | Tempo - 80 | Time - 4/4\n\nVerse\nG          D      Em       C   D\nPraise God, from whom all blessings flow;\nG          C       D        G\nPraise Him, all creatures here below;\n',
     )}); await __w.press('import.check'); await __w.sleep(600)`,
+  },
+  // PDF files and pictures (files: made by sample-charts.mjs and put into the import window): while the
+  // scan is being recognised, the list afterwards, and the chart read from the photo.
+  {
+    name: 'import-pdf-reading',
+    size: 'desktop',
+    route: '/library?import=1',
+    run: `await __w.team()`,
+    files: ['text', 'scan', 'photo', 'notation'],
+    during: `const want = (await __w.t('import.read.recognize', { pct: 0 })).split('…')[0].trim();
+      for (let i = 0; i < 400; i++) {
+        const li = [...document.querySelectorAll('dialog[open] .reading li')].find((l) => l.textContent.includes(want) && l.querySelector('progress').value > 0.3);
+        if (li) return;
+        await __w.sleep(25);
+      }`,
+  },
+  { name: 'import-pdf', size: 'desktop', route: '/library?import=1', run: `await __w.team()`, files: ['text', 'scan', 'photo', 'notation'] },
+  {
+    name: 'import-pdf-look',
+    size: 'desktop',
+    route: '/library?import=1',
+    run: `await __w.team()`,
+    files: ['photo'],
+    after: `document.querySelector('dialog[open] .found .item .look')?.click(); await __w.sleep(700);
+      document.querySelector('dialog[open] .found')?.scrollIntoView({ block: 'start' }); await __w.sleep(300)`,
   },
 
   // Reading a song
@@ -474,6 +500,8 @@ const signIn = () => send('Network.setCookie', { name: 'cantional_session', valu
 const BASE_SETTINGS = { theme: 'system', profileId: 'auto', pageMode: 'pages', notation: 'english', tapZones: false, showNotes: true, uiScale: 1, accent: 'red', reduceMotion: false, setListPinned: false, setListShown: true };
 const failed = [];
 let seeded = false;
+// Chord charts of a public-domain hymn as PDF, scan, photo and sheet music, for the import pictures.
+let samples = null;
 for (const locale of LOCALES) {
   mkdirSync(join(OUT, locale), { recursive: true });
   await startBrowser(locale);
@@ -483,6 +511,12 @@ for (const locale of LOCALES) {
     seeded = true;
   }
   console.log(await localize(locale));
+  if (!samples && SHOTS.some((s) => s.files && (!only.length || only.includes(s.name)))) {
+    // (Takes the page over: back to the app afterwards.)
+    samples = await makeSamples(send, join(work, 'samples'), ROCK_OF_AGES);
+    await send('Page.navigate', { url: BASE + '/' });
+    await sleep(2500);
+  }
   for (const shot of SHOTS) {
     if (only.length && !only.includes(shot.name) && !(shot.readme && only.includes('readme'))) continue;
     if (shot.readme && locale !== 'en') continue;
@@ -500,7 +534,19 @@ for (const locale of LOCALES) {
       await sleep(2200);
       if (shot.css) await evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(shot.css)} }))`);
       if (shot.run) await evaluate(`(async () => { ${shot.run} })()`);
-      await sleep(700);
+      if (shot.files) {
+        // Files into the import window, as if chosen; the picture while they are read, or once all are.
+        const { root } = await send('DOM.getDocument', { depth: -1, pierce: true });
+        const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: 'dialog[open] input[type=file]' });
+        await send('DOM.setFileInputFiles', { nodeId, files: shot.files.map((f) => samples[f]) });
+        if (shot.during) await evaluate(`(async () => { ${shot.during} })()`);
+        else {
+          await sleep(1000);
+          for (let i = 0; i < 240 && (await evaluate(`document.querySelectorAll('dialog[open] .reading li').length`)); i++) await sleep(250);
+          if (shot.after) await evaluate(`(async () => { ${shot.after} })()`);
+        }
+      }
+      if (!shot.during) await sleep(700);
       if (shot.full) {
         // A screen as tall as the page, so the sidebar reaches down to its end as well.
         const { cssContentSize } = await send('Page.getLayoutMetrics');

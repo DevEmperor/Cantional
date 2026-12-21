@@ -2,7 +2,7 @@ import { isMarker, parseChord, parseKey } from './chord.ts';
 import { parseTempo } from './info.ts';
 import { parseSectionLabel } from './sections.ts';
 
-const META_PART = /^(tempo|bpm|time(?:\s+signature)?|takt(?:art)?|key|tonart)\s*(?:[:=\-–]\s*|\s+)(.+)$/i;
+const META_PART = /^(tempo|bpm|time(?:\s+signature)?|takt(?:art)?|key|tonart|capo)\s*(?:[:=\-–]\s*|\s+)(.+)$/i;
 
 /**
  * Song details written as text in the head of a file: "Tempo: 84", "84 BPM",
@@ -13,10 +13,23 @@ export function metaFromLine(line: string, german = false): string[] | null {
   const parts = line.trim().split(/\s*[|·•]\s*/).filter(Boolean);
   if (!parts.length) return null;
   const out: string[] = [];
+  // A key alone ("F | 76 BPM in 4/4") only beside other details: alone it could be anything.
+  let key: string | null = null;
   for (const part of parts) {
-    const bpm = /^(\d{2,3}(?:[.,]\d+)?)\s*bpm$/i.exec(part);
+    const bpm = /^(\d{2,3}(?:[.,]\d+)?)\s*bpm(?:\s+(?:in|im)\s+(\d{1,2})\s*\/\s*(\d{1,2}))?$/i.exec(part);
     if (bpm) {
       out.push(`{tempo: ${bpm[1].replace(',', '.')}}`);
+      if (bpm[2]) out.push(`{time: ${bpm[2]}/${bpm[3]}}`);
+      continue;
+    }
+    if (!key && parts.length > 1 && /^[A-H][#b]?m?$/.test(part) && parseKey(part, german)) {
+      key = part;
+      continue;
+    }
+    // A time alone ("Dm | 4/4") likewise only beside other details.
+    const bare = parts.length > 1 ? /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(part) : null;
+    if (bare) {
+      out.push(`{time: ${bare[1]}/${bare[2]}}`);
       continue;
     }
     const m = META_PART.exec(part);
@@ -30,11 +43,21 @@ export function metaFromLine(line: string, german = false): string[] | null {
     } else if (name === 'key' || name === 'tonart') {
       if (!parseKey(value, german)) return null;
       out.push(`{key: ${value}}`);
+    } else if (name === 'capo') {
+      // "Capo: 2", "Capo - 2nd fret", "Capo: 3. Bund".
+      const fret = /^(\d{1,2})\b/.exec(value);
+      if (!fret) return null;
+      out.push(`{capo: ${fret[1]}}`);
     } else {
-      const time = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(value);
+      // A song that changes its time ("3/2 + 2/2") begins in the first.
+      const time = /^(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*[+,&]\s*\d{1,2}\s*\/\s*\d{1,2})*$/.exec(value);
       if (!time) return null;
       out.push(`{time: ${time[1]}/${time[2]}}`);
     }
+  }
+  if (key) {
+    if (!out.length) return null;
+    out.unshift(`{key: ${key}}`);
   }
   return out;
 }

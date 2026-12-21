@@ -1,6 +1,6 @@
 {
   "name": "@cantional/app",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -14,9 +14,9 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "@cantional/canti": "0.34.0",
-    "@cantional/render": "0.34.0",
-    "@cantional/sync": "0.34.0",
+    "@cantional/canti": "0.35.0",
+    "@cantional/render": "0.35.0",
+    "@cantional/sync": "0.35.0",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
@@ -24,7 +24,11 @@
     "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource/literata": "^5.3.0",
     "@lucide/svelte": "^1.84.0",
-    "fflate": "^0.8.3"
+    "@tesseract.js-data/deu": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "fflate": "^0.8.3",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.70.2",

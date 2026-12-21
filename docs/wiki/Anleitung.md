@@ -30,7 +30,7 @@ funktioniert alles auch dann, wenn das WLAN in der Kirche streikt.
 | --- | --- |
 | [Erste Schritte](Erste-Schritte) | Konto anlegen, E-Mail bestätigen, Cantional zum Home-Bildschirm hinzufügen, die Startseite |
 | [Lieder](Lieder) | Die Liedbibliothek, zwischen Bibliotheken wechseln, suchen, sortieren, der Papierkorb |
-| [Lieder importieren](Lieder-importieren) | ChordPro- und Textdateien, ZIP-Archive, Text einfügen, CCLI SongSelect |
+| [Lieder importieren](Lieder-importieren) | ChordPro- und Textdateien, Akkordblätter als PDF, Fotos, ZIP-Archive, Text einfügen, CCLI SongSelect |
 | [Lieder ansehen](Lieder-ansehen) | Die Liedansicht, Blättern, Wischen, Pedale, Vollbild, die Ablaufkarte |
 | [Tonart und Capo](Tonart-und-Capo) | Transponieren, Capo mit Vorschlag, Akkordschreibweisen, vereinfachte Akkorde |
 | [Darstellung und Stile](Darstellung-und-Stile) | Schriftgröße, Seiten oder Scrollen, nur Text, Ablauf, Übersetzungen, Hinweise für Instrumente, Stile |

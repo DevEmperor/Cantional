@@ -90,7 +90,8 @@ einladen**, dazu einen Link zu dieser Anleitung.
 ## 5. Die nächsten Schritte
 
 1. **Lieder importieren:** [Lieder importieren](Lieder-importieren). ChordPro-Dateien aus SongSelect
-   funktionieren direkt, ebenso Text mit Akkorden über dem Liedtext.
+   funktionieren direkt, ebenso Akkordblätter als PDF, Fotos von Liedblättern und Text mit Akkorden über
+   dem Liedtext.
 2. **Ein Team anlegen** und deine Band per Link einladen: [Teams und Rollen](Teams-und-Rollen).
 3. **Den nächsten Gottesdienst planen:** [Sets planen](Sets-planen).
 4. **Am Sonntag:** Öffne das Set, drück **Spielen** und wische von Lied zu Lied:

@@ -32,6 +32,11 @@ Ja, siehe [Lieder importieren](Lieder-importieren#ccli-songselect). Für urheber
 Lieder braucht eure Gemeinde eine Lizenz; Cantional hält sie privat in deiner persönlichen Bibliothek
 oder deinem Team.
 
+**Kann ich PDF-Dateien oder Fotos von Liedblättern importieren?**
+Ja, siehe [PDF-Dateien und Fotos](Lieder-importieren#pdf-dateien-und-fotos). Eine PDF mit Text kommt
+genau so an, wie sie ist. Scans und Fotos liest eine Texterkennung auf deinem Gerät, danach sind sie zum
+kurzen Ansehen markiert. Notenblätter (Noten auf Notenlinien) lassen sich so nicht lesen.
+
 ## Im Alltag
 
 **Funktioniert es ohne Internet?**

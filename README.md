@@ -45,6 +45,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 **When planning**
 
 - Import songs as ChordPro (search SongSelect right from the import window and drop the download in), as text with chords above the lyrics, or simply paste them.
+- Or import **chord charts as PDF** (SongSelect, PraiseCharts, Ultimate Guitar, your own from Word or Pages) and **photos or scans** of a sheet: the chords land on the syllables they stand above, with title, key and tempo. It is read on your device, nothing is uploaded. Charts from pictures are marked for a quick look; sheet music is left out with the reason.
 - Build sets for services: drag the songs into order with a finger, pen or mouse, add headings and notes, set the key for everyone and the song order (`V1 C V2 C B C`) per song.
 - Write **text pages** for what is said between the songs – a welcome, lead-ins, a reading, a prayer – with bold, italics, subheadings, lists, quotes and stage directions, who speaks, how long and the music underneath. They are turned like songs while playing; the band can see them as a short card or skip them.
 - One song is the same song everywhere: change it in your personal library or in a team, and every library and set that uses it shows the new version. Make a new version of a song for another arrangement (it keeps the title and gets a name such as "Acoustic"), or move it to another library (from your personal one into a team, for example); move a set to another team at any time.
@@ -82,7 +83,7 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 ## Getting started
 
 1. Open **[cantional.app](https://cantional.app)** on any device and create an account. Confirm your e-mail address with the link you receive.
-2. Import your songs: **Songs → Import**. Drop ChordPro files (`.cho`, `.chordpro`, `.pro`), text files with chords above the lyrics, Canti files or a ZIP archive – or paste the text.
+2. Import your songs: **Songs → Import**. Drop ChordPro files (`.cho`, `.chordpro`, `.pro`), chord charts as PDF, photos of a sheet, text files with chords above the lyrics, Canti files or a ZIP archive – or paste the text.
 3. Create a team under **Team → Create team** and send the invitation link to your band through any messenger.
 4. Plan the next service under **Sets → New set**: add songs, set the key for everyone, change the order.
 5. On Sunday, open the set and press **Play**. Swipe from song to song.
@@ -100,7 +101,9 @@ Cantional ist eine kostenlose Web-App für Lobpreisteams: Lieder mit Akkorden, S
 
 **Where is my data stored?** On Cloudflare, in data centres within the EU. You can download a complete copy of every library under **Settings → Data**, and export songs and whole sets as ChordPro or Canti.
 
-**Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
+**Can I use songs from CCLI SongSelect?** Yes. In **Songs → Import**, type the title into "Find a song in SongSelect": SongSelect opens in a new tab. Download the song there as ChordPro and drop the file into the import window, which stays open. If your subscription has no ChordPro download, take the chord chart ("Chords") as PDF instead: it comes in just as well. Your church needs a licence for copyrighted songs; Cantional keeps them private to your team.
+
+**Can I import PDF files and photos?** Yes, chord charts with the chords above the words. A PDF with text (as SongSelect, PraiseCharts or a word processor make it) comes in exactly as it is. A scan or a photo goes through text recognition: lines and chords come out right almost always, but have a look at it before you play it (the import window says so and shows the chart). Take photos straight from above, in good light, with the whole sheet in the picture. Everything is read on your device; the first time a picture is read, about 9 MB are loaded once for the recognition (photos and scans need a browser newer than the one on iPads with iPadOS 15; PDFs with text work there too). Sheet music (notes on staves, "lead sheets") cannot be read this way: take the chord chart of the same song.
 
 **Who can change what?** Owners and admins manage the team, planners also plan sets, editors change songs and the team's notes, musicians read and keep their own settings and notes, viewers only read. Personal choices such as capo or notes for "only me" never change anything for others.
 
@@ -191,5 +194,6 @@ and English. They apply to cantional.app only; if you run your own copy, replace
 - Format libraries (`packages/*`): MIT
 - Format description (`spec/`): CC BY 4.0
 - Icons: [Lucide](https://lucide.dev) (ISC) · Fonts: Atkinson Hyperlegible Next and Literata (SIL Open Font License)
+- Reading PDF files: [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) with its image decoders from PDFium (JBIG2, BSD), OpenJPEG (BSD) and qcms (MIT); text recognition: [Tesseract](https://github.com/tesseract-ocr/tesseract) through [tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) with the trained data for English and German (Apache 2.0). Their licence texts are served with them under `/ocr/`.
 
 Questions and ideas: **contact@devemperor.net**

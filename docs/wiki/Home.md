@@ -29,7 +29,7 @@ songs are stored on the device, everything keeps working when the Wi-Fi in churc
 | --- | --- |
 | [Getting started](Getting-started) | Creating an account, confirming your e-mail, adding Cantional to the home screen, the start page |
 | [Songs](Songs) | The song library, switching between libraries, searching, sorting, the trash |
-| [Importing songs](Importing-songs) | ChordPro and text files, ZIP archives, pasting, CCLI SongSelect |
+| [Importing songs](Importing-songs) | ChordPro and text files, chord charts as PDF, photos, ZIP archives, pasting, CCLI SongSelect |
 | [Reading songs](Reading-songs) | The song screen, turning pages, swiping, pedals, full screen, the song map |
 | [Key and capo](Key-and-capo) | Transposing, capo with suggestion, chord notations, simplified chords |
 | [Display and styles](Display-and-styles) | Text size, pages or scrolling, lyrics only, song order, translations, instrument cues, styles |

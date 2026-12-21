@@ -142,6 +142,10 @@ export interface ImportItem {
   title: string;
   duplicate?: LocalEntity<SongData>;
   include: boolean;
+  /** Read from a PDF's text, from a scanned PDF or from a photo (see lib/pdfimport.ts). */
+  kind?: 'pdf' | 'scan' | 'photo';
+  /** Text recognition: words it was unsure about. */
+  unsure?: number;
 }
 
 // .cantio: files exported before the format was renamed to Canti.

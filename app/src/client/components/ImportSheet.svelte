@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { BASE_CSS, profileCss, renderSong } from '@cantional/render';
   import { tick } from 'svelte';
   import { t, tn } from '../lib/i18n.svelte.ts';
   import { IconExternal, IconSearch, IconUpload } from '../lib/icons.ts';
+  import { endPdf, isPdf, isPicture, NoPictureReading, readChartFile, TextRecognition, type ReadStep } from '../lib/pdfimport.ts';
+  import { currentProfile } from '../lib/profiles.ts';
   import { navigate } from '../lib/router.svelte.ts';
-  import { analyzeImport, commitImport, readFiles, type ImportItem } from '../lib/songs.ts';
+  import { settings } from '../lib/settings.svelte.ts';
+  import { analyzeImport, commitImport, readFiles, renderTexts, type ImportItem } from '../lib/songs.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import Sheet from './Sheet.svelte';
 
@@ -13,6 +17,84 @@
   let pasted = $state('');
   let busy = $state(false);
   let input: HTMLInputElement | undefined = $state();
+
+  // ---------- PDF files and photos ----------
+  /** Files being read, with how far each has come (text recognition takes a while). */
+  let reading = $state<Array<{ name: string; step: ReadStep | null; done?: boolean }>>([]);
+  /** Files that gave no song, and why. */
+  let skipped = $state<Array<{ file: string; reason: 'notation' | 'empty' | 'failed' | 'picture' }>>([]);
+  let abort: AbortController | null = null;
+  let recognition: TextRecognition | null = null;
+
+  /** The files of the reading under way, in the order of `reading`; more added meanwhile join it. */
+  let queue: File[] = [];
+
+  async function readCharts(list: File[]) {
+    if (abort && !abort.signal.aborted) {
+      queue.push(...list);
+      reading = [...reading, ...list.map((f) => ({ name: f.name, step: null }))];
+      return;
+    }
+    const run = new AbortController();
+    abort = run;
+    const signal = run.signal;
+    const files = (queue = [...list]);
+    const ocr = (recognition = new TextRecognition());
+    reading = list.map((f) => ({ name: f.name, step: null }));
+    try {
+      for (let i = 0; i < files.length && !signal.aborted; i++) {
+        const f = files[i];
+        try {
+          // Word from a reading stopped meanwhile changes nothing on screen.
+          const { read, recognized } = await readChartFile(f, ocr, (s) => !signal.aborted && (reading[i] = { name: f.name, step: s }), signal);
+          if (signal.aborted) break;
+          if (read.kind === 'chart' && read.text) {
+            const it = analyzeImport(f.name, read.text, room);
+            items = [...items, { ...it, kind: isPicture(f) ? 'photo' : recognized ? 'scan' : 'pdf', unsure: read.unsure }];
+            void showFound();
+          } else skipped = [...skipped, { file: f.name, reason: read.kind === 'notation' ? 'notation' : 'empty' }];
+        } catch (e) {
+          if ((e as Error).name === 'AbortError' || signal.aborted) break;
+          console.error(e);
+          skipped = [...skipped, { file: f.name, reason: e instanceof NoPictureReading ? 'picture' : 'failed' }];
+        }
+        if (signal.aborted) break;
+        reading[i] = { name: f.name, step: null, done: true };
+      }
+    } finally {
+      ocr.end();
+      // A new reading may have begun after this one was stopped: its list stays.
+      if (abort === run) {
+        abort = null;
+        reading = [];
+        queue = [];
+        recognition = null;
+      }
+      await endPdf();
+    }
+  }
+
+  function stopReading() {
+    abort?.abort();
+    recognition?.end();
+    recognition = null;
+    reading = [];
+  }
+
+  function stepText(s: ReadStep | null): string {
+    if (!s) return t('import.read.wait');
+    const pct = Math.round(s.progress * 100);
+    if (s.phase === 'load') return t('import.read.load', { pct });
+    if (s.phase === 'recognize') return s.pages > 1 ? t('import.read.recognizePage', { page: s.page, pages: s.pages, pct }) : t('import.read.recognize', { pct });
+    return t('import.read.open', { page: s.page, pages: s.pages });
+  }
+  /** How far the whole file has come, 0 to 1. */
+  const stepValue = (s: ReadStep | null) => (!s ? 0 : s.phase === 'load' ? s.progress * 0.1 : (s.page - 1 + (s.phase === 'recognize' ? s.progress : 0.5)) / s.pages);
+
+  // A look at a song before importing it, in the reader's own style.
+  let shown = $state<number | null>(null);
+  const css = $derived(BASE_CSS + profileCss(currentProfile(), '.ct-imp'));
+  const previewHtml = (it: ImportItem) => renderSong(it.result.song, { texts: renderTexts(), notation: settings.notation, unicode: settings.unicode, map: false }).html;
 
   $effect(() => {
     if (files && files.length) {
@@ -25,18 +107,27 @@
   // The songs found stand at the top of the window. After adding some, the window scrolls back up
   // to them: on a phone the place they were added from lies a screen further down.
   let found: HTMLElement | undefined = $state();
+  let readingBox: HTMLElement | undefined = $state();
   async function showFound() {
     await tick();
-    found?.scrollIntoView({ block: 'start' });
+    // While more files are read, their progress stays in sight above the songs found.
+    (readingBox ?? found)?.scrollIntoView({ block: 'start' });
   }
 
   async function load(list: Iterable<File>) {
+    const all = [...list];
+    // PDF files and photos are read page by page (text recognition where there is no text).
+    const charts = all.filter((f) => isPdf(f) || isPicture(f));
+    const texts = all.filter((f) => !charts.includes(f));
     busy = true;
     try {
-      const read = await readFiles(list);
-      if (!read.length) toast(t('import.noFiles'), 'error');
-      items = [...items, ...read.map((r) => analyzeImport(r.name, r.text, room))];
-      if (read.length) void showFound();
+      if (texts.length) {
+        const read = await readFiles(texts);
+        if (!read.length && !charts.length) toast(t('import.noFiles'), 'error');
+        items = [...items, ...read.map((r) => analyzeImport(r.name, r.text, room))];
+        if (read.length) void showFound();
+      }
+      if (charts.length) await readCharts(charts);
     } catch (e) {
       console.error(e);
       toast(t('import.failed'), 'error');
@@ -75,8 +166,40 @@
   const dialectName: Record<string, string> = { songselect: 'SongSelect', chordpro: 'ChordPro', canti: 'Canti', plain: 'Text' };
 </script>
 
-<Sheet bind:open title={t('import.title')} wide onclose={() => (items = [])}>
-  {#if items.length}
+<Sheet
+  bind:open
+  title={t('import.title')}
+  wide
+  onclose={() => {
+    stopReading();
+    items = [];
+    skipped = [];
+    shown = null;
+  }}
+>
+  {#if shown !== null}{@html `<style>${css}</style>`}{/if}
+  {#if reading.some((r) => !r.done)}
+    <!-- Reading PDF files and photos: one line per file, as far as it has come. -->
+    <section class="reading" aria-live="polite" bind:this={readingBox}>
+      <div class="reading-head">
+        <h2 class="small-h">{t('import.reading')}</h2>
+        <button class="btn small quiet" onclick={stopReading}>{t('import.read.stop')}</button>
+      </div>
+      <ul>
+        <!-- By place, not by name: photos from a phone's camera often all come as "image.jpg". -->
+        {#each reading as r, i (i)}
+          {#if !r.done}
+            <li>
+              <span class="name">{r.name}</span>
+              <span class="muted small">{stepText(r.step)}</span>
+              <progress max="1" value={stepValue(r.step)}></progress>
+            </li>
+          {/if}
+        {/each}
+      </ul>
+    </section>
+  {/if}
+  {#if items.length || skipped.length}
     <section class="found" bind:this={found}>
       <h2 class="small-h">{t('import.preview')}</h2>
       <ul class="list">
@@ -86,19 +209,38 @@
               <input type="checkbox" bind:checked={it.include} />
               <span class="grow">
                 <strong>{it.title}</strong>
-                <span class="from"><span class="tag">{dialectName[it.result.dialect] ?? it.result.dialect}</span><span class="muted small file">{it.file}</span></span>
+                <span class="from"
+                  ><span class="tag">{it.kind ? t('import.kind.' + it.kind) : (dialectName[it.result.dialect] ?? it.result.dialect)}</span><span class="muted small file"
+                    >{it.file}</span
+                  ></span
+                >
+                {#if it.kind === 'scan' || it.kind === 'photo'}
+                  <span class="diag warning">{t('import.recognized')}{it.unsure ? ' ' + tn('import.unsure', it.unsure) : ''}</span>
+                {/if}
                 {#each it.result.diagnostics.filter((d) => d.severity !== 'info' || d.code === 'songselect-footer') as d}
                   <span class="diag {d.severity}">{t('diag.' + d.code, d.params)}{d.line ? ` (${t('diag.line', { n: d.line })})` : ''}</span>
                 {/each}
                 {#if it.duplicate}<span class="diag warning">{t('import.duplicate')}</span>{/if}
               </span>
             </label>
+            <button class="btn small quiet look" aria-expanded={shown === i} onclick={() => (shown = shown === i ? null : i)}>{shown === i ? t('import.hide') : t('import.look')}</button>
+            {#if shown === i}
+              <div class="look-at ct ct-imp">{@html previewHtml(it)}</div>
+            {/if}
+          </li>
+        {/each}
+        {#each skipped as s, i (i)}
+          <li class="item skipped">
+            <span class="grow">
+              <strong>{s.file}</strong>
+              <span class="diag {s.reason === 'failed' ? 'error' : 'warning'}">{t('import.skip.' + s.reason)}</span>
+            </span>
           </li>
         {/each}
       </ul>
       <h2 class="small-h more">{t('import.more')}</h2>
     </section>
-  {:else}
+  {:else if !reading.length}
     <p class="muted small">{t('import.hint')}</p>
   {/if}
   <div
@@ -116,7 +258,7 @@
   >
     <IconUpload size={26} />
     <span>{busy ? t('common.loading') : ssOpened && !items.length ? t('import.ssDrop') : t('import.choose')}</span>
-    <span class="muted small">.cho .chordpro .pro .txt .canti .zip</span>
+    <span class="muted small">{t('import.formats')}</span>
   </div>
 
   <form class="songselect" onsubmit={searchSongSelect}>
@@ -133,7 +275,7 @@
     bind:this={input}
     type="file"
     multiple
-    accept=".cho,.chordpro,.chopro,.crd,.pro,.txt,.canti,.cantio,.onsong,.zip,text/plain"
+    accept=".cho,.chordpro,.chopro,.crd,.pro,.txt,.canti,.cantio,.onsong,.zip,text/plain,.pdf,application/pdf,image/*"
     hidden
     onchange={(e) => {
       const fl = (e.currentTarget as HTMLInputElement).files;
@@ -235,5 +377,67 @@
   }
   .diag.error {
     color: var(--danger);
+  }
+  /* Reading PDF files and photos. */
+  .reading {
+    margin-bottom: var(--s4);
+  }
+  .reading-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+  }
+  .reading ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s3);
+  }
+  .reading li {
+    display: grid;
+    gap: 4px;
+  }
+  .reading .name {
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .reading progress {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--accent);
+  }
+  .item {
+    position: relative;
+  }
+  .item .look {
+    margin: 0 0 var(--s3) calc(var(--s3) + 18px);
+  }
+  /* Small buttons, but a finger's room to tap them (40 px). */
+  .item .look,
+  .reading-head .btn {
+    position: relative;
+  }
+  .item .look::after,
+  .reading-head .btn::after {
+    content: '';
+    position: absolute;
+    inset: calc(-3px * var(--ui)) 0;
+  }
+  /* The song as it will look, so a PDF or photo read can be checked before importing it. */
+  .look-at {
+    margin: 0 0 var(--s3);
+    padding: var(--s3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    background: var(--ct-bg, var(--surface));
+    max-height: 60vh;
+    overflow: auto;
+  }
+  .skipped .grow {
+    display: grid;
+    gap: 3px;
+    padding: var(--s3) 0;
   }
 </style>

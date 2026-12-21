@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.35.0 – 2026-12-21
+
+- **Import chord charts as PDF.** Drop a chord chart as PDF into the import window (Songs → Import): from SongSelect ("Chords", for subscriptions without the ChordPro download), PraiseCharts, Ultimate Guitar or your own from Word, Pages or LibreOffice. The chords land on the syllables they stand above, also in the middle of a word; title, authors, key, tempo, time signature and capo go into the song's details, headings such as "Verse 1", "Refrain" or "[Chorus]" become sections, charts in two columns are read in the right order. Page numbers, logos and the title repeated on further pages are left out; copyright and CCLI details go into the song's details.
+- **Photos and scans of a chord sheet** come in too: a scanned PDF (also as office scanners make them) or a photo of the sheet. Text recognition reads it, straightening a crooked photo first; the song is marked "Read from a picture: please have a look", with how many words were hard to read.
+- **Everything is read on your device**, nothing is uploaded. A PDF with text is there in a moment; a picture takes a few seconds per page, and the window shows for each file how far it has come, with "Stop reading". The text recognition (about 9 MB) is loaded the first time a picture is read and kept for use without internet. More files dropped while reading join the list. A browser that cannot run the text recognition (Safari on iPadOS 15) says so at once; PDFs with text still come in there.
+- **"Look"** shows any song found as it will look in Cantional, before you import it.
+- **Sheet music** (notes on staves, a lead sheet) is not read: it is named with the reason and left out, and so is a file without any text, with tips for a better photo.
+- Plain text import also takes a key or time signature beside other details ("Dm | 4/4", "Tonart A · 6/8") and the German SongSelect footer.
+- Described in the guide (Importing songs, with three new pictures; FAQ; Getting started) and in the README.
+- For developers: `readChart`, `piecesFromPdf`, `piecesFromOcr` and `mendTitle` in `@cantional/canti` turn the text of a page with its places into a song (unit tests with public-domain hymns); the app reads PDFs with pdf.js and pictures with Tesseract (tesseract.js), both loaded only when needed and kept by the service worker; the PDF reader's worker is built with the app and given what Safari 15 lacks (`lib/modern.ts`); the content security policy allows WebAssembly (`'wasm-unsafe-eval'`); a browser check imports a PDF, a scan, a photo and sheet music made from a public-domain hymn (`app/scripts/checks/pdfimport.mjs`, also against a production build).
+
 ## 0.34.0 – 2026-12-19
 
 - **Comments over several lines.** A comment may now run over several lines, a Bible verse to read out, for example: write the `}` at the end of the last line instead of the first. In the chart the lines show as you break them. This works with every kind of comment (`comment`, `comment_italic`, `comment_box`, `highlight`, the short names, and for one instrument). Square brackets inside are text, not chords: the editor doesn't colour them as chords, and transposing leaves them alone.

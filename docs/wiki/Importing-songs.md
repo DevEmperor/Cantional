@@ -2,7 +2,8 @@
 
 Open **Songs**, choose the library the songs should go into (for example your team; with **All** they go
 into your personal library) and press **Import** – on a phone the button with the upward arrow. The
-window **Import songs** accepts files, a search in CCLI SongSelect and pasted text.
+window **Import songs** accepts files (chord charts as PDF and photos too), a search in CCLI SongSelect
+and pasted text.
 
 <p align="center">
   <img src="images/en/import.webp" width="760" alt="The window Import songs: an area to choose or drop files, the SongSelect search and Paste text">
@@ -20,9 +21,54 @@ many songs at once. Cantional understands:
 | `.canti` `.cantio` | Songs exported from Cantional (`.cantio`: from before the format was renamed) |
 | `.onsong` | OnSong files |
 | `.zip` | An archive with any of the above, for example a whole songbook |
+| `.pdf` | Chord charts: SongSelect ("Chords"), PraiseCharts, Ultimate Guitar, from Word, Pages or LibreOffice (see [below](#pdf-files-and-photos)) |
+| `.jpg` `.png` and other pictures | Photos and scans of chord sheets |
 
 The file as it was imported is kept with the song. If an edit goes wrong, **More → Version history → Restore
 the imported original** brings it back (see [Editing songs](Editing-songs#versions)).
+
+## PDF files and photos
+
+A chord chart as PDF, or a photo of one, becomes a proper song: the chords land on the syllable they stand
+above, title, authors, key, tempo and time signature go into the song's details, and headings like
+"Verse 1" or "Chorus" become sections. Page numbers, logos and the title repeated at the top of further
+pages are left out; copyright and CCLI details go into the song's details as with ChordPro. Everything is
+read on your device, nothing is uploaded.
+
+<p align="center">
+  <img src="images/en/import-pdf-reading.webp" width="760" alt="The import window reading four files: at the top Reading, with the scan (Recognising the text … 36 %) and two files waiting, below it the song from the PDF, already done">
+</p>
+
+- **PDF with text** (SongSelect, PraiseCharts, a word processor): comes in exactly as it is on the sheet,
+  mostly in a moment. Charts in two columns are read in the right order too.
+- **Scan or photo**: text recognition reads the picture. That takes a few seconds per page. At the top of
+  the window you see how far each file has come, and **Stop reading** stops. With the very first picture
+  Cantional loads the text recognition once (about 9 MB); after that it works without internet too.
+
+Songs from a picture are marked *"Read from a picture: please have a look"*, with how many words were hard
+to read. **Look** shows the song as it will look in Cantional. Lines and chords are right almost always,
+but a single letter or chord may be off.
+
+<p align="center">
+  <img src="images/en/import-pdf.webp" width="760" alt="Songs found: Rock of Ages three times, as PDF, as PDF scan and as photo (the last two marked Read from a picture), below it the sheet music file with the note Sheet music (lead sheet)">
+</p>
+
+<p align="center">
+  <img src="images/en/import-pdf-look.webp" width="760" alt="A photo looked at as a song: title, authors, key D, 84 BPM, 4/4 and the verse with the chords over the right syllables">
+</p>
+
+For a good photo:
+
+- Take it straight from above, the whole sheet in the picture, in even light without shadows.
+- Rather close enough for sharp letters than half the table in the picture.
+- A photo that is a little crooked is no problem: it is straightened before it is read.
+
+On very old devices (iPads with iPadOS 15), PDFs with text work, photos and scans don't: Cantional says so
+right away while reading. Use a newer device for them; the songs are everywhere afterwards.
+
+**Sheet music** (notes on staves, a "lead sheet" or "vocal sheet" in SongSelect) is not read: Cantional
+names it with the reason and leaves it out. Take the chord chart ("Chords") of the same song. If Cantional
+finds no text on a page at all, it says what helps when taking the photo.
 
 ## CCLI SongSelect
 
@@ -30,9 +76,10 @@ If your church has a CCLI licence, you can take songs straight from SongSelect:
 
 1. Type the title, an author or the CCLI number into **Find a song in SongSelect** and press
    **Search SongSelect**. SongSelect opens in a new tab with your search.
-2. Sign in there, open the song and download it as **ChordPro**.
-3. Switch back to Cantional. The import window is still open and now says *"Drop the downloaded
-   ChordPro file here or choose it"*. Drop the file in or choose it.
+2. Sign in there, open the song and download it as **ChordPro**. If your SongSelect subscription has no
+   ChordPro download, download the chord chart (**Chords**) as PDF: it comes in just as well.
+3. Switch back to Cantional. The import window is still open and now says *"Drop the downloaded file
+   (ChordPro or PDF) here or choose it"*. Drop the file in or choose it.
 
 The text SongSelect puts at the end of the file (copyright, CCLI number) is moved into the song's
 details automatically, so it appears under the title and on printouts instead of in the lyrics.

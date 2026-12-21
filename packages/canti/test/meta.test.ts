@@ -25,6 +25,14 @@ describe('song details in plain text', () => {
     expect(metaFromLine('Key - G | Tempo - 64 | Time - 3/4')).toEqual(['{key: G}', '{tempo: 64}', '{time: 3/4}']);
   });
 
+  it('takes a bare key or time only beside other details', () => {
+    expect(metaFromLine('Dm | 4/4')).toEqual(['{key: Dm}', '{time: 4/4}']);
+    expect(metaFromLine('Tonart A · 6/8')).toEqual(['{key: A}', '{time: 6/8}']);
+    expect(metaFromLine('F | 76 BPM in 4/4')).toEqual(['{key: F}', '{tempo: 76}', '{time: 4/4}']);
+    expect(metaFromLine('3/4')).toBeNull();
+    expect(metaFromLine('Capo: 2')).toEqual(['{capo: 2}']);
+  });
+
   it('leaves lyrics alone', () => {
     expect(metaFromLine('Time to praise the Lord')).toBeNull();
     expect(metaFromLine('Key of David')).toBeNull();

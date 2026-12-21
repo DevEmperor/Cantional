@@ -3,6 +3,10 @@
 const VERSION = '__VERSION__';
 const PRECACHE = "__PRECACHE__";
 const CACHE = 'cantional-' + VERSION;
+// Text recognition and the PDF reader are loaded only when a PDF or photo is imported (about 8 MB): kept
+// here once used, across app updates, under the version of the recognition files (/ocr/<version>/).
+const OCR = '__OCR__';
+const ON_DEMAND = 'cantional-on-demand';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,10 +25,13 @@ self.addEventListener('activate', (event) => {
         // Keep the version before this one as well: a page still open with it (on a stand, for hours)
         // can then load the parts it has not opened yet, such as the editor. Older ones go.
         const older = keys
-          .filter((k) => k.startsWith('cantional-') && k !== CACHE)
+          .filter((k) => k.startsWith('cantional-') && k !== CACHE && k !== ON_DEMAND)
           .sort((a, b) => parseInt(b.slice(10), 36) - parseInt(a.slice(10), 36));
         return Promise.all(older.slice(1).map((k) => caches.delete(k)));
       })
+      // Recognition files of an earlier version go.
+      .then(() => caches.open(ON_DEMAND))
+      .then((c) => c.keys().then((reqs) => Promise.all(reqs.filter((r) => new URL(r.url).pathname.startsWith('/ocr/') && !new URL(r.url).pathname.startsWith(OCR)).map((r) => c.delete(r)))))
       .then(() => self.clients.claim()),
   );
 });
@@ -47,6 +54,19 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  // Built files have hashed names: cache first.
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  // Built files have hashed names: cache first. Those not in the first visit (the PDF reader, text
+  // recognition) are kept once fetched, so a second import works offline too.
+  event.respondWith(
+    caches.match(req).then(
+      (hit) =>
+        hit ||
+        fetch(req).then((res) => {
+          if (res.ok && (url.pathname.startsWith('/ocr/') || url.pathname.startsWith('/assets/'))) {
+            const copy = res.clone();
+            caches.open(url.pathname.startsWith('/ocr/') ? ON_DEMAND : CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        }),
+    ),
+  );
 });

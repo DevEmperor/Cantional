@@ -24,11 +24,16 @@ const RISKY = [
   [/\(\?<[=!]/, 'regex lookbehind (Safari 16.4)'],
   [/\.findLast(?:Index)?\(/, 'findLast (Safari 15.4)'],
 ];
+// The PDF reader brings its own for these (src/client/lib/modern.ts).
+const ADDED = /^pdf[-.]/;
+const PDF_ADDED = ['Promise.withResolvers (Safari 17.4)', 'findLast (Safari 15.4)', 'change-array-by-copy (Safari 16)'];
 const problems = [];
 for (const f of readdirSync(join(dist, 'assets'))) {
   if (!f.endsWith('.js')) continue;
   const code = readFileSync(join(dist, 'assets', f), 'utf8');
-  for (const [re, name] of RISKY) if (re.test(code)) problems.push(`${f}: ${name}`);
+  for (const [re, name] of RISKY) if (re.test(code) && !(ADDED.test(f) && PDF_ADDED.includes(name))) problems.push(`${f}: ${name}`);
+  // Syntax no addition can bring: class static blocks (Safari 16.4) must have been turned into older code.
+  if (/\bstatic\s*\{/.test(code)) problems.push(`${f}: class static block (Safari 16.4)`);
 }
 if (problems.length) console.warn('Possibly unsupported on old iPads:\n  ' + problems.join('\n  '));
 

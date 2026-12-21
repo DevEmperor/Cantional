@@ -11,4 +11,5 @@ export * from './plaintext.ts';
 export * from './convert.ts';
 export * from './edit.ts';
 export * from './meter.ts';
+export * from './layout.ts';
 export * from './syllables.ts';
