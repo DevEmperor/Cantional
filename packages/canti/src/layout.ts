@@ -260,8 +260,10 @@ function asChord(word: string, ocr: boolean): string | null {
     w = w.replace(/[._'"‘’`]+$/, '');
     if (/^[a-h](?:$|[#b]|m(?!a)|\d|sus|maj|add|dim|\/)/i.test(w)) w = w[0].toUpperCase() + w.slice(1);
     // Small raised letters read in capitals or garbled ("GSUYS", "GSus" for Gsus), a root read twice ("Cc").
+    // A bar line run into the chord after it ("JC", "|C").
+    w = w.replace(/^[J|](?=[A-H])/, '');
     w = w
-      .replace(/^([A-H][#b]?)(S[UY]+S|SUS|Sus)(\d?)$/, '$1sus$3')
+      .replace(/^([A-H][#b]?)(s[uy]+s)(\d?)$/i, '$1sus$3')
       .replace(/^([A-H][#b]?)(MAJ|Maj)(\d*)$/, '$1maj$3')
       .replace(/^([A-H])\1$/i, '$1');
     // A 1 read as l or I after "add" ("Aaddll" for Aadd11).
@@ -286,6 +288,11 @@ function tokens(line: Line, ocr = false): Array<{ t: string; x: number }> {
     const word = m[0];
     // A bracket or quote read from a speck on the page.
     if (ocr && /^[[\](){}'"‘’“”`´.,:;_~^*\\-]+$/.test(word)) continue;
+    // A bar line read as a letter.
+    if (ocr && /^[Il|]$/.test(word)) {
+      out.push({ t: '|', x: line.xs[m.index] });
+      continue;
+    }
     const parts = ocr && !asChord(word, true) && /^[A-H]/.test(word) ? splitChords(word) : null;
     if (parts) {
       let at = 0;
@@ -316,10 +323,17 @@ function splitChords(word: string): string[] | null {
 /** A note beside the chords, not a word of the song: "(1.)", "(Zum Ch. / Outro)", "(2x)". */
 const NOTE = /^\(.*\)$/;
 
+/** The bass alone ("/A"): the chord before it over another bass note. */
+const BASS = /^\/[A-H][#b]?$/;
+/** A chord, or the bass alone after one ("Bm9 /A" is Bm9, then Bm9/A). */
+const chordAfter = (word: string, last: string | null, ocr: boolean) =>
+  asChord(word, ocr) ?? (BASS.test(word) && last ? last.replace(/\/.*$/, '') + word : null);
+
 function isChordLine(line: Line, ocr: boolean): boolean {
-  const words = tokens(line, ocr).filter((w) => !MARK.test(w.t) && !NOTE.test(w.t));
+  // (A lone "x" in a chord row is a mark of the chart, as a hit or a stop.)
+  const words = tokens(line, ocr).filter((w) => !MARK.test(w.t) && !NOTE.test(w.t) && w.t !== 'x');
   if (!words.length) return false;
-  const chords = words.filter((w) => asChord(w.t, ocr)).length;
+  const chords = words.filter((w) => asChord(w.t, ocr) || BASS.test(w.t)).length;
   // A word or two may be something else, but chords make up the line.
   return chords > 0 && chords >= words.length * 0.75 && words.length - chords <= 2;
 }
@@ -352,17 +366,18 @@ function labelOf(line: Line): { type: SectionType; name: string } | null {
   return { type: lab.type, name };
 }
 
-const CCLI_SONG = /^CCLI[-\s]*(?:Song(?:nummer)?|Lied(?:nummer)?)\s*(?:#|Nr\.?|No\.?)?\s*:?\s*(\d+)/i;
+// Also "CCLI # 7245980 | 2024 Getty Music …" (Liedgut): the number, then who holds the rights.
+const CCLI_SONG = /^CCLI[-\s]*(?:(?:Song(?:nummer)?|Lied(?:nummer)?)\s*(?:#|Nr\.?|No\.?)?|#)\s*:?\s*(\d+)/i;
 const CCLI_LICENSE = /^CCLI[-\s]*(?:Licen[cs]e|Lizenz(?:nummer)?)\s*(?:#|Nr\.?|No\.?)?\s*:?\s*(\d+)/i;
 const COPYRIGHT = /^(?:©|\(c\)|copyright\b)\s*|^(?=(?:public domain|gemeinfrei)\.?$)/i;
-const TERMS = /SongSelect|For use solely|Nutzung ausschlie(?:ß|ss)lich|All rights reserved|Alle Rechte vorbehalten/i;
+const TERMS = /SongSelect|For use solely|Nutzung ausschlie(?:ß|ss)lich|All rights reserved|Alle Rechte vorbehalten|Unauthori[sz]ed (?:distribution|copying|reproduction)/i;
 /** Page numbers, addresses and the like: never part of the song. */
 const FURNITURE = [
   // Also as text recognition reads it ("Pagel/4").
-  /^(?:page|seite)\s*[\dlI|]+\s*(?:\/|of|von)\s*[\dlI|]+$/i,
+  /^(?:page|seite)\s*[\dlI|]{0,2}[a-z]?\s*(?:\/|of|von)\s*[\dlI|]+$/i,
   /^\d+\s*\/\s*\d+$/,
   /(?:^|\s)(?:www\.|https?:\/\/)\S+/i,
-  /\b[\w-]+\.(?:com|de|org|net)\b/i,
+  /\b[\w-]+\.(?:com|de|org|net|app|info|ch|at)\b/i,
   /^ultimate\s*guitar/i,
   /^(?:tuning|stimmung)\s*[:-]/i,
 ];
@@ -395,10 +410,20 @@ export function mendTitle(title: string, fileName: string): string {
   const want = letters(words.join(''));
   // Only letters and digits of the title, each with its own case, to be laid out again; also the signs
   // a capital I is read as ("Greatls", "This!", "Herel").
-  const chars = [...title.normalize('NFC')].filter((c) => /[\p{L}\p{N}|!]/u.test(c));
+  let chars = [...title.normalize('NFC')].filter((c) => /[\p{L}\p{N}|!]/u.test(c));
   const loose = (s: string) => s.replace(/[l1|!]/g, 'i');
-  const have = chars.map((c) => letters(c) || c).join('');
-  if (want.length >= 3 && loose(have).startsWith(loose(want)) && !/^(?:img|pxl|dsc|scan|photo|foto|screenshot|bild)\d*$/i.test(words.join(''))) {
+  const fits = (cs: string[]) => loose(cs.map((c) => letters(c) || c).join('')).startsWith(loose(want));
+  // One stray sign read into the title ("MeinGottl IstGrößer") may go.
+  if (!fits(chars)) {
+    for (let j = 0; j <= want.length && j < chars.length; j++) {
+      const less = [...chars.slice(0, j), ...chars.slice(j + 1)];
+      if (fits(less)) {
+        chars = less;
+        break;
+      }
+    }
+  }
+  if (want.length >= 3 && fits(chars) && !/^(?:img|pxl|dsc|scan|photo|foto|screenshot|bild)\d*$/i.test(words.join(''))) {
     let k = 0;
     const out = words.map((w) => {
       const n = letters(w).length;
@@ -451,12 +476,30 @@ function isNoise(line: Line, ocr: boolean): boolean {
   if (words.filter((w) => MARK.test(w) || asChord(w, true)).length >= words.length * 0.6) return false;
   const chars = line.text.replace(/\s/g, '');
   const letters = (chars.match(/\p{L}/gu) ?? []).length;
-  // The glyphs of a music font taken for letters ("! WWW 24 C O C C B Q Q C"): words of a letter or two.
-  if (words.length >= 6 && words.filter((w) => w.length <= 2).length >= words.length * 0.7) return true;
+  // The glyphs of a music font taken for letters ("! WWW 24 C O C C B Q Q C", "T CCC OT CCCO"): single
+  // signs, or short runs of capitals with the same letter thrice. Not syllables ("Al - le - lu - ia").
+  const signs = words.filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const glyphs = signs.filter((w) => w.length === 1 || (/^\p{Lu}{1,4}$/u.test(w) && signs.some((s) => /(\p{Lu})\1\1/u.test(s))));
+  if (signs.length >= 6 && glyphs.length >= signs.length * 0.7) return true;
+  // Notes as a music font writes them ("œœ", "˙˙", "w˙").
+  if (words.filter((w) => /[œŒ˙∑‰]/u.test(w) && /^[œŒ˙Ó∑‰wn&?#b]+$/u.test(w)).length >= 2) return true;
   if (!ocr) return chars.length >= 6 && letters < chars.length * 0.4;
   return chars.length >= 3 && (letters < chars.length * 0.6 || (/[=\\{}~]|—.*—|\|.*\|.*\|/.test(chars) && letters < chars.length * 0.8));
 }
-const CAPO = /^capo\s*[:-]?\s*(\d{1,2})/i;
+// "Capo: 2", "Capo 2", "Capo on the 1st fret", "Capo:1stfret".
+const CAPO = /^capo\s*(?:[:-]|\s+on(?:\s+the)?)?\s*(\d{1,2})/i;
+
+/** "Page 2 of 2" at the end of a line beside other text (the authors at the top of a page): cut off. */
+function withoutPageMark(line: Line): Line {
+  const m = /\s+(?:page|seite)\s*\d{1,2}\s*(?:of|von|\/)\s*\d{1,2}\s*$/i.exec(line.text);
+  return m ? { ...line, text: line.text.slice(0, m.index), xs: line.xs.slice(0, m.index) } : line;
+}
+
+/** A row of a chord diagram: the dots of the fingers, the "x" and "o" over the strings, fret numbers. */
+function isDiagram(text: string): boolean {
+  const t = text.trim();
+  return /^[•●○◦·xXoO0-9\s]+$/.test(t) && (/[•●○◦]/.test(t) || (t.split(/\s+/).length >= 2 && /^[xXoO\s]+$/.test(t)));
+}
 
 // ---------- Reading the pages ----------
 
@@ -469,7 +512,10 @@ export function readChart(pages: PageText[], opts: ReadOptions = {}): ChartRead 
     const page = { ...raw, pieces: withoutLogos(raw.pieces) };
     unsure += page.pieces.filter((p) => p.conf !== undefined && p.conf < 60 && p.text.trim().length > 1).length;
     const split = columnSplit(page);
-    const columns = split === null ? [page.pieces] : [page.pieces.filter((p) => p.x0 < split), page.pieces.filter((p) => p.x0 >= split)];
+    // The foot of a page in two columns runs across both (who made it, CCLI): read whole, after them.
+    const foot = split === null ? [] : page.pieces.filter((p) => p.y0 > page.height * 0.92);
+    const body = page.pieces.filter((p) => !foot.includes(p));
+    const columns = split === null ? [page.pieces] : [body.filter((p) => p.x0 < split), body.filter((p) => p.x0 >= split), foot];
     columns.forEach((pieces, c) => {
       let nth = 0;
       for (const row of rowsOf(pieces)) {
@@ -495,6 +541,8 @@ export function readChart(pages: PageText[], opts: ReadOptions = {}): ChartRead 
   let env: string | null = null;
   let bars = 0;
   let noise = 0;
+  let stacked = 0;
+  let lastVerse = 0;
   let chordLines = 0;
   let merged = 0;
   let chordCount = 0;
@@ -514,15 +562,20 @@ export function readChart(pages: PageText[], opts: ReadOptions = {}): ChartRead 
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = withoutPageMark(lines[i]);
     const text = line.text.trim();
     const key = text.toLowerCase();
 
     // Furniture and the foot of the page (CCLI number, copyright, terms).
-    if (FURNITURE.some((re) => re.test(text))) continue;
+    if (!text || FURNITURE.some((re) => re.test(text))) continue;
+    // Chord diagrams (dots on strings, "x x o" over them) and the chord names over them.
+    if (isDiagram(text)) continue;
+    if (lines[i + 1] && isDiagram(lines[i + 1].text) && isChordLine(line, ocr)) continue;
     let m: RegExpExecArray | null;
     if ((m = CCLI_SONG.exec(text))) {
       head.push(`{ccli: ${m[1]}}`);
+      const rest = text.slice(m[0].length).replace(/^\s*[|·,]\s*/, '').trim();
+      if (/\p{L}{3}/u.test(rest) && !head.some((h) => h.startsWith('{copyright:'))) head.push(`{copyright: ${rest.replace(/\s*\|\s*/g, ', ')}}`);
       continue;
     }
     if ((m = CCLI_LICENSE.exec(text))) {
@@ -543,6 +596,10 @@ export function readChart(pages: PageText[], opts: ReadOptions = {}): ChartRead 
       continue;
     }
     if (/^\d{1,3}\s+\S/.test(text) && isChordLine({ ...line, text: text.replace(/^\d{1,3}\s+/, '') }, ocr)) bars++;
+    // Verses stacked under one staff ("1. Wir sind …", "2. Un - ser …" right under it): a hymn's sheet music.
+    const verse = /^(\d)\.\s/.exec(text);
+    if (verse && lastVerse === Number(verse[1]) - 1) stacked++;
+    lastVerse = verse ? Number(verse[1]) : 0;
 
     const meta = metaFromLine(text);
     if (meta) {
@@ -637,7 +694,9 @@ export function readChart(pages: PageText[], opts: ReadOptions = {}): ChartRead 
     bars >= 3 ||
     (noise >= 3 && noise >= (lyricLines + chordLines - merged + noise) * 0.2) ||
     // Pages and pages with hardly a line of text, no chord: a score whose notes are drawn.
-    (pages.length >= 3 && !chordCount && lyricLines < pages.length * 2);
+    (pages.length >= 3 && !chordCount && lyricLines < pages.length * 2) ||
+    // Verses stacked under the staves, more than once.
+    stacked >= 2;
   // No line of words or chords at all (a title over pictures): nothing to import.
   if (!notation && !lyricLines && !chordCount) return { text: '', kind: 'empty', title, lines: 0, chords: 0, unsure };
   const kind = notation ? 'notation' : 'chart';
@@ -671,9 +730,11 @@ function merge(chords: Line, words: Line, ocr: boolean): { text: string; count: 
   const before: string[] = [];
   const tail: string[] = [];
   let count = 0;
+  let last: string | null = null;
   for (const w of tokens(chords, ocr)) {
     if (MARK.test(w.t)) continue;
-    const c = asChord(w.t, ocr);
+    const c = chordAfter(w.t, last, ocr);
+    if (c) last = c;
     // Anything else in the chord line ("(1.)", "(Zum Ch. / Outro)") is a note: before the words, after
     // them, or over them in the chord row.
     if (!c && w.x < start - words.size * 0.5) {
@@ -731,13 +792,15 @@ function merge(chords: Line, words: Line, ocr: boolean): { text: string; count: 
 function chordOnly(line: Line, ocr: boolean): { text: string; count: number } {
   const out: string[] = [];
   let count = 0;
+  let last: string | null = null;
   for (const w of tokens(line, ocr)) {
     if (/^\|{1,2}:?$|^:?\|{1,2}$/.test(w.t)) out.push('[|]');
     else if (!MARK.test(w.t)) {
-      const c = asChord(w.t, ocr);
+      const c = chordAfter(w.t, last, ocr);
       if (c) {
         out.push(`[${c}]`);
         count++;
+        last = c;
       }
     }
   }

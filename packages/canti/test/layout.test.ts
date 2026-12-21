@@ -103,6 +103,27 @@ describe('reading a chord chart from a PDF page', () => {
     expect(read.text).toContain('{tempo: 64}');
   });
 
+  it('reads a bass alone as the chord before it over that bass, and leaves chord diagrams and page marks out', () => {
+    const read = readChart(
+      sheet([
+        'Rock of Ages',
+        'Augustus Toplady                         Page 1 of 1',
+        '',
+        'Verse 1',
+        'D              /A',
+        'Rock of Ages, cleft for me',
+        '',
+        'Unauthorized distribution is prohibited.',
+        'D     A     G',
+        'x x o  x o  o',
+        '• •  ••  • •',
+      ]),
+    );
+    expect(read.text).toContain('{artist: Augustus Toplady}');
+    expect(read.text).toContain('[D]Rock of Ages, c[D/A]left for me');
+    expect(read.text).not.toMatch(/Page|Unauthorized|•|\[A\] \[G\]/);
+  });
+
   it('knows section names set apart or doubled', () => {
     const read = readChart(
       sheet([
@@ -139,9 +160,23 @@ describe('reading a chord chart from a PDF page', () => {
     expect(read.text).toContain('[G]Through many [C]dangers');
   });
 
+  it('reads lyrics split into syllables as words, not as signs', () => {
+    const read = readChart(
+      sheet(['Alleluia', '', '', 'Verse', ...pair('[G]Al - le - [C]lu - [G]ia'), ...pair('[G]Al - le - [D]lu - [G]ia'), ...pair('[C]Al - le - [D]lu - i - [G]a')]),
+    );
+    expect(read.kind).toBe('chart');
+    expect(read.text).toContain('[G]Al - le - [C]lu - [G]ia');
+  });
+
   it('tells sheet music apart: a chord row over notes, bar numbers', () => {
     const rows: string[] = ['Andante', ''];
     for (let i = 0; i < 6; i++) rows.push(`${i * 4 + 1}   C       G       Am      F`, '', '');
+    expect(readChart(sheet(rows)).kind).toBe('notation');
+  });
+
+  it('tells a hymn with its verses stacked under the staves apart', () => {
+    const rows = ['Großer Gott', ''];
+    for (let i = 0; i < 2; i++) rows.push('          G          D', '1. Gro - ßer Gott, wir lo - ben dich', '2. Al - les, was dich prei - sen kann', '3. Hei - lig, Herr Gott Ze - ba - oth', '', '');
     expect(readChart(sheet(rows)).kind).toBe('notation');
   });
 
@@ -212,6 +247,12 @@ describe('text recognition', () => {
     expect(read.text).toContain('[C]Amazing gr[G]a[C]ce, how [D7]sweet\n');
   });
 
+  it('reads bar lines read as letters in a chord row', () => {
+    const words = [word('Grace', 100, 40), word('Intro', 100, 140), word('JC', 100, 200), word('Am', 200, 200), word('I', 300, 200), word('GSYs', 360, 200), word('I', 480, 200), word('F', 540, 200)];
+    const read = readChart([{ width: 1700, height: 2200, pieces: piecesFromOcr(words) }], { ocr: true });
+    expect(read.text).toContain('[C] [Am] [|] [Gsus] [|] [F]');
+  });
+
   it('moves a chord over the second letter of a word to its start', () => {
     const words = [
       word('Grace', 100, 40),
@@ -235,6 +276,8 @@ describe('titles read from pictures', () => {
     expect(mendTitle('This! Believe The Creed', 'this i believe the creed chords.pdf')).toBe('This I Believe The Creed');
     expect(mendTitle('Herel Am To Worship', 'here i am to worship chords.pdf')).toBe('Here I Am To Worship');
     expect(mendTitle('Believe', 'believe chords.pdf')).toBe('Believe');
+    // A stray sign read into it.
+    expect(mendTitle('RockOfl Ages', 'rock of ages chords.pdf')).toBe('Rock Of Ages');
   });
 
   it('otherwise parts words where a small letter meets a capital', () => {

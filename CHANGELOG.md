@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.35.1 – 2026-12-21
+
+- PDF import, found while comparing originals with their results:
+  - A SongSelect chord chart whose words are split into syllables ("Al - le - lu - ia", Agnus Dei) was taken for sheet music; it comes in as a song now. Hymn sheet music with its verses stacked under the staves is still left out, and so are notes in a music font.
+  - Chord diagrams at the end of a chart (PraiseCharts) no longer end up as rows of dots and chord names in the last section; "Page 2 of 2" beside the authors and "Unauthorized distribution is prohibited" are left out.
+  - A bass note alone in the chord row ("Bm9 … /A") becomes the chord before it over that bass (Bm9/A); a lone "x" in a chord row no longer stops it being read as one.
+  - The foot of a chart in two columns (Liedgut) is read whole: who made it is left out, "CCLI # … | 2024 …" gives the CCLI number and the copyright.
+  - Photos and scans: bar lines read as "I", "l" or "J" count as bar lines, "GSYs" is Gsus, "Capo on the 1st fret" is the capo, a stray sign in a title from the file name is dropped, "Page 4/4" read wrong is left out.
+- For developers: unit tests for each of these.
+
 ## 0.35.0 – 2026-12-21
 
 - **Import chord charts as PDF.** Drop a chord chart as PDF into the import window (Songs → Import): from SongSelect ("Chords", for subscriptions without the ChordPro download), PraiseCharts, Ultimate Guitar or your own from Word, Pages or LibreOffice. The chords land on the syllables they stand above, also in the middle of a word; title, authors, key, tempo, time signature and capo go into the song's details, headings such as "Verse 1", "Refrain" or "[Chorus]" become sections, charts in two columns are read in the right order. Page numbers, logos and the title repeated on further pages are left out; copyright and CCLI details go into the song's details.
