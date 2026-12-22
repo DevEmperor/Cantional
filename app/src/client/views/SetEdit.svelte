@@ -565,7 +565,7 @@
     {#each candidates.slice(0, pickRows) as c (c.id)}
       <li>
         <button class="list-row pick" onclick={() => addSong(c)}>
-          <SongLine song={c} libs={pickLibs?.get(c.id)} />
+          <SongLine song={c} libs={pickLibs?.get(c.id)} narrow />
           <!-- On a phone this window covers the notices: the tick says that the song is in the set now. -->
           {#if inSet.has(c.id)}<span class="in-set" role="img" aria-label={t('sets.inSet')} title={t('sets.inSet')}><IconCheck size={18} /></span>{:else}<IconPlus size={18} />{/if}
         </button>

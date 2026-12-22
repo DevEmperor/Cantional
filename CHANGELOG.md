@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.1 – 2026-12-22
+
+- "Add song" in a set names the library of each song in full. A long line of authors squeezed it to a few letters ("Za…"). With "All" it now stands under the title in place of the author, as on phones, and wraps when a song is in several libraries.
+- In the song list with "All" the library keeps its room too, and the author's line gives way (tablets).
+- For developers: the `addsong.mjs` check measures both with a long author, a version name and two libraries at four widths.
+
 ## 0.36.0 – 2026-12-22
 
 - **Add songs from every library to a set.** "Add song" showed only the songs of the team the set belongs to, so in a new team without songs of its own (for Christmas Eve, say) there was nothing to choose. It now shows the songs of all your libraries, each with the name of its library, with the same buttons as the song list to choose one of them. A song the team doesn't have yet comes along with the set, so everyone there can open it; it stays the same song in both, and a notice says so.

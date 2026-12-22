@@ -5,18 +5,23 @@
   import { t } from '../lib/i18n.svelte.ts';
   import type { LocalEntity } from '../lib/store.svelte.ts';
 
-  /** `libs`: the libraries the song is in, for lists that show every library at once. */
-  let { song, libs }: { song: LocalEntity<SongData>; libs?: string } = $props();
+  /**
+   * `libs`: the libraries the song is in, for lists that show every library at once. Beside the title, or
+   * (on phones, and always in a `narrow` list such as a window) under it in place of the author, where
+   * several names have room; a narrow list wraps them rather than cut one off.
+   */
+  let { song, libs, narrow = false }: { song: LocalEntity<SongData>; libs?: string; narrow?: boolean } = $props();
 
   const who = $derived(song.meta?.artist || song.meta?.firstLine || '');
 </script>
 
 <span class="grow">
   <span class="title song-title">{song.meta?.title || t('song.untitled')}</span>
-  <!-- With every library on a phone, the library stands here instead of beside the title, which it would squeeze. -->
-  <span class="sub">{#if song.meta?.version}<span class="song-version lead">{song.meta.version}</span>{/if}<span class="who" class:swap={!!libs}>{who}</span>{#if libs}<span class="lib-under">{libs}</span>{/if}</span>
+  <span class="sub" class:wrap={libs && narrow}
+    >{#if song.meta?.version}<span class="song-version lead">{song.meta.version}</span>{/if}{#if !(libs && narrow)}<span class="who" class:swap={!!libs}>{who}</span>{/if}{#if libs}<span class="lib-under" class:narrow>{libs}</span>{/if}</span
+  >
 </span>
-{#if libs}<span class="lib">{libs}</span>{/if}
+{#if libs && !narrow}<span class="lib">{libs}</span>{/if}
 {#if song.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}
 {#if song.meta?.key}<span class="key">{song.meta.key}</span>{/if}
 
@@ -33,9 +38,9 @@
     background: var(--warn);
     flex: none;
   }
+  /* Keeps its width: a long author gives way, not the name of the team. */
   .lib {
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: none;
     max-width: 40%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -45,6 +50,16 @@
   }
   .lib-under {
     display: none;
+  }
+  .lib-under.narrow {
+    display: inline;
+  }
+  .sub.wrap {
+    white-space: normal;
+  }
+  /* A box of its own, so the line may break between the version's name and the libraries. */
+  .sub.wrap .song-version {
+    display: inline-block;
   }
   @media (max-width: 600px) {
     .lib,

@@ -6,7 +6,8 @@
 // in the personal library only points to the team's song, a long list goes on to its last song, moving a
 // set to a team whose copy lies in the trash, the window on phones. In a temporary team of the test
 // accounts, deleted again. Development server only (reads the app's store).
-// Pictures: addsong-all.png, addsong-team.png, addsong-empty.png, addsong-added.png, addsong-phone.png, addsong-phone-320.png.
+// Pictures: addsong-all.png, addsong-team.png, addsong-empty.png, addsong-added.png, addsong-ben.png, addsong-names-<width>.png,
+// addsong-library-<width>.png, addsong-phone-<width>.png.
 //
 //   node app/scripts/checks/addsong.mjs
 import { BASE, browser, report, signIn, sleep } from './cdp.mjs';
@@ -50,7 +51,7 @@ const click = (text, scope = 'dialog[open]') =>
 const list = () =>
   evaluate(`(() => { const d = document.querySelector('dialog[open]'); if (!d) return null; return {
     chips: [...d.querySelectorAll('.chip')].map((c) => c.textContent.trim()), on: d.querySelector('.chip[aria-pressed=true]')?.textContent.trim() ?? null,
-    rows: [...d.querySelectorAll('.pick')].map((p) => ({ title: p.querySelector('.title').textContent, lib: p.querySelector('.lib')?.textContent ?? null })),
+    rows: [...d.querySelectorAll('.pick')].map((p) => ({ title: p.querySelector('.title').textContent, lib: p.querySelector('.lib-under')?.textContent ?? null })),
     text: d.querySelector('.list').innerText.trim() }; })()`);
 const search = async (text) => {
   await evaluate(`(() => { const i = document.querySelector('dialog[open] input[type=search]'); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
@@ -76,7 +77,7 @@ try {
   await A.settings({ locale: 'de' });
   await A.go('/sets', 2500);
   await inStore(A, `
-    s.put('${personal}', 'song', '${PRIVATE}', { text: '{title: Prüflied nur bei Anna}\\n{key: D}\\n{start_of_verse}\\n[D]Herr, dein [A]Wort\\n{end_of_verse}' });
+    s.put('${personal}', 'song', '${PRIVATE}', { text: '{title: Prüflied nur bei Anna}\\n{version: Weihnachtskonzert 2026}\\n{artist: Lateinischer Text und Musik: John Francis Wade, Deutsch: Friedrich Heinrich Ranke}\\n{key: D}\\n{start_of_verse}\\n[D]Herr, dein [A]Wort\\n{end_of_verse}' });
     s.put('${team}', 'set', '${SET}', { title: 'Prüfset Heiligabend', items: [] });
     s.put('${personal}', 'set', '${OWN_SET}', { title: 'Prüfset persönlich', items: [] });`);
   await sleep(800);
@@ -200,18 +201,39 @@ try {
   r.check('A long list goes on while scrolling, to the last song', start === 60 && now.rows.length > 150 && now.rows.at(-1).title === 'Zz Prüflied 150', `${start}, then ${now.rows.length}, last: ${now.rows.at(-1).title}`);
   await closeSheet();
 
-  // ---------- Phones ----------
-  for (const [w, h, file] of [
-    [390, 844, 'addsong-phone.png'],
-    [320, 640, 'addsong-phone-320.png'],
+  // ---------- Library names in full, also beside a long author and with several libraries ----------
+  const cut = (scope) =>
+    evaluate(`(() => { const row = [...document.querySelectorAll('${scope} .list-row')].find((x) => x.textContent.includes('Prüflied nur bei Anna')); if (!row) return 'no row'; row.scrollIntoView({ block: 'center' });
+      const lib = [...row.querySelectorAll('.lib, .lib-under')].find((x) => getComputedStyle(x).display !== 'none'); const box = lib.classList.contains('lib') ? lib : lib.parentElement;
+      return { lib: lib.textContent, over: box.scrollWidth - box.clientWidth, title: row.querySelector('.title').scrollWidth - row.querySelector('.title').clientWidth }; })()`);
+  for (const [w, h] of [
+    [1280, 800],
+    [820, 1180],
+    [390, 844],
+    [320, 640],
   ]) {
-    await A.size(w, h, true);
+    await A.size(w, h);
     await A.go(`/set/${team}/${SET}`, 1500);
     await openSheet();
-    const m = await evaluate(`(() => { const d = document.querySelector('dialog[open]'); const b = d.querySelector('.body'); const h = (s) => [...d.querySelectorAll(s)].map((x) => Math.round(x.getBoundingClientRect().height)); return { over: b.scrollWidth - b.clientWidth, rows: Math.min(...h('.pick')), title: Math.min(...[...d.querySelectorAll('.pick .grow')].map((x) => Math.round(x.getBoundingClientRect().width))), under: getComputedStyle(d.querySelector('.lib-under')).display, first: Math.round(d.querySelector('.pick').getBoundingClientRect().top - d.getBoundingClientRect().top) }; })()`);
-    r.check(`${w} px: nothing runs over, rows to tap, the library under the title`, m.over <= 0 && m.rows >= 40 && m.title >= 150 && m.under !== 'none', JSON.stringify(m));
-    await A.shot(file);
+    if (w < 600) {
+      const m = await evaluate(`(() => { const d = document.querySelector('dialog[open]'); const b = d.querySelector('.body'); return { over: b.scrollWidth - b.clientWidth, rows: Math.min(...[...d.querySelectorAll('.pick')].map((x) => Math.round(x.getBoundingClientRect().height))), title: Math.min(...[...d.querySelectorAll('.pick .grow')].map((x) => Math.round(x.getBoundingClientRect().width))) }; })()`);
+      r.check(`${w} px: nothing runs over, rows to tap, room for the title`, m.over <= 0 && m.rows >= 40 && m.title >= 150, JSON.stringify(m));
+      await A.shot(`addsong-phone-${w}.png`);
+    }
+    await search('nur bei anna');
+    const c = await cut('dialog[open]');
+    r.check(`${w} px: the window names the song's libraries in full`, c.lib === `Persönlich, ${TEAM_NAME}` && c.over <= 0 && c.title <= 0, JSON.stringify(c));
+    await A.shot(`addsong-names-${w}.png`);
     await closeSheet();
+    if (w < 600) continue;
+    await A.go('/library', 1500);
+    await click('Alle', '.chips');
+    await sleep(300);
+    await evaluate(`(() => { const i = document.querySelector('.tools input[type=search]'); i.value = 'nur bei anna'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(300);
+    const l = await cut('.index');
+    r.check(`${w} px: so does the song list`, l.lib === `Persönlich, ${TEAM_NAME}` && l.over <= 0 && l.title <= 0, JSON.stringify(l));
+    await A.shot(`addsong-library-${w}.png`);
   }
 } finally {
   await inStore(A, `s.remove('${personal}', 'song', '${PRIVATE}'); s.remove('${personal}', 'set', '${OWN_SET}'); s.remove('${personal}', 'set', '${MOVE_SET}');`).catch(() => {});
