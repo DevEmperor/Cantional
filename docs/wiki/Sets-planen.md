@@ -59,10 +59,12 @@ dem Handy steht dort auch die Auswahl **Tonart für alle**, damit in der Zeile P
 
 ## Lieder hinzufügen
 
-<img src="images/de/set-add.webp" width="300" align="right" alt="Das Fenster Lied hinzufügen mit einem Suchfeld und den Liedern der Bibliothek">
+<img src="images/de/set-add.webp" width="300" align="right" alt="Das Fenster Lied hinzufügen mit den Knöpfen Alle, Persönlich und Lobpreisteam, einem Suchfeld und den Liedern, unter jedem Titel der Name seiner Bibliothek und ein Haken bei den Liedern, die schon im Set sind">
 
-- **Lied hinzufügen** öffnet die Lieder aus der Bibliothek des Sets mit einer Suche. Tippe neben einem
-  Lied auf **+**, um es ans Ende zu setzen; du kannst mehrere nacheinander hinzufügen.
+- **Lied hinzufügen** zeigt die Lieder aus allen deinen Bibliotheken mit einer Suche. Mit den Knöpfen
+  darüber wählst du eine davon, wie unter [Lieder](Lieder#bibliotheken). Tippe auf ein Lied, um es ans
+  Ende zu setzen; du kannst mehrere nacheinander hinzufügen. Ein Haken statt **+** zeigt, was schon im
+  Set ist.
 - **Überschrift** fügt eine Zeile wie *Eröffnung*, *Lobpreis* oder *Abendmahl* ein, um den Gottesdienst
   zu gliedern.
 - **Notiz** fügt eine Zeile zwischen den Liedern ein, zum Beispiel *Gebet und Lesung*.
@@ -78,10 +80,13 @@ dem Handy steht dort auch die Auswahl **Tonart für alle**, damit in der Zeile P
   [Lieder bearbeiten](Lieder-bearbeiten#fassungen)), wählst du nach einem Tipp auf **⌄** unter **Fassung**,
   welche in diesem Set gespielt wird. Ihr Name steht dann in der grauen Zeile unter dem Titel.
 
-**Ein Lied aus deiner persönlichen Bibliothek:** Öffne es und wähle **⋯ Mehr → Zu einem Set hinzufügen**.
-Dort stehen alle Sets, die du bearbeiten darfst, auch die des Teams. Gehört das Set zu einem Team,
-bekommt das Team das Lied selbst, damit alle in der Band es öffnen können. Es bleibt ein einziges Lied:
-Änderst du es später in deiner persönlichen Bibliothek oder im Team, haben beide die neue Fassung (siehe
+Du kannst auch vom Lied ausgehen: Öffne es und wähle **⋯ Mehr → Zu einem Set hinzufügen**. Dort stehen
+alle Sets, die du bearbeiten darfst, auch die deiner Teams.
+
+**Ein Lied aus einer anderen Bibliothek:** Gehört das Set zu einem Team, das dieses Lied noch nicht hat,
+bekommt das Team das Lied selbst, damit alle dort es öffnen können. So füllst du auch das Set eines neuen
+Teams ohne eigene Lieder, etwa für Heiligabend. Es bleibt ein einziges Lied: Änderst du es später in
+einer der Bibliotheken, haben alle die neue Fassung (siehe
 [Lieder bearbeiten](Lieder-bearbeiten#ein-lied-mehrere-bibliotheken)).
 
 <br clear="right">

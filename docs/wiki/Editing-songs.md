@@ -90,8 +90,8 @@ If you may not change songs in one of these libraries (for example as a Musician
 library keeps the previous version until someone who may edit there is online, and its changes still
 arrive in your copy. The editor says so as well.
 
-You get such a shared song when you add a song from your personal library to a team's set (see
-[Sets](Sets#adding-songs)): the team receives the song itself, so everyone there can open it.
+You get such a shared song when you add a song from your personal library or from another team to a team's
+set (see [Sets](Sets#adding-songs)): the team receives the song itself, so everyone there can open it.
 
 ## Moving to another library
 

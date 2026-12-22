@@ -96,9 +96,9 @@ Darfst du in einer dieser Bibliotheken keine Lieder ändern (zum Beispiel als Mu
 Team), behält diese Bibliothek die bisherige Fassung, bis jemand online ist, der dort bearbeiten darf.
 Ihre Änderungen kommen trotzdem in deiner Kopie an. Auch das sagt dir der Editor.
 
-So ein gemeinsames Lied entsteht, wenn du ein Lied aus deiner persönlichen Bibliothek zum Set eines Teams
-hinzufügst (siehe [Sets planen](Sets-planen#lieder-hinzufügen)): Das Team bekommt das Lied selbst, damit
-alle dort es öffnen können.
+So ein gemeinsames Lied entsteht, wenn du ein Lied aus deiner persönlichen Bibliothek oder einem anderen
+Team zum Set eines Teams hinzufügst (siehe [Sets planen](Sets-planen#lieder-hinzufügen)): Das Team bekommt
+das Lied selbst, damit alle dort es öffnen können.
 
 ## In eine andere Bibliothek verschieben
 

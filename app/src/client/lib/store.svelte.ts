@@ -442,6 +442,12 @@ class Store {
     return out;
   }
 
+  /** Whether a library holds this song (the same song, linked), not merely in its trash. */
+  hasSong(room: string, id: string): boolean {
+    const e = this.get<SongData>(room, 'song', id);
+    return !!e?.data && !e.deleted;
+  }
+
   /**
    * Find a song in any room (set items may point to another library), first in `room`. A copy that is
    * not deleted comes first: a song moved to another library is still found by the sets that use it.

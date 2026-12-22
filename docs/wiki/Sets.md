@@ -57,10 +57,11 @@ everyone** is there too, so the line has room for the title.
 
 ## Adding songs
 
-<img src="images/en/set-add.webp" width="300" align="right" alt="The window Add song with a search and the songs of the library">
+<img src="images/en/set-add.webp" width="300" align="right" alt="The window Add song with the buttons All, Personal and Worship Team, a search and the songs, under every title the name of its library and a tick at the songs that are already in the set">
 
-- **Add song** opens the songs of the set's library with a search. Tap **+** beside a song to add it at
-  the end; you can add several in a row.
+- **Add song** shows the songs of all your libraries with a search. The buttons above choose one of them,
+  like under [Songs](Songs#libraries). Tap a song to add it at the end; you can add several in a row. A
+  tick instead of **+** shows what is already in the set.
 - **Heading** adds a line such as *Opening*, *Worship* or *Communion* to divide the service.
 - **Note** adds a line between the songs, for example *Prayer and Bible reading*.
 - **Text page** adds a whole page of text, for a welcome, a lead-in or a reading (see
@@ -74,10 +75,14 @@ everyone** is there too, so the line has room for the title.
   [Editing songs](Editing-songs#versions-of-a-song)), choose which one this set plays after a tap on **⌄**,
   under **Version**. Its name then stands in the grey line under the title.
 
-**A song from your personal library:** open it and choose **⋯ More → Add to a set**. All sets you may
-edit are listed, also the team's. When the set belongs to a team, the team gets the song itself, so
-everyone in the band can open it. It stays one song: when you change it later in your personal library
-or in the team, both have the new version (see [Editing songs](Editing-songs#one-song-many-libraries)).
+You can also start from the song: open it and choose **⋯ More → Add to a set**. All sets you may edit are
+listed, also those of your teams.
+
+**A song from another library:** when the set belongs to a team that doesn't have this song yet, the team
+gets the song itself, so everyone there can open it. That is also how you fill the set of a new team
+without songs of its own, for Christmas Eve, say. It stays one song: when you change it later in one of
+the libraries, all of them have the new version (see
+[Editing songs](Editing-songs#one-song-many-libraries)).
 
 <br clear="right">
 

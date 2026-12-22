@@ -6,11 +6,11 @@
   import Sheet from '../components/Sheet.svelte';
   import { navigate, route } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
-  import { createSong, newSongText } from '../lib/songs.ts';
-  import { roomLabel } from '../lib/rooms.ts';
+  import { byTitle, createSong, libraryNames, newSongText, songMatches, songsIn } from '../lib/songs.ts';
   import { ALL_ROOMS, LOCAL_ROOM, store, type LocalEntity } from '../lib/store.svelte.ts';
   import ImportSheet from '../components/ImportSheet.svelte';
   import RoomChips from '../components/RoomChips.svelte';
+  import SongLine from '../components/SongLine.svelte';
   import { dialogOpen, plain, typing } from '../lib/shortcuts.svelte.ts';
 
   let query = $state('');
@@ -42,41 +42,17 @@
   const target = $derived(all ? store.prefRoom : room);
   const canWrite = $derived(store.canWrite(target, 'song'));
 
-  /** Title, first line, full text, or initials ("ggwld" finds "Großer Gott, wir loben dich"). */
-  function matches(e: LocalEntity<SongData>, q: string): boolean {
-    const m = e.meta;
-    if (!m) return false;
-    if (foldText(m.title).includes(q) || m.search.includes(q)) return true;
-    if (!q.includes(' ') && q.length >= 3) {
-      const initials = foldText(m.title)
-        .split(' ')
-        .map((w) => w[0])
-        .join('');
-      return initials.startsWith(q);
-    }
-    return false;
-  }
-
   /** For "All": the libraries each song is in (one song can live in several, see linked.ts). */
   const libsOf = $derived.by(() => {
     store.version;
-    const m = new Map<string, string[]>();
-    if (!all) return m;
-    for (const r of store.rooms) for (const e of store.list<SongData>(r.id, 'song', { deleted: showTrash })) m.set(e.id, [...(m.get(e.id) ?? []), roomLabel(r.id)]);
-    return m;
+    return all ? libraryNames({ deleted: showTrash }) : null;
   });
 
   const songs = $derived.by(() => {
     store.version;
     const q = foldText(query);
-    let list = all
-      ? [...new Map(store.rooms.flatMap((r) => store.list<SongData>(r.id, 'song', { deleted: showTrash })).map((e) => [e.id, e] as const).reverse()).values()]
-      : store.list<SongData>(room, 'song', { deleted: showTrash });
-    if (q) list = list.filter((e) => matches(e, q));
-    const title = (e: LocalEntity) => e.meta?.title || '';
-    // Versions of a song share its title: they stand together, the one without a name first.
-    const byTitle = (a: LocalEntity, b: LocalEntity) =>
-      title(a).localeCompare(title(b), undefined, { sensitivity: 'base' }) || (a.meta?.version ?? '').localeCompare(b.meta?.version ?? '', undefined, { sensitivity: 'base' });
+    let list = songsIn(room, { deleted: showTrash });
+    if (q) list = list.filter((e) => songMatches(e, q));
     if (sort === 'recent') list.sort((a, b) => b.at - a.at);
     else if (sort === 'key') list.sort((a, b) => (a.meta?.key ?? '~').localeCompare(b.meta?.key ?? '~') || byTitle(a, b));
     else list.sort(byTitle);
@@ -87,7 +63,7 @@
   /** Deleted songs of the libraries shown, so an empty library can still say that its trash is not. */
   const trashCount = $derived.by(() => {
     store.version;
-    return all ? new Set(store.rooms.flatMap((r) => store.list<SongData>(r.id, 'song', { deleted: true }).map((e) => e.id))).size : store.list<SongData>(room, 'song', { deleted: true }).length;
+    return songsIn(room, { deleted: true }).length;
   });
 
   // Rows of the index: letter headings (like the register of a hymnal) between songs.
@@ -207,7 +183,7 @@
   {/if}
 
   {#if rows.length}
-    <ul class="index" class:all bind:this={listEl} style:height="{offsets[rows.length]}px" style:--row="{SONG}px" style:--head="{HEAD}px">
+    <ul class="index" bind:this={listEl} style:height="{offsets[rows.length]}px" style:--row="{SONG}px" style:--head="{HEAD}px">
       {#each rows.slice(first, last) as r, i (r.kind === 'head' ? 'h' + r.label : r.e.id)}
         <li style:top="{offsets[first + i]}px" class={r.kind}>
           {#if r.kind === 'head'}
@@ -216,22 +192,12 @@
             <div class="list-row">
               <span class="grow">
                 <span class="title song-title">{r.e.meta?.title || t('song.untitled')}{#if r.e.meta?.version}<span class="song-version">{r.e.meta.version}</span>{/if}</span>
-                {#if all}<span class="sub">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
+                {#if libsOf}<span class="sub">{libsOf.get(r.e.id)}</span>{/if}
               </span>
               <button class="btn small" onclick={() => store.restore(r.e.room, 'song', r.e.id)}><IconRestore size={16} />{t('library.restore')}</button>
             </div>
           {:else}
-            {@const who = r.e.meta?.artist || r.e.meta?.firstLine || ''}
-            <a class="list-row" href={`/song/${r.e.room}/${r.e.id}`}>
-              <span class="grow">
-                <span class="title song-title">{r.e.meta?.title || t('song.untitled')}</span>
-                <!-- With "All" on a phone the library stands here instead of beside the title, which it would squeeze. -->
-                <span class="sub">{#if r.e.meta?.version}<span class="song-version lead">{r.e.meta.version}</span>{/if}<span class="who">{who}</span>{#if all}<span class="lib-under">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}</span>
-              </span>
-              {#if all}<span class="lib">{libsOf.get(r.e.id)?.join(', ')}</span>{/if}
-              {#if r.e.pending}<span class="dot" title={t('sync.pendingOne')}></span>{/if}
-              {#if r.e.meta?.key}<span class="key">{r.e.meta.key}</span>{/if}
-            </a>
+            <a class="list-row" href={`/song/${r.e.room}/${r.e.id}`}><SongLine song={r.e} libs={libsOf?.get(r.e.id)} /></a>
           {/if}
         </li>
       {/each}
@@ -359,27 +325,6 @@
     font-weight: 600;
     font-size: 1.05rem;
   }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--warn);
-    flex: none;
-  }
-  /* With "All": which libraries the song is in. */
-  .lib {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 40%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-  .lib-under {
-    display: none;
-  }
   /* Background stays with the global button.list-row rules, so hovering shows the row. */
   .menu .list-row {
     font-weight: 600;
@@ -410,13 +355,6 @@
     }
     .phone-only {
       display: inline-flex;
-    }
-    .all .lib,
-    .all .who {
-      display: none;
-    }
-    .all .lib-under {
-      display: inline;
     }
   }
 </style>

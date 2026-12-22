@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.36.0 – 2026-12-22
+
+- **Add songs from every library to a set.** "Add song" showed only the songs of the team the set belongs to, so in a new team without songs of its own (for Christmas Eve, say) there was nothing to choose. It now shows the songs of all your libraries, each with the name of its library, with the same buttons as the song list to choose one of them. A song the team doesn't have yet comes along with the set, so everyone there can open it; it stays the same song in both, and a notice says so.
+- A tick instead of the plus shows which songs are already in the set. On a phone the window covers the notice "Added", so nothing told whether the tap had worked. The green of the tick (and of the cloud beside "In sync") is lighter in the dark theme.
+- The list goes on to its last song while you scroll (it ended after 60 songs), and the search finds songs by their initials, like the song list.
+- Moving a set to a team that has one of its songs in the trash brings that song back; before, the set pointed to the deleted copy and the others could not open it.
+- Described in the guide (Sets, Editing songs) with a new picture, and in the README.
+- For developers: a browser check adds songs across libraries with two people (`app/scripts/checks/addsong.mjs`); the song list and this window share their rows (`SongLine.svelte`) and the search (`lib/songs.ts`).
+
 ## 0.35.1 – 2026-12-21
 
 - PDF import, found while comparing originals with their results:

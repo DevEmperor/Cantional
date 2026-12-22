@@ -547,6 +547,8 @@ const en: Record<string, string> = {
   'sets.play': 'Play',
   'sets.addSong': 'Add song',
   'sets.added': 'Added',
+  'sets.addedShared': 'Added. The song is now in “{team}” too.',
+  'sets.inSet': 'Already in the set',
   'sets.heading': 'Heading',
   'sets.note': 'Note',
   'sets.textPage': 'Text page',

@@ -40,7 +40,7 @@
   import { allProfiles, currentProfile } from '../lib/profiles.ts';
   import { back, navigate } from '../lib/router.svelte.ts';
   import { settings } from '../lib/settings.svelte.ts';
-  import { exportSong, flowText, renameOldMarker, renderTexts } from '../lib/songs.ts';
+  import { exportSong, flowText, renameOldMarker, renderTexts, shareForSet } from '../lib/songs.ts';
   import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
   import SetExportList from '../components/SetExportList.svelte';
@@ -966,15 +966,7 @@
   function addToSet(sRoom: string, sId: string) {
     const s = store.get<SetData>(sRoom, 'set', sId);
     if (!s?.data || !entity?.data) return;
-    // A team set gets the song itself (same id, so it stays the same song): otherwise the
-    // team could not open a song from the personal library.
-    let roomId = entity.room;
-    const r = store.room(sRoom);
-    if (sRoom !== entity.room && r && !r.personal && store.canWrite(sRoom, 'song')) {
-      const there = store.get<SongData>(sRoom, 'song', songId);
-      if (!there?.data || there.deleted) store.put<SongData>(sRoom, 'song', songId, $state.snapshot(entity.data) as SongData);
-      roomId = sRoom;
-    }
+    const { roomId } = shareForSet(sRoom, entity);
     store.put<SetData>(sRoom, 'set', sId, {
       ...s.data,
       items: [...s.data.items, { id: uid(10), type: 'song', songId, roomId }],
@@ -1014,10 +1006,7 @@
   let moveOpen = $state(false);
   let moveTo = $state<string | null>(null);
   /** Whether a library already holds this song (the same song, linked). */
-  const holds = (roomId: string) => {
-    const e = store.get<SongData>(roomId, 'song', songId);
-    return !!e?.data && !e.deleted;
-  };
+  const holds = (roomId: string) => store.hasSong(roomId, songId);
   /**
    * The song goes to another library and leaves this one. It keeps its id, so it stays the same song:
    * sets that use it find it there, and personal notes and capo choices still apply.

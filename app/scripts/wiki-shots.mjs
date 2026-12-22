@@ -159,7 +159,7 @@ const SHOTS = [
   { name: 'install-ipad', size: 'tablet', route: '/', ua: IPAD },
   { name: 'set-edit', size: 'desktop', route: `/set/${TEAM}/DemoSundaySet001`, full: true },
   { name: 'set-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.details'); document.querySelector('.item.open')?.scrollIntoView({ block: 'center' })` },
-  { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong')` },
+  { name: 'set-add', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001`, run: `await __w.press('sets.addSong'); await __w.sleep(400)` },
   { name: 'play', size: 'tablet', route: `/set/${TEAM}/DemoSundaySet001/play/2` },
   { name: 'play-phone', size: 'phone', route: `/set/${TEAM}/DemoSundaySet001/play/0` },
   // "Band folgt mir" turned on with its button in the bar, on the leader's device (ends when the shot closes).

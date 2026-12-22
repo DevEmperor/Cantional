@@ -1,12 +1,75 @@
-import { importText, renameFormatMarker, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/canti';
+import { foldText, importText, renameFormatMarker, toChordPro, type Flow, type ImportResult, type Song } from '@cantional/canti';
 import { TEXTS_DE, TEXTS_EN, shortLabel } from '@cantional/render';
 import type { SetData, SongData } from '@cantional/sync';
 import { i18n } from './i18n.svelte.ts';
-import { store, type LocalEntity, type SongMeta } from './store.svelte.ts';
+import { roomLabel } from './rooms.ts';
+import { ALL_ROOMS, store, type LocalEntity, type SongMeta } from './store.svelte.ts';
 import { downloadFile, fileSafe, uid } from './util.ts';
 
 export function renderTexts() {
   return i18n.locale === 'de' ? TEXTS_DE : TEXTS_EN;
+}
+
+// ---------- Lists of songs (the song list, choosing a song for a set) ----------
+
+/**
+ * The songs of a library, or of every library at once (`ALL_ROOMS`): then a song that lives in several
+ * of them stands there once, with its copy in `prefer` if that library has it.
+ */
+export function songsIn(room: string, opts: { deleted?: boolean; prefer?: string } = {}): LocalEntity<SongData>[] {
+  if (room !== ALL_ROOMS) return store.list<SongData>(room, 'song', opts);
+  const rooms = store.rooms.map((r) => r.id);
+  if (opts.prefer) rooms.sort((a, b) => Number(b === opts.prefer) - Number(a === opts.prefer));
+  const byId = new Map<string, LocalEntity<SongData>>();
+  for (const r of rooms) for (const e of store.list<SongData>(r, 'song', opts)) if (!byId.has(e.id)) byId.set(e.id, e);
+  return [...byId.values()];
+}
+
+/** For a list of every library: the names of the libraries each song is in. */
+export function libraryNames(opts: { deleted?: boolean } = {}): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const r of store.rooms)
+    for (const e of store.list<SongData>(r.id, 'song', opts)) {
+      const before = names.get(e.id);
+      names.set(e.id, before ? `${before}, ${roomLabel(r.id)}` : roomLabel(r.id));
+    }
+  return names;
+}
+
+/** Title, first line, full text, or initials ("ggwld" finds "Großer Gott, wir loben dich"); `q` is folded. */
+export function songMatches(e: LocalEntity<SongData>, q: string): boolean {
+  const m = e.meta;
+  if (!m) return false;
+  if (foldText(m.title).includes(q) || m.search.includes(q)) return true;
+  if (!q.includes(' ') && q.length >= 3) {
+    const initials = foldText(m.title)
+      .split(' ')
+      .map((w) => w[0])
+      .join('');
+    return initials.startsWith(q);
+  }
+  return false;
+}
+
+/** By title. Versions of a song share it: they stand together, the one without a name first. */
+export function byTitle(a: LocalEntity<SongData>, b: LocalEntity<SongData>): number {
+  return (
+    (a.meta?.title ?? '').localeCompare(b.meta?.title ?? '', undefined, { sensitivity: 'base' }) ||
+    (a.meta?.version ?? '').localeCompare(b.meta?.version ?? '', undefined, { sensitivity: 'base' })
+  );
+}
+
+/**
+ * A song goes into a set of library `setRoom`. A team set gets the song itself (same id, so it stays the
+ * same song): otherwise the team could not open one from the personal library or from another team.
+ * Returns the library the set's entry takes the song from, and whether the song is new there.
+ */
+export function shareForSet(setRoom: string, e: LocalEntity<SongData>): { roomId: string; added: boolean } {
+  const r = store.room(setRoom);
+  if (!e.data || setRoom === e.room || !r || r.personal || !store.canWrite(setRoom, 'song')) return { roomId: e.room, added: false };
+  const added = !store.hasSong(setRoom, e.id);
+  if (added) store.put<SongData>(setRoom, 'song', e.id, { ...e.data });
+  return { roomId: setRoom, added };
 }
 
 /**

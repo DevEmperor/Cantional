@@ -73,6 +73,7 @@
     --field-border: #6c6c76;
     --code-name: #8ab4ff;
     --code-section: rgba(255, 255, 255, 0.04);
+    --ok: #4fb583;
     --warn: #e0a14a;
     --warn-soft: #2e2414;
     --danger: #f07467;
@@ -95,6 +96,7 @@
   --field-border: #6c6c76;
   --code-name: #8ab4ff;
   --code-section: rgba(255, 255, 255, 0.04);
+  --ok: #4fb583;
   --warn: #e0a14a;
   --warn-soft: #2e2414;
   --danger: #f07467;

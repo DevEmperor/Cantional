@@ -2,22 +2,24 @@
   import { tick } from 'svelte';
   import { foldText, keyChoices, parse, parseKey } from '@cantional/canti';
   import type { SetData, SetItem, SongData } from '@cantional/sync';
+  import RoomChips from '../components/RoomChips.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import SongLine from '../components/SongLine.svelte';
   import { formatDate, t, tn } from '../lib/i18n.svelte.ts';
   import { isHidden, isPast, setHidden } from '../lib/archive.ts';
-  import { IconArchive, IconBack, IconCopy, IconDownload, IconEdit, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTextPage, IconTrash, IconUnarchive } from '../lib/icons.ts';
+  import { IconArchive, IconBack, IconCheck, IconCopy, IconDownload, IconEdit, IconExpand, IconGrip, IconMore, IconPlay, IconPlus, IconPrint, IconSearch, IconTextPage, IconTrash, IconUnarchive } from '../lib/icons.ts';
   import { back, navigate, route } from '../lib/router.svelte.ts';
   import TextPageSheet from '../components/TextPageSheet.svelte';
   import { playIndexOf, playItems } from '../lib/setplay.ts';
   import { textPreview } from '../lib/textpage.ts';
   import { settings } from '../lib/settings.svelte.ts';
   import { roomLabel } from '../lib/rooms.ts';
-  import { flowText } from '../lib/songs.ts';
+  import { byTitle, flowText, libraryNames, shareForSet, songMatches, songsIn } from '../lib/songs.ts';
   import type { PrintJob } from '../lib/print.ts';
   import PrintSheet from '../components/PrintSheet.svelte';
   import SetExportSheet from '../components/SetExportSheet.svelte';
   import { setPrintJob } from '../lib/setfiles.ts';
-  import { store } from '../lib/store.svelte.ts';
+  import { ALL_ROOMS, store, type LocalEntity } from '../lib/store.svelte.ts';
   import { toast } from '../lib/toasts.svelte.ts';
   import { uid } from '../lib/util.ts';
   import { dialogOpen, withMod } from '../lib/shortcuts.svelte.ts';
@@ -253,21 +255,40 @@
   });
 
   // ---------- Song picker ----------
+  // Every library's songs at first: a set of a new team has none of its own yet. The choice stays while
+  // the set is open.
   let pickOpen = $state(false);
+  let pickRoom = $state(ALL_ROOMS);
   let query = $state('');
   const candidates = $derived.by(() => {
     store.version;
     const q = foldText(query);
-    const pool = store.list<SongData>(room, 'song');
-    return pool
-      .filter((s) => !q || foldText(s.meta?.title ?? '').includes(q) || (s.meta?.search ?? '').includes(q))
-      .sort((a, b) => (a.meta?.title ?? '').localeCompare(b.meta?.title ?? '') || (a.meta?.version ?? '').localeCompare(b.meta?.version ?? ''))
-      .slice(0, 60);
+    return songsIn(pickRoom, { prefer: room })
+      .filter((s) => !q || songMatches(s, q))
+      .sort(byTitle);
   });
-  function addSong(songId: string) {
+  const pickLibs = $derived.by(() => {
+    store.version;
+    return pickRoom === ALL_ROOMS && store.rooms.length > 1 ? libraryNames() : null;
+  });
+  const inSet = $derived(new Set(data?.items.map((it) => it.songId)));
+  /** Rows shown so far: more follow as the end of the list comes into view. */
+  const PICK_ROWS = 60;
+  let pickRows = $state(PICK_ROWS);
+  function showMore(end: HTMLElement) {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) pickRows += PICK_ROWS;
+    });
+    seen.observe(end);
+    return () => seen.disconnect();
+  }
+  function addSong(song: LocalEntity<SongData>) {
     if (!data) return;
-    update({ items: [...data.items, { id: uid(10), type: 'song', songId, roomId: room }] });
-    toast(t('sets.added'), 'success', { ms: 1500 });
+    const { roomId, added } = shareForSet(room, song);
+    update({ items: [...data.items, { id: uid(10), type: 'song', songId: song.id, roomId }] });
+    // Says so when the team gets the song along with the set: from now on everyone there can open it.
+    if (added) toast(t('sets.addedShared', { team: roomLabel(room) }), 'success');
+    else toast(t('sets.added'), 'success', { ms: 1500 });
   }
   function addText(type: 'note' | 'heading') {
     if (!data) return;
@@ -300,7 +321,7 @@
     for (const it of data.items) {
       if (it.type !== 'song' || !it.songId) continue;
       const s = songOf(it);
-      if (s?.data && s.room !== moveTo && !store.get<SongData>(moveTo, 'song', s.id) && !out.includes(s.id)) out.push(s.id);
+      if (s?.data && s.room !== moveTo && !store.hasSong(moveTo, s.id) && !out.includes(s.id)) out.push(s.id);
     }
     return out;
   });
@@ -314,7 +335,7 @@
       if (it.type !== 'song' || !it.songId) return { ...it };
       const s = songOf(it);
       if (!s?.data) return { ...it };
-      if (s.room !== target && !store.get<SongData>(target, 'song', s.id)) {
+      if (s.room !== target && !store.hasSong(target, s.id)) {
         store.put<SongData>(target, 'song', s.id, $state.snapshot(s.data) as SongData);
       }
       return { ...it, roomId: target };
@@ -534,23 +555,25 @@
   {/if}
 </div>
 
-<Sheet bind:open={pickOpen} title={t('sets.addSong')}>
+<Sheet bind:open={pickOpen} title={t('sets.addSong')} onclose={() => (pickRows = PICK_ROWS)}>
+  <div class="pick-rooms"><RoomChips bind:value={pickRoom} all /></div>
   <label class="search">
     <IconSearch size={18} />
-    <input type="search" class="input" bind:value={query} placeholder={t('library.search')} autofocus />
+    <input type="search" class="input" bind:value={query} placeholder={t('library.search')} aria-label={t('library.search')} autofocus />
   </label>
   <ul class="list">
-    {#each candidates as c (c.id)}
+    {#each candidates.slice(0, pickRows) as c (c.id)}
       <li>
-        <button class="list-row pick" onclick={() => addSong(c.id)}>
-          <span class="grow"><span class="title">{c.meta?.title}</span><span class="sub">{#if c.meta?.version}<span class="song-version lead">{c.meta.version}</span>{/if}{c.meta?.artist || c.meta?.firstLine}</span></span>
-          {#if c.meta?.key}<span class="key">{c.meta.key}</span>{/if}
-          <IconPlus size={18} />
+        <button class="list-row pick" onclick={() => addSong(c)}>
+          <SongLine song={c} libs={pickLibs?.get(c.id)} />
+          <!-- On a phone this window covers the notices: the tick says that the song is in the set now. -->
+          {#if inSet.has(c.id)}<span class="in-set" role="img" aria-label={t('sets.inSet')} title={t('sets.inSet')}><IconCheck size={18} /></span>{:else}<IconPlus size={18} />{/if}
         </button>
       </li>
     {:else}
-      <li class="muted">{t('library.noMatch')}</li>
+      <li class="muted">{query ? t('library.noMatch') : t('library.empty')}</li>
     {/each}
+    {#if candidates.length > pickRows}<li class="more" aria-hidden="true" {@attach showMore}></li>{/if}
   </ul>
 </Sheet>
 
@@ -878,11 +901,19 @@
   .search .input {
     padding-left: 40px;
   }
-  .pick {
-    width: 100%;
-    border: 0;
-    cursor: pointer;
-    text-align: left;
+  .pick-rooms > :global(*) {
+    margin-bottom: var(--s3);
+  }
+  .pick > :global(svg) {
+    flex: none;
+  }
+  .in-set {
+    display: flex;
+    flex: none;
+    color: var(--ok);
+  }
+  .more {
+    height: 1px;
   }
   /* Background stays with the global button.list-row rules, so hovering shows the row. */
   .menu .list-row {
